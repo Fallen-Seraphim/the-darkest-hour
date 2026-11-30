@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -18,9 +19,11 @@ public sealed partial class DHZLevelSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     /// <summary>Насколько дальше края выносится пуля, вылетающая на другом уровне (чтобы не бить в стену под ногами).</summary>
     private const float CrossLevelMuzzle = 1.2f;
+    private const int MaxOpeningLosChecks = 24;
 
     public override void Initialize()
     {
@@ -111,11 +114,11 @@ public sealed partial class DHZLevelSystem : EntitySystem
     }
 
     /// <summary>
-    /// Какие нижние уровни на самом деле видны вокруг точки (оптимизация, решения автора 2026-11-06): берутся клетки
-    /// без пола на своём уровне в радиусе <paramref name="radius"/> (через <paramref name="step"/>), и уровни вниз
-    /// перебираются не глубже <paramref name="maxDepth"/> уровней от своего. Берутся только уровни, у которых под
-    /// дырами есть пол (то, что реально видно); клетка, накрытая полом, дальше вниз не смотрит. Результат — по
-    /// возрастанию (первым самый нижний).
+    /// Какие нижние уровни на самом деле видны вокруг точки: берутся клетки без пола на своём уровне в радиусе
+    /// <paramref name="radius"/> (через <paramref name="step"/>), отбрасываются проёмы без прямой видимости, затем
+    /// уровни вниз перебираются не глубже <paramref name="maxDepth"/>. Берутся только уровни, у которых под
+    /// видимыми проёмами есть пол; клетка, накрытая полом, дальше вниз не смотрит. Результат — по возрастанию
+    /// (первым самый нижний). Число LOS-проверок ограничено, чтобы поиск оставался предсказуемым по стоимости.
     /// </summary>
     /// <returns>
     /// Остались дыры, под которыми в пределах глубины пола нет (вниз дальше трёх этажей, край крыши) — там клиент
@@ -138,6 +141,31 @@ public sealed partial class DHZLevelSystem : EntitySystem
                 if (!HasFloor(new MapCoordinates(point, at.MapId)))
                     holes.Add(point);
             }
+        }
+
+        if (holes.Count == 0)
+            return false;
+
+        holes.Sort((a, b) => Vector2.DistanceSquared(at.Position, a).CompareTo(
+            Vector2.DistanceSquared(at.Position, b)));
+        var checkedHoles = 0;
+        for (var i = 0; i < holes.Count;)
+        {
+            if (checkedHoles >= MaxOpeningLosChecks)
+            {
+                holes.RemoveRange(i, holes.Count - i);
+                break;
+            }
+
+            var hole = new MapCoordinates(holes[i], at.MapId);
+            checkedHoles++;
+            if (_examine.InRangeUnOccluded(at, hole, 0f, null))
+            {
+                i++;
+                continue;
+            }
+
+            holes.RemoveAt(i);
         }
 
         if (holes.Count == 0)
