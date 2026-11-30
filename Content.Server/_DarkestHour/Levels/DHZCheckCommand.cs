@@ -2,6 +2,7 @@ using Content.Server.Administration;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._DarkestHour.Levels;
@@ -12,6 +13,8 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
 {
     [Dependency] private DHZLadderSystem _ladders = default!;
     [Dependency] private DHZLevelSystem _z = default!;
+    [Dependency] private DHZTransitSystem _transit = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override string Command => "dhzcheck";
 
@@ -84,11 +87,34 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
                 continue;
             }
 
-            if (_ladders.Neighbour(uid, 1) != null || _ladders.Neighbour(uid, -1) != null)
+            var above = _ladders.Neighbour(uid, 1);
+            var below = _ladders.Neighbour(uid, -1);
+            if (above == null && below == null)
+            {
+                var at = _transform.GetMapCoordinates(uid);
+                shell.WriteLine(Loc.GetString("cmd-dhzcheck-disconnected-ladder",
+                    ("level", ladderLevel.Level), ("x", at.Position.X), ("y", at.Position.Y)));
+                warnings++;
                 continue;
+            }
 
-            shell.WriteLine(Loc.GetString("cmd-dhzcheck-disconnected-ladder", ("level", ladderLevel.Level)));
-            warnings++;
+            if (above is { } upper && !_transit.CanStand(_transform.GetMapCoordinates(upper)))
+            {
+                var at = _transform.GetMapCoordinates(uid);
+                shell.WriteLine(Loc.GetString("cmd-dhzcheck-blocked-ladder",
+                    ("direction", Loc.GetString("dh-zladder-verb-up")), ("level", ladderLevel.Level),
+                    ("x", at.Position.X), ("y", at.Position.Y)));
+                warnings++;
+            }
+
+            if (below is { } lower && !_transit.CanStand(_transform.GetMapCoordinates(lower)))
+            {
+                var at = _transform.GetMapCoordinates(uid);
+                shell.WriteLine(Loc.GetString("cmd-dhzcheck-blocked-ladder",
+                    ("direction", Loc.GetString("dh-zladder-verb-down")), ("level", ladderLevel.Level),
+                    ("x", at.Position.X), ("y", at.Position.Y)));
+                warnings++;
+            }
         }
 
         shell.WriteLine(Loc.GetString("cmd-dhzcheck-summary", ("errors", errors), ("warnings", warnings)));
