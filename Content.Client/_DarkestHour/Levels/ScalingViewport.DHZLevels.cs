@@ -52,15 +52,23 @@ public sealed partial class ScalingViewport
     private void RenderWithZLevels(IClydeViewport viewport)
     {
         if (_eye is not { } eye ||
-            !_entityManager.EntitySysManager.TryGetEntitySystem<DHZLevelRenderSystem>(out var zRender) ||
-            !zRender.TryGetLowerPasses(eye, _dhZPasses, out var clear))
+            !_entityManager.EntitySysManager.TryGetEntitySystem<DHZLevelRenderSystem>(out var zRender))
         {
             viewport.Render();
             return;
         }
 
+        if (!zRender.TryGetLowerPasses(eye, _dhZPasses, out var clear))
+        {
+            viewport.Render();
+            zRender.RecordViewportRender(0, true);
+            return;
+        }
+
         var originalEye = viewport.Eye;
         var originalClear = viewport.ClearColor;
+        var renderedLowerPasses = 0;
+        var mainViewportRendered = false;
         try
         {
             DHHideOverlaysForLowerPasses();
@@ -84,6 +92,7 @@ public sealed partial class ScalingViewport
                 viewport.ClearColor = first ? clear : null;
                 viewport.Render();
                 first = false;
+                renderedLowerPasses++;
             }
 
             // Свой уровень — поверх, без очистки: в проёмах остаётся то, что нарисовано снизу (или дымка, если
@@ -93,9 +102,11 @@ public sealed partial class ScalingViewport
             viewport.Eye = originalEye;
             viewport.ClearColor = first ? clear : null;
             viewport.Render();
+            mainViewportRendered = true;
         }
         finally
         {
+            zRender.RecordViewportRender(renderedLowerPasses, mainViewportRendered);
             DHRestoreOverlays();
             viewport.Eye = originalEye;
             viewport.ClearColor = originalClear;

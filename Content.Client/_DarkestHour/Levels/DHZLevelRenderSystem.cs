@@ -42,6 +42,16 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
     private readonly List<(EntityUid Map, int Level)> _visible = new();
     private readonly List<(MapId Map, int Depth)> _cached = new();
     private bool _cachedFog;
+    private bool _hasCachedVisibility;
+    private bool _hasDebugEvaluation;
+    private MapId _debugMap = MapId.Nullspace;
+    private int? _debugLevel;
+    private DHZRenderDebugReason _debugReason;
+    private int _debugLosChecks;
+    private int _debugPlannedLowerPasses;
+    private int _debugRenderedLowerPasses;
+    private bool _debugMainViewportRendered;
+    private bool _debugFog;
 
     /// <summary>Глубже трёх уровней вниз не видно (решение автора 2026-11-06).</summary>
     private const int MaxRenderDepth = 3;
@@ -51,6 +61,21 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
 
     private readonly List<Entity<SpriteComponent, TransformComponent>> _treeCheck = new();
     private TimeSpan _staleLoggedAt;
+
+    public bool HasDebugEvaluation => _hasDebugEvaluation;
+    public MapId DebugMap => _debugMap;
+    public int? DebugLevel => _debugLevel;
+    public DHZRenderDebugReason DebugReason => _debugReason;
+    public int DebugLosChecks => _debugLosChecks;
+    public int DebugPlannedLowerPasses => _debugPlannedLowerPasses;
+    public int DebugRenderedLowerPasses => _debugRenderedLowerPasses;
+    public bool DebugMainViewportRendered => _debugMainViewportRendered;
+    public bool DebugFog => _debugFog;
+    public IReadOnlyList<(MapId Map, int Depth)> DebugPasses => _cached;
+    public bool HasCachedVisibility => _hasCachedVisibility && _cachedMap == _debugMap;
+    public double DebugCacheAgeMilliseconds => HasCachedVisibility
+        ? Math.Max(0, (_timing.RealTime - _cachedAt).TotalMilliseconds)
+        : 0;
 
     public override void Initialize()
     {
@@ -84,8 +109,36 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         passes.Clear();
         clear = Color.Black;
         var at = eye.Position;
-        if (at.MapId == MapId.Nullspace || !_z.TryGetLevel(at.MapId, out var own) || own.Level == 0)
+
+        _hasDebugEvaluation = true;
+        _debugMap = at.MapId;
+        _debugLevel = null;
+        _debugReason = DHZRenderDebugReason.NotZLevel;
+        _debugPlannedLowerPasses = 0;
+        _debugRenderedLowerPasses = 0;
+        _debugMainViewportRendered = false;
+        _debugFog = false;
+
+        if (at.MapId == MapId.Nullspace)
+        {
+            _debugReason = DHZRenderDebugReason.Nullspace;
+            _debugLosChecks = 0;
             return false;
+        }
+
+        if (!_z.TryGetLevel(at.MapId, out var own))
+        {
+            _debugLosChecks = 0;
+            return false;
+        }
+
+        _debugLevel = own.Level;
+        if (own.Level == 0)
+        {
+            _debugReason = DHZRenderDebugReason.GroundLevel;
+            _debugLosChecks = 0;
+            return false;
+        }
 
         var tile = new Vector2i((int) MathF.Floor(at.Position.X), (int) MathF.Floor(at.Position.Y));
         var now = _timing.RealTime;
@@ -95,8 +148,10 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
             _cachedMap = at.MapId;
             _cachedTile = tile;
             _cachedAt = now;
+            _hasCachedVisibility = true;
             var depth = _z.ViewDepth(at.MapId, Math.Clamp(_cfg.GetCVar(DHCVars.ZLevelsRenderDepth), 0, MaxRenderDepth));
-            _cachedFog = _z.VisibleLowerLevels(at, OpeningRadius, OpeningStep, depth, _visible);
+            _cachedFog = _z.VisibleLowerLevels(at, OpeningRadius, OpeningStep, depth, _visible,
+                out _debugLosChecks);
 
             _cached.Clear();
             foreach (var (map, level) in _visible)
@@ -107,8 +162,17 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         }
 
         passes.AddRange(_cached);
+        _debugPlannedLowerPasses = passes.Count;
+        _debugFog = _cachedFog;
         if (passes.Count == 0 && !_cachedFog)
+        {
+            _debugReason = DHZRenderDebugReason.NoVisibleOpening;
             return false;
+        }
+
+        _debugReason = passes.Count == 0
+            ? DHZRenderDebugReason.FogOnly
+            : DHZRenderDebugReason.LowerLevels;
 
         if (own.Level > 0)
         {
@@ -120,6 +184,13 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         }
 
         return true;
+    }
+
+    /// <summary>Записать число проходов, действительно выполненных последним рендером вьюпорта.</summary>
+    public void RecordViewportRender(int renderedLowerPasses, bool mainViewportRendered)
+    {
+        _debugRenderedLowerPasses = renderedLowerPasses;
+        _debugMainViewportRendered = mainViewportRendered;
     }
     /// <summary>
     /// Чинит «застрявшие» записи дерева спрайтов перед проходом уровня. Движок при обновлении дерева бросает всю
@@ -154,6 +225,17 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         _staleLoggedAt = _timing.RealTime;
         Log.Debug($"Z-уровни: переставлено застрявших спрайтов в дереве карты {map}: {stale}.");
     }
+}
+
+public enum DHZRenderDebugReason : byte
+{
+    NotEvaluated,
+    Nullspace,
+    NotZLevel,
+    GroundLevel,
+    NoVisibleOpening,
+    LowerLevels,
+    FogOnly,
 }
 
 /// <summary>Глаз прохода нижнего уровня: глубина — насколько уровень ниже глаза.</summary>

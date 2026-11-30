@@ -127,7 +127,14 @@ public sealed partial class DHZLevelSystem : EntitySystem
     public bool VisibleLowerLevels(MapCoordinates at, int radius, int step, int maxDepth,
         List<(EntityUid Map, int Level)> result)
     {
+        return VisibleLowerLevels(at, radius, step, maxDepth, result, out _);
+    }
+
+    public bool VisibleLowerLevels(MapCoordinates at, int radius, int step, int maxDepth,
+        List<(EntityUid Map, int Level)> result, out int losChecks)
+    {
         result.Clear();
+        losChecks = 0;
         if (!TryGetLevel(at.MapId, out var own) || own.Level == 0)
             return false;
 
@@ -148,17 +155,16 @@ public sealed partial class DHZLevelSystem : EntitySystem
 
         holes.Sort((a, b) => Vector2.DistanceSquared(at.Position, a).CompareTo(
             Vector2.DistanceSquared(at.Position, b)));
-        var checkedHoles = 0;
         for (var i = 0; i < holes.Count;)
         {
-            if (checkedHoles >= MaxOpeningLosChecks)
+            if (losChecks >= MaxOpeningLosChecks)
             {
                 holes.RemoveRange(i, holes.Count - i);
                 break;
             }
 
             var hole = new MapCoordinates(holes[i], at.MapId);
-            checkedHoles++;
+            losChecks++;
             if (_examine.InRangeUnOccluded(at, hole, 0f, null))
             {
                 i++;
