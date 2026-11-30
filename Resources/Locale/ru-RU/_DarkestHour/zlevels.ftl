@@ -56,6 +56,7 @@ cmd-dhzcheck-duplicate-level = Ошибка: в стопке несколько 
 cmd-dhzcheck-empty-level = Предупреждение: на уровне { $level } нет гридов.
 cmd-dhzcheck-many-grids = Предупреждение: на уровне { $level } гридов: { $count }; команда dhzsave сохранит только первый.
 cmd-dhzcheck-missing-ground = Ошибка: в стопке нет уровня 0.
+cmd-dhzcheck-missing-roof-coverage = Предупреждение: { $count } тайл(ов) уровня { $lower } без крыши под полом уровня { $upper }; первый — ({ $x }, { $y }). Проверьте флаги крыши командой dhzroofs.
 cmd-dhzcheck-disconnected-ladder = Предупреждение: на уровне { $level } лестница в точке ({ $x }, { $y }) не соединена с соседними уровнями.
 cmd-dhzcheck-blocked-ladder = Предупреждение: лестница в точке ({ $x }, { $y }) на уровне { $level } соединена { $direction }, но на целевом уровне нет пола для приземления.
 cmd-dhzcheck-summary = Проверка завершена: ошибок — { $errors }, предупреждений — { $warnings }.

@@ -4,6 +4,7 @@ using Content.Shared.Administration;
 using Robust.Shared.Console;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using System.Numerics;
 
 namespace Content.Server._DarkestHour.Levels;
 
@@ -14,6 +15,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
     [Dependency] private DHZLadderSystem _ladders = default!;
     [Dependency] private DHZLevelSystem _z = default!;
     [Dependency] private DHZTransitSystem _transit = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     public override string Command => "dhzcheck";
@@ -78,6 +80,8 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
             errors++;
         }
 
+        CheckRoofCoverage(here.Stack, levels, shell, ref warnings);
+
         var ladderQuery = EntityManager.EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
         while (ladderQuery.MoveNext(out var uid, out _, out var xform))
         {
@@ -118,5 +122,63 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
         }
 
         shell.WriteLine(Loc.GetString("cmd-dhzcheck-summary", ("errors", errors), ("warnings", warnings)));
+    }
+
+    private void CheckRoofCoverage(int stack, List<(EntityUid Map, int Level)> levels, IConsoleShell shell,
+        ref int warnings)
+    {
+        var gridsByMap = new Dictionary<EntityUid, List<(EntityUid Grid, MapGridComponent Component)>>();
+        var gridQuery = EntityManager.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (gridQuery.MoveNext(out var gridUid, out var grid, out var xform))
+        {
+            if (xform.MapUid is not { } map || gridUid == map ||
+                !_z.TryGetLevel(map, out var level) || level.Stack != stack)
+            {
+                continue;
+            }
+
+            if (!gridsByMap.TryGetValue(map, out var grids))
+            {
+                grids = new List<(EntityUid, MapGridComponent)>();
+                gridsByMap.Add(map, grids);
+            }
+
+            grids.Add((gridUid, grid));
+        }
+
+        var missing = new Dictionary<(int Upper, int Lower), (int Count, Vector2 First)>();
+        foreach (var (upperMap, upperLevel) in levels)
+        {
+            if (upperLevel <= 0 || !gridsByMap.TryGetValue(upperMap, out var upperGrids))
+                continue;
+
+            foreach (var (gridUid, grid) in upperGrids)
+            {
+                foreach (var tile in _map.GetAllTiles(gridUid, grid))
+                {
+                    var center = _map.GridTileToWorldPos(gridUid, grid, tile.GridIndices);
+                    foreach (var (lowerMap, lowerLevel) in levels)
+                    {
+                        if (lowerLevel < 0 || lowerLevel >= upperLevel)
+                            continue;
+
+                        var point = new MapCoordinates(center, _transform.GetMapId(lowerMap));
+                        if (!_z.HasFloor(point) || _z.HasRoofFlag(point))
+                            continue;
+
+                        var key = (upperLevel, lowerLevel);
+                        var current = missing.GetValueOrDefault(key);
+                        missing[key] = (current.Count + 1, current.Count == 0 ? center : current.First);
+                    }
+                }
+            }
+        }
+
+        foreach (var ((upper, lower), (count, first)) in missing)
+        {
+            shell.WriteLine(Loc.GetString("cmd-dhzcheck-missing-roof-coverage",
+                ("upper", upper), ("lower", lower), ("count", count), ("x", first.X), ("y", first.Y)));
+            warnings++;
+        }
     }
 }

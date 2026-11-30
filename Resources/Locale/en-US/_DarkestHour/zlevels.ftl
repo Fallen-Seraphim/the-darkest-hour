@@ -55,6 +55,7 @@ cmd-dhzcheck-duplicate-level = Error: the stack contains multiple maps for level
 cmd-dhzcheck-empty-level = Warning: level { $level } has no grids.
 cmd-dhzcheck-many-grids = Warning: level { $level } has { $count } grids; dhzsave will only save the first.
 cmd-dhzcheck-missing-ground = Error: the stack has no level 0.
+cmd-dhzcheck-missing-roof-coverage = Warning: { $count } tile(s) on level { $lower } lack roof coverage beneath floors on level { $upper }; first at ({ $x }, { $y }). Check roof flags with `dhzroofs`.
 cmd-dhzcheck-disconnected-ladder = Warning: a ladder at ({ $x }, { $y }) on level { $level } has no connection to an adjacent level.
 cmd-dhzcheck-blocked-ladder = Warning: the ladder at ({ $x }, { $y }) on level { $level } connects { $direction }, but there is no floor to land on at the destination.
 cmd-dhzcheck-summary = Check complete: { $errors } error(s), { $warnings } warning(s).
