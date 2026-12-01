@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
+using Content.Server._DarkestHour.Levels;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared.Actions.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -23,6 +25,9 @@ public sealed class DHZLevelVisibilityTest : GameTest
 {
     private static readonly EntProtoId LostAngelsStation = "DHStationLostAngels";
     private static readonly EntProtoId RepublicStation = "DHStationRepublicBase";
+    private static readonly EntProtoId Observer = "MobObserver";
+    private static readonly EntProtoId GhostLevelUpAction = "DHActionGhostLevelUp";
+    private static readonly EntProtoId GhostLevelDownAction = "DHActionGhostLevelDown";
 
     [TestCase(false, 1)]
     [TestCase(true, 0)]
@@ -185,6 +190,107 @@ public sealed class DHZLevelVisibilityTest : GameTest
             entityManager.RemoveComponent<DHZLevelComponent>(insertedMap);
             Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
             Assert.That(next, Is.EqualTo(upper));
+        });
+    }
+
+    [Test]
+    public async Task GhostLevelActionsIgnoreInteractionBlockersAndMoveBetweenLevels()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        var prototypeManager = server.ResolveDependency<IPrototypeManager>();
+        var componentFactory = server.ResolveDependency<IComponentFactory>();
+        EntityUid lower;
+        EntityUid upper;
+        EntityUid ghost = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+        var position = new Vector2(17.5f, -3.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 7;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 7;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(7);
+
+            ghost = entityManager.SpawnEntity(null, new MapCoordinates(position, lowerMapId));
+
+            var observer = prototypeManager.Index<EntityPrototype>(Observer);
+            Assert.That(observer.TryComp<DHZGhostMoverComponent>(out _, componentFactory), Is.True);
+            foreach (var actionId in new[] { GhostLevelUpAction, GhostLevelDownAction })
+            {
+                var actionPrototype = prototypeManager.Index<EntityPrototype>(actionId);
+                Assert.That(actionPrototype.TryComp<ActionComponent>(out var action, componentFactory), Is.True);
+                Assert.That(action!.CheckCanInteract, Is.False);
+                Assert.That(action.CheckConsciousness, Is.False);
+            }
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<DHZTransitSystem>().StepLevel(ghost, 1), Is.True);
+            var moved = entityManager.GetComponent<TransformComponent>(ghost);
+            Assert.That(moved.MapID, Is.EqualTo(upperMapId));
+            Assert.That(moved.Coordinates.Position, Is.EqualTo(position));
+        });
+    }
+
+    [Test]
+    public async Task ViewerCanLookUpAndDownThroughOpenings()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower;
+        EntityUid upper;
+        EntityUid viewer = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 8;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 8;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(8);
+
+            viewer = entityManager.SpawnEntity(null, new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+            entityManager.AddComponent<EyeComponent>(viewer);
+            entityManager.AddComponent<DHZViewerComponent>(viewer);
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var transit = server.System<DHZTransitSystem>();
+            var viewerComponent = entityManager.GetComponent<DHZViewerComponent>(viewer);
+            transit.Look((viewer, viewerComponent), 1);
+            Assert.That(viewerComponent.Camera, Is.Not.Null);
+            Assert.That(entityManager.GetComponent<TransformComponent>(viewerComponent.Camera!.Value).MapID,
+                Is.EqualTo(upperMapId));
+
+            transit.StopViewing((viewer, viewerComponent), false);
+            entityManager.System<SharedTransformSystem>().SetMapCoordinates(viewer,
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            transit.Look((viewer, viewerComponent), -1);
+            Assert.That(viewerComponent.Camera, Is.Not.Null);
+            Assert.That(entityManager.GetComponent<TransformComponent>(viewerComponent.Camera!.Value).MapID,
+                Is.EqualTo(lowerMapId));
         });
     }
 
