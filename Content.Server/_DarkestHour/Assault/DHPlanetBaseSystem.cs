@@ -189,13 +189,19 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
     private void LoadLevels(Entity<DHPlanetBaseComponent> ent, EntityUid surfaceMap, EntityUid surfaceGrid,
         DHCelestialBody body)
     {
-        if (ent.Comp.Levels.Count == 0 && ent.Comp.UndergroundGrid == null)
+        if (ent.Comp.Levels.Count == 0 && ent.Comp.UndergroundGrid == null && ent.Comp.LevelLinks.Count == 0)
             return;
 
         var stack = _zLevels.NewStack();
-        SetLevel(surfaceMap, stack, 0);
+        var linkedLevels = new HashSet<int> { 0 };
+        ent.Comp.LevelLinks.TryGetValue(0, out var surfaceLinks);
+        SetLevel(surfaceMap, stack, 0, surfaceLinks);
         if (ent.Comp.UndergroundGrid is { } bunker && Transform(bunker).MapUid is { } bunkerMap)
-            SetLevel(bunkerMap, stack, -1);
+        {
+            linkedLevels.Add(-1);
+            ent.Comp.LevelLinks.TryGetValue(-1, out var bunkerLinks);
+            SetLevel(bunkerMap, stack, -1, bunkerLinks);
+        }
 
         foreach (var (level, path) in ent.Comp.Levels)
         {
@@ -212,9 +218,17 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
                 : Loc.GetString("dh-zlevel-map-down", ("level", -level));
             if (CreateLevelMap(ent, surfaceGrid, body, path, name, level < 0, out var map, out var grid))
             {
-                SetLevel(map, stack, level);
+                linkedLevels.Add(level);
+                ent.Comp.LevelLinks.TryGetValue(level, out var links);
+                SetLevel(map, stack, level, links);
                 ent.Comp.LevelGrids[level] = grid;
             }
+        }
+
+        foreach (var level in ent.Comp.LevelLinks.Keys)
+        {
+            if (!linkedLevels.Contains(level))
+                Log.Error($"{ToPrettyString(ent)}: Z-level links are configured for missing level {level}");
         }
 
         // Под этажами — крыша: там нет солнца и погоды.
@@ -222,11 +236,18 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         _zTransit.SyncRoofs(stack);
     }
 
-    private void SetLevel(EntityUid map, int stack, int level)
+    private void SetLevel(EntityUid map, int stack, int level, DHPlanetBaseLevelLinks? links = null)
     {
         var comp = EnsureComp<Content.Shared._DarkestHour.Levels.DHZLevelComponent>(map);
         comp.Stack = stack;
         comp.Level = level;
+        if (links is not null)
+        {
+            comp.MapKey = links.MapKey;
+            comp.MapAboveKey = links.MapAboveKey;
+            comp.MapBelowKey = links.MapBelowKey;
+        }
+
         Dirty(map, comp);
     }
 

@@ -611,7 +611,13 @@ public sealed partial class DHZTransitSystem : EntitySystem
         comp.Stack = here.Stack;
         comp.Level = level;
         Dirty(map, comp);
-        _z.RebuildMapLinks(here.Stack);
+        if (!_z.InsertGeneratedMap(map))
+        {
+            QueueDel(map);
+            Log.Error($"Failed to insert generated Z-level {level} into stack {here.Stack}: authored map links are incomplete or not ordered by height.");
+            error = "network";
+            return null;
+        }
 
         var gravity = EnsureComp<Content.Shared.Gravity.GravityComponent>(map);
         gravity.Enabled = true;

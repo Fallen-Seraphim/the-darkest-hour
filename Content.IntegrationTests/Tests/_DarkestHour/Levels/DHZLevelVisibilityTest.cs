@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._DarkestHour.Levels;
 using Robust.Server.GameObjects;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -86,6 +88,9 @@ public sealed class DHZLevelVisibilityTest : GameTest
         EntityUid middle = default;
         EntityUid upper = default;
         EntityUid otherStack = default;
+        EntityUid insertedMap = default;
+        EntityUid brokenLower = default;
+        EntityUid brokenUpper = default;
 
         await server.WaitAssertion(() =>
         {
@@ -97,17 +102,54 @@ public sealed class DHZLevelVisibilityTest : GameTest
             var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
             lowerLevel.Stack = 4;
             lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "middle";
             var middleLevel = entityManager.AddComponent<DHZLevelComponent>(middle);
             middleLevel.Stack = 4;
             middleLevel.Level = 3;
+            middleLevel.MapKey = "middle";
+            middleLevel.MapAboveKey = "roof";
+            middleLevel.MapBelowKey = "ground";
             var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
             upperLevel.Stack = 4;
             upperLevel.Level = 8;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "middle";
             var otherLevel = entityManager.AddComponent<DHZLevelComponent>(otherStack);
             otherLevel.Stack = 5;
             otherLevel.Level = 4;
 
-            server.System<DHZLevelSystem>().RebuildMapLinks(4);
+            brokenLower = mapSystem.CreateMap(out _);
+            brokenUpper = mapSystem.CreateMap(out _);
+            var brokenLowerLevel = entityManager.AddComponent<DHZLevelComponent>(brokenLower);
+            brokenLowerLevel.Stack = 6;
+            brokenLowerLevel.Level = 0;
+            brokenLowerLevel.MapKey = "broken-ground";
+            brokenLowerLevel.MapAboveKey = "not-present";
+            var brokenUpperLevel = entityManager.AddComponent<DHZLevelComponent>(brokenUpper);
+            brokenUpperLevel.Stack = 6;
+            brokenUpperLevel.Level = 1;
+            brokenUpperLevel.MapKey = "broken-upper";
+            brokenUpperLevel.MapBelowKey = "broken-ground";
+
+            var levels = server.System<DHZLevelSystem>();
+            levels.RebuildMapLinks(4);
+            levels.RebuildMapLinks(6);
+
+            insertedMap = mapSystem.CreateMap(out _);
+            var insertedLevel = entityManager.AddComponent<DHZLevelComponent>(insertedMap);
+            insertedLevel.Stack = 4;
+            insertedLevel.Level = 5;
+            Assert.That(levels.InsertGeneratedMap(insertedMap), Is.True);
+            middleLevel = entityManager.GetComponent<DHZLevelComponent>(middle);
+            upperLevel = entityManager.GetComponent<DHZLevelComponent>(upper);
+            Assert.That(middleLevel.MapAboveKey, Is.EqualTo(insertedLevel.MapKey));
+            Assert.That(upperLevel.MapBelowKey, Is.EqualTo(insertedLevel.MapKey));
+
+            using var writer = new StringWriter();
+            Assert.That(entityManager.System<MapLoaderSystem>().TrySaveMap(lower, writer), Is.True);
+            Assert.That(writer.ToString(), Does.Contain("mapKey: ground"));
+            Assert.That(writer.ToString(), Does.Not.Contain("mapAbove:"));
         });
 
         await server.WaitRunTicks(1);
@@ -118,14 +160,23 @@ public sealed class DHZLevelVisibilityTest : GameTest
             Assert.That(levels.TryGetAdjacentMap(lower, 1, out var next), Is.True);
             Assert.That(next, Is.EqualTo(middle));
             Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(insertedMap));
+            Assert.That(levels.TryGetAdjacentMap(insertedMap, 1, out next), Is.True);
             Assert.That(next, Is.EqualTo(upper));
             Assert.That(levels.TryGetAdjacentMap(middle, -1, out next), Is.True);
             Assert.That(next, Is.EqualTo(lower));
             Assert.That(levels.TryGetAdjacentMap(upper, 1, out _), Is.False);
             Assert.That(levels.TryGetAdjacentMap(otherStack, -1, out _), Is.False);
+            Assert.That(levels.TryGetAdjacentMap(brokenLower, 1, out _), Is.False);
+            Assert.That(levels.TryGetAdjacentMap(brokenUpper, -1, out _), Is.False);
             Assert.That(levels.TryGetRelativeHeight(middle, upper, out var height), Is.True);
             Assert.That(height, Is.EqualTo(5));
             Assert.That(levels.TryGetRelativeHeight(middle, otherStack, out _), Is.False);
+
+            entityManager.RemoveComponent<DHZLevelComponent>(insertedMap);
+            Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(upper));
         });
     }
+
 }

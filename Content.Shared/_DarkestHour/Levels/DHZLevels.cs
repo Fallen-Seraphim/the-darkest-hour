@@ -7,7 +7,8 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._DarkestHour.Levels;
 
 // Z-уровни: у SS14 одна карта — один слой, поэтому этаж — отдельная карта с теми же координатами, что у земли.
-// Stack группирует карты сети, MapAbove/MapBelow задают соседство, а Level остаётся числовой высотой для физики.
+// Stack группирует карты сети, строковые ключи задают постоянные связи, а runtime-ссылки ускоряют обход.
+// Level остаётся числовой высотой для физики.
 // Уровень 0 — земля, +1..+8 — этажи и крыши, −1..−3 — подземелье. Переходы ведут в ту же точку XY на соседнюю карту.
 
 /// <summary>Карта в сети Z-уровней: ссылки задают топологию, высота остаётся отдельной игровой величиной.</summary>
@@ -25,12 +26,24 @@ public sealed partial class DHZLevelComponent : Component
     [DataField, AutoNetworkedField]
     public int Level;
 
-    /// <summary>Соседняя карта выше по топологии сети; не обязательно Level + 1.</summary>
-    [DataField, AutoNetworkedField]
+    /// <summary>Стабильный ключ карты внутри стопки для ссылок между отдельно сохраняемыми картами.</summary>
+    [DataField]
+    public string MapKey = string.Empty;
+
+    /// <summary>Ключ соседней карты выше; не обязан совпадать с Level + 1.</summary>
+    [DataField]
+    public string MapAboveKey = string.Empty;
+
+    /// <summary>Ключ соседней карты ниже; не обязан совпадать с Level - 1.</summary>
+    [DataField]
+    public string MapBelowKey = string.Empty;
+
+    /// <summary>Resolved runtime reference. Not serialized: links may target a separately saved map.</summary>
+    [AutoNetworkedField]
     public EntityUid? MapAbove;
 
-    /// <summary>Соседняя карта ниже по топологии сети; не обязательно Level - 1.</summary>
-    [DataField, AutoNetworkedField]
+    /// <summary>Resolved runtime reference. Not serialized: links may target a separately saved map.</summary>
+    [AutoNetworkedField]
     public EntityUid? MapBelow;
 }
 

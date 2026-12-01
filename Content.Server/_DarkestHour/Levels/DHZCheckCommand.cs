@@ -1,6 +1,7 @@
 using Content.Server.Administration;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared.Administration;
+using System.Linq;
 using Robust.Shared.Console;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -80,6 +81,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
             errors++;
         }
 
+        CheckMapLinks(levels, shell, ref errors, ref warnings);
         CheckRoofCoverage(here.Stack, levels, shell, ref warnings);
 
         var ladderQuery = EntityManager.EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
@@ -122,6 +124,150 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
         }
 
         shell.WriteLine(Loc.GetString("cmd-dhzcheck-summary", ("errors", errors), ("warnings", warnings)));
+    }
+
+    private void CheckMapLinks(List<(EntityUid Map, int Level)> levels, IConsoleShell shell,
+        ref int errors, ref int warnings)
+    {
+        var explicitLinks = levels.Any(entry =>
+            _z.TryGetLevel(entry.Map, out var level) &&
+            (!string.IsNullOrWhiteSpace(level.MapKey) ||
+             !string.IsNullOrWhiteSpace(level.MapAboveKey) ||
+             !string.IsNullOrWhiteSpace(level.MapBelowKey)));
+
+        var keys = new Dictionary<string, (EntityUid Map, int Level)>(StringComparer.Ordinal);
+        var ambiguousKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (map, level) in levels)
+        {
+            if (!_z.TryGetLevel(map, out var comp))
+                continue;
+
+            if (explicitLinks && string.IsNullOrWhiteSpace(comp.MapKey))
+            {
+                shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-missing-key", ("level", level)));
+                errors++;
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(comp.MapKey))
+                continue;
+
+            if (ambiguousKeys.Contains(comp.MapKey))
+                continue;
+
+            if (!keys.TryAdd(comp.MapKey, (map, level)))
+            {
+                keys.Remove(comp.MapKey);
+                ambiguousKeys.Add(comp.MapKey);
+                shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-duplicate-key", ("key", comp.MapKey)));
+                errors++;
+            }
+        }
+
+        if (explicitLinks)
+        {
+            foreach (var (map, level) in levels)
+            {
+                if (!_z.TryGetLevel(map, out var comp) || string.IsNullOrWhiteSpace(comp.MapKey))
+                    continue;
+
+                CheckExplicitReference(comp, level, comp.MapAboveKey, true, keys, shell, ref errors);
+                CheckExplicitReference(comp, level, comp.MapBelowKey, false, keys, shell, ref errors);
+            }
+        }
+
+        var reachable = new HashSet<EntityUid>();
+        var roots = levels.Where(entry => !_z.TryGetAdjacentMap(entry.Map, -1, out _)).ToList();
+        foreach (var (root, _) in roots)
+        {
+            var current = root;
+            reachable.Add(current);
+            while (_z.TryGetAdjacentMap(current, 1, out var next))
+            {
+                if (!reachable.Add(next))
+                {
+                    shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-cycle"));
+                    errors++;
+                    break;
+                }
+
+                current = next;
+            }
+        }
+
+        if (reachable.Count == levels.Count)
+            return;
+
+        var cycleFound = false;
+        foreach (var (map, _) in levels)
+        {
+            if (reachable.Contains(map))
+                continue;
+
+            var path = new HashSet<EntityUid>();
+            var current = map;
+            while (true)
+            {
+                if (!path.Add(current))
+                {
+                    if (!cycleFound)
+                    {
+                        shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-cycle"));
+                        errors++;
+                        cycleFound = true;
+                    }
+
+                    break;
+                }
+
+                if (!_z.TryGetAdjacentMap(current, 1, out var next))
+                    break;
+
+                current = next;
+            }
+        }
+
+        foreach (var (map, level) in levels)
+        {
+            if (reachable.Contains(map))
+                continue;
+
+            shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-disconnected", ("level", level)));
+            warnings++;
+        }
+    }
+
+    private void CheckExplicitReference(DHZLevelComponent source, int sourceLevel, string key, bool above,
+        Dictionary<string, (EntityUid Map, int Level)> keys, IConsoleShell shell, ref int errors)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            return;
+
+        if (!keys.TryGetValue(key, out var target) || target.Map == source.Owner)
+        {
+            shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-target",
+                ("key", source.MapKey), ("target", key)));
+            errors++;
+            return;
+        }
+
+        if (!_z.TryGetLevel(target.Map, out var targetComp))
+            return;
+
+        var reciprocal = above ? targetComp.MapBelowKey : targetComp.MapAboveKey;
+        if (reciprocal != source.MapKey)
+        {
+            shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-reciprocal",
+                ("key", source.MapKey), ("target", key)));
+            errors++;
+        }
+
+        if (above ? target.Level <= sourceLevel : target.Level >= sourceLevel)
+        {
+            shell.WriteLine(Loc.GetString("cmd-dhzcheck-link-height",
+                ("key", source.MapKey), ("target", key)));
+            errors++;
+        }
     }
 
     private void CheckRoofCoverage(int stack, List<(EntityUid Map, int Level)> levels, IConsoleShell shell,
