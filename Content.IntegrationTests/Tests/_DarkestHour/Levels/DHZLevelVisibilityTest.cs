@@ -28,6 +28,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
     private static readonly EntProtoId Observer = "MobObserver";
     private static readonly EntProtoId GhostLevelUpAction = "DHActionGhostLevelUp";
     private static readonly EntProtoId GhostLevelDownAction = "DHActionGhostLevelDown";
+    private static readonly EntProtoId Ladder = "DHZLadder";
 
     [TestCase(false, 1)]
     [TestCase(true, 0)]
@@ -190,6 +191,12 @@ public sealed class DHZLevelVisibilityTest : GameTest
             entityManager.RemoveComponent<DHZLevelComponent>(insertedMap);
             Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
             Assert.That(next, Is.EqualTo(upper));
+
+            var runtimeMiddleLevel = entityManager.GetComponent<DHZLevelComponent>(middle);
+            var runtimeUpperLevel = entityManager.GetComponent<DHZLevelComponent>(upper);
+            runtimeUpperLevel.MapBelow = null;
+            Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(upper));
         });
     }
 
@@ -202,22 +209,35 @@ public sealed class DHZLevelVisibilityTest : GameTest
         var prototypeManager = server.ResolveDependency<IPrototypeManager>();
         var componentFactory = server.ResolveDependency<IComponentFactory>();
         EntityUid lower;
+        EntityUid ground;
         EntityUid upper;
         EntityUid ghost = default;
         MapId lowerMapId = default;
+        MapId groundMapId = default;
         MapId upperMapId = default;
         var position = new Vector2(17.5f, -3.5f);
 
         await server.WaitAssertion(() =>
         {
             lower = mapSystem.CreateMap(out lowerMapId);
+            ground = mapSystem.CreateMap(out groundMapId);
             upper = mapSystem.CreateMap(out upperMapId);
             var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
             lowerLevel.Stack = 7;
-            lowerLevel.Level = 0;
+            lowerLevel.Level = -1;
+            lowerLevel.MapKey = "lower";
+            lowerLevel.MapAboveKey = "ground";
+            var groundLevel = entityManager.AddComponent<DHZLevelComponent>(ground);
+            groundLevel.Stack = 7;
+            groundLevel.Level = 0;
+            groundLevel.MapKey = "ground";
+            groundLevel.MapAboveKey = "upper";
+            groundLevel.MapBelowKey = "lower";
             var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
             upperLevel.Stack = 7;
             upperLevel.Level = 1;
+            upperLevel.MapKey = "upper";
+            upperLevel.MapBelowKey = "ground";
             server.System<DHZLevelSystem>().RebuildMapLinks(7);
 
             ghost = entityManager.SpawnEntity(null, new MapCoordinates(position, lowerMapId));
@@ -239,8 +259,65 @@ public sealed class DHZLevelVisibilityTest : GameTest
         {
             Assert.That(server.System<DHZTransitSystem>().StepLevel(ghost, 1), Is.True);
             var moved = entityManager.GetComponent<TransformComponent>(ghost);
+            Assert.That(moved.MapID, Is.EqualTo(groundMapId));
+            Assert.That(moved.Coordinates.Position, Is.EqualTo(position));
+
+            Assert.That(server.System<DHZTransitSystem>().StepLevel(ghost, 1), Is.True);
+            moved = entityManager.GetComponent<TransformComponent>(ghost);
             Assert.That(moved.MapID, Is.EqualTo(upperMapId));
             Assert.That(moved.Coordinates.Position, Is.EqualTo(position));
+
+            Assert.That(server.System<DHZTransitSystem>().StepLevel(ghost, -1), Is.True);
+            moved = entityManager.GetComponent<TransformComponent>(ghost);
+            Assert.That(moved.MapID, Is.EqualTo(groundMapId));
+            Assert.That(moved.Coordinates.Position, Is.EqualTo(position));
+        });
+    }
+
+    [Test]
+    public async Task LadderFindsNeighbourAtSameMapPosition()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid upper = default;
+        EntityUid lowerLadder = default;
+        EntityUid upperLadder = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out var lowerMapId);
+            upper = mapSystem.CreateMap(out var upperMapId);
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 9;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "floor";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 9;
+            upperLevel.Level = 1;
+            upperLevel.MapKey = "floor";
+            upperLevel.MapBelowKey = "ground";
+            server.System<DHZLevelSystem>().RebuildMapLinks(9);
+
+            var prototypeManager = server.ResolveDependency<IPrototypeManager>();
+            Assert.That(prototypeManager.TryIndex(Ladder, out var _), Is.True);
+            lowerLadder = entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(187.5f, 122.5f),
+                    entityManager.GetComponent<TransformComponent>(lower).MapID));
+            upperLadder = entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(187f, 122f),
+                    entityManager.GetComponent<TransformComponent>(upper).MapID));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var ladderSystem = server.System<DHZLadderSystem>();
+            Assert.That(ladderSystem.Neighbour(lowerLadder, 1), Is.EqualTo(upperLadder));
+            Assert.That(ladderSystem.Neighbour(upperLadder, -1), Is.EqualTo(lowerLadder));
         });
     }
 
