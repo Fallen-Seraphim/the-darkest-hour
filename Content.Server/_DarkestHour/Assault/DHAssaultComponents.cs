@@ -4,6 +4,7 @@ using Content.Shared.Roles;
 using Robust.Shared.Audio;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Assault;
@@ -282,6 +283,13 @@ public sealed partial class DHPlanetBaseComponent : Component
     public Dictionary<int, ResPath> Levels = new();
 
     /// <summary>
+    /// Явные имена карт и соседей по номеру уровня. Ключи должны быть уникальны в стопке, связи выше/ниже —
+    /// взаимными. Команда dhzsave печатает заготовку для этого поля.
+    /// </summary>
+    [DataField]
+    public Dictionary<int, DHPlanetBaseLevelLinks> LevelLinks = new();
+
+    /// <summary>
     /// Симулировать атмосферу гридов уровней (<see cref="Levels"/>) потайлово. false — без атмосферы грида: на
     /// отдельном гриде это вакуум (атмосфера карты действует только на тайлы самой карты-грида), поэтому на уровнях,
     /// где есть люди, не выключать (в «Восстании» выключение оставило этажи без воздуха, 2026-11-06).
@@ -304,4 +312,17 @@ public sealed partial class DHPlanetBaseComponent : Component
 
     [DataField]
     public TimeSpan? WeatherFirstDelay;
+}
+
+[DataDefinition]
+public sealed partial record DHPlanetBaseLevelLinks
+{
+    [DataField(required: true)]
+    public string MapKey = string.Empty;
+
+    [DataField]
+    public string MapAboveKey = string.Empty;
+
+    [DataField]
+    public string MapBelowKey = string.Empty;
 }

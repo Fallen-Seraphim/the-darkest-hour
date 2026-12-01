@@ -34,6 +34,13 @@ public sealed partial class DHZRenderSystem : EntitySystem
     private readonly List<(EntityUid Map, int Level)> _visible = new();
     private int _probeDepth;
 
+    public bool HasProbeUpdateStats { get; private set; }
+    public int LastActorCount { get; private set; }
+    public int LastZLevelViewerCount { get; private set; }
+    public int LastProbeCount { get; private set; }
+    public int LastLosChecks { get; private set; }
+    public double LastUpdateMilliseconds { get; private set; }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -50,11 +57,16 @@ public sealed partial class DHZRenderSystem : EntitySystem
 
         _next = now + Interval;
 
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var actorCount = 0;
+        var zLevelViewerCount = 0;
+        var losChecks = 0;
         var seen = new HashSet<EntityUid>();
         var wanted = new List<(int Level, MapId Map)>();
         var query = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var actor, out _))
         {
+            actorCount++;
             seen.Add(uid);
 
             // Смотрит через камеру (кнопка взгляда) — нижние уровни под камерой.
@@ -62,7 +74,9 @@ public sealed partial class DHZRenderSystem : EntitySystem
                 ? target
                 : uid;
             var at = _transform.GetMapCoordinates(view);
-            Wanted(at, wanted);
+            losChecks += Wanted(at, wanted);
+            if (wanted.Count > 0)
+                zLevelViewerCount++;
             Sync(uid, actor.PlayerSession, at.Position, wanted);
         }
 
@@ -71,6 +85,20 @@ public sealed partial class DHZRenderSystem : EntitySystem
             if (!seen.Contains(uid))
                 Clear(uid);
         }
+
+        var probeCount = 0;
+        foreach (var entry in _viewers.Values)
+        {
+            probeCount += entry.Probes.Count;
+        }
+
+        stopwatch.Stop();
+        HasProbeUpdateStats = true;
+        LastActorCount = actorCount;
+        LastZLevelViewerCount = zLevelViewerCount;
+        LastProbeCount = probeCount;
+        LastLosChecks = losChecks;
+        LastUpdateMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
     }
 
     /// <summary>
@@ -78,14 +106,17 @@ public sealed partial class DHZRenderSystem : EntitySystem
     /// <c>dh.zlevels_probe_depth</c>. Раньше зонд ставился на каждый уровень ниже — с крыши 8-этажки это 8 полных
     /// областей видимости на игрока.
     /// </summary>
-    private void Wanted(MapCoordinates at, List<(int Level, MapId Map)> wanted)
+    private int Wanted(MapCoordinates at, List<(int Level, MapId Map)> wanted)
     {
         wanted.Clear();
-        _z.VisibleLowerLevels(at, OpeningRadius, OpeningStep, _z.ViewDepth(at.MapId, _probeDepth), _visible);
+        _z.VisibleLowerLevels(at, OpeningRadius, OpeningStep, _z.ViewDepth(at.MapId, _probeDepth), _visible,
+            out var losChecks);
         foreach (var (map, level) in _visible)
         {
             wanted.Add((level, Transform(map).MapID));
         }
+
+        return losChecks;
     }
 
     private void Sync(EntityUid viewer, ICommonSession session, Vector2 position,

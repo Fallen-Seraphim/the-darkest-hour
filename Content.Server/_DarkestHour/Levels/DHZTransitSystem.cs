@@ -134,7 +134,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
     /// </summary>
     private void UpdateFalling()
     {
-        var falling = new List<(EntityUid Uid, int Level, int Stack)>();
+        var falling = new List<(EntityUid Uid, int Level, EntityUid Map)>();
         var levels = EntityQueryEnumerator<DHZLevelComponent, TransformComponent>();
         while (levels.MoveNext(out var mapUid, out var level, out var mapXform))
         {
@@ -145,13 +145,13 @@ public sealed partial class DHZTransitSystem : EntitySystem
             while (children.MoveNext(out var child))
             {
                 if (ShouldFall(child))
-                    falling.Add((child, level.Level, level.Stack));
+                    falling.Add((child, level.Level, mapUid));
             }
         }
 
-        foreach (var (uid, level, stack) in falling)
+        foreach (var (uid, level, map) in falling)
         {
-            Fall(uid, level, stack);
+            Fall(uid, level, map);
         }
     }
 
@@ -169,20 +169,21 @@ public sealed partial class DHZTransitSystem : EntitySystem
         return !Transform(uid).Anchored;
     }
 
-    private void Fall(EntityUid uid, int fromLevel, int stack)
+    private void Fall(EntityUid uid, int fromLevel, EntityUid fromMap)
     {
         var position = _transform.GetWorldPosition(uid);
-        for (var level = fromLevel - 1; level >= 0; level--)
+        var currentMap = fromMap;
+        while (_z.TryGetAdjacentMap(currentMap, -1, out var map) &&
+               _z.TryGetLevel(map, out var level) && level.Level >= 0)
         {
-            if (_z.LevelMap(stack, level) is not { } map)
-                continue;
+            currentMap = map;
 
             var point = new MapCoordinates(position, Transform(map).MapID);
-            if (level != 0 && !_z.HasFloor(point))
+            if (level.Level != 0 && !_z.HasFloor(point))
                 continue;
 
             _transform.SetMapCoordinates(uid, point);
-            Landed(uid, fromLevel - level);
+            Landed(uid, fromLevel - level.Level);
             return;
         }
     }
@@ -256,30 +257,28 @@ public sealed partial class DHZTransitSystem : EntitySystem
     public void Look(Entity<DHZViewerComponent> ent, int step)
     {
         var mapCoords = _transform.GetMapCoordinates(ent);
-        if (!_z.TryGetLevel(mapCoords.MapId, out var own))
+        if (step is not (-1 or 1) || !_z.TryGetLevel(mapCoords.MapId, out var own))
         {
             _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing"), ent, ent);
             return;
         }
 
         var viewing = ent.Comp.Camera != null;
-        var current = viewing ? ent.Comp.ViewLevel : own.Level;
-        var next = current + step;
-        if (next == own.Level)
+        var currentMap = viewing && ent.Comp.Camera is { } camera && Exists(camera)
+            ? Transform(camera).MapUid
+            : _map.GetMapOrInvalid(mapCoords.MapId);
+        if (currentMap is not { } currentMapUid ||
+            !_z.TryGetLevel(currentMapUid, out var currentLevel))
         {
-            StopViewing(ent, true);
+            StopViewing(ent, false);
             return;
         }
 
-        // Уже смотришь в эту сторону: глубже, только если хватает прицела, иначе — переключатель выключается.
-        var further = viewing && Math.Sign(current - own.Level) == step;
-        var depth = Math.Abs(next - own.Level);
-        var up = next > own.Level;
-
-        if (next < DHZLevelComponent.MinLevel || next > DHZLevelComponent.MaxLevel ||
-            _z.LevelMap(own.Stack, next) is not { } targetMap)
+        if (!_z.TryGetAdjacentMap(currentMapUid, step, out var targetMap) ||
+            !_z.TryGetLevel(targetMap, out var targetLevel))
         {
-            if (further)
+            var lookingFurther = viewing && Math.Sign(currentLevel.Level - own.Level) == step;
+            if (lookingFurther)
             {
                 StopViewing(ent, true);
                 return;
@@ -289,6 +288,18 @@ public sealed partial class DHZTransitSystem : EntitySystem
                 ent, ent);
             return;
         }
+
+        var next = targetLevel.Level;
+        if (next == own.Level)
+        {
+            StopViewing(ent, true);
+            return;
+        }
+
+        // Уже смотришь в эту сторону: глубже, только если хватает прицела, иначе — переключатель выключается.
+        var further = viewing && Math.Sign(currentLevel.Level - own.Level) == step;
+        var depth = Math.Abs(targetLevel.Level - own.Level);
+        var up = next > own.Level;
 
         if (!CanLook(ent, mapCoords, own, up, depth, out var reason))
         {
@@ -492,15 +503,15 @@ public sealed partial class DHZTransitSystem : EntitySystem
             return false;
         }
 
-        for (var level = own.Level + step;
-             level >= DHZLevelComponent.MinLevel && level <= DHZLevelComponent.MaxLevel;
-             level += step)
-        {
-            if (_z.LevelMap(own.Stack, level) is not { } map)
-                continue;
+        if (step is not (-1 or 1))
+            return false;
 
+        if (_z.TryGetAdjacentMap(_map.GetMapOrInvalid(at.MapId), step, out var map) &&
+            _z.TryGetLevel(map, out var level) &&
+            level.Level >= DHZLevelComponent.MinLevel && level.Level <= DHZLevelComponent.MaxLevel)
+        {
             _transform.SetMapCoordinates(uid, new MapCoordinates(at.Position, Transform(map).MapID));
-            _popup.PopupEntity(Loc.GetString("dh-zlevel-moved", ("level", LevelName(level))), uid, uid);
+            _popup.PopupEntity(Loc.GetString("dh-zlevel-moved", ("level", LevelName(level.Level))), uid, uid);
             return true;
         }
 
@@ -600,6 +611,13 @@ public sealed partial class DHZTransitSystem : EntitySystem
         comp.Stack = here.Stack;
         comp.Level = level;
         Dirty(map, comp);
+        if (!_z.InsertGeneratedMap(map))
+        {
+            QueueDel(map);
+            Log.Error($"Failed to insert generated Z-level {level} into stack {here.Stack}: authored map links are incomplete or not ordered by height.");
+            error = "network";
+            return null;
+        }
 
         var gravity = EnsureComp<Content.Shared.Gravity.GravityComponent>(map);
         gravity.Enabled = true;
@@ -667,7 +685,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
                 if (Transform(uid).Anchored)
                     QueueDel(uid);
                 else
-                    Fall(uid, level.Level, level.Stack);
+                    Fall(uid, level.Level, _map.GetMapOrInvalid(center.MapId));
             }
 
             foreach (var (map, lvl) in _z.Levels(level.Stack))

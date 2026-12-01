@@ -55,6 +55,7 @@ public sealed partial class DHAircraftSystem
             ground.Stack = _zLevels.NewStack();
             ground.Level = 0;
             Dirty(surface, ground);
+            _zLevels.RebuildMapLinks(ground.Stack);
         }
 
         stack = ground.Stack;

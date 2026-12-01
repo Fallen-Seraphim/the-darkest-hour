@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Numerics;
+using Content.Server._DarkestHour.Assault;
+using Content.IntegrationTests.Fixtures;
+using Content.Shared._DarkestHour.Levels;
+using Robust.Server.GameObjects;
+using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Physics;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Value;
+using Robust.Shared.Serialization.Markdown.Validation;
+
+namespace Content.IntegrationTests.Tests._DarkestHour.Levels;
+
+[TestFixture]
+public sealed class DHZLevelVisibilityTest : GameTest
+{
+    [TestCase(false, 1)]
+    [TestCase(true, 0)]
+    public async Task LowerLevelRequiresLineOfSight(bool addOccluder, int expectedVisibleLevels)
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var upperMap = mapSystem.CreateMap(out upperMapId);
+            var lowerMap = mapSystem.CreateMap(out var lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upperMap);
+            upperLevel.Stack = 1;
+            upperLevel.Level = 1;
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lowerMap);
+            lowerLevel.Stack = 1;
+            lowerLevel.Level = 0;
+            server.System<DHZLevelSystem>().RebuildMapLinks(1);
+
+            for (var x = -5; x <= 5; x++)
+            {
+                for (var y = -5; y <= 5; y++)
+                {
+                    if (x != 4 || y != 0)
+                        mapSystem.SetTile(upperGrid, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            mapSystem.SetTile(lowerGrid, new Vector2i(4, 0), new Tile(1));
+
+            if (!addOccluder)
+                return;
+
+            var wall = entityManager.SpawnEntity(null,
+                new MapCoordinates(new Vector2(2.5f, 0.5f), upperMapId));
+            var occluder = entityManager.AddComponent<OccluderComponent>(wall);
+            entityManager.System<ServerOccluderSystem>().SetPolygon(wall,
+            [
+                new(-0.25f, -2f),
+                new(0.25f, -2f),
+                new(0.25f, 2f),
+                new(-0.25f, 2f),
+            ], occluder);
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var visible = new List<(EntityUid Map, int Level)>();
+            server.System<DHZLevelSystem>().VisibleLowerLevels(
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId), 14, 2, 1, visible);
+
+            Assert.That(visible, Has.Count.EqualTo(expectedVisibleLevels));
+        });
+    }
+
+    [Test]
+    public async Task ExplicitLinksFollowPresentMapsAndStayWithinStack()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid middle = default;
+        EntityUid upper = default;
+        EntityUid otherStack = default;
+        EntityUid insertedMap = default;
+        EntityUid brokenLower = default;
+        EntityUid brokenUpper = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out _);
+            middle = mapSystem.CreateMap(out _);
+            upper = mapSystem.CreateMap(out _);
+            otherStack = mapSystem.CreateMap(out _);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 4;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "middle";
+            var middleLevel = entityManager.AddComponent<DHZLevelComponent>(middle);
+            middleLevel.Stack = 4;
+            middleLevel.Level = 3;
+            middleLevel.MapKey = "middle";
+            middleLevel.MapAboveKey = "roof";
+            middleLevel.MapBelowKey = "ground";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 4;
+            upperLevel.Level = 8;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "middle";
+            var otherLevel = entityManager.AddComponent<DHZLevelComponent>(otherStack);
+            otherLevel.Stack = 5;
+            otherLevel.Level = 4;
+
+            brokenLower = mapSystem.CreateMap(out _);
+            brokenUpper = mapSystem.CreateMap(out _);
+            var brokenLowerLevel = entityManager.AddComponent<DHZLevelComponent>(brokenLower);
+            brokenLowerLevel.Stack = 6;
+            brokenLowerLevel.Level = 0;
+            brokenLowerLevel.MapKey = "broken-ground";
+            brokenLowerLevel.MapAboveKey = "not-present";
+            var brokenUpperLevel = entityManager.AddComponent<DHZLevelComponent>(brokenUpper);
+            brokenUpperLevel.Stack = 6;
+            brokenUpperLevel.Level = 1;
+            brokenUpperLevel.MapKey = "broken-upper";
+            brokenUpperLevel.MapBelowKey = "broken-ground";
+
+            var levels = server.System<DHZLevelSystem>();
+            levels.RebuildMapLinks(4);
+            levels.RebuildMapLinks(6);
+
+            insertedMap = mapSystem.CreateMap(out _);
+            var insertedLevel = entityManager.AddComponent<DHZLevelComponent>(insertedMap);
+            insertedLevel.Stack = 4;
+            insertedLevel.Level = 5;
+            Assert.That(levels.InsertGeneratedMap(insertedMap), Is.True);
+            middleLevel = entityManager.GetComponent<DHZLevelComponent>(middle);
+            upperLevel = entityManager.GetComponent<DHZLevelComponent>(upper);
+            Assert.That(middleLevel.MapAboveKey, Is.EqualTo(insertedLevel.MapKey));
+            Assert.That(upperLevel.MapBelowKey, Is.EqualTo(insertedLevel.MapKey));
+
+            using var writer = new StringWriter();
+            Assert.That(entityManager.System<MapLoaderSystem>().TrySaveMap(lower, writer), Is.True);
+            Assert.That(writer.ToString(), Does.Contain("mapKey: ground"));
+            Assert.That(writer.ToString(), Does.Not.Contain("mapAbove:"));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var levels = server.System<DHZLevelSystem>();
+            Assert.That(levels.TryGetAdjacentMap(lower, 1, out var next), Is.True);
+            Assert.That(next, Is.EqualTo(middle));
+            Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(insertedMap));
+            Assert.That(levels.TryGetAdjacentMap(insertedMap, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(upper));
+            Assert.That(levels.TryGetAdjacentMap(middle, -1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(lower));
+            Assert.That(levels.TryGetAdjacentMap(upper, 1, out _), Is.False);
+            Assert.That(levels.TryGetAdjacentMap(otherStack, -1, out _), Is.False);
+            Assert.That(levels.TryGetAdjacentMap(brokenLower, 1, out _), Is.False);
+            Assert.That(levels.TryGetAdjacentMap(brokenUpper, -1, out _), Is.False);
+            Assert.That(levels.TryGetRelativeHeight(middle, upper, out var height), Is.True);
+            Assert.That(height, Is.EqualTo(5));
+            Assert.That(levels.TryGetRelativeHeight(middle, otherStack, out _), Is.False);
+
+            entityManager.RemoveComponent<DHZLevelComponent>(insertedMap);
+            Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(upper));
+        });
+    }
+
+    [Test]
+    public async Task PlanetBaseLevelLinksDeserializeFromYamlShape()
+    {
+        var server = Pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var node = new MappingDataNode()
+                .Add("0", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("surface"))
+                    .Add("mapAboveKey", new ValueDataNode("upper-floor"))
+                    .Add("mapBelowKey", new ValueDataNode("bunker")))
+                .Add("2", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("upper-floor"))
+                    .Add("mapBelowKey", new ValueDataNode("surface")))
+                .Add("-1", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("bunker"))
+                    .Add("mapAboveKey", new ValueDataNode("surface")));
+
+            var serialization = server.ResolveDependency<ISerializationManager>();
+            var errors = serialization
+                .ValidateNode<Dictionary<int, DHPlanetBaseLevelLinks>>(node)
+                .GetErrors();
+            Assert.That(errors, Is.Empty);
+
+            var links = serialization.Read<Dictionary<int, DHPlanetBaseLevelLinks>>(node);
+            Assert.That(links[0].MapKey, Is.EqualTo("surface"));
+            Assert.That(links[0].MapAboveKey, Is.EqualTo("upper-floor"));
+            Assert.That(links[0].MapBelowKey, Is.EqualTo("bunker"));
+            Assert.That(links[2].MapBelowKey, Is.EqualTo("surface"));
+            Assert.That(links[-1].MapAboveKey, Is.EqualTo("surface"));
+
+            var prototype = server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>("DHStationLostAngels");
+            Assert.That(prototype.TryComp<DHPlanetBaseComponent>(out var baseComponent,
+                server.ResolveDependency<IComponentFactory>()), Is.True);
+            Assert.That(baseComponent!.LevelLinks, Has.Count.EqualTo(12));
+            Assert.That(baseComponent.LevelLinks[-3].MapAboveKey, Is.EqualTo("level-m2"));
+            Assert.That(baseComponent.LevelLinks[0].MapBelowKey, Is.EqualTo("level-m1"));
+            Assert.That(baseComponent.LevelLinks[8].MapBelowKey, Is.EqualTo("level-7"));
+            AssertReciprocalLinks(baseComponent);
+
+            var republicPrototype = server.ResolveDependency<IPrototypeManager>()
+                .Index<EntityPrototype>("DHStationRepublicBase");
+            Assert.That(republicPrototype.TryComp<DHPlanetBaseComponent>(out var republicBase,
+                server.ResolveDependency<IComponentFactory>()), Is.True);
+            Assert.That(republicBase!.LevelLinks, Has.Count.EqualTo(5));
+            AssertReciprocalLinks(republicBase);
+        });
+    }
+
+    private static void AssertReciprocalLinks(DHPlanetBaseComponent component)
+    {
+        var linksByKey = new Dictionary<string, DHPlanetBaseLevelLinks>();
+        foreach (var links in component.LevelLinks.Values)
+            Assert.That(linksByKey.TryAdd(links.MapKey, links), Is.True);
+
+        foreach (var links in component.LevelLinks.Values)
+        {
+            if (!string.IsNullOrEmpty(links.MapAboveKey))
+            {
+                Assert.That(linksByKey.TryGetValue(links.MapAboveKey, out var above), Is.True);
+                Assert.That(above!.MapBelowKey, Is.EqualTo(links.MapKey));
+            }
+
+            if (!string.IsNullOrEmpty(links.MapBelowKey))
+            {
+                Assert.That(linksByKey.TryGetValue(links.MapBelowKey, out var below), Is.True);
+                Assert.That(below!.MapAboveKey, Is.EqualTo(links.MapKey));
+            }
+        }
+    }
+
+}

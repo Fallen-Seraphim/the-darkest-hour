@@ -24,6 +24,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private DHZLevelSystem _z = default!;
@@ -82,9 +83,11 @@ public sealed partial class DHZLadderSystem : EntitySystem
     public EntityUid? Neighbour(EntityUid ladder, int step, EntityUid? ignore = null)
     {
         var here = _transform.GetMapCoordinates(ladder);
-        if (!_z.TryGetLevel(here.MapId, out var level) || _z.OnLevel(here, level.Level + step) is not { } there)
+        var map = _map.GetMapOrInvalid(here.MapId);
+        if (!_z.TryGetAdjacentMap(map, step, out var adjacent))
             return null;
 
+        var there = new MapCoordinates(here.Position, Transform(adjacent).MapID);
         foreach (var other in _lookup.GetEntitiesInRange<DHZLadderComponent>(there, MatchRange,
                      LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate))
         {

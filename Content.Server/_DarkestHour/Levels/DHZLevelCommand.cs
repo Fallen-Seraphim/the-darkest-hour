@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Content.Server.Administration;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared.Administration;
@@ -50,7 +51,12 @@ public sealed partial class DHZLevelCommand : LocalizedEntityCommands
 
         if (_transit.CreateEmptyLevel(map, number, out var error) is not { } created)
         {
-            shell.WriteError(Loc.GetString(error == "exists" ? "cmd-dhzlevel-exists" : "cmd-dhzlevel-range"));
+            shell.WriteError(Loc.GetString(error switch
+            {
+                "exists" => "cmd-dhzlevel-exists",
+                "network" => "cmd-dhzlevel-network-error",
+                _ => "cmd-dhzlevel-range",
+            }));
             return;
         }
 
@@ -108,10 +114,16 @@ public sealed partial class DHZLoadCommand : LocalizedEntityCommands
         }
 
         EntityUid? levelMap = _z.TryGetLevel(map, out var here) ? _z.LevelMap(here.Stack, level) : null;
-        levelMap ??= _transit.CreateEmptyLevel(map, level, out _);
+        var creationError = (string?) null;
+        levelMap ??= _transit.CreateEmptyLevel(map, level, out creationError);
         if (levelMap == null)
         {
-            shell.WriteError(Loc.GetString("cmd-dhzlevel-range"));
+            shell.WriteError(Loc.GetString(creationError switch
+            {
+                "exists" => "cmd-dhzlevel-exists",
+                "network" => "cmd-dhzlevel-network-error",
+                _ => "cmd-dhzlevel-range",
+            }));
             return;
         }
 
@@ -128,7 +140,7 @@ public sealed partial class DHZLoadCommand : LocalizedEntityCommands
 
 /// <summary>
 /// Маппинг: сохранить все уровни стопки, кроме земли (её — savemap), по одному гриду: папка/level_N.yml.
-/// Печатает готовый кусок прототипа для <c>levels</c> базы.
+/// Печатает готовые блоки <c>levels</c> и <c>levelLinks</c> для прототипа базы.
 /// </summary>
 [AdminCommand(AdminFlags.Mapping)]
 public sealed partial class DHZSaveCommand : LocalizedEntityCommands
@@ -150,10 +162,17 @@ public sealed partial class DHZSaveCommand : LocalizedEntityCommands
 
         var folder = args[0].TrimEnd('/');
         var snippet = new System.Text.StringBuilder("levels:\n");
-        foreach (var (levelMap, level) in _z.Levels(here.Stack))
+        var linkSnippet = new System.Text.StringBuilder("levelLinks:\n");
+        var savedMaps = new HashSet<EntityUid>();
+        _z.RebuildMapLinks(here.Stack);
+        var levels = _z.Levels(here.Stack);
+        foreach (var (levelMap, level) in levels)
         {
             if (level == 0)
+            {
+                savedMaps.Add(levelMap);
                 continue;
+            }
 
             EntityUid? grid = null;
             var count = 0;
@@ -181,6 +200,8 @@ public sealed partial class DHZSaveCommand : LocalizedEntityCommands
             {
                 shell.WriteLine(Loc.GetString("cmd-dhzsave-saved", ("level", level), ("path", path)));
                 snippet.Append($"  {level}: {path}\n");
+                if (!EntityManager.HasComponent<DHZAirLevelComponent>(levelMap))
+                    savedMaps.Add(levelMap);
             }
             else
             {
@@ -188,7 +209,50 @@ public sealed partial class DHZSaveCommand : LocalizedEntityCommands
             }
         }
 
+        foreach (var (levelMap, level) in levels)
+        {
+            if (!savedMaps.Contains(levelMap) || EntityManager.HasComponent<DHZAirLevelComponent>(levelMap))
+                continue;
+
+            var aboveKey = FindSavedNeighbourKey(levelMap, 1, savedMaps);
+            var belowKey = FindSavedNeighbourKey(levelMap, -1, savedMaps);
+            linkSnippet.Append($"  {level}:\n    mapKey: {MapKey(level)}\n");
+            if (!string.IsNullOrEmpty(aboveKey))
+                linkSnippet.Append($"    mapAboveKey: {aboveKey}\n");
+            if (!string.IsNullOrEmpty(belowKey))
+                linkSnippet.Append($"    mapBelowKey: {belowKey}\n");
+        }
+
         shell.WriteLine(snippet.ToString());
+        shell.WriteLine(Loc.GetString("cmd-dhzsave-links"));
+        shell.WriteLine(linkSnippet.ToString());
+
+        string FindSavedNeighbourKey(EntityUid mapUid, int direction, HashSet<EntityUid> saved)
+        {
+            var visited = new HashSet<EntityUid> { mapUid };
+            var current = mapUid;
+            while (_z.TryGetAdjacentMap(current, direction, out var adjacent) && visited.Add(adjacent))
+            {
+                if (EntityManager.HasComponent<DHZAirLevelComponent>(adjacent))
+                    return string.Empty;
+
+                current = adjacent;
+                if (saved.Contains(current) && _z.TryGetLevel(current, out var adjacentLevel))
+                    return MapKey(adjacentLevel.Level);
+            }
+
+            return string.Empty;
+        }
+
+        static string MapKey(int level)
+        {
+            return level switch
+            {
+                0 => "ground",
+                > 0 => $"level-{level}",
+                _ => $"underground-{-level}",
+            };
+        }
     }
 }
 

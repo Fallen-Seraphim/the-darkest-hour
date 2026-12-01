@@ -14,6 +14,8 @@ namespace Content.Server.Explosion.EntitySystems;
 /// </summary>
 public sealed partial class ExplosionSystem
 {
+    [Dependency] private DHZLevelSystem _dhZLevels = default!;
+
     /// <summary>Карта → карта уровня ниже (null — ниже ничего), или «не Z-уровень» (Protected — защищена ли целиком).</summary>
     private readonly Dictionary<EntityUid, (bool ZLevel, MapId? Below, bool Protected)> _dhMaps = new();
     private GameTick _dhMapsTick;
@@ -42,8 +44,8 @@ public sealed partial class ExplosionSystem
         var map = Transform(grid).MapUid ?? grid;
         if (!_dhMaps.TryGetValue(map, out var info))
         {
-            if (TryComp<DHZLevelComponent>(map, out var level))
-                info = (true, DHLevelBelow(level), false);
+            if (TryComp<DHZLevelComponent>(map, out _))
+                info = (true, DHLevelBelow(map), false);
             else
                 info = (false, null, DHIsPlanetSurface(grid));
             _dhMaps[map] = info;
@@ -63,15 +65,8 @@ public sealed partial class ExplosionSystem
         return !_map.TryGetTileRef(lowerGrid, lowerComp, center, out var lowerTile) || lowerTile.Tile.IsEmpty;
     }
 
-    private MapId? DHLevelBelow(DHZLevelComponent level)
+    private MapId? DHLevelBelow(EntityUid map)
     {
-        var query = EntityQueryEnumerator<DHZLevelComponent, TransformComponent>();
-        while (query.MoveNext(out var other, out var xform))
-        {
-            if (other.Stack == level.Stack && other.Level == level.Level - 1)
-                return xform.MapID;
-        }
-
-        return null;
+        return _dhZLevels.TryGetAdjacentMap(map, -1, out var below) ? Transform(below).MapID : null;
     }
 }

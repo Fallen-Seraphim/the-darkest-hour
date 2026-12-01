@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Linq;
+using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -18,15 +20,19 @@ public sealed partial class DHZLevelSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     /// <summary>Насколько дальше края выносится пуля, вылетающая на другом уровне (чтобы не бить в стену под ногами).</summary>
     private const float CrossLevelMuzzle = 1.2f;
+    private const int MaxOpeningLosChecks = 24;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<DHZViewerComponent, DHCrossLevelShotEvent>(OnCrossLevelShot);
+        SubscribeLocalEvent<DHZLevelComponent, ComponentStartup>(OnLevelStartup);
+        SubscribeLocalEvent<DHZLevelComponent, ComponentShutdown>(OnLevelShutdown);
     }
 
     #region Стопка
@@ -74,6 +80,220 @@ public sealed partial class DHZLevelSystem : EntitySystem
         return result;
     }
 
+    /// <summary>
+    /// Rebuild runtime adjacency. Keyed maps use their serialized neighbor keys; legacy stacks are ordered by height.
+    /// </summary>
+    public void RebuildMapLinks(int stack, EntityUid? excluded = null)
+    {
+        if (stack <= 0)
+            return;
+
+        var maps = Levels(stack);
+        if (excluded is { } excludedMap)
+            maps.RemoveAll(entry => entry.Map == excludedMap);
+
+        var explicitLinks = maps.Any(entry =>
+            TryComp(entry.Map, out DHZLevelComponent? level) && level != null &&
+            (!string.IsNullOrWhiteSpace(level.MapKey) ||
+             !string.IsNullOrWhiteSpace(level.MapAboveKey) ||
+             !string.IsNullOrWhiteSpace(level.MapBelowKey)));
+        if (explicitLinks)
+        {
+            RebuildExplicitMapLinks(maps);
+            return;
+        }
+
+        for (var i = 0; i < maps.Count; i++)
+        {
+            var (map, _) = maps[i];
+            if (!TryComp(map, out DHZLevelComponent? level))
+                continue;
+
+            var below = i > 0 ? maps[i - 1].Map : (EntityUid?) null;
+            var above = i + 1 < maps.Count ? maps[i + 1].Map : (EntityUid?) null;
+            if (level.MapBelow == below && level.MapAbove == above)
+                continue;
+
+            level.MapBelow = below;
+            level.MapAbove = above;
+            Dirty(map, level);
+        }
+    }
+
+    private void RebuildExplicitMapLinks(List<(EntityUid Map, int Level)> maps)
+    {
+        var keyedMaps = new Dictionary<string, EntityUid>(StringComparer.Ordinal);
+        var ambiguousKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (map, _) in maps)
+        {
+            if (!TryComp(map, out DHZLevelComponent? level) || level == null ||
+                string.IsNullOrWhiteSpace(level.MapKey))
+                continue;
+
+            if (ambiguousKeys.Contains(level.MapKey))
+                continue;
+
+            if (!keyedMaps.TryAdd(level.MapKey, map))
+            {
+                keyedMaps.Remove(level.MapKey);
+                ambiguousKeys.Add(level.MapKey);
+            }
+        }
+
+        foreach (var (map, _) in maps)
+        {
+            if (!TryComp(map, out DHZLevelComponent? level))
+                continue;
+
+            EntityUid? above = ResolveKey(level.MapAboveKey);
+            EntityUid? below = ResolveKey(level.MapBelowKey);
+            if (level.MapAbove == above && level.MapBelow == below)
+                continue;
+
+            level.MapAbove = above;
+            level.MapBelow = below;
+            Dirty(map, level);
+        }
+
+        EntityUid? ResolveKey(string key)
+        {
+            return !string.IsNullOrWhiteSpace(key) && keyedMaps.TryGetValue(key, out var map)
+                ? map
+                : null;
+        }
+    }
+
+    /// <summary>
+    /// Inserts a newly generated map into an explicitly keyed, height-ordered chain. Legacy stacks remain automatic.
+    /// Returns false rather than silently rewriting an authored chain that is incomplete or not ordered by height.
+    /// </summary>
+    public bool InsertGeneratedMap(EntityUid map)
+    {
+        if (!TryComp(map, out DHZLevelComponent? inserted) || inserted.Stack <= 0)
+            return false;
+
+        var existing = Levels(inserted.Stack).Where(entry => entry.Map != map).ToList();
+        var explicitLinks = existing.Any(entry =>
+            TryComp(entry.Map, out DHZLevelComponent? level) && level != null &&
+            (!string.IsNullOrWhiteSpace(level.MapKey) ||
+             !string.IsNullOrWhiteSpace(level.MapAboveKey) ||
+             !string.IsNullOrWhiteSpace(level.MapBelowKey)));
+        if (!explicitLinks)
+        {
+            RebuildMapLinks(inserted.Stack);
+            return true;
+        }
+
+        existing.Sort((a, b) => a.Level.CompareTo(b.Level));
+        var existingKeys = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < existing.Count; i++)
+        {
+            if (!TryComp(existing[i].Map, out DHZLevelComponent? level) || level == null ||
+                string.IsNullOrWhiteSpace(level.MapKey) || !existingKeys.Add(level.MapKey) ||
+                existing[i].Level == inserted.Level)
+            {
+                return false;
+            }
+
+            if ((i > 0 && level.MapBelowKey != GetMapKey(existing[i - 1].Map)) ||
+                (i + 1 < existing.Count && level.MapAboveKey != GetMapKey(existing[i + 1].Map)))
+                return false;
+        }
+
+        if (existing.Count > 0)
+        {
+            if (!TryComp(existing[0].Map, out DHZLevelComponent? firstLevel) || firstLevel == null ||
+                !string.IsNullOrWhiteSpace(firstLevel.MapBelowKey) ||
+                !TryComp(existing[^1].Map, out DHZLevelComponent? lastLevel) || lastLevel == null ||
+                !string.IsNullOrWhiteSpace(lastLevel.MapAboveKey))
+                return false;
+        }
+
+        var key = $"runtime-{map.Id}";
+        if (existingKeys.Contains(key))
+            return false;
+
+        var index = existing.FindIndex(entry => entry.Level > inserted.Level);
+        if (index < 0)
+            index = existing.Count;
+
+        var below = index > 0 ? existing[index - 1].Map : (EntityUid?) null;
+        var above = index < existing.Count ? existing[index].Map : (EntityUid?) null;
+        var belowKey = below is { } belowMap && TryComp(belowMap, out DHZLevelComponent? belowLevel)
+            ? belowLevel.MapKey
+            : string.Empty;
+        var aboveKey = above is { } aboveMap && TryComp(aboveMap, out DHZLevelComponent? aboveLevel)
+            ? aboveLevel.MapKey
+            : string.Empty;
+
+        if ((below is { } previous && TryComp(previous, out DHZLevelComponent? previousLevel) &&
+             previousLevel.MapAboveKey != aboveKey) ||
+            (above is { } next && TryComp(next, out DHZLevelComponent? nextLevel) &&
+             nextLevel.MapBelowKey != belowKey))
+            return false;
+
+        inserted.MapKey = key;
+        inserted.MapBelowKey = belowKey;
+        inserted.MapAboveKey = aboveKey;
+        Dirty(map, inserted);
+
+        if (below is { } prev && TryComp(prev, out DHZLevelComponent? prevLevel))
+        {
+            prevLevel.MapAboveKey = key;
+            Dirty(prev, prevLevel);
+        }
+
+        if (above is { } nextMap && TryComp(nextMap, out DHZLevelComponent? nextMapLevel))
+        {
+            nextMapLevel.MapBelowKey = key;
+            Dirty(nextMap, nextMapLevel);
+        }
+
+        RebuildMapLinks(inserted.Stack);
+        return true;
+
+        string GetMapKey(EntityUid uid)
+        {
+            if (!TryComp(uid, out DHZLevelComponent? level) || level == null)
+                return string.Empty;
+
+            return level.MapKey;
+        }
+    }
+
+    /// <summary>Find the explicit adjacent map in the requested direction (-1 below, +1 above).</summary>
+    public bool TryGetAdjacentMap(EntityUid map, int direction, out EntityUid adjacent)
+    {
+        adjacent = default;
+        if (direction is not (-1 or 1) || !TryComp(map, out DHZLevelComponent? level) || level.Stack <= 0)
+            return false;
+
+        var candidate = direction > 0 ? level.MapAbove : level.MapBelow;
+        if (candidate is not { } target || !Exists(target) ||
+            !TryComp(target, out DHZLevelComponent? other) || other.Stack != level.Stack || other.Stack <= 0)
+            return false;
+
+        var reciprocal = direction > 0 ? other.MapBelow : other.MapAbove;
+        if (reciprocal != map)
+            return false;
+
+        adjacent = target;
+        return true;
+    }
+
+    /// <summary>Height delta (to minus from), only meaningful within the same Z network.</summary>
+    public bool TryGetRelativeHeight(EntityUid from, EntityUid to, out int height)
+    {
+        height = 0;
+        if (!TryComp(from, out DHZLevelComponent? fromLevel) ||
+            !TryComp(to, out DHZLevelComponent? toLevel) ||
+            fromLevel.Stack <= 0 || fromLevel.Stack != toLevel.Stack)
+            return false;
+
+        height = toLevel.Level - fromLevel.Level;
+        return true;
+    }
+
     /// <summary>Свободный номер для новой стопки.</summary>
     public int NewStack()
     {
@@ -99,7 +319,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// </summary>
     public int ViewDepth(MapId mapId, int normal)
     {
-        return IsAirLevel(mapId) && TryGetLevel(mapId, out var own) ? Math.Max(normal, own.Level) : normal;
+        return IsAirLevel(mapId) ? int.MaxValue : normal;
     }
 
     public MapCoordinates? OnLevel(MapCoordinates coords, int level)
@@ -110,12 +330,72 @@ public sealed partial class DHZLevelSystem : EntitySystem
         return new MapCoordinates(coords.Position, Transform(map).MapID);
     }
 
+    private void OnLevelStartup(Entity<DHZLevelComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.Stack > 0)
+            RebuildMapLinks(ent.Comp.Stack);
+    }
+
+    private void OnLevelShutdown(Entity<DHZLevelComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.Stack <= 0)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(ent.Comp.MapKey))
+        {
+            var maps = Levels(ent.Comp.Stack);
+            maps.RemoveAll(entry => entry.Map == ent.Owner);
+            var below = FindMapByKey(maps, ent.Comp.MapBelowKey);
+            var above = FindMapByKey(maps, ent.Comp.MapAboveKey);
+
+            if (below is { } belowMap && TryComp(belowMap, out DHZLevelComponent? belowLevel) &&
+                belowLevel.MapAboveKey == ent.Comp.MapKey)
+            {
+                belowLevel.MapAboveKey = above is { } upper && TryComp(upper, out DHZLevelComponent? upperLevel)
+                    ? upperLevel.MapKey
+                    : string.Empty;
+                Dirty(belowMap, belowLevel);
+            }
+
+            if (above is { } aboveMap && TryComp(aboveMap, out DHZLevelComponent? aboveLevel) &&
+                aboveLevel.MapBelowKey == ent.Comp.MapKey)
+            {
+                aboveLevel.MapBelowKey = below is { } lower && TryComp(lower, out DHZLevelComponent? lowerLevel)
+                    ? lowerLevel.MapKey
+                    : string.Empty;
+                Dirty(aboveMap, aboveLevel);
+            }
+        }
+
+        RebuildMapLinks(ent.Comp.Stack, ent.Owner);
+    }
+
+    private EntityUid? FindMapByKey(List<(EntityUid Map, int Level)> maps, string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            return null;
+
+        EntityUid? found = null;
+        foreach (var (map, _) in maps)
+        {
+            if (!TryComp(map, out DHZLevelComponent? level) || level.MapKey != key)
+                continue;
+
+            if (found != null)
+                return null;
+
+            found = map;
+        }
+
+        return found;
+    }
+
     /// <summary>
-    /// Какие нижние уровни на самом деле видны вокруг точки (оптимизация, решения автора 2026-11-06): берутся клетки
-    /// без пола на своём уровне в радиусе <paramref name="radius"/> (через <paramref name="step"/>), и уровни вниз
-    /// перебираются не глубже <paramref name="maxDepth"/> уровней от своего. Берутся только уровни, у которых под
-    /// дырами есть пол (то, что реально видно); клетка, накрытая полом, дальше вниз не смотрит. Результат — по
-    /// возрастанию (первым самый нижний).
+    /// Какие нижние уровни на самом деле видны вокруг точки: берутся клетки без пола на своём уровне в радиусе
+    /// <paramref name="radius"/> (через <paramref name="step"/>), отбрасываются проёмы без прямой видимости, затем
+    /// уровни вниз перебираются не глубже <paramref name="maxDepth"/>. Берутся только уровни, у которых под
+    /// видимыми проёмами есть пол; клетка, накрытая полом, дальше вниз не смотрит. Результат — по возрастанию
+    /// (первым самый нижний). Число LOS-проверок ограничено, чтобы поиск оставался предсказуемым по стоимости.
     /// </summary>
     /// <returns>
     /// Остались дыры, под которыми в пределах глубины пола нет (вниз дальше трёх этажей, край крыши) — там клиент
@@ -124,7 +404,14 @@ public sealed partial class DHZLevelSystem : EntitySystem
     public bool VisibleLowerLevels(MapCoordinates at, int radius, int step, int maxDepth,
         List<(EntityUid Map, int Level)> result)
     {
+        return VisibleLowerLevels(at, radius, step, maxDepth, result, out _);
+    }
+
+    public bool VisibleLowerLevels(MapCoordinates at, int radius, int step, int maxDepth,
+        List<(EntityUid Map, int Level)> result, out int losChecks)
+    {
         result.Clear();
+        losChecks = 0;
         if (!TryGetLevel(at.MapId, out var own) || own.Level == 0)
             return false;
 
@@ -143,20 +430,50 @@ public sealed partial class DHZLevelSystem : EntitySystem
         if (holes.Count == 0)
             return false;
 
-        var levels = Levels(own.Stack);
-        for (var i = levels.Count - 1; i >= 0 && holes.Count > 0; i--)
+        holes.Sort((a, b) => Vector2.DistanceSquared(at.Position, a).CompareTo(
+            Vector2.DistanceSquared(at.Position, b)));
+        for (var i = 0; i < holes.Count;)
         {
-            var (map, level) = levels[i];
-            if (level >= own.Level || own.Level > 0 && level < 0)
+            if (losChecks >= MaxOpeningLosChecks)
+            {
+                holes.RemoveRange(i, holes.Count - i);
+                break;
+            }
+
+            var hole = new MapCoordinates(holes[i], at.MapId);
+            losChecks++;
+            if (_examine.InRangeUnOccluded(at, hole, 0f, null))
+            {
+                i++;
+                continue;
+            }
+
+            holes.RemoveAt(i);
+        }
+
+        if (holes.Count == 0)
+            return false;
+
+        var currentMap = _map.GetMapOrInvalid(at.MapId);
+        var depth = 0;
+        while (holes.Count > 0 && depth < maxDepth && TryGetAdjacentMap(currentMap, -1, out var lowerMap))
+        {
+            currentMap = lowerMap;
+            depth++;
+            if (!TryComp(lowerMap, out DHZLevelComponent? lowerLevel))
+                break;
+
+            var level = lowerLevel.Level;
+            if (level >= own.Level)
                 continue;
 
-            if (own.Level - level > maxDepth)
+            if (own.Level > 0 && level < 0)
                 break;
 
             // Уровень виден, только если под какой-то дырой у него есть пол; пустой (воздух у края башни) — пропуск.
-            var mapId = Transform(map).MapID;
+            var mapId = Transform(lowerMap).MapID;
             if (holes.RemoveAll(point => HasFloor(new MapCoordinates(point, mapId))) > 0)
-                result.Add((map, level));
+                result.Add((lowerMap, level));
         }
 
         result.Reverse();
