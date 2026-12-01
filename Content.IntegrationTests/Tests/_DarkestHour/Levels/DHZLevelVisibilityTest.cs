@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using Content.Server._DarkestHour.Assault;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._DarkestHour.Levels;
 using Robust.Server.GameObjects;
@@ -8,7 +9,12 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Physics;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Value;
+using Robust.Shared.Serialization.Markdown.Validation;
 
 namespace Content.IntegrationTests.Tests._DarkestHour.Levels;
 
@@ -177,6 +183,77 @@ public sealed class DHZLevelVisibilityTest : GameTest
             Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
             Assert.That(next, Is.EqualTo(upper));
         });
+    }
+
+    [Test]
+    public async Task PlanetBaseLevelLinksDeserializeFromYamlShape()
+    {
+        var server = Pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var node = new MappingDataNode()
+                .Add("0", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("surface"))
+                    .Add("mapAboveKey", new ValueDataNode("upper-floor"))
+                    .Add("mapBelowKey", new ValueDataNode("bunker")))
+                .Add("2", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("upper-floor"))
+                    .Add("mapBelowKey", new ValueDataNode("surface")))
+                .Add("-1", new MappingDataNode()
+                    .Add("mapKey", new ValueDataNode("bunker"))
+                    .Add("mapAboveKey", new ValueDataNode("surface")));
+
+            var serialization = server.ResolveDependency<ISerializationManager>();
+            var errors = serialization
+                .ValidateNode<Dictionary<int, DHPlanetBaseLevelLinks>>(node)
+                .GetErrors();
+            Assert.That(errors, Is.Empty);
+
+            var links = serialization.Read<Dictionary<int, DHPlanetBaseLevelLinks>>(node);
+            Assert.That(links[0].MapKey, Is.EqualTo("surface"));
+            Assert.That(links[0].MapAboveKey, Is.EqualTo("upper-floor"));
+            Assert.That(links[0].MapBelowKey, Is.EqualTo("bunker"));
+            Assert.That(links[2].MapBelowKey, Is.EqualTo("surface"));
+            Assert.That(links[-1].MapAboveKey, Is.EqualTo("surface"));
+
+            var prototype = server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>("DHStationLostAngels");
+            Assert.That(prototype.TryComp<DHPlanetBaseComponent>(out var baseComponent,
+                server.ResolveDependency<IComponentFactory>()), Is.True);
+            Assert.That(baseComponent!.LevelLinks, Has.Count.EqualTo(12));
+            Assert.That(baseComponent.LevelLinks[-3].MapAboveKey, Is.EqualTo("level-m2"));
+            Assert.That(baseComponent.LevelLinks[0].MapBelowKey, Is.EqualTo("level-m1"));
+            Assert.That(baseComponent.LevelLinks[8].MapBelowKey, Is.EqualTo("level-7"));
+            AssertReciprocalLinks(baseComponent);
+
+            var republicPrototype = server.ResolveDependency<IPrototypeManager>()
+                .Index<EntityPrototype>("DHStationRepublicBase");
+            Assert.That(republicPrototype.TryComp<DHPlanetBaseComponent>(out var republicBase,
+                server.ResolveDependency<IComponentFactory>()), Is.True);
+            Assert.That(republicBase!.LevelLinks, Has.Count.EqualTo(5));
+            AssertReciprocalLinks(republicBase);
+        });
+    }
+
+    private static void AssertReciprocalLinks(DHPlanetBaseComponent component)
+    {
+        var linksByKey = new Dictionary<string, DHPlanetBaseLevelLinks>();
+        foreach (var links in component.LevelLinks.Values)
+            Assert.That(linksByKey.TryAdd(links.MapKey, links), Is.True);
+
+        foreach (var links in component.LevelLinks.Values)
+        {
+            if (!string.IsNullOrEmpty(links.MapAboveKey))
+            {
+                Assert.That(linksByKey.TryGetValue(links.MapAboveKey, out var above), Is.True);
+                Assert.That(above!.MapBelowKey, Is.EqualTo(links.MapKey));
+            }
+
+            if (!string.IsNullOrEmpty(links.MapBelowKey))
+            {
+                Assert.That(linksByKey.TryGetValue(links.MapBelowKey, out var below), Is.True);
+                Assert.That(below!.MapAboveKey, Is.EqualTo(links.MapKey));
+            }
+        }
     }
 
 }

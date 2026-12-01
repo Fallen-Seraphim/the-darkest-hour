@@ -1192,6 +1192,25 @@
       -2: /Maps/_DarkestHour/Assault/terminus3_m2.yml
       1: /Maps/_DarkestHour/Assault/terminus3_p1.yml
       2: /Maps/_DarkestHour/Assault/terminus3_p2.yml
+    levelLinks:
+      -2:
+        mapKey: level-m2
+        mapAboveKey: bunker
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+        mapBelowKey: level-m2
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+        mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapAboveKey: level-2
+        mapBelowKey: surface
+      2:
+        mapKey: level-2
+        mapBelowKey: level-1
     # Поверхность — один грид карты, без биома. Собирается генератором
     # Tools/_DarkestHour/planet_map/terminus3_build.py.
     mapped: true

@@ -125,11 +125,13 @@ public sealed partial class DHDropshipSystem
                 groundMap = LevelMap(comp.Surface!.Value, 0);
         }
         else if (comp.Hangar != null && comp.State is DHDropshipState.Docked or DHDropshipState.Departing &&
-                 _zLevels.TryGetLevel(xform.MapUid, out var level))
+                 xform.MapUid is { } hangarMap && _zLevels.TryGetLevel(hangarMap, out _))
         {
             // В ангаре авианосца (2026-11-27): кабина — в вырезе полётной палубы, нижний ярус — на полу ангара.
-            roofMap = _zLevels.LevelMap(level.Stack, level.Level + 1);
-            groundMap = _zLevels.LevelMap(level.Stack, level.Level - 1);
+            if (_zLevels.TryGetAdjacentMap(hangarMap, 1, out var adjacentRoof))
+                roofMap = adjacentRoof;
+            if (_zLevels.TryGetAdjacentMap(hangarMap, -1, out var adjacentGround))
+                groundMap = adjacentGround;
         }
 
         if (comp.Roof is { } roof && Exists(roof))
