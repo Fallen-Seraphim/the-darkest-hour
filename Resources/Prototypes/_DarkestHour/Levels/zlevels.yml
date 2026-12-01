@@ -131,7 +131,7 @@
   - type: Eye
 
 - type: entity
-  parent: BaseAction
+  parent: BaseMentalAction
   id: DHActionGhostLevelUp
   name: Level up
   description: Move to the same spot one Z-level higher.
@@ -146,7 +146,7 @@
     event: !type:DHGhostLevelUpActionEvent
 
 - type: entity
-  parent: BaseAction
+  parent: BaseMentalAction
   id: DHActionGhostLevelDown
   name: Level down
   description: Move to the same spot one Z-level lower.
