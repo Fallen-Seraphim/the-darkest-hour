@@ -21,6 +21,9 @@ namespace Content.IntegrationTests.Tests._DarkestHour.Levels;
 [TestFixture]
 public sealed class DHZLevelVisibilityTest : GameTest
 {
+    private static readonly EntProtoId LostAngelsStation = "DHStationLostAngels";
+    private static readonly EntProtoId RepublicStation = "DHStationRepublicBase";
+
     [TestCase(false, 1)]
     [TestCase(true, 0)]
     public async Task LowerLevelRequiresLineOfSight(bool addOccluder, int expectedVisibleLevels)
@@ -216,7 +219,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
             Assert.That(links[2].MapBelowKey, Is.EqualTo("surface"));
             Assert.That(links[-1].MapAboveKey, Is.EqualTo("surface"));
 
-            var prototype = server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>("DHStationLostAngels");
+            var prototype = server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>(LostAngelsStation);
             Assert.That(prototype.TryComp<DHPlanetBaseComponent>(out var baseComponent,
                 server.ResolveDependency<IComponentFactory>()), Is.True);
             Assert.That(baseComponent!.LevelLinks, Has.Count.EqualTo(12));
@@ -226,7 +229,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
             AssertReciprocalLinks(baseComponent);
 
             var republicPrototype = server.ResolveDependency<IPrototypeManager>()
-                .Index<EntityPrototype>("DHStationRepublicBase");
+                .Index<EntityPrototype>(RepublicStation);
             Assert.That(republicPrototype.TryComp<DHPlanetBaseComponent>(out var republicBase,
                 server.ResolveDependency<IComponentFactory>()), Is.True);
             Assert.That(republicBase!.LevelLinks, Has.Count.EqualTo(5));
