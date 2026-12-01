@@ -55,7 +55,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
                 errors++;
             }
 
-            var grids = 0;
+            var grids = EntityManager.HasComponent<MapGridComponent>(levelMap) ? 1 : 0;
             var gridQuery = EntityManager.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (gridQuery.MoveNext(out var gridUid, out _, out var gridXform))
             {
