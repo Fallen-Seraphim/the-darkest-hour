@@ -275,7 +275,21 @@ public sealed partial class DHZLevelSystem : EntitySystem
 
         var reciprocal = direction > 0 ? other.MapBelow : other.MapAbove;
         if (reciprocal != map)
-            return false;
+        {
+            // Runtime links are rebuilt after map loading, but an editor/reload or partially deserialized stack
+            // may leave one side unresolved even though reciprocal serialized keys are present.
+            var sourceKey = level.MapKey;
+            var targetKey = other.MapKey;
+            var sourceLink = direction > 0 ? level.MapAboveKey : level.MapBelowKey;
+            var targetLink = direction > 0 ? other.MapBelowKey : other.MapAboveKey;
+            if (string.IsNullOrWhiteSpace(sourceKey) ||
+                string.IsNullOrWhiteSpace(targetKey) ||
+                sourceLink != targetKey ||
+                targetLink != sourceKey)
+            {
+                return false;
+            }
+        }
 
         adjacent = target;
         return true;
