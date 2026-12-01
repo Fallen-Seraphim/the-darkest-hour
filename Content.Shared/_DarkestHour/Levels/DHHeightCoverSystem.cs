@@ -33,15 +33,15 @@ public sealed partial class DHHeightCoverSystem : EntitySystem
             return 0;
         }
 
-        var bullet = Transform(projectile).MapID;
-        var from = Transform(shooter).MapID;
-        if (bullet == from || !_zLevels.TryGetLevel(bullet, out var here) || !_zLevels.TryGetLevel(from, out var there) ||
-            here.Stack != there.Stack)
+        var bullet = Transform(projectile).MapUid;
+        var from = Transform(shooter).MapUid;
+        if (bullet is not { } bulletMap || from is not { } shooterMap || bulletMap == shooterMap ||
+            !_zLevels.TryGetRelativeHeight(bulletMap, shooterMap, out var height))
         {
             return 0;
         }
 
-        return there.Level - here.Level;
+        return height;
     }
 
     /// <summary>Огонь сверху (с крыши, этажа) по нижнему уровню.</summary>

@@ -30,6 +30,8 @@ public sealed partial class DHZLevelSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<DHZViewerComponent, DHCrossLevelShotEvent>(OnCrossLevelShot);
+        SubscribeLocalEvent<DHZLevelComponent, ComponentStartup>(OnLevelStartup);
+        SubscribeLocalEvent<DHZLevelComponent, ComponentShutdown>(OnLevelShutdown);
     }
 
     #region Стопка
@@ -77,6 +79,69 @@ public sealed partial class DHZLevelSystem : EntitySystem
         return result;
     }
 
+    /// <summary>
+    /// Rebuild the explicit adjacency chain for a legacy stack. Heights determine only the initial migration order;
+    /// traversal uses the resulting map references.
+    /// </summary>
+    public void RebuildMapLinks(int stack, EntityUid? excluded = null)
+    {
+        if (stack <= 0)
+            return;
+
+        var maps = Levels(stack);
+        if (excluded is { } excludedMap)
+            maps.RemoveAll(entry => entry.Map == excludedMap);
+
+        for (var i = 0; i < maps.Count; i++)
+        {
+            var (map, _) = maps[i];
+            if (!TryComp(map, out DHZLevelComponent? level))
+                continue;
+
+            var below = i > 0 ? maps[i - 1].Map : (EntityUid?) null;
+            var above = i + 1 < maps.Count ? maps[i + 1].Map : (EntityUid?) null;
+            if (level.MapBelow == below && level.MapAbove == above)
+                continue;
+
+            level.MapBelow = below;
+            level.MapAbove = above;
+            Dirty(map, level);
+        }
+    }
+
+    /// <summary>Find the explicit adjacent map in the requested direction (-1 below, +1 above).</summary>
+    public bool TryGetAdjacentMap(EntityUid map, int direction, out EntityUid adjacent)
+    {
+        adjacent = default;
+        if (direction is not (-1 or 1) || !TryComp(map, out DHZLevelComponent? level) || level.Stack <= 0)
+            return false;
+
+        var candidate = direction > 0 ? level.MapAbove : level.MapBelow;
+        if (candidate is not { } target || !Exists(target) ||
+            !TryComp(target, out DHZLevelComponent? other) || other.Stack != level.Stack || other.Stack <= 0)
+            return false;
+
+        var reciprocal = direction > 0 ? other.MapBelow : other.MapAbove;
+        if (reciprocal != map)
+            return false;
+
+        adjacent = target;
+        return true;
+    }
+
+    /// <summary>Height delta (to minus from), only meaningful within the same Z network.</summary>
+    public bool TryGetRelativeHeight(EntityUid from, EntityUid to, out int height)
+    {
+        height = 0;
+        if (!TryComp(from, out DHZLevelComponent? fromLevel) ||
+            !TryComp(to, out DHZLevelComponent? toLevel) ||
+            fromLevel.Stack <= 0 || fromLevel.Stack != toLevel.Stack)
+            return false;
+
+        height = toLevel.Level - fromLevel.Level;
+        return true;
+    }
+
     /// <summary>Свободный номер для новой стопки.</summary>
     public int NewStack()
     {
@@ -102,7 +167,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// </summary>
     public int ViewDepth(MapId mapId, int normal)
     {
-        return IsAirLevel(mapId) && TryGetLevel(mapId, out var own) ? Math.Max(normal, own.Level) : normal;
+        return IsAirLevel(mapId) ? int.MaxValue : normal;
     }
 
     public MapCoordinates? OnLevel(MapCoordinates coords, int level)
@@ -111,6 +176,18 @@ public sealed partial class DHZLevelSystem : EntitySystem
             return null;
 
         return new MapCoordinates(coords.Position, Transform(map).MapID);
+    }
+
+    private void OnLevelStartup(Entity<DHZLevelComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.Stack > 0)
+            RebuildMapLinks(ent.Comp.Stack);
+    }
+
+    private void OnLevelShutdown(Entity<DHZLevelComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.Stack > 0)
+            RebuildMapLinks(ent.Comp.Stack, ent.Owner);
     }
 
     /// <summary>
@@ -177,20 +254,26 @@ public sealed partial class DHZLevelSystem : EntitySystem
         if (holes.Count == 0)
             return false;
 
-        var levels = Levels(own.Stack);
-        for (var i = levels.Count - 1; i >= 0 && holes.Count > 0; i--)
+        var currentMap = _map.GetMapOrInvalid(at.MapId);
+        var depth = 0;
+        while (holes.Count > 0 && depth < maxDepth && TryGetAdjacentMap(currentMap, -1, out var lowerMap))
         {
-            var (map, level) = levels[i];
-            if (level >= own.Level || own.Level > 0 && level < 0)
+            currentMap = lowerMap;
+            depth++;
+            if (!TryComp(lowerMap, out DHZLevelComponent? lowerLevel))
+                break;
+
+            var level = lowerLevel.Level;
+            if (level >= own.Level)
                 continue;
 
-            if (own.Level - level > maxDepth)
+            if (own.Level > 0 && level < 0)
                 break;
 
             // Уровень виден, только если под какой-то дырой у него есть пол; пустой (воздух у края башни) — пропуск.
-            var mapId = Transform(map).MapID;
+            var mapId = Transform(lowerMap).MapID;
             if (holes.RemoveAll(point => HasFloor(new MapCoordinates(point, mapId))) > 0)
-                result.Add((map, level));
+                result.Add((lowerMap, level));
         }
 
         result.Reverse();

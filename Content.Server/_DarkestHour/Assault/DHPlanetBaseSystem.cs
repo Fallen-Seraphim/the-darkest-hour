@@ -218,6 +218,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         }
 
         // Под этажами — крыша: там нет солнца и погоды.
+        _zLevels.RebuildMapLinks(stack);
         _zTransit.SyncRoofs(stack);
     }
 

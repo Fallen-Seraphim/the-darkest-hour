@@ -24,6 +24,7 @@ public sealed partial class DHLevelSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -80,9 +81,13 @@ public sealed partial class DHLevelSystem : EntitySystem
             return OtherLadder(ent) is { } other ? _transform.GetMapCoordinates(other) : null;
 
         var here = _transform.GetMapCoordinates(ent);
-        if (!_z.TryGetLevel(here.MapId, out var level) ||
-            _z.OnLevel(here, level.Level + (ent.Comp.Down ? -1 : 1)) is not { } destination ||
-            !_zTransit.CanStand(destination))
+        if (!_z.TryGetAdjacentMap(_map.GetMapOrInvalid(here.MapId), ent.Comp.Down ? -1 : 1, out var target))
+        {
+            return null;
+        }
+
+        var destination = new MapCoordinates(here.Position, Transform(target).MapID);
+        if (!_zTransit.CanStand(destination))
         {
             return null;
         }
