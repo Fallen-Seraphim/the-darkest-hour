@@ -268,30 +268,50 @@ public sealed partial class DHZLevelSystem : EntitySystem
         if (direction is not (-1 or 1) || !TryComp(map, out DHZLevelComponent? level) || level.Stack <= 0)
             return false;
 
+        var sourceKey = level.MapKey;
+        var sourceLink = direction > 0 ? level.MapAboveKey : level.MapBelowKey;
         var candidate = direction > 0 ? level.MapAbove : level.MapBelow;
-        if (candidate is not { } target || !Exists(target) ||
-            !TryComp(target, out DHZLevelComponent? other) || other.Stack != level.Stack || other.Stack <= 0)
-            return false;
-
-        var reciprocal = direction > 0 ? other.MapBelow : other.MapAbove;
-        if (reciprocal != map)
+        if (candidate is { } target && Exists(target) &&
+            TryComp(target, out DHZLevelComponent? other) && other.Stack == level.Stack && other.Stack > 0)
         {
-            // Runtime links are rebuilt after map loading, but an editor/reload or partially deserialized stack
-            // may leave one side unresolved even though reciprocal serialized keys are present.
-            var sourceKey = level.MapKey;
-            var targetKey = other.MapKey;
-            var sourceLink = direction > 0 ? level.MapAboveKey : level.MapBelowKey;
+            var reciprocal = direction > 0 ? other.MapBelow : other.MapAbove;
             var targetLink = direction > 0 ? other.MapBelowKey : other.MapAboveKey;
-            if (string.IsNullOrWhiteSpace(sourceKey) ||
-                string.IsNullOrWhiteSpace(targetKey) ||
-                sourceLink != targetKey ||
-                targetLink != sourceKey)
+            if (reciprocal == map ||
+                !string.IsNullOrWhiteSpace(sourceKey) &&
+                sourceLink == other.MapKey &&
+                targetLink == sourceKey)
             {
-                return false;
+                adjacent = target;
+                return true;
             }
         }
 
-        adjacent = target;
+        // Runtime references are derived from serialized keys and can be absent while maps are loading
+        // or after topology changes. Resolve from the stack only when the fast runtime path is unavailable.
+        if (string.IsNullOrWhiteSpace(sourceKey) || string.IsNullOrWhiteSpace(sourceLink))
+            return false;
+
+        EntityUid? match = null;
+        var levels = EntityQueryEnumerator<DHZLevelComponent>();
+        while (levels.MoveNext(out var candidateMap, out var candidateLevel))
+        {
+            if (candidateMap == map || candidateLevel.Stack != level.Stack ||
+                candidateLevel.MapKey != sourceLink)
+            {
+                continue;
+            }
+
+            var reciprocalKey = direction > 0 ? candidateLevel.MapBelowKey : candidateLevel.MapAboveKey;
+            if (reciprocalKey != sourceKey || match != null)
+                return false;
+
+            match = candidateMap;
+        }
+
+        if (match is not { } resolved)
+            return false;
+
+        adjacent = resolved;
         return true;
     }
 

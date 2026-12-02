@@ -194,9 +194,16 @@ public sealed class DHZLevelVisibilityTest : GameTest
 
             var runtimeMiddleLevel = entityManager.GetComponent<DHZLevelComponent>(middle);
             var runtimeUpperLevel = entityManager.GetComponent<DHZLevelComponent>(upper);
+            runtimeMiddleLevel.MapAbove = null;
             runtimeUpperLevel.MapBelow = null;
             Assert.That(levels.TryGetAdjacentMap(middle, 1, out next), Is.True);
             Assert.That(next, Is.EqualTo(upper));
+
+            var runtimeLowerLevel = entityManager.GetComponent<DHZLevelComponent>(lower);
+            runtimeMiddleLevel.MapBelow = null;
+            runtimeLowerLevel.MapAbove = null;
+            Assert.That(levels.TryGetAdjacentMap(middle, -1, out next), Is.True);
+            Assert.That(next, Is.EqualTo(lower));
         });
     }
 
