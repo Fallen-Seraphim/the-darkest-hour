@@ -104,3 +104,6 @@ dh-zladder-verb-up = Подняться
 dh-zladder-verb-down = Спуститься
 dh-zladder-verb-look-up = Посмотреть вверх
 dh-zladder-verb-look-down = Посмотреть вниз
+dh-zladder-kit-blocked = Здесь нет свободного безопасного места для лестницы на соседний уровень.
+dh-zladder-kit-deploying = Вы закрепляете лестницу.
+dh-zladder-kit-deployed = Лестница закреплена между уровнями.

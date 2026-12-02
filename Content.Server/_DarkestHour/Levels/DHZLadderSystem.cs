@@ -2,12 +2,16 @@ using Content.Shared._DarkestHour.Levels;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Maps;
 using Content.Shared.Popups;
+using Content.Shared.Physics;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Levels;
@@ -29,6 +33,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private DHZLevelSystem _z = default!;
     [Dependency] private DHZTransitSystem _zTransit = default!;
+    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
 
     private static readonly SoundSpecifier ClimbSound = new SoundCollectionSpecifier("FootstepCatwalk");
@@ -54,6 +59,8 @@ public sealed partial class DHZLadderSystem : EntitySystem
         SubscribeLocalEvent<DHZLadderComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<DHZLadderComponent, DHZLadderDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<DHZLadderComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<DHZLadderKitComponent, AfterInteractEvent>(OnKitAfterInteract);
+        SubscribeLocalEvent<DHZLadderKitComponent, DHZLadderDeployDoAfterEvent>(OnKitDeploy);
     }
 
     public override void Update(float frameTime)
@@ -139,6 +146,121 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
         var to = _transform.GetMapCoordinates(other);
         return _zTransit.CanStand(to) ? to : null;
+    }
+
+    #endregion
+
+    #region Deployable ladder kits
+
+    private void OnKitAfterInteract(Entity<DHZLadderKitComponent> ent, ref AfterInteractEvent args)
+    {
+        if (args.Handled || !args.CanReach)
+            return;
+
+        args.Handled = true;
+        var clicked = _transform.ToMapCoordinates(args.ClickLocation);
+        if (!TryGetKitPlacement(ent, clicked, out _))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zladder-kit-blocked"), ent, args.User, PopupType.SmallCaution);
+            return;
+        }
+
+        var coordinates = GetNetCoordinates(_transform.ToCoordinates(clicked));
+        if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, ent.Comp.DeployTime,
+                new DHZLadderDeployDoAfterEvent(coordinates), ent, used: ent)
+            {
+                BreakOnMove = true,
+                NeedHand = true,
+            }))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zladder-kit-deploying"), ent, args.User);
+        }
+    }
+
+    private void OnKitDeploy(Entity<DHZLadderKitComponent> ent, ref DHZLadderDeployDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        args.Handled = true;
+        var clicked = _transform.ToMapCoordinates(GetCoordinates(args.Coordinates));
+        if (!TryDeploy(ent, clicked))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zladder-kit-blocked"), ent, args.User, PopupType.SmallCaution);
+            return;
+        }
+
+        _popup.PopupEntity(Loc.GetString("dh-zladder-kit-deployed"), args.User, args.User, PopupType.Medium);
+    }
+
+    /// <summary>Deploys one ladder at the clicked tile and matching endpoints where adjacent levels have a floor.</summary>
+    public bool TryDeploy(Entity<DHZLadderKitComponent> kit, MapCoordinates clicked)
+    {
+        if (!TryGetKitPlacement(kit, clicked, out var points))
+            return false;
+
+        foreach (var point in points)
+            Spawn(kit.Comp.Deployed, point);
+
+        QueueDel(kit);
+        return true;
+    }
+
+    private bool TryGetKitPlacement(Entity<DHZLadderKitComponent> kit, MapCoordinates clicked,
+        out List<MapCoordinates> points)
+    {
+        points = new List<MapCoordinates>();
+        var map = _map.GetMapOrInvalid(clicked.MapId);
+        if (!_z.TryGetLevel(map, out _) ||
+            !_map.TryFindGridAt(clicked, out var gridUid, out var grid))
+        {
+            return false;
+        }
+
+        var indices = _map.TileIndicesFor(gridUid, grid, clicked);
+        var position = _map.GridTileToWorldPos(gridUid, grid, indices);
+        var here = new MapCoordinates(position, clicked.MapId);
+        if (!_z.HasFloor(here) || IsBlocked(here) || HasLadderAt(here))
+            return false;
+
+        foreach (var step in new[] { 1, -1 })
+        {
+            if (!_z.TryGetAdjacentMap(map, step, out var adjacent))
+                continue;
+
+            var destination = new MapCoordinates(position, Transform(adjacent).MapID);
+            if (!_zTransit.CanStand(destination) || IsBlocked(destination) || HasLadderAt(destination))
+                continue;
+
+            points.Add(destination);
+        }
+
+        if (points.Count == 0)
+            return false;
+
+        points.Insert(0, here);
+        return true;
+    }
+
+    private bool HasLadderAt(MapCoordinates coordinates)
+    {
+        foreach (var ladder in _lookup.GetEntitiesInRange<DHZLadderComponent>(coordinates, MatchRange,
+                     LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsBlocked(MapCoordinates coordinates)
+    {
+        if (!_map.TryFindGridAt(coordinates, out var gridUid, out var grid))
+            return false;
+
+        var indices = _map.TileIndicesFor(gridUid, grid, coordinates);
+        return _turf.IsTileBlocked(gridUid, indices,
+            CollisionGroup.Impassable | CollisionGroup.MidImpassable, grid);
     }
 
     #endregion

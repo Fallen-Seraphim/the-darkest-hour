@@ -532,37 +532,53 @@ public sealed partial class DHZTransitSystem : EntitySystem
     {
         var levels = _z.Levels(stack);
         var set = 0;
-        foreach (var (upperMap, upperLevel) in levels)
+        foreach (var (lowerMap, lowerLevel) in levels)
         {
-            if (upperLevel <= 0)
+            if (lowerLevel < 0)
                 continue;
 
-            var grids = new List<Entity<MapGridComponent>>();
-            var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
-            while (query.MoveNext(out var gridUid, out var grid, out var xform))
+            var lowerGrids = new List<Entity<MapGridComponent>>();
+            var lowerQuery = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+            while (lowerQuery.MoveNext(out var gridUid, out var grid, out var xform))
             {
-                if (xform.MapUid == upperMap)
-                    grids.Add((gridUid, grid));
+                if (xform.MapUid == lowerMap)
+                    lowerGrids.Add((gridUid, grid));
             }
 
-            foreach (var grid in grids)
+            foreach (var (gridUid, grid) in lowerGrids)
             {
-                foreach (var tile in _map.GetAllTiles(grid.Owner, grid.Comp))
+                foreach (var tile in _map.GetAllTiles(gridUid, grid))
                 {
-                    var center = _map.GridTileToWorldPos(grid.Owner, grid.Comp, tile.GridIndices);
-                    foreach (var (lowerMap, lowerLevel) in levels)
+                    if (tile.Tile.IsEmpty)
+                        continue;
+
+                    var center = _map.GridTileToWorldPos(gridUid, grid, tile.GridIndices);
+                    var lowerPoint = new MapCoordinates(center, Transform(lowerMap).MapID);
+                    if (_z.HasRoofFlag(lowerPoint))
+                        continue;
+
+                    var covered = false;
+                    foreach (var (upperMap, upperLevel) in levels)
                     {
-                        if (lowerLevel < 0 || lowerLevel >= upperLevel)
+                        if (upperLevel <= lowerLevel)
                             continue;
 
-                        var point = new MapCoordinates(center, Transform(lowerMap).MapID);
-                        if (!_map.TryFindGridAt(point, out var lowerGrid, out var lowerComp))
-                            continue;
-
-                        var roof = EnsureComp<RoofComponent>(lowerGrid);
-                        _roof.SetRoof((lowerGrid, lowerComp, roof), _map.TileIndicesFor(lowerGrid, lowerComp, point), true);
-                        set++;
+                        if (_z.HasFloor(new MapCoordinates(center, Transform(upperMap).MapID)))
+                        {
+                            covered = true;
+                            break;
+                        }
                     }
+
+                    if (!covered ||
+                        !_map.TryFindGridAt(lowerPoint, out var lowerGrid, out var lowerComp))
+                    {
+                        continue;
+                    }
+
+                    var roof = EnsureComp<RoofComponent>(lowerGrid);
+                    _roof.SetRoof((lowerGrid, lowerComp, roof), _map.TileIndicesFor(lowerGrid, lowerComp, lowerPoint), true);
+                    set++;
                 }
             }
         }
