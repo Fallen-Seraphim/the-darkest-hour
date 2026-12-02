@@ -277,7 +277,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
         var gridQuery = EntityManager.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (gridQuery.MoveNext(out var gridUid, out var grid, out var xform))
         {
-            if (xform.MapUid is not { } map || gridUid == map ||
+            if (xform.MapUid is not { } map ||
                 !_z.TryGetLevel(map, out var level) || level.Stack != stack)
             {
                 continue;

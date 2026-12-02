@@ -60,6 +60,45 @@
     delay: 3
 
 - type: entity
+  parent: DHZLadder
+  id: DHZRopeLadder
+  name: rope ladder
+  description: A rope ladder that can be used to climb between nearby levels.
+  components:
+  - type: Sprite
+    color: "#b28a5a"
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: DHZLadderKitBase
+  components:
+  - type: Item
+    size: Large
+    sprite: _RMC14/Structures/ladder.rsi
+  - type: Sprite
+    sprite: _RMC14/Structures/ladder.rsi
+    state: ladder10
+  - type: DHZLadderKit
+
+- type: entity
+  parent: DHZLadderKitBase
+  id: DHZLadderKit
+  name: folded ladder
+  description: Deploy on a floor to create a ladder connection to adjacent levels with a floor at the same spot.
+
+- type: entity
+  parent: DHZLadderKitBase
+  id: DHZRopeLadderKit
+  name: folded rope ladder
+  description: Deploy on a floor to create a rope ladder connection to adjacent levels with a floor at the same spot.
+  components:
+  - type: Sprite
+    color: "#b28a5a"
+  - type: DHZLadderKit
+    deployed: DHZRopeLadder
+
+- type: entity
   parent: DHLiftPlatformBase
   id: DHZLiftPlatform
   name: lift platform

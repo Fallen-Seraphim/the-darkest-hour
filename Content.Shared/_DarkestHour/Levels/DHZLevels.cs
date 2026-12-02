@@ -1,5 +1,6 @@
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
+using Robust.Shared.Map;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -65,6 +66,35 @@ public sealed partial class DHZLadderComponent : Component
 {
     [DataField]
     public TimeSpan Delay = TimeSpan.FromSeconds(2);
+}
+
+/// <summary>Folded ladder kit that creates connected ladder endpoints on the current and adjacent levels.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DHZLadderKitComponent : Component
+{
+    [DataField]
+    public EntProtoId Deployed = "DHZLadder";
+
+    [DataField]
+    public TimeSpan DeployTime = TimeSpan.FromSeconds(3);
+}
+
+[Serializable, NetSerializable]
+public sealed partial class DHZLadderDeployDoAfterEvent : DoAfterEvent
+{
+    [DataField]
+    public NetCoordinates Coordinates;
+
+    private DHZLadderDeployDoAfterEvent()
+    {
+    }
+
+    public DHZLadderDeployDoAfterEvent(NetCoordinates coordinates)
+    {
+        Coordinates = coordinates;
+    }
+
+    public override DoAfterEvent Clone() => this;
 }
 
 [Serializable, NetSerializable]

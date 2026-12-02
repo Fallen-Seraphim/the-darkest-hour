@@ -103,3 +103,6 @@ dh-zladder-verb-up = Climb up
 dh-zladder-verb-down = Climb down
 dh-zladder-verb-look-up = Look up
 dh-zladder-verb-look-down = Look down
+dh-zladder-kit-blocked = There is no safe, open spot for a ladder connecting to an adjacent level.
+dh-zladder-kit-deploying = You begin securing the ladder.
+dh-zladder-kit-deployed = The ladder is secured between the levels.
