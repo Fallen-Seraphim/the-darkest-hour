@@ -360,6 +360,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         var originEv = new DHGunShotOriginEvent(fromCoordinates);
         RaiseLocalEvent(gun, ref originEv);
         fromCoordinates = originEv.Origin;
+        var casingCoordinates = fromCoordinates;
 
         // DarkestHour: стрелок смотрит на другой Z-уровень (с крыши вниз, из проёма вверх) — пуля вылетает там.
         var levelEv = new Content.Shared._DarkestHour.Levels.DHCrossLevelShotEvent(fromCoordinates, toCoordinates.Value);
@@ -367,7 +368,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         fromCoordinates = levelEv.Origin;
 
         // Remove ammo
-        var ev = new TakeAmmoEvent(shots, [], fromCoordinates, user);
+        // Spawn/eject casings at the weapon's actual level, not on the cross-level projectile destination.
+        var ev = new TakeAmmoEvent(shots, [], casingCoordinates, user);
 
         // Listen it just makes the other code around it easier if shots == 0 to do this.
         if (shots > 0)
