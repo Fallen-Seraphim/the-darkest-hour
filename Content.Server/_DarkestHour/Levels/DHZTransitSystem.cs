@@ -277,6 +277,14 @@ public sealed partial class DHZTransitSystem : EntitySystem
             return;
         }
 
+        // Смотришь вверх, а уровня над тобой нет (решение автора 2026-12-03) — он создаётся пустым: небо над головой
+        // (крыши, верхушки, самолёты) — тоже уровень.
+        if (step > 0 && !_z.TryGetAdjacentMap(currentMapUid, 1, out _) &&
+            currentLevel.Level + 1 <= DHZLevelComponent.MaxLevel)
+        {
+            CreateEmptyLevel(currentMapUid, currentLevel.Level + 1, out _);
+        }
+
         if (!_z.TryGetAdjacentMap(currentMapUid, step, out var targetMap) ||
             !_z.TryGetLevel(targetMap, out var targetLevel))
         {

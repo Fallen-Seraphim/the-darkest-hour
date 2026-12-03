@@ -157,6 +157,16 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         if (!Resolve(uid, ref xform))
             return Angle.Zero;
 
+        // DarkestHour: экипаж машины смотрит её глазами (глаз нацелен на машину) — камера выравнивается по гриду, на
+        // котором стоит машина, а не по отсеку экипажа: иначе на повёрнутом гриде (палуба авианосца) вид был косым.
+        if (TryComp<EyeComponent>(uid, out var eyeComp) && eyeComp.Target is { } target &&
+            HasComp<Content.Shared._DarkestHour.Vehicles.DHVehicleComponent>(target) &&
+            TryComp<TransformComponent>(target, out var targetXform) &&
+            (targetXform.GridUid ?? targetXform.MapUid) is { } targetRelative)
+        {
+            return -_transform.GetWorldRotation(targetRelative);
+        }
+
         // If we can move then tie our eye to our inputs (these also get lerped so it should be fine).
         if (Resolve(uid, ref mover, false))
         {
