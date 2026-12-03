@@ -161,7 +161,7 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         // котором стоит машина, а не по отсеку экипажа: иначе на повёрнутом гриде (палуба авианосца) вид был косым.
         if (TryComp<EyeComponent>(uid, out var eyeComp) && eyeComp.Target is { } target &&
             HasComp<Content.Shared._DarkestHour.Vehicles.DHVehicleComponent>(target) &&
-            TryComp<TransformComponent>(target, out var targetXform) &&
+            TryComp(target, out TransformComponent? targetXform) &&
             (targetXform.GridUid ?? targetXform.MapUid) is { } targetRelative)
         {
             return -_transform.GetWorldRotation(targetRelative);
