@@ -28,6 +28,7 @@ namespace Content.Server._DarkestHour.Supply;
 public sealed partial class DHVehicleLiftSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
@@ -214,6 +215,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                     Entity = GetNetEntity(uid),
                     Name = StoredName(uid),
                     Pallet = HasComp<DHDropPalletComponent>(uid),
+                    LockedBy = LockedBy(lift.Comp.Faction, uid),
                     Slots = SlotRows(uid),
                 })
                 .ToList();
@@ -323,6 +325,15 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         UpdateAllConsoles();
     }
 
+    /// <summary>Узел древа, который закрывает эту технику в трюме (ключ названия), или null.</summary>
+    private string? LockedBy(Content.Shared._DarkestHour.Assault.DHAssaultFaction faction, EntityUid stored)
+    {
+        if (MetaData(stored).EntityPrototype is not { } proto || !_commandPoints.EquipmentLocked(faction, proto.ID))
+            return null;
+
+        return _commandPoints.EquipmentNode(proto.ID)?.Name.Id;
+    }
+
     private void OnRaise(Entity<DHVehicleLiftConsoleComponent> ent, ref DHVehicleLiftRaiseMessage args)
     {
         if (FindLift(ent) is not { } lift || lift.Comp.Mode != DHSupplyElevatorMode.Lowered)
@@ -336,6 +347,13 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
         if (!TryGetEntity(args.Cargo, out var cargo) || !lift.Comp.Stored.Contains(cargo.Value))
             return;
+
+        // Техника, закрытая древом командования (танк — ветка «Техника»).
+        if (LockedBy(lift.Comp.Faction, cargo.Value) is { } node)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-equipment-locked", ("node", Loc.GetString(node))), ent, args.Actor);
+            return;
+        }
 
         // Поддон поднимается либо поддоном (дальше — сброс на маяк), либо уже распакованной машиной.
         var pallet = HasComp<DHDropPalletComponent>(cargo.Value);

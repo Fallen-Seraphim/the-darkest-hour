@@ -32,3 +32,15 @@ ent-DHSupplyCrateMedical = ящик полевой медицины
     .desc = Индивидуальные аптечки, боевая аптечка, обезболивающее и шины.
 ent-DHSupplyCrateFoldingBarricades = ящик складных баррикад
     .desc = Шесть складных баррикад MB-6 в двух стопках.
+
+ent-DHSupplyCratePocketScanners = ящик карманных сканеров
+    .desc = Четыре карманных сканера для отделений.
+
+ent-DHSupplyCrateCamoGenerator = ящик с генератором маскировочного поля
+    .desc = Генератор маскировочного поля.
+
+ent-DHSupplyCrateCamoModules = ящик модулей маскировки
+    .desc = Два модуля маскировки для модульной брони.
+
+ent-DHSupplyCrateEMJammers = ящик полевых глушилок
+    .desc = Две полевые глушилки связи и сканеров.

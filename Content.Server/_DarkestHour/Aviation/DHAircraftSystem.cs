@@ -960,6 +960,13 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return;
         }
 
+        // Машина закрыта древом командования (истребители — узлами ветки «Авиация»).
+        if (MetaData(aircraft).EntityPrototype is { } aircraftProto && _commandPoints.EquipmentNode(aircraftProto.ID) is { } node)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-equipment-locked", ("node", Loc.GetString(node.Name))), ent, user);
+            return;
+        }
+
         // Поднять можно только самолёт, который в ангаре (не в полёте и не на палубе).
         if (comp.State != DHAircraftState.Stowed)
         {

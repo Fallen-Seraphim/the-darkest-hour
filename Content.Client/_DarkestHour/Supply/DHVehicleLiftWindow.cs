@@ -74,7 +74,16 @@ public sealed class DHVehicleLiftWindow : DefaultWindow
         {
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
             line.AddChild(new Label { Text = row.Name, HorizontalExpand = true });
-            var canRaise = working && state.Mode == DHSupplyElevatorMode.Lowered;
+            var canRaise = working && state.Mode == DHSupplyElevatorMode.Lowered && row.LockedBy == null;
+            if (row.LockedBy is { } lockedBy)
+            {
+                line.AddChild(new Label
+                {
+                    Text = Loc.GetString("dh-equipment-locked", ("node", Loc.GetString(lockedBy))),
+                    FontColorOverride = Color.FromHex("#E8B04A"),
+                });
+            }
+
             var entity = row.Entity;
             // Поддон сброса: машиной на платформу или поддоном для сброса на маяк — одно из двух.
             var button = new Button

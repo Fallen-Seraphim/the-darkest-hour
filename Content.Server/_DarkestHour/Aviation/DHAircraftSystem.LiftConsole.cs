@@ -12,6 +12,7 @@ namespace Content.Server._DarkestHour.Aviation;
 public sealed partial class DHAircraftSystem
 {
     [Dependency] private Content.Server.Power.EntitySystems.PowerReceiverSystem _liftPower = default!;
+    [Dependency] private Content.Server._DarkestHour.Supply.DHCommandPointsSystem _commandPoints = default!;
 
     private void InitializeLiftConsole()
     {
@@ -118,6 +119,10 @@ public sealed partial class DHAircraftSystem
                     MaxIntegrity = aircraft.Comp.MaxIntegrity,
                     Hardpoints = aircraft.Comp.Hardpoints.Count,
                     CanPass = aircraft.Comp.CanPass,
+                    LockedBy = MetaData(aircraft).EntityPrototype is { } proto &&
+                               _commandPoints.EquipmentNode(proto.ID) is { } node
+                        ? node.Name.Id
+                        : null,
                 });
             }
         }

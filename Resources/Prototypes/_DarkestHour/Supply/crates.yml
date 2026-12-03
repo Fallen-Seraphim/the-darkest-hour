@@ -294,3 +294,56 @@
     contents:
     - id: DHFoldingBarricadeThree
       amount: 2
+
+# --- Разведка и РЭБ (ветка древа командования, решение автора 2026-12-03) ---
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCratePocketScanners
+  name: pocket scanner crate
+  description: Four pocket scanners for the squads.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHPocketScanner
+      amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateCamoGenerator
+  name: camouflage field generator crate
+  description: A camouflage field generator.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHCamoFieldGenerator
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateCamoModules
+  name: armour camouflage module crate
+  description: Two camouflage modules for modular armour.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHArmorSpecialCamo
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateEMJammers
+  name: field jammer crate
+  description: Two field EM jammers.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHEMJammer
+      amount: 2

@@ -180,6 +180,9 @@ public sealed class DHVehicleLiftRow
     /// <summary>В трюме поддон сброса: поднять его можно машиной (распаковать) или поддоном — одно из двух.</summary>
     public bool Pallet;
 
+    /// <summary>Закрыт древом командования: какой узел нужен (ключ локализации) или null.</summary>
+    public string? LockedBy;
+
     /// <summary>Слоты машины, в которые можно выбрать модуль.</summary>
     public List<DHVehicleLiftSlotRow> Slots = new();
 }
