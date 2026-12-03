@@ -302,8 +302,10 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             return;
         }
 
-        var choice = options.FirstOrDefault(o => o.Id == args.Module);
-        if (choice.Id != args.Module)
+        // args — ref-параметр: в лямбде его использовать нельзя (CS1628), берём копию.
+        var module = args.Module;
+        var choice = options.FirstOrDefault(o => o.Id == module);
+        if (choice.Id != module)
             return;
 
         if (pallet != null)
