@@ -53,12 +53,13 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
     [Dependency] private DHZTransitSystem _zTransit = default!;
 
     /// <summary>
-    /// Уровни авианосца: полётная палуба, надстройка и крыша над всем кораблём (решение автора 2026-11-27) — над
-    /// нижней палубой, над полётной (кроме ВПП и выреза под челнок) и над надстройкой. У крыши своего воздуха нет.
+    /// Уровни авианосца: полётная палуба и надстройка. Крыша над кораблём (решение автора 2026-11-27) с 2026-12-03 не
+    /// отдельные гриды, а часть этих: над нижней палубой — в гриде полётной, над полётной — в гриде надстройки, над
+    /// надстройкой — флаг крыши. Отдельные гриды крыш при сбое телепорта оставались висеть повёрнутыми поверх палуб.
     /// </summary>
     private static readonly (string Suffix, int Level)[] DeckFiles =
     {
-        ("_deck", 1), ("_island", 2), ("_roof1", 1), ("_roof2", 2), ("_roof3", 3),
+        ("_deck", 1), ("_island", 2),
     };
 
     /// <summary>Карты уровней, созданные под авианосец: карта уровня 0 → карты над ней.</summary>
@@ -67,7 +68,11 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _created.Clear());
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
+        {
+            _created.Clear();
+            _parking = null;
+        });
         SubscribeLocalEvent<DHCarrierDeckComponent, GridSplitEvent>(OnDeckSplit);
     }
 
@@ -154,8 +159,16 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
         var (position, rotation) = _transform.GetWorldPositionRotation(xform);
         foreach (var (grid, level) in hull.Comp.Decks)
         {
-            if (TerminatingOrDeleted(grid) || LevelAbove(map, level) is not { } target)
+            if (TerminatingOrDeleted(grid))
                 continue;
+
+            // Карты уровня над авианосцем нет (не создалась) — уровень убрать со всех глаз, а не оставлять висеть
+            // на чужой карте поверх палубы (так «крыши» висели повёрнутыми поверх нижней палубы).
+            if (LevelAbove(map, level) is not { } target)
+            {
+                Park(grid);
+                continue;
+            }
 
             // Что-то (ванильный шаттл-код, прыжок) могло снова сделать уровень динамическим — вернуть.
             if (TryComp<PhysicsComponent>(grid, out var body) &&
@@ -181,6 +194,26 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
             if ((current - position).LengthSquared() > 0.0001f || !currentRotation.EqualsApprox(rotation, 0.0001))
                 _transform.SetWorldPositionRotation(grid, position, rotation, deckXform);
         }
+    }
+
+    private EntityUid? _parking;
+
+    /// <summary>Служебная карта для уровней, которым сейчас некуда встать.</summary>
+    private void Park(EntityUid grid)
+    {
+        if (_parking is not { } parking || TerminatingOrDeleted(parking))
+        {
+            parking = _map.CreateMap(out _);
+            _meta.SetEntityName(parking, "carrier deck parking");
+            _parking = parking;
+        }
+
+        var xform = Transform(grid);
+        if (xform.MapUid == parking)
+            return;
+
+        _transform.SetCoordinates(grid, xform, new EntityCoordinates(parking, new Vector2((grid.Id % 1000) * 400f, 0f)),
+            Angle.Zero);
     }
 
     /// <summary>Карта уровня <paramref name="level"/> над картой авианосца; карта без стопки становится её уровнем 0.</summary>
