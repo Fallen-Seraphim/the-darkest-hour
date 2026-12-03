@@ -104,9 +104,6 @@ public sealed partial class DHLandingSystem
         ShakeGrid(grid, strength);
     }
 
-    /// <summary>Дневной свет слоя атмосферы.</summary>
-    private static readonly Color AtmosphereLight = Color.FromHex("#d6dbe4");
-
     /// <summary>Карта слоя атмосферы тела: небо, воздух тела, без тяготения (вне корабля — свободное падение).</summary>
     private EntityUid? GetOrCreateAtmosphere(DHStarSystemPrototype system, DHCelestialBody body)
     {
@@ -119,11 +116,6 @@ public sealed partial class DHLandingSystem
         var parallax = EnsureComp<ParallaxComponent>(mapUid);
         parallax.Parallax = body.Sky ?? DefaultSky;
         Dirty(mapUid, parallax);
-
-        // Над облаками светло (решение автора 2026-12-03): без света карты самолёты и корабли в атмосфере чёрные.
-        var light = EnsureComp<MapLightComponent>(mapUid);
-        light.AmbientLightColor = AtmosphereLight;
-        Dirty(mapUid, light);
 
         if (body.SurfaceGases.Count > 0)
         {

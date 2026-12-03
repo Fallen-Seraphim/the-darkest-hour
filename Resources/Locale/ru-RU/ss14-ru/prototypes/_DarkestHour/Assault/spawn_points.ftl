@@ -20,7 +20,7 @@ ent-DHSpawnPointImperialSupportOfficer = точка появления: офиц
 
 ent-DHSpawnPointImperialPilot = точка появления: пилот челнока
 
-ent-DHSpawnPointImperialAttackPilot = точка появления: пилот атмосферной авиации
+ent-DHSpawnPointImperialAttackPilot = точка появления: пилот штурмовика
 
 ent-DHSpawnPointImperialArtillerist = точка появления: артиллерист авианосца
 

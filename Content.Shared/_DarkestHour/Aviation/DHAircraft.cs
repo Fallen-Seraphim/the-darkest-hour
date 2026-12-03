@@ -230,17 +230,7 @@ public sealed partial class DHAircraftComponent : Component
 
     // ---------------------------------------------------------------- подвески
 
-    /// <summary>
-    /// Машина ходит на бреющий (штурмовик, истребитель); тяжёлый истребитель — нет (решение автора 2026-12-03).
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public bool CanPass = true;
-
-    /// <summary>Какие боеприпасы встают на подвески этой машины (пусто — любые).</summary>
-    [DataField]
-    public List<DHAircraftMunition> AllowedMunitions = new();
-
-    /// <summary>Узлы подвески (у штурмовика и истребителя — 4, у тяжёлого — 6); на каждом — один боеприпас.</summary>
+    /// <summary>Четыре узла подвески; на каждом — один боеприпас.</summary>
     [DataField, AutoNetworkedField]
     public List<DHAircraftMunition> Hardpoints = new() { DHAircraftMunition.None, DHAircraftMunition.None, DHAircraftMunition.None, DHAircraftMunition.None };
 
@@ -267,21 +257,7 @@ public sealed partial class DHAircraftComponent : Component
         { DHAircraftMunition.MissileHE, "DHAircraftMissileHE" },
         { DHAircraftMunition.CannonPod, "DHAircraftCannonPod" },
         { DHAircraftMunition.DropTank, "DHAircraftDropTank" },
-        { DHAircraftMunition.AntiRadiation, "DHAircraftMissileARM" },
-        { DHAircraftMunition.BunkerBuster, "DHAircraftBombBunkerBuster" },
-        { DHAircraftMunition.GlideCluster, "DHAircraftBombGlideCluster" },
-        { DHAircraftMunition.Thermobaric, "DHAircraftMissileThermobaric" },
-        { DHAircraftMunition.ReconPod, "DHAircraftReconPod" },
-        { DHAircraftMunition.JammerPod, "DHAircraftJammerPod" },
     };
-
-    /// <summary>Сколько постановок помех в контейнере РЭБ.</summary>
-    [DataField]
-    public int JammerPodCharges = 2;
-
-    /// <summary>Контейнер разведки: следующий снимок полосы под самолётом.</summary>
-    [ViewVariables]
-    public TimeSpan NextRecon;
 
     /// <summary>Сколько топлива в полном ПТБ.</summary>
     [DataField]
@@ -478,27 +454,6 @@ public enum DHAircraftMunition : byte
     /// двигатель сначала берёт из ПТБ; «Огонь» по узлу — сбросить бак.
     /// </summary>
     DropTank,
-
-    /// <summary>Противорадиолокационная ракета (2026-12-03): из атмосферы по работающему ЭМ-источнику у цели.</summary>
-    AntiRadiation,
-
-    /// <summary>Бетонобойная управляемая бомба (2026-12-03): пробивает крышу или перекрытие, рвётся уровнем ниже.</summary>
-    BunkerBuster,
-
-    /// <summary>Планирующая кассетная бомба (2026-12-03): из атмосферы по метке или отметке РЭР, накрывает ~8×8.</summary>
-    GlideCluster,
-
-    /// <summary>
-    /// Термобарическая ракета (2026-12-03): из атмосферы по точке, по зданиям — проламывает лёгкую крышу и рвётся этажом
-    /// ниже объёмным взрывом: большой радиус, огонь, слабо против брони.
-    /// </summary>
-    Thermobaric,
-
-    /// <summary>Контейнер разведки (2026-12-03): пока висит, снимает полосу под самолётом для РЭР.</summary>
-    ReconPod,
-
-    /// <summary>Контейнер РЭБ (2026-12-03): «Огонь» — помехи ПВО и рациям под самолётом на 20 с; две постановки.</summary>
-    JammerPod,
 }
 
 /// <summary>Спецсистема в отсеке фюзеляжа.</summary>
@@ -607,17 +562,6 @@ public sealed partial class DHAircraftLiftComponent : Component
     /// <summary>Самолёт, который лифт получает в начале раунда (в ангаре).</summary>
     [DataField]
     public EntProtoId? StartingAircraft = "DHAttackAircraft";
-
-    /// <summary>
-    /// Ангар лифта (решение автора 2026-12-03): по машине каждого типа; компьютер лифта поднимает выбранную, в воздухе
-    /// одновременно — одна. Пусто — только <see cref="StartingAircraft"/>.
-    /// </summary>
-    [DataField]
-    public List<EntProtoId> Hangar = new();
-
-    /// <summary>Все машины этого лифта (сервер).</summary>
-    [ViewVariables]
-    public List<EntityUid> Fleet = new();
 
     [ViewVariables]
     public EntityUid? Aircraft;
@@ -842,49 +786,3 @@ public sealed class DHAircraftFlaresMessage : BoundUserInterfaceMessage;
 /// </summary>
 [RegisterComponent]
 public sealed partial class DHAirborneComponent : Component;
-
-#region Компьютер лифта: выбор машины
-
-[Serializable, NetSerializable]
-public enum DHAircraftLiftUiKey : byte
-{
-    Key,
-}
-
-[Serializable, NetSerializable]
-public sealed class DHAircraftHangarEntry
-{
-    public NetEntity Aircraft;
-    public string Name = string.Empty;
-    public DHAircraftState State;
-    public float Integrity;
-    public float MaxIntegrity;
-    public int Hardpoints;
-    public bool CanPass;
-}
-
-[Serializable, NetSerializable]
-public sealed class DHAircraftLiftConsoleState : BoundUserInterfaceState
-{
-    public DHAircraftLiftMode Mode;
-    public bool Powered;
-    public bool HasLift;
-
-    /// <summary>Машина на палубе или в воздухе — поднять другую нельзя (в воздухе одна).</summary>
-    public NetEntity? Out;
-
-    public List<DHAircraftHangarEntry> Fleet = new();
-}
-
-/// <summary>Поднять выбранную машину из ангара.</summary>
-[Serializable, NetSerializable]
-public sealed class DHAircraftLiftRaiseMessage(NetEntity aircraft) : BoundUserInterfaceMessage
-{
-    public readonly NetEntity Aircraft = aircraft;
-}
-
-/// <summary>Опустить стоящую на лифте машину в ангар.</summary>
-[Serializable, NetSerializable]
-public sealed class DHAircraftLiftLowerMessage : BoundUserInterfaceMessage;
-
-#endregion

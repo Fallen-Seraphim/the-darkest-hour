@@ -175,12 +175,6 @@ public sealed partial class DHBattlefieldSystem
     /// </summary>
     public MapCoordinates RoofStrike(MapCoordinates target, RoofHit hit, float radius)
     {
-        return RoofStrike(target, hit, radius, out _);
-    }
-
-    public MapCoordinates RoofStrike(MapCoordinates target, RoofHit hit, float radius, out bool penetrated)
-    {
-        penetrated = false;
         var impact = _zLevels.ImpactPoint(target, out var level);
         if (level > 0)
         {
@@ -188,7 +182,6 @@ public sealed partial class DHBattlefieldSystem
             if (hit == RoofHit.Light && IsConcrete(impact))
                 return impact;
 
-            penetrated = true;
             _zTransit.BreakRoof(impact, radius);
             if (_zLevels.TryGetLevel(impact.MapId, out var here))
             {
