@@ -131,7 +131,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
     }
 
     [Test]
-    public async Task LadderKitDeploysConnectedEndpointsOnAdjacentLevels()
+    public async Task LadderKitLeansAgainstEdgeNotThroughCeiling()
     {
         var server = Pair.Server;
         var entityManager = server.ResolveDependency<IEntityManager>();
@@ -158,11 +158,19 @@ public sealed class DHZLevelVisibilityTest : GameTest
             mapSystem.SetTile(lowerGrid, new Vector2i(1, 0), new Tile(1));
             mapSystem.SetTile(upperGrid, new Vector2i(0, 0), new Tile(1));
 
-            var kit = entityManager.SpawnEntity("DHZLadderKit",
+            // Под полом уровня выше (0, 0) — потолок: сквозь него набор не ставится.
+            var blockedKit = entityManager.SpawnEntity("DHZLadderKit",
                 new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+            var blockedComponent = entityManager.GetComponent<DHZLadderKitComponent>(blockedKit);
+            Assert.That(server.System<DHZLadderSystem>().TryDeploy((blockedKit, blockedComponent),
+                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId)), Is.False);
+
+            // Рядом, под открытым небом (1, 0): верхний конец — на краю пола выше (0, 0).
+            var kit = entityManager.SpawnEntity("DHZLadderKit",
+                new MapCoordinates(new Vector2(1.5f, 0.5f), lowerMapId));
             var kitComponent = entityManager.GetComponent<DHZLadderKitComponent>(kit);
             Assert.That(server.System<DHZLadderSystem>().TryDeploy((kit, kitComponent),
-                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId)), Is.True);
+                new MapCoordinates(new Vector2(1.5f, 0.5f), lowerMapId)), Is.True);
 
             var query = entityManager.EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out _, out var xform))
@@ -175,13 +183,125 @@ public sealed class DHZLevelVisibilityTest : GameTest
 
             Assert.That(lowerLadder, Is.Not.EqualTo(default(EntityUid)));
             Assert.That(upperLadder, Is.Not.EqualTo(default(EntityUid)));
+            var transform = entityManager.System<SharedTransformSystem>();
+            Assert.That(transform.GetMapCoordinates(upperLadder).Position, Is.EqualTo(new Vector2(0.5f, 0.5f)));
             Assert.That(server.System<DHZLadderSystem>().Neighbour(lowerLadder, 1), Is.EqualTo(upperLadder));
+            Assert.That(server.System<DHZLadderSystem>().Neighbour(upperLadder, -1), Is.EqualTo(lowerLadder));
+        });
+    }
 
-            var invalidKit = entityManager.SpawnEntity("DHZLadderKit",
-                new MapCoordinates(new Vector2(1.5f, 0.5f), lowerMapId));
-            var invalidComponent = entityManager.GetComponent<DHZLadderKitComponent>(invalidKit);
-            Assert.That(server.System<DHZLadderSystem>().TryDeploy((invalidKit, invalidComponent),
-                new MapCoordinates(new Vector2(1.5f, 0.5f), lowerMapId)), Is.False);
+    [Test]
+    public async Task UniversalLadderLeadsWithoutPair()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var lowerMap = mapSystem.CreateMap(out var lowerMapId);
+            var upperMap = mapSystem.CreateMap(out var upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lowerMap);
+            lowerLevel.Stack = 16;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upperMap);
+            upperLevel.Stack = 16;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(16);
+
+            mapSystem.SetTile(lowerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(upperGrid, new Vector2i(0, 0), new Tile(1));
+
+            var ladders = server.System<DHZLadderSystem>();
+            var up = entityManager.SpawnEntity("DHZUniversalLadderUp",
+                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+            Assert.That(ladders.Destination(up, 1)?.MapId, Is.EqualTo(upperMapId));
+            Assert.That(ladders.Destination(up, -1), Is.Null);
+
+            var down = entityManager.SpawnEntity("DHZUniversalLadderDown3",
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            Assert.That(ladders.Destination(down, -1)?.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(ladders.Destination(down, 1), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task StairsLeadBeyondTheFlightAndBack()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var lowerMap = mapSystem.CreateMap(out var lowerMapId);
+            var upperMap = mapSystem.CreateMap(out var upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lowerMap);
+            lowerLevel.Stack = 17;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upperMap);
+            upperLevel.Stack = 17;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(17);
+
+            mapSystem.SetTile(lowerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(upperGrid, new Vector2i(0, 1), new Tile(1));
+
+            var stairsSystem = server.System<DHZStairsSystem>();
+            var up = new Vector2(0f, 1f);
+            var bottomAt = new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId);
+            var bottom = entityManager.SpawnEntity("DHZStairs", bottomAt);
+            var bottomComp = entityManager.GetComponent<DHZStairsComponent>(bottom);
+            var toTop = stairsSystem.Destination((bottom, bottomComp), bottomAt, up);
+            Assert.That(toTop?.MapId, Is.EqualTo(upperMapId));
+            Assert.That(toTop?.Position, Is.EqualTo(new Vector2(0.5f, 1.5f)));
+
+            var topAt = new MapCoordinates(new Vector2(0.5f, 1.5f), upperMapId);
+            var top = entityManager.SpawnEntity("DHZStairsTop", topAt);
+            var topComp = entityManager.GetComponent<DHZStairsComponent>(top);
+            var toBottom = stairsSystem.Destination((top, topComp), topAt, up);
+            Assert.That(toBottom?.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(toBottom?.Position, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+        });
+    }
+
+    [Test]
+    public async Task LadderKitDoesNotDigUnderground()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var bunkerMap = mapSystem.CreateMap(out var bunkerMapId);
+            var groundMap = mapSystem.CreateMap(out var groundMapId);
+            var bunkerGrid = mapSystem.CreateGridEntity(bunkerMapId);
+            var groundGrid = mapSystem.CreateGridEntity(groundMapId);
+
+            var bunkerLevel = entityManager.AddComponent<DHZLevelComponent>(bunkerMap);
+            bunkerLevel.Stack = 15;
+            bunkerLevel.Level = -1;
+            var groundLevel = entityManager.AddComponent<DHZLevelComponent>(groundMap);
+            groundLevel.Stack = 15;
+            groundLevel.Level = 0;
+            server.System<DHZLevelSystem>().RebuildMapLinks(15);
+
+            mapSystem.SetTile(groundGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(bunkerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(bunkerGrid, new Vector2i(1, 0), new Tile(1));
+
+            var kit = entityManager.SpawnEntity("DHZLadderKit",
+                new MapCoordinates(new Vector2(0.5f, 0.5f), groundMapId));
+            var kitComponent = entityManager.GetComponent<DHZLadderKitComponent>(kit);
+            Assert.That(server.System<DHZLadderSystem>().TryDeploy((kit, kitComponent),
+                new MapCoordinates(new Vector2(0.5f, 0.5f), groundMapId)), Is.False);
         });
     }
 

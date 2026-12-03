@@ -21,6 +21,7 @@
     rotationDecelerationDegrees: 260
     alignmentAssistDegrees: 8
     smashDamage: 120
+    crashDamage: 40 # удар о стену или технику (решение автора 2026-12-03)
   - type: Fixtures
     fixtures:
       fix1:

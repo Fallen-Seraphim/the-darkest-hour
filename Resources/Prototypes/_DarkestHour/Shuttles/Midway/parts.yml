@@ -1291,11 +1291,21 @@
     layers:
     - state: "doorctrl"
 
+# Тактический стол-карта (решение автора 2026-12-03): наблюдение и тактическая карта десанта, как стол в технике.
 - type: entity
-  parent: DHMidwayMachineBase
+  parent: [ DHMidwayMachineBase, DHOverwatchBase ]
   id: DHMidwayMidwayaed5026d44
   name: tactical map table
+  description: A map table linked to the landing force's sensors and helmet cameras. Shows your soldiers, the terrain and the marked enemy; orders go to the chosen squad.
   components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: DHOverwatchConsole
+    faction: Empire
+  - type: PointLight
+    radius: 1.5
+    energy: 0.8
+    color: "#8fd66b"
   - type: Sprite
     sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/modules.rsi
     drawdepth: SmallObjects

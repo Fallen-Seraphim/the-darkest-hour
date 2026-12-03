@@ -25,6 +25,11 @@
     rotationDecelerationDegrees: 220
     alignmentAssistDegrees: 0
     smashDamage: 0
+    crashMinSpeed: 2.5 # лодка с разгона вылетела на берег или в пирс (решение автора 2026-12-03)
+    crashDamage: 15
+    crashSound:
+      path: /Audio/Effects/metal_thud1.ogg
+    runoverSound: null
   - type: Sprite
     sprite: _DarkestHour/Vehicles/boats.rsi
     drawdepth: FloorObjects
@@ -80,6 +85,11 @@
     rotationDecelerationDegrees: 260
     alignmentAssistDegrees: 0
     smashDamage: 0
+    crashMinSpeed: 2.5 # лодка с разгона вылетела на берег или в пирс (решение автора 2026-12-03)
+    crashDamage: 15
+    crashSound:
+      path: /Audio/Effects/metal_thud1.ogg
+    runoverSound: null
   - type: DHVehicle
     mapIcon: Boat
     neutral: true

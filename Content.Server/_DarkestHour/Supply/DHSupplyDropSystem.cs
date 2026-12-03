@@ -32,6 +32,7 @@ namespace Content.Server._DarkestHour.Supply;
 public sealed partial class DHSupplyDropSystem : EntitySystem
 {
     [Dependency] private DHAssaultRuleSystem _assault = default!;
+    [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -304,9 +305,9 @@ public sealed partial class DHSupplyDropSystem : EntitySystem
             _audio.PlayPvs(LandSound, uid);
 
             // Поддон распаковывается в технику.
-            if (TryComp<DHDropPalletComponent>(uid, out var pallet))
+            if (HasComp<DHDropPalletComponent>(uid))
             {
-                Spawn(pallet.Spawn, Transform(uid).Coordinates);
+                _vehicles.SpawnFromPallet(uid, Transform(uid).Coordinates); // с выбранными на лифте модулями
                 QueueDel(uid);
             }
         }

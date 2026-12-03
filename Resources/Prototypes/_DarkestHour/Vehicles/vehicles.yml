@@ -158,6 +158,10 @@
     - state: damaged_frame
       map: [ "damagedFrame" ]
       visible: false
+    # Пусковая HJ-35 на корпусе вместо курсового пулемёта (weapon_variants.yml); пулемёт не нарисован.
+    - state: apc_hj35_0
+      map: [ "secondary" ]
+      visible: false
     - state: apc_turret_0
       map: [ "turret" ]
     - state: damaged_turret
@@ -208,11 +212,15 @@
     family: RAM45
     slots:
       Primary: primary
-      Secondary: "" # курсовой пулемёт и мачта на этом спрайте не нарисованы
+      Secondary: secondary # курсовой пулемёт не нарисован, пусковая HJ-35 — да
       Support: ""
       Wheels: wheels
       PortLeft: ""
       PortRight: ""
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointRAM45DualCannon, DHHardpointRAM45Minigun ]
+      Secondary: [ DHHardpointRAM45FrontCannon, DHHardpointRAM45HJ35 ]
     starting:
       Primary: DHHardpointRAM45DualCannon
       Secondary: DHHardpointRAM45FrontCannon
@@ -269,6 +277,10 @@
     - state: damaged_hdpt_support
       map: [ "damagedSupport" ]
       visible: false
+    # Курсовая пушка или пусковая VLS вместо спаренного пулемёта (weapon_variants.yml); пулемёт не нарисован.
+    - state: frontalcannon_0
+      map: [ "secondary" ]
+      visible: false
     - state: tank_turret_0
       map: [ "turret" ]
     - state: ltb_cannon_0
@@ -312,11 +324,14 @@
     family: IM30
     slots:
       Primary: primary
-      Secondary: ""
+      Secondary: secondary
       Support: support
       Wheels: wheels
       PortLeft: ""
       PortRight: ""
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Secondary: [ DHHardpointIM30CoaxHMG, DHHardpointIM30VLS, DHHardpointIM30BowGun ]
     starting:
       Primary: DHHardpointIM30Cannon
       Secondary: DHHardpointIM30CoaxHMG
@@ -354,6 +369,11 @@
     alignmentAssistDegrees: 8
     turnInPlace: true
     smashDamage: 500
+    crashDamage: 35 # удар о стену или технику (решение автора 2026-12-03); звук — как у танка RMC
+    crashSound:
+      path: /Audio/Effects/metal_slam3.ogg
+      params:
+        volume: -3
   - type: MovementSpeedModifier
     weightlessModifier: 0
     acceleration: 1
@@ -479,6 +499,11 @@
       Support: support
       Armor: armor
       Wheels: wheels
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointTankRepublicCannon, DHHardpointTankRepublicRailgun ]
+      Secondary: [ DHHardpointTankRepublicCoaxMG, DHHardpointTankRepublicHJ35 ]
+      Support: [ DHHardpointTankRepublicSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
     starting:
       Primary: DHHardpointTankRepublicCannon
       Secondary: DHHardpointTankRepublicCoaxMG
@@ -571,6 +596,11 @@
       Support: support
       Armor: armor
       Wheels: wheels
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointTankEmpireCannon, DHHardpointTankEmpireAutocannon, DHHardpointTankEmpireFlamer ]
+      Secondary: [ DHHardpointTankEmpireCupolaMG, DHHardpointTankEmpireTOW, DHHardpointTankEmpireGrenadeLauncher ]
+      Support: [ DHHardpointTankEmpireSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
     starting:
       Primary: DHHardpointTankEmpireCannon
       Secondary: DHHardpointTankEmpireCupolaMG

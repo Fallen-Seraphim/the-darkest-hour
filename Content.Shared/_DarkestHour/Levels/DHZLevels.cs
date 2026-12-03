@@ -66,6 +66,52 @@ public sealed partial class DHZLadderComponent : Component
 {
     [DataField]
     public TimeSpan Delay = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Универсальная лестница (как в RuCM): ведёт на соседний уровень в ту же точку, если там есть пол, и пары на
+    /// том уровне не требует. Обычная (false) ведёт только к лестнице в той же точке соседнего уровня.
+    /// </summary>
+    [DataField]
+    public bool Universal;
+
+    /// <summary>По лестнице можно подняться.</summary>
+    [DataField]
+    public bool CanUp = true;
+
+    /// <summary>По лестнице можно спуститься.</summary>
+    [DataField]
+    public bool CanDown = true;
+
+    /// <summary>
+    /// Второй конец разложенной лестницы из набора: стоит на соседнем уровне у края, не обязательно в той же точке.
+    /// Только в раунде (наборы на картах не сохраняются).
+    /// </summary>
+    [ViewVariables]
+    public EntityUid? Linked;
+
+    /// <summary>Набор, в который лестница складывается обратно; null — стационарная лестница карты.</summary>
+    [DataField]
+    public EntProtoId? FoldsInto;
+
+    [DataField]
+    public TimeSpan FoldTime = TimeSpan.FromSeconds(3);
+}
+
+[Serializable, NetSerializable]
+public sealed partial class DHZLadderFoldDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// Лестничный марш между Z-уровнями (порт идеи RuCM CMUMultiZStairs): по нему просто идут. Направление подъёма —
+/// куда повёрнут марш. Низ (<see cref="Down"/> = false) стоит на нижнем уровне: идёшь по нему в сторону подъёма —
+/// выходишь на уровень выше на клетку дальше марша. Верх (<see cref="Down"/> = true) — последняя ступень на верхнем
+/// уровне у проёма: идёшь по ней против подъёма — спускаешься на марш внизу.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DHZStairsComponent : Component
+{
+    /// <summary>Верхняя ступень: ведёт вниз.</summary>
+    [DataField]
+    public bool Down;
 }
 
 /// <summary>Folded ladder kit that creates connected ladder endpoints on the current and adjacent levels.</summary>

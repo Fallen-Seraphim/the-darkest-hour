@@ -5,7 +5,7 @@ meta:
   forkId: ''
   forkVersion: ''
   time: 11/19/2026 12:00:00
-  entityCount: 72
+  entityCount: 75
 maps: []
 grids:
   - 1
@@ -496,16 +496,9 @@ entities:
           - type: Transform
             pos: 0.5,-1.5
             parent: 1
-  - proto: DHInteriorTacticalMap
-    entities:
-      - uid: 68
-        components:
-          - type: Transform
-            pos: -1.5,1.5
-            parent: 1
   - proto: DHInteriorViewport
     entities:
-      - uid: 69
+      - uid: 68
         components:
           - type: Transform
             pos: 1.5,-1.5
@@ -513,20 +506,42 @@ entities:
             rot: -1.5707963267948966 rad
   - proto: DHInteriorViewportUnanchored
     entities:
-      - uid: 70
+      - uid: 69
         components:
           - type: Transform
             pos: -1.71364,2.25147
             parent: 1
-      - uid: 71
+      - uid: 70
         components:
           - type: Transform
             pos: 1.69416,2.96436
             parent: 1
             rot: -1.5707963267948966 rad
+  - proto: DHVehicleInteriorLight
+    entities:
+      - uid: 71
+        components:
+          - type: Transform
+            pos: 0.5,-1.5
+            parent: 1
+      - uid: 72
+        components:
+          - type: Transform
+            pos: 3.5,-0.5
+            parent: 1
+      - uid: 73
+        components:
+          - type: Transform
+            pos: -1.5,1.5
+            parent: 1
+      - uid: 74
+        components:
+          - type: Transform
+            pos: 1.5,2.5
+            parent: 1
   - proto: ExtinguisherCabinetFilled
     entities:
-      - uid: 72
+      - uid: 75
         components:
           - type: Transform
             pos: 2.22972,2.37684

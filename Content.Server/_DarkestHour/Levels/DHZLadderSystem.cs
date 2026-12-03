@@ -1,5 +1,8 @@
 using Content.Shared._DarkestHour.Levels;
+using System.Linq;
+using System.Numerics;
 using Content.Shared.DoAfter;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -12,6 +15,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Levels;
@@ -27,6 +31,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -61,6 +66,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
         SubscribeLocalEvent<DHZLadderComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<DHZLadderKitComponent, AfterInteractEvent>(OnKitAfterInteract);
         SubscribeLocalEvent<DHZLadderKitComponent, DHZLadderDeployDoAfterEvent>(OnKitDeploy);
+        SubscribeLocalEvent<DHZLadderComponent, DHZLadderFoldDoAfterEvent>(OnFold);
     }
 
     public override void Update(float frameTime)
@@ -93,6 +99,13 @@ public sealed partial class DHZLadderSystem : EntitySystem
         var map = _map.GetMapOrInvalid(here.MapId);
         if (!_z.TryGetAdjacentMap(map, step, out var adjacent))
             return null;
+
+        // Лестница из набора: второй конец — у края на соседнем уровне.
+        if (TryComp<DHZLadderComponent>(ladder, out var comp) && comp.Linked is { } linked && linked != ignore &&
+            !TerminatingOrDeleted(linked) && Transform(linked).MapUid == adjacent)
+        {
+            return linked;
+        }
 
         var there = new MapCoordinates(here.Position, Transform(adjacent).MapID);
         foreach (var other in _lookup.GetEntitiesInRange<DHZLadderComponent>(there, MatchRange,
@@ -139,13 +152,75 @@ public sealed partial class DHZLadderSystem : EntitySystem
     }
 
     /// <summary>Куда встаёт поднявшийся/спустившийся: на лестницу соседнего уровня, если там можно стоять.</summary>
-    private MapCoordinates? Destination(EntityUid ladder, int step)
+    public MapCoordinates? Destination(EntityUid ladder, int step)
     {
-        if (Neighbour(ladder, step) is not { } other)
+        if (!TryComp<DHZLadderComponent>(ladder, out var comp) || !Allows(comp, step))
             return null;
 
-        var to = _transform.GetMapCoordinates(other);
-        return _zTransit.CanStand(to) ? to : null;
+        if (Neighbour(ladder, step) is { } other)
+        {
+            var to = _transform.GetMapCoordinates(other);
+            if (_zTransit.CanStand(to))
+                return to;
+        }
+
+        // Универсальная: в ту же точку соседнего уровня, если там есть на чём стоять.
+        if (!comp.Universal)
+            return null;
+
+        var here = _transform.GetMapCoordinates(ladder);
+        if (!_z.TryGetAdjacentMap(_map.GetMapOrInvalid(here.MapId), step, out var adjacent))
+            return null;
+
+        return Landing(here, Transform(adjacent).MapID);
+    }
+
+    /// <summary>
+    /// Где встать на соседнем уровне у универсальной лестницы: в той же точке, а если там стена (лестница на стене,
+    /// спуск с крыши над стеной) — на соседней свободной клетке, сначала с открытой стороны (где на своём уровне
+    /// нет пола — снаружи у края крыши).
+    /// </summary>
+    private MapCoordinates? Landing(MapCoordinates here, MapId target)
+    {
+        var same = new MapCoordinates(here.Position, target);
+        if (_zTransit.CanStand(same) && !IsBlocked(same))
+            return same;
+
+        MapCoordinates? fallback = null;
+        foreach (var offset in new[] { new Vector2(0, -1), new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1) })
+        {
+            var point = new MapCoordinates(here.Position + offset, target);
+            if (!_zTransit.CanStand(point) || IsBlocked(point))
+                continue;
+
+            if (!_z.HasFloor(new MapCoordinates(here.Position + offset, here.MapId)))
+                return point;
+
+            fallback ??= point;
+        }
+
+        return fallback;
+    }
+
+    private static bool Allows(DHZLadderComponent comp, int step)
+    {
+        return step > 0 ? comp.CanUp : step < 0 && comp.CanDown;
+    }
+
+    /// <summary>
+    /// Ведёт ли лестница в эту сторону (для действий): обычная — есть пара; универсальная — есть соседний уровень
+    /// (смотреть туда можно, даже если встать негде).
+    /// </summary>
+    private bool Leads(Entity<DHZLadderComponent> ent, int step)
+    {
+        if (!Allows(ent.Comp, step))
+            return false;
+
+        if (!ent.Comp.Universal)
+            return Neighbour(ent, step) != null;
+
+        var here = _transform.GetMapCoordinates(ent);
+        return _z.TryGetAdjacentMap(_map.GetMapOrInvalid(here.MapId), step, out _);
     }
 
     #endregion
@@ -159,7 +234,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
         args.Handled = true;
         var clicked = _transform.ToMapCoordinates(args.ClickLocation);
-        if (!TryGetKitPlacement(ent, clicked, out _))
+        if (!TryGetKitPlacement(clicked, args.User, out _, out _))
         {
             _popup.PopupEntity(Loc.GetString("dh-zladder-kit-blocked"), ent, args.User, PopupType.SmallCaution);
             return;
@@ -184,7 +259,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
         args.Handled = true;
         var clicked = _transform.ToMapCoordinates(GetCoordinates(args.Coordinates));
-        if (!TryDeploy(ent, clicked))
+        if (!TryDeploy(ent, clicked, args.User))
         {
             _popup.PopupEntity(Loc.GetString("dh-zladder-kit-blocked"), ent, args.User, PopupType.SmallCaution);
             return;
@@ -193,53 +268,106 @@ public sealed partial class DHZLadderSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("dh-zladder-kit-deployed"), args.User, args.User, PopupType.Medium);
     }
 
-    /// <summary>Deploys one ladder at the clicked tile and matching endpoints where adjacent levels have a floor.</summary>
-    public bool TryDeploy(Entity<DHZLadderKitComponent> kit, MapCoordinates clicked)
+    /// <summary>
+    /// Ставит лестницу из набора: нижний и верхний концы на соседних уровнях. Вверх — к краю пола уровня выше
+    /// (над самой точкой должно быть открыто, сквозь потолок нельзя); вниз — с края в открытый проём. Под землю
+    /// (ниже уровня 0) набором не спуститься.
+    /// </summary>
+    public bool TryDeploy(Entity<DHZLadderKitComponent> kit, MapCoordinates clicked, EntityUid? user = null)
     {
-        if (!TryGetKitPlacement(kit, clicked, out var points))
+        if (!TryGetKitPlacement(clicked, user, out var here, out var there))
             return false;
 
-        foreach (var point in points)
-            Spawn(kit.Comp.Deployed, point);
+        var first = Spawn(kit.Comp.Deployed, here);
+        var second = Spawn(kit.Comp.Deployed, there);
+        var folds = MetaData(kit).EntityPrototype?.ID is { } id ? new EntProtoId(id) : (EntProtoId?) null;
+        if (TryComp<DHZLadderComponent>(first, out var firstComp))
+        {
+            firstComp.Linked = second;
+            firstComp.FoldsInto = folds;
+        }
 
+        if (TryComp<DHZLadderComponent>(second, out var secondComp))
+        {
+            secondComp.Linked = first;
+            secondComp.FoldsInto = folds;
+        }
+
+        UpdateVisuals(first);
+        UpdateVisuals(second);
         QueueDel(kit);
         return true;
     }
 
-    private bool TryGetKitPlacement(Entity<DHZLadderKitComponent> kit, MapCoordinates clicked,
-        out List<MapCoordinates> points)
+    private bool TryGetKitPlacement(MapCoordinates clicked, EntityUid? user, out MapCoordinates here,
+        out MapCoordinates there)
     {
-        points = new List<MapCoordinates>();
+        here = default;
+        there = default;
         var map = _map.GetMapOrInvalid(clicked.MapId);
-        if (!_z.TryGetLevel(map, out _) ||
-            !_map.TryFindGridAt(clicked, out var gridUid, out var grid))
-        {
+        if (!_z.TryGetLevel(map, out _) || Snap(clicked) is not { } snapped)
             return false;
+
+        here = snapped;
+        if (!_zTransit.CanStand(here) || IsBlocked(here) || HasLadderAt(here))
+            return false;
+
+        // Сначала сторона, куда смотрит ставящий (лестницу приставляют к стене перед собой).
+        var facing = user != null ? here.Position - _transform.GetMapCoordinates(user.Value).Position : Vector2.Zero;
+        var offsets = new[] { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1) }
+            .OrderByDescending(o => Vector2.Dot(o, facing)).ToArray();
+
+        // Вверх: над точкой открыто, рядом на уровне выше — край пола.
+        if (_z.TryGetAdjacentMap(map, 1, out var upper))
+        {
+            var upperId = Transform(upper).MapID;
+            if (!_z.HasFloor(new MapCoordinates(here.Position, upperId)))
+            {
+                foreach (var offset in offsets)
+                {
+                    if (Snap(new MapCoordinates(here.Position + offset, upperId)) is not { } top ||
+                        !_z.HasFloor(top) || IsBlocked(top) || HasLadderAt(top))
+                    {
+                        continue;
+                    }
+
+                    there = top;
+                    return true;
+                }
+            }
         }
 
-        var indices = _map.TileIndicesFor(gridUid, grid, clicked);
-        var position = _map.GridTileToWorldPos(gridUid, grid, indices);
-        var here = new MapCoordinates(position, clicked.MapId);
-        if (!_z.HasFloor(here) || IsBlocked(here) || HasLadderAt(here))
-            return false;
-
-        foreach (var step in new[] { 1, -1 })
+        // Вниз: рядом на своём уровне пустота (край крыши, проём), под ней есть где встать.
+        if (_z.TryGetAdjacentMap(map, -1, out var lower) && _z.TryGetLevel(lower, out var lowerLevel) &&
+            lowerLevel.Level >= 0)
         {
-            if (!_z.TryGetAdjacentMap(map, step, out var adjacent))
-                continue;
+            var lowerId = Transform(lower).MapID;
+            foreach (var offset in offsets)
+            {
+                var edge = new MapCoordinates(here.Position + offset, here.MapId);
+                if (_z.HasFloor(edge) ||
+                    Snap(new MapCoordinates(edge.Position, lowerId)) is not { } bottom ||
+                    !_zTransit.CanStand(bottom) || IsBlocked(bottom) || HasLadderAt(bottom))
+                {
+                    continue;
+                }
 
-            var destination = new MapCoordinates(position, Transform(adjacent).MapID);
-            if (!_zTransit.CanStand(destination) || IsBlocked(destination) || HasLadderAt(destination))
-                continue;
-
-            points.Add(destination);
+                there = bottom;
+                return true;
+            }
         }
 
-        if (points.Count == 0)
-            return false;
+        return false;
+    }
 
-        points.Insert(0, here);
-        return true;
+    /// <summary>Центр клетки грида в точке (null — грида нет).</summary>
+    private MapCoordinates? Snap(MapCoordinates coords)
+    {
+        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
+            return null;
+
+        var indices = _map.TileIndicesFor(gridUid, grid, coords);
+        return new MapCoordinates(_map.GridTileToWorldPos(gridUid, grid, indices), coords.MapId);
     }
 
     private bool HasLadderAt(MapCoordinates coordinates)
@@ -275,7 +403,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
         args.Handled = true;
 
         // Клик — наверх, если есть куда; иначе вниз. Обе стороны — в альтернативных действиях.
-        var step = Neighbour(ent, 1) != null ? 1 : Neighbour(ent, -1) != null ? -1 : 0;
+        var step = Destination(ent, 1) != null ? 1 : Destination(ent, -1) != null ? -1 : 0;
         if (step == 0)
         {
             _popup.PopupEntity(Loc.GetString("dh-ladder-blocked"), ent, args.User);
@@ -334,10 +462,20 @@ public sealed partial class DHZLadderSystem : EntitySystem
             return;
 
         var user = args.User;
+        if (ent.Comp.FoldsInto != null)
+        {
+            args.Verbs.Add(new AlternativeVerb
+            {
+                Text = Loc.GetString("dh-zladder-verb-fold"),
+                Priority = 0,
+                Act = () => StartFold(ent, user),
+            });
+        }
+
         var viewer = CompOrNull<DHZViewerComponent>(user);
         foreach (var step in new[] { 1, -1 })
         {
-            if (Neighbour(ent, step) == null)
+            if (!Leads(ent, step))
                 continue;
 
             var s = step;
@@ -365,6 +503,37 @@ public sealed partial class DHZLadderSystem : EntitySystem
         }
     }
 
+    private void StartFold(Entity<DHZLadderComponent> ent, EntityUid user)
+    {
+        if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, ent.Comp.FoldTime,
+                new DHZLadderFoldDoAfterEvent(), ent, target: ent)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+                NeedHand = true,
+                BlockDuplicate = true,
+            }))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zladder-folding"), ent, user);
+        }
+    }
+
+    /// <summary>Сложить лестницу из набора: убираются оба конца, набор — в руки.</summary>
+    private void OnFold(Entity<DHZLadderComponent> ent, ref DHZLadderFoldDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || ent.Comp.FoldsInto is not { } kit)
+            return;
+
+        args.Handled = true;
+        if (ent.Comp.Linked is { } linked && !TerminatingOrDeleted(linked))
+            QueueDel(linked);
+
+        var folded = Spawn(kit, _transform.GetMapCoordinates(args.User));
+        _hands.PickupOrDrop(args.User, folded);
+        QueueDel(ent);
+        _popup.PopupEntity(Loc.GetString("dh-zladder-folded"), args.User, args.User);
+    }
+
     private void OnExamined(Entity<DHZLadderComponent> ent, ref ExaminedEvent args)
     {
         if (!args.IsInDetailsRange)
@@ -372,7 +541,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
         foreach (var step in new[] { 1, -1 })
         {
-            if (Neighbour(ent, step) is not { } other || !_z.TryGetLevel(Transform(other).MapUid, out var level))
+            if (Destination(ent, step) is not { } there || !_z.TryGetLevel(there.MapId, out var level))
                 continue;
 
             args.PushMarkup(Loc.GetString(step > 0 ? "dh-ladder-examine-up" : "dh-ladder-examine-down",
