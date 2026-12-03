@@ -47,7 +47,7 @@ entities:
   - uid: 104
     components:
     - type: MetaData
-      name: Imperial Forward Base
+      name: Syndicate Outpost
     - type: Transform
       parent: 1295
     - type: MapLight

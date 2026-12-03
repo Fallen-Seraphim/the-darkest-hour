@@ -38,19 +38,19 @@ storage-hierarchy-list = { $items-left ->
     *[other] { $existing-text } { $item }, в
 }
 
-nukeops-briefing = Когда ваш шаттл прибудет, станции дадут десять минут на капитуляцию (поднять станцию на высокую орбиту). Если откажется — доставьте заряд и уходите до взрыва. Слава Первой Империи!
-nukeops-cond-allnukiesalive = Ни один имперский морпех не погиб.
-nukeops-cond-allnukiesdead = Все имперские морпехи погибли.
+nukeops-briefing = Задача проста: доставьте заряд и убедитесь, что он взорвётся. Начинайте операцию.
+nukeops-cond-allnukiesalive = Ни один ядерный оперативник не погиб.
+nukeops-cond-allnukiesdead = Все ядерные оперативники погибли.
 nukeops-cond-nukeactiveatcentcom = Ядерная бомба была взведена и доставлена в Metallistick Group!
-nukeops-cond-nukeexplodedoncorrectstation = Имперским морпехам удалось взорвать станцию.
-nukeops-cond-nukeexplodedonnukieoutpost = Передовая база Империи уничтожена ядерным взрывом!
-nukeops-cond-nukiesabandoned = Имперских морпехов бросили.
-nukeops-cond-somenukiesalive = Часть имперских морпехов погибла.
-nukeops-description = Рейд Имперского корпуса морской пехоты нацелен на станцию. Не дайте им взвести и взорвать ядерную бомбу — защитите диск ядерной аутентификации — или сдайтесь.
-nukeops-list-start = Имперскими морпехами были:
-nukeops-opsmajor = [color=crimson]Крупная победа Империи![/color]
-nukeops-opsminor = [color=crimson]Малая победа Империи![/color]
-nukeops-title = Имперский рейд
+nukeops-cond-nukeexplodedoncorrectstation = Ядерным оперативникам удалось взорвать станцию.
+nukeops-cond-nukeexplodedonnukieoutpost = Аванпост ядерных оперативников уничтожен ядерным взрывом!
+nukeops-cond-nukiesabandoned = Ядерных оперативников бросили.
+nukeops-cond-somenukiesalive = Часть ядерных оперативников погибла.
+nukeops-description = Ядерные оперативники нацелились на станцию. Не дайте им взвести и взорвать ядерную бомбу — защищайте диск ядерной аутентификации!
+nukeops-list-start = Ядерными оперативниками были:
+nukeops-opsmajor = [color=crimson]Крупная победа оперативников![/color]
+nukeops-opsminor = [color=crimson]Малая победа оперативников![/color]
+nukeops-title = Ядерные оперативники
 nukeops-welcome =
-    Вы — морпех Имперского корпуса морской пехоты. Ваша цель — {$station}: заставьте её сдаться Первой Империи — или возьмите штурмом и взорвите, чтобы от неё осталась груда обломков. Империя дала вам всё необходимое для задачи.
-    Операция {$name} начинается! Слава Первой Империи!
+    Вы — ядерный оперативник. Ваша цель — взорвать {$station} так, чтобы от неё осталась груда обломков. Руководство снабдило вас всем необходимым.
+    Операция {$name} начинается!

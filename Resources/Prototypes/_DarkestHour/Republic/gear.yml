@@ -1,5 +1,5 @@
-# Соединённая Республика: снаряжение отряда зачистки, выдаётся сразу при появлении (без выбора).
-# Броня — собранная РМБ-1 (Clothing/ModularArmor/rmb1.yml).
+# Соединённая Республика: базовое снаряжение и наборы стрелка и огнемётчика (их наследует «Осада», Assault/assault.yml).
+# Броня — МБ-4 (Clothing/ModularArmor).
 
 - type: startingGear
   id: DHRepublicGearBase
@@ -23,61 +23,6 @@
 
 - type: startingGear
   parent: DHRepublicGearBase
-  id: DHRepublicCommanderGear
-  equipment:
-    id: DHDogtagsDHRepublicCommander
-    outerClothing: DHClothingOuterModularRMB1Composite
-    suitstorage: DHWeaponRifleRARM112
-  storage:
-    back:
-    - DHAttachmentKitRifle
-    - DHPainkillerAutoinjector
-    - DHMagazine762x51FMG
-    - DHMagazine762x51FMG
-    - DHMagazine762x51FMG
-    - DHMagazine762x51EXP
-    - Binoculars
-    - MedkitCombatFilled
-    - DHIFAKFilled
-
-- type: startingGear
-  parent: DHRepublicGearBase
-  id: DHRepublicSniperGear
-  equipment:
-    id: DHDogtagsDHRepublicSniper
-    outerClothing: DHClothingOuterModularRMB1LightAutoMed
-    suitstorage: DHWeaponSniperRMARASM1518
-  storage:
-    back:
-    - DHAttachmentKitMarksman
-    - DHPainkillerAutoinjector
-    - DHMagazine127x105SVP
-    - DHMagazine127x105SVP
-    - DHMagazine127x105SVP
-    - DHMagazine127x105A
-    - Binoculars
-    - DHIFAKFilled
-
-- type: startingGear
-  parent: DHRepublicGearBase
-  id: DHRepublicMachinegunnerGear
-  equipment:
-    gloves: DHClothingHandsGlovesHeavyRepublic
-    shoes: DHClothingShoesMagArmoredHeavyRepublic
-    id: DHDogtagsDHRepublicMachinegunner
-    outerClothing: DHClothingOuterModularRMB1HeavyAutoMed
-    suitstorage: DHWeaponLMGRAMGM141
-  storage:
-    back:
-    - DHAttachmentKitSupport
-    - DHPainkillerAutoinjector
-    - DHMagazineBox556x45FMG
-    - DHMagazineBox556x45FMG
-    - DHMagazineBox556x45FMG
-    - DHIFAKFilled
-
-- type: startingGear
-  parent: DHRepublicGearBase
   id: DHRepublicRiflemanGear
   equipment:
     id: DHDogtagsDHRepublicRifleman
@@ -94,35 +39,6 @@
     - DHMagazine556x45EXP
     - ExGrenade
     - DHIFAKFilled
-
-- type: startingGear
-  parent: DHRepublicGearBase
-  id: DHRepublicMedicGear
-  equipment:
-    back: DHRepublicClothingBackpackMedic
-    jumpsuit: DHRepublicClothingUniformMedic
-    id: DHDogtagsDHRepublicMedic
-    outerClothing: DHClothingOuterModularRMB1LightAutoMed
-    suitstorage: DHWeaponSMGRAPTORM1216
-    belt: DHRepublicClothingBeltMedicFilled
-  storage:
-    back:
-    - DHPainkillerAutoinjector
-    - DHPainBlockerAutoinjector
-    - DHPainBlockerAutoinjector
-    - DHMagazine10x24SVP
-    - DHMagazine10x24SVP
-    - DHMagazine10x24SVP
-    - HandheldHealthAnalyzer
-    - DHBloodPackFull
-    - MedkitCombatFilled
-    - Hypospray
-    - Cautery
-    - SawAdvanced
-    - DHIFAKFilled
-    - DHFieldSurgeryKitFilled
-    - DHDecompressionNeedle
-    - DHDecompressionNeedle
 
 - type: startingGear
   parent: DHRepublicGearBase
@@ -148,30 +64,3 @@
   id: DHWeaponFlamerRepublic
   name: RFL-M-13 incinerator
   description: A Republican Army Corps incinerator with a high-pressure pump and a long nozzle. Throws burning fuel twice as far as a civilian unit. Alt-click to light the pilot flame.
-
-# Усиленный отряд зачистки (код «Деаденд»): командир несёт ключи и код боеголовки, автоматчики — в полном композите.
-- type: startingGear
-  parent: DHRepublicCommanderGear
-  id: DHRepublicDeadendCommanderGear
-  equipment:
-    outerClothing: DHClothingOuterModularRMB1CompositeAutoMed
-    neck: DHWarheadAuthKey
-    pocket1: DHWarheadPanelKey
-  storage:
-    back:
-    - DHPainkillerAutoinjector
-    - DHWarheadCodePaper
-    - CombatKnife
-    - DHMagazine762x51FMG
-    - DHMagazine762x51FMG
-    - DHMagazine762x51FMG
-    - DHMagazine762x51EXP
-    - Binoculars
-    - MedkitCombatFilled
-    - DHIFAKFilled
-
-- type: startingGear
-  parent: DHRepublicRiflemanGear
-  id: DHRepublicDeadendRiflemanGear
-  equipment:
-    outerClothing: DHClothingOuterModularRMB1CompositeAutoMed

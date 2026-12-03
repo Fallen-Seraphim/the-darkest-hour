@@ -12,7 +12,7 @@
   * спецсистемы (`special_*`, свой RSI на фракцию);
   * шлем — отдельный предмет головы (`equipped-HELMET` + светящиеся линзы `equipped-HELMET-unshaded`).
 
-Классы: МБ-4, МБ-4Т (+ запасной вариант t2), МБ-4Л (+ запасной l2), МБ-3Р, МБ-4КП.
+Классы: МБ-4, МБ-4Т, МБ-4Л, МБ-3Р, МБ-4КП (все утверждены автором 2026-12-03).
 
 Запуск из корня репозитория:
     python3 Tools/_DarkestHour/modular_armor/mb4_sprites.py
@@ -391,31 +391,15 @@ BODY['mb4kp'] = {
 }
 
 
-def segmented(body, step, phase, vertical=False, trim_shoulders=False, no_shoulders=False, tone=0):
-    """Композитные пластины: тот же силуэт, но пластины разбиты швами комбинезона на сегменты."""
+def segmented(body, step, phase):
+    """МБ-4Л (композитные пластины): силуэт МБ-4, пластины разбиты вертикальными швами комбинезона (ноги — поперёк)."""
     out = {}
     for d, g in body.items():
         g = copyg(g)
-        for y in range(10, 32):
+        for y in range(13, 32):
             for x in range(32):
-                ch = g[y][x]
-                if ch not in PLATE:
-                    continue
-                k = x if vertical and y < 22 else y
-                if y >= 13 and (k + phase) % step == 0:
+                if g[y][x] in PLATE and ((x if y < 22 else y) + phase) % step == 0:
                     g[y][x] = 'D'
-                    continue
-                arm = part_of(d, x, y) in ('arm_left', 'arm_right')
-                if arm and y <= 12 and no_shoulders:
-                    g[y][x] = 'k' if y == 12 else '.'
-                    continue
-                if trim_shoulders and arm and y <= 12:
-                    row = [i for i in range(32) if g[y][i] in PLATE and part_of(d, i, y) == part_of(d, x, y)]
-                    if row and x in (min(row), max(row)) and len(row) > 2:
-                        g[y][x] = '.' if y == 10 else 'k'
-                        continue
-                for _ in range(tone):
-                    g[y][x] = DARKER[g[y][x]] if g[y][x] in 'Wwv' else g[y][x]
         out[d] = g
     return out
 
@@ -446,26 +430,8 @@ HELMETS = {
         E: {1: '....wWWWWWv', 2: '....wWWWWWWv', 3: '....WWWWWWWwv', 4: '....wWWWKKKKK', 5: '....wWWWKYYYK',
             6: '....wWWWwwKYK', 7: '....vWWwGGKkK', 8: '....gvwvGGKkKg', 9: '.....gDDDDDDg'},
     },
-    # Тяжёлый, запасной: купол, две круглые линзы, решётка.
-    'mb4t2': {
-        S: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WKKWWWKKv', 6: '...WKYKWKYKv',
-            7: '...wKKGgGKKg', 8: '...vgKGKGKgg', 9: '....gKGKGKg'},
-        N: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WWWWWWwwv', 6: '...WWWWWwwvv',
-            7: '...wWWWwwvvg', 8: '...vvwwvvvgg', 9: '....gDDDDDg'},
-        E: {2: '.....wWWWv', 3: '....wWWWWWWv', 4: '....wWWWWWWwv', 5: '....WWWWWKKKv', 6: '....WWWWWKYKv',
-            7: '....wWWWwKKGG', 8: '....vwwvvgGKG', 9: '.....gvvgKGKg'},
-    },
-    # Лёгкий: мягкая каска, большие круглые очки, фильтр спереди.
+    # Лёгкий (утверждён автором 2026-12-03): каска с узким визором-полосой.
     'mb4l': {
-        S: {3: '.....wWWWv', 4: '....wWWWWwv', 5: '...wWWWWWwwv', 6: '...wKKwWwKKv', 7: '...kKYKkKYKk',
-            8: '....kKKDKKk', 9: '.....kKGKk'},
-        N: {3: '.....wWWWv', 4: '....wWWWWwv', 5: '...wWWWWWwwv', 6: '...vwWWWwwvg', 7: '...kDDDDDDDk',
-            8: '....kkkkkkk', 9: '.....kDDDk'},
-        E: {3: '.....wWWWv', 4: '....wWWWWWv', 5: '....wWWWWWwv', 6: '....vwWWwKKK', 7: '....kDDDkKYkK',
-            8: '....kkkkKKDKG', 9: '.....kkkkKGG'},
-    },
-    # Лёгкий, запасной: каска с узким визором-полосой.
-    'mb4l2': {
         S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WKKKKKKKv', 6: '...WKYYYYYKv',
             7: '...wKKKKKKKg', 8: '....kKDGDKk', 9: '.....kDGDk'},
         N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
@@ -720,9 +686,7 @@ def classes():
         # id: (тело, шлем, стиль рамы)
         'mb4': (b4, 'mb4', 'medium'),
         'mb4t': (b4t, 'mb4t', 'heavy'),
-        'mb4t2': (b4t, 'mb4t2', 'heavy'),
-        'mb4l': (segmented(b4, 3, 1, trim_shoulders=True), 'mb4l', 'light'),
-        'mb4l2': (segmented(b4, 3, 0, vertical=True), 'mb4l2', 'light'),
+        'mb4l': (segmented(b4, 3, 0), 'mb4l', 'light'),
         'mb3r': (full_body(BODY['mb3r']), 'mb3r', 'light'),
         'mb4kp': (full_body(BODY['mb4kp']), 'mb4kp', 'medium'),
     }

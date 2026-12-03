@@ -123,7 +123,7 @@
       shader: unshaded
       map: [ "enum.PowerDeviceVisualLayers.Powered" ]
   - type: DHRiftAccumulator
-    maxMass: 600000 # ~750 тайлов: IL-7 Gladius, MA-Bastion, эвакуационный шаттл
+    maxMass: 600000 # ~750 тайлов: MA-Bastion, эвакуационный шаттл
     chronite: 160
     chroniteMax: 160
     chronitePerJump: 40
