@@ -109,7 +109,6 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DHArtilleryFiredEvent>(OnArtilleryFired);
-        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
     }
 
     #region Поле и маскировка
@@ -145,7 +144,7 @@ public sealed partial class DHConcealmentSystem : EntitySystem
         return _fields.Covering(ground, level, _transform.GetWorldPosition(xform)) != null;
     }
 
-    private void OnGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
+    public void HandleGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
     {
         // Выстрел выдаёт стрелка: в поле — на ~15 с, с модулем маскировки — на его время.
         var user = args.User;
