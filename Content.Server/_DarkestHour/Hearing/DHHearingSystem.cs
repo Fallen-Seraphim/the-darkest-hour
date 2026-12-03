@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._DarkestHour.Recon;
 using Content.Shared._DarkestHour.Hearing;
 using Content.Shared.Camera;
 using Content.Shared.Inventory;
@@ -30,6 +31,7 @@ public sealed partial class DHNoiseExposureComponent : Component
 public sealed partial class DHHearingSystem : EntitySystem
 {
     [Dependency] private DHDistantSoundSystem _distant = default!;
+    [Dependency] private DHConcealmentSystem _concealment = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -67,6 +69,7 @@ public sealed partial class DHHearingSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        // GunComponent/GunShotEvent only supports one directed subscription; forward it to concealment here.
         SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
     }
 
@@ -100,6 +103,8 @@ public sealed partial class DHHearingSystem : EntitySystem
 
     private void OnGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
     {
+        _concealment.HandleGunShot(ent, ref args);
+
         var (noise, shake, radius) = TryComp<DHGunNoiseComponent>(ent, out var custom)
             ? (custom.Noise, custom.Shake, custom.ShakeRadius)
             : DefaultNoise(MetaData(ent).EntityPrototype?.ID);
