@@ -374,7 +374,7 @@ public sealed class DHCommandTreeCanvas : LayoutContainer
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(8, 4) };
         box.AddChild(new Label
         {
-            Text = (node.Doctrine ? "◆ " : string.Empty) + Loc.GetString(node.Name),
+            Text = (node.Doctrine ? "» " : string.Empty) + Loc.GetString(node.Name),
             FontColorOverride = node.State == DHCommandTreeNodeState.Locked ? Color.FromHex("#b0b0b0") : Color.White,
             ClipText = true,
         });
