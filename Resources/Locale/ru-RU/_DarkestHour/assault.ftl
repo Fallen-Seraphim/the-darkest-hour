@@ -127,7 +127,12 @@ dh-job-garrison-apc-crew-desc = Ведите БТР или работайте е
 dh-job-carrier-operation-commander-name = Командующий операцией
 dh-job-carrier-operation-commander-desc = Вы ведёте всю операцию с авианосца: ставьте задачу, направляйте десант, экипажи и огневую поддержку.
 dh-job-carrier-support-officer-name = Офицер вспомогательной поддержки
-dh-job-carrier-support-officer-desc = Координируйте средства поддержки: орбитальный скан, корабельную артиллерию, миномёты, пушки и сброс техники.
+dh-job-carrier-support-officer-desc = Координируйте средства поддержки: корабельную артиллерию, миномёты, пушки и сброс техники.
+dh-job-carrier-ew-officer-name = Офицер РЭР
+dh-job-carrier-ew-officer-desc = Ведите пост радиоэлектронной разведки авианосца: сканируйте поверхность, пробивайте маскировочные поля противника, давайте целеуказание орбитальному удару и штурмовику, глушите и обманывайте противника.
+dh-job-ew-officer-supervisors = командующему операцией
+dh-job-garrison-radio-technician-name = Радиотехник
+dh-job-garrison-radio-technician-desc = Держите пост радиоразведки у РЛС базы: засекайте сканы противника, перехватывайте его радио, глушите его и ставьте ложные цели.
 dh-job-marine-mortar-commander-name = Командир миномётного расчёта
 dh-job-marine-mortar-commander-desc = Ведите миномётный расчёт: выбирайте позиции, отмечайте цели лазерным целеуказателем и следите за боекомплектом.
 dh-job-marine-mortar-operator-name = Оператор миномёта
@@ -242,29 +247,6 @@ dh-phone-ui-calling = Вызов: {$other}...
 dh-phone-ui-ringing = Входящий звонок: {$other}!
 dh-phone-ui-in-call = На линии: {$other}. Говорите рядом с телефоном.
 
-## Recon and camouflage
-dh-motion-detector-on = Детектор движения щёлкает и включается.
-dh-motion-detector-off = Детектор движения затихает.
-dh-camo-net-deployed = {CAPITALIZE($user)} растягивает маскировочную сеть.
-dh-camo-net-fold-verb = Свернуть сеть
-dh-scan-sender = Орбитальное сканирование
-dh-scan-status-no-surface = Внизу нет поверхности для сканирования.
-dh-scan-status-cooldown = Перезарядка: {$minutes} мин {$seconds} с.
-dh-scan-status-ready = Готов к сканированию.
-dh-scan-ui-title = Глобальное орбитальное сканирование
-dh-scan-ui-surface = Поверхность внизу: {$surface}. Скан охватывает всю поверхность.
-dh-scan-ui-no-surface = Внизу нет поверхности.
-dh-scan-ui-scan = СКАНИРОВАТЬ
-dh-scan-ui-report = Последний отчёт
-dh-scan-ui-no-report = Сканирований ещё не было.
-dh-scan-report-header = ОТЧЁТ СКАНИРОВАНИЯ — {$surface}
-dh-scan-report-empty = Позиции противника не обнаружены (возможна маскировка).
-dh-scan-line = {$name}: ({$x}, {$y})
-dh-scan-kind-anti-orbital = Бункер ПКО
-dh-scan-kind-base = База Республики
-dh-scan-kind-anti-air = Зенитка
-dh-scan-kind-infantry = Крупное скопление пехоты (~{$count})
-
 ## Hearing
 dh-tinnitus-start = У вас звенит в ушах!
 
@@ -344,6 +326,8 @@ dh-job-abbrev-garrison-flamer = ОГН
 dh-job-abbrev-garrison-aa-gunner = ЗЕН
 dh-job-abbrev-garrison-medic = МЕД
 dh-job-abbrev-garrison-sapper = САП
+dh-job-abbrev-garrison-radio-technician = РТ
+dh-job-abbrev-carrier-ew-officer = ОРЭР
 dh-job-abbrev-garrison-mortar-commander = КМР
 dh-job-abbrev-garrison-mortar-operator = ОМ
 dh-job-abbrev-garrison-field-artillerist = АРТ
@@ -463,15 +447,6 @@ dh-medal-republic-valor = За отвагу
 dh-medal-republic-valor-desc = За личную храбрость в бою, спасение товарищей и смелые действия.
 dh-medal-republic-wound = Знак ранения
 dh-medal-republic-wound-desc = Тем, кто пролил кровь за Республику.
-
-## Маскхалат снайпера
-dh-ghillie-preparing = Вы замираете и прячетесь в маскхалате…
-dh-ghillie-hidden = Вы скрыты. Не двигайтесь.
-dh-ghillie-already-hidden = Вы уже скрыты.
-dh-ghillie-revealed-self = Вы выходите из маскировки.
-dh-ghillie-revealed-move = Вы двинулись — маскировка сбита!
-dh-ghillie-revealed-shot = Выстрел выдал вашу позицию!
-dh-ghillie-revealed-hit = Вас ранили — маскировка сбита!
 
 # Палубы, рампа и ручной полёт челнока (2026-11-27)
 dh-dropship-departing-field = Взлёт с неподготовленной площадки: прогрев двигателей, вылет на {$destination} через {$seconds} с! Занять места.

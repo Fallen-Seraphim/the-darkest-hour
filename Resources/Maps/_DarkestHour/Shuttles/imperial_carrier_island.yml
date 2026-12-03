@@ -1486,19 +1486,19 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 53.5,-91.5
       parent: 1
-- proto: DHComputerLanding
+- proto: DHComputerEWEmpire
   entities:
   - uid: 251
     components:
     - type: Transform
-      pos: 44.5,-64.5
+      pos: 50.5,-64.5
       parent: 1
-- proto: DHComputerOrbitalScan
+- proto: DHComputerLanding
   entities:
   - uid: 252
     components:
     - type: Transform
-      pos: 50.5,-64.5
+      pos: 44.5,-64.5
       parent: 1
 - proto: DHComputerOverwatchEmpire
   entities:

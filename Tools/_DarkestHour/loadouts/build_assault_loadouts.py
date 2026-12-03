@@ -114,9 +114,9 @@ GROUPS = [
 
 REPUBLIC = ['DHGarrisonCommander', 'DHGarrisonOfficer', 'DHGarrisonArtilleryOfficer', 'DHGarrisonRifleman',
             'DHGarrisonMachinegunner', 'DHGarrisonSniper', 'DHGarrisonFlamer', 'DHGarrisonAAGunner', 'DHGarrisonMedic',
-            'DHGarrisonSapper', 'DHGarrisonMortarCommander', 'DHGarrisonMortarOperator', 'DHGarrisonFieldArtillerist',
+            'DHGarrisonSapper', 'DHGarrisonRadioTechnician', 'DHGarrisonMortarCommander', 'DHGarrisonMortarOperator', 'DHGarrisonFieldArtillerist',
             'DHGarrisonTankCommander', 'DHGarrisonTankCrew', 'DHGarrisonAPCCommander', 'DHGarrisonAPCCrew']
-EMPIRE = ['DHCarrierOperationCommander', 'DHCarrierCaptain', 'DHMarineCommander', 'DHCarrierSupportOfficer',
+EMPIRE = ['DHCarrierOperationCommander', 'DHCarrierCaptain', 'DHMarineCommander', 'DHCarrierSupportOfficer', 'DHCarrierEWOfficer',
           'DHCarrierPilot', 'DHCarrierAttackPilot', 'DHCarrierArtillerist', 'DHCarrierTechnician',
           'DHMarineWeaponsSpecialist', 'DHMarineFieldMedic', 'DHMarineMachinegunner', 'DHMarineRifleman', 'DHMarineSquadLeader',
           'DHMarineMortarCommander', 'DHMarineMortarOperator', 'DHMarineFieldArtillerist', 'DHMarineTankCommander',

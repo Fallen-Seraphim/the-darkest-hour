@@ -605,6 +605,24 @@
 
 - type: jobIcon
   parent: JobIcon
+  id: JobIconDHCarrierEWOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
+    state: ImperialEWOfficer
+  jobName: dh-job-carrier-ew-officer-name
+  isCrewJob: false
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHRepublicRadioTechnician
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
+    state: RepublicRadioTechnician
+  jobName: dh-job-garrison-radio-technician-name
+  isCrewJob: false
+
+- type: jobIcon
+  parent: JobIcon
   id: JobIconDHCarrierSupportOfficer
   icon:
     sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi

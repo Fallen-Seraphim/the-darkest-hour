@@ -126,7 +126,12 @@ dh-job-garrison-apc-crew-desc = Drive the APC or work its guns; patch the hull w
 dh-job-carrier-operation-commander-name = Operation Commander
 dh-job-carrier-operation-commander-desc = You run the whole operation from the carrier: set the plan, direct the landing force, the crews and the fire support.
 dh-job-carrier-support-officer-name = Fire Support Officer
-dh-job-carrier-support-officer-desc = Coordinate the supporting arms: orbital scans, ship artillery, mortars, guns and vehicle drops.
+dh-job-carrier-support-officer-desc = Coordinate the supporting arms: ship artillery, mortars, guns and vehicle drops.
+dh-job-carrier-ew-officer-name = EW Officer
+dh-job-carrier-ew-officer-desc = Run the carrier's electronic reconnaissance post: scan the surface, break enemy camouflage fields, designate targets for the orbital strike and the attack craft, jam and deceive the enemy.
+dh-job-ew-officer-supervisors = the operation commander
+dh-job-garrison-radio-technician-name = Radio Technician
+dh-job-garrison-radio-technician-desc = Man the signals post by the base radar: track enemy scans, intercept their radio, jam it and lay false targets.
 dh-job-marine-mortar-commander-name = Mortar Section Leader
 dh-job-marine-mortar-commander-desc = Lead the mortar section: pick firing positions, mark targets with the laser designator and keep the crews supplied.
 dh-job-marine-mortar-operator-name = Mortar Operator
@@ -240,29 +245,6 @@ dh-phone-ui-calling = Calling {$other}...
 dh-phone-ui-ringing = Incoming call: {$other}!
 dh-phone-ui-in-call = On the line with {$other}. Speak near the telephone.
 
-## Recon and camouflage
-dh-motion-detector-on = The motion detector clicks on.
-dh-motion-detector-off = The motion detector goes quiet.
-dh-camo-net-deployed = {CAPITALIZE(THE($user))} spreads a camouflage net.
-dh-camo-net-fold-verb = Fold the net
-dh-scan-sender = Orbital scan
-dh-scan-status-no-surface = No surface below to scan.
-dh-scan-status-cooldown = Recharging: {$minutes} min {$seconds} s.
-dh-scan-status-ready = Ready to scan.
-dh-scan-ui-title = Global orbital scan
-dh-scan-ui-surface = Surface below: {$surface}. The scan covers the whole surface.
-dh-scan-ui-no-surface = No surface below.
-dh-scan-ui-scan = SCAN
-dh-scan-ui-report = Last report
-dh-scan-ui-no-report = No scans yet.
-dh-scan-report-header = SCAN REPORT — {$surface}
-dh-scan-report-empty = No enemy positions found (camouflage is possible).
-dh-scan-line = {$name}: ({$x}, {$y})
-dh-scan-kind-anti-orbital = Anti-orbital battery bunker
-dh-scan-kind-base = Republic base
-dh-scan-kind-anti-air = Anti-aircraft gun
-dh-scan-kind-infantry = Large infantry concentration (~{$count})
-
 ## Hearing
 dh-tinnitus-start = Your ears ring!
 
@@ -342,6 +324,8 @@ dh-job-abbrev-garrison-flamer = FLM
 dh-job-abbrev-garrison-aa-gunner = AA
 dh-job-abbrev-garrison-medic = MED
 dh-job-abbrev-garrison-sapper = SAP
+dh-job-abbrev-garrison-radio-technician = RT
+dh-job-abbrev-carrier-ew-officer = EWO
 dh-job-abbrev-garrison-mortar-commander = MSL
 dh-job-abbrev-garrison-mortar-operator = MOR
 dh-job-abbrev-garrison-field-artillerist = ART
@@ -460,15 +444,6 @@ dh-medal-republic-valor = For Valor
 dh-medal-republic-valor-desc = For personal bravery in battle, saving comrades and bold action.
 dh-medal-republic-wound = Wound Badge
 dh-medal-republic-wound-desc = For those who shed blood for the Republic.
-
-## Sniper ghillie cloak
-dh-ghillie-preparing = You freeze and settle into your ghillie cloak…
-dh-ghillie-hidden = You are hidden. Do not move.
-dh-ghillie-already-hidden = You are already hidden.
-dh-ghillie-revealed-self = You come out of hiding.
-dh-ghillie-revealed-move = You moved — your camouflage is broken!
-dh-ghillie-revealed-shot = Your shot gave away your position!
-dh-ghillie-revealed-hit = You were hit — your camouflage is broken!
 
 # Dropship decks, ramp and manual flight (2026-11-27)
 dh-dropship-departing-field = Takeoff from an unprepared site: warming up the engines, departure for {$destination} in {$seconds} s! Take your seats.

@@ -376,8 +376,7 @@ put('DHCrateParachutes', rx1 - 1, ry1 - 15)
 put('DHDropBeacon', rx1 - 1, ry1 - 17, n=4)
 put('DHTentImperialFolded', rx1 - 1, ry1 - 19)
 put('DHTentImperialMedicalFolded', rx1 - 1, ry1 - 20)
-put('DHCamoNetFolded', rx1 - 1, ry1 - 22, n=2)
-put('DHClothingOuterGhillie', rx1 - 1, ry1 - 23, n=2)
+# Маскировочные сети и маскхалаты убраны (2026-12-03): генераторы поля — в автомате снаряжения.
 put('DHFlagEmpire', rx1 - 1, ry1 - 24, n=2)   # водрузить на захваченной позиции
 spawn('DHSpawnPointImperialArmor', [(rx1 - 3, ry1 - 8 - i) for i in range(5)], 4)
 spawn('DHSpawnPointImperialArtillery', [(rx1 - 3, ry1 - 14 - i) for i in range(6)], 4)
@@ -827,7 +826,7 @@ print('уровень 1: помещений', len(INNER), 'ЛКП', len(APCS))
 new_deck(2)
 x0, y0, x1, y1 = ibox('bridge')
 bridge = ['DHComputerRiftNav', 'DHComputerLanding', 'DHComputerOverwatchEmpire', 'DHComputerSquadsEmpire',
-          'DHComputerOrbitalScan', 'ComputerRadar', 'DHComputerCommandTreeEmpire']  # штаб: древо командования
+          'DHComputerEWEmpire', 'ComputerRadar', 'DHComputerCommandTreeEmpire']  # пост РЭР; штаб: древо командования
 for i, proto in enumerate(bridge):
     x = x0 + 1 + i * 2
     put(proto, x, y1, FACE['S'])

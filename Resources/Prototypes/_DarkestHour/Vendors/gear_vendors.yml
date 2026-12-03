@@ -200,6 +200,14 @@
       - proto: Handcuffs
         count: 2
       - proto: DHIFAKFilled
+      # Маскировка и РЭБ (решение автора 2026-12-03): 3–4 генератора поля на сторону, глушилки — сапёрам.
+      - proto: DHCamoFieldGenerator
+        stock: 3
+      - proto: DHEMJammer
+        stock: 2
+        jobs: [ DHGarrisonSapper ]
+      - proto: PowerCellHigh
+        stock: 6
 
 - type: entity
   parent: DHGearVendorBase
@@ -390,6 +398,11 @@
       - proto: Handcuffs
         count: 2
       - proto: DHIFAKFilled
+      # Маскировка (решение автора 2026-12-03): 3–4 генератора поля на сторону.
+      - proto: DHCamoFieldGenerator
+        stock: 4
+      - proto: PowerCellHigh
+        stock: 6
 
 - type: entity
   parent: DHGearVendorBase
@@ -452,6 +465,8 @@
       - proto: DHArmorSpecialTankStorage
       - proto: DHArmorSpecialShotgun
       - proto: DHArmorSpecialFlamer
+      - proto: DHArmorSpecialCamo # модуль маскировки: снайперы (решение автора 2026-12-03)
+        jobs: [ DHGarrisonSniper ]
     - id: plates
       name: dh-gear-section-plates
       choices: 3
@@ -513,6 +528,8 @@
       - proto: DHArmorSpecialFlamer
       - proto: DHArmorSpecialLifeSupport
         jobs: [ DHCarrierPilot, DHCarrierAttackPilot ]
+      - proto: DHArmorSpecialCamo # модуль маскировки: снайперы и разведка (решение автора 2026-12-03)
+        jobs: [ DHMarineWeaponsSpecialist ]
     - id: plates
       name: dh-gear-section-plates
       choices: 3

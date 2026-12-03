@@ -1,135 +1,106 @@
-# Разведка и маскировка «Штурма» (по образцу RMC-14). Механика — DHReconSystem и DHHeavyGunSystem.Recon.
-# Спрайты детектора движения и маскхалата — cmss13 через RMC-14 (CC-BY-SA-3.0).
+# Разведка и маскировка «Штурма». Переработка 2026-12-03 (claude/scan-camo-design.md): карманный сканер вместо
+# детектора движения, генератор маскировочного поля вместо сети, ЭМ-глушилка сапёров, посты РЭР вместо орбитального
+# скана. Механика — DHPocketScannerSystem, DHCamoFieldSystem, DHConcealmentSystem, DHScanSystem.
+# Спрайты: сканер — handheld_mass_scanner (SS14, CC-BY-SA-3.0), генератор — station_beacon (SS14, CC0-1.0),
+# глушилка — jammer (SS14, CC-BY-SA-3.0).
 
-# --- Детектор движения ---
+# --- Карманный сканер ---
 
 - type: entity
   parent: BaseItem
-  id: DHMotionDetector
-  name: motion detector
-  description: Use it in hand to switch it on. Every second and a half it pings the movement of anyone within 14 metres — standing still hides you from it.
+  id: DHPocketScanner
+  name: pocket scanner
+  description: Use it in hand to switch it on. Every two seconds it points to the nearest contact and shows the signal strength; a moving target rings louder than one standing still. Camouflaged targets do not show. While on, it is itself picked up by enemy signals intercept.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Tools/motion_detector.rsi
+    sprite: Objects/Tools/handheld_mass_scanner.rsi
     layers:
-    - state: detector
+    - state: icon
       map: [ "base" ]
-    # Состояние «включён» — только огонёк экрана: рисуется поверх корпуса, а не вместо него.
-    - state: detector_on_1
+    - state: scanner
       map: [ "screen" ]
       visible: false
       shader: unshaded
   - type: Item
     size: Small
-    sprite: _RMC14/Objects/Tools/motion_detector.rsi
+    sprite: Objects/Tools/handheld_mass_scanner.rsi
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.DHMotionDetectorVisuals.Active:
+      enum.DHPocketScannerVisuals.Active:
         screen:
           True: { visible: true }
           False: { visible: false }
-  - type: DHMotionDetector
+  - type: DHPocketScanner
 
-# --- Маскхалат ---
-
-- type: entity
-  id: DHCamoStealthPreset
-  name: camouflage preset
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Stealth
-    minVisibility: 0.15
-    maxVisibility: 1.5
-    examineThreshold: 0.6
-  - type: StealthOnMove
-    passiveVisibilityRate: -0.25
-    movementVisibilityRate: 0.6
+# --- Генератор маскировочного поля и ЭМ-глушилка ---
 
 - type: entity
-  parent: ClothingOuterBase
-  id: DHClothingOuterGhillie
-  name: ghillie suit
-  description: A shaggy desert-coloured cloak of netting and burlap. Stand still in it, and you fade into the sand; move, and you are seen. Orbital scans miss a motionless wearer.
+  parent: [ BaseItem, PowerCellSlotHighItem ]
+  id: DHCamoFieldGenerator
+  name: camouflage field generator
+  description: A portable field projector. Use it in hand to set it up (5 s); everything within five metres — on this level and the next — vanishes from scans, radar and pilots, while eyes see only a shimmer. A shot gives the shooter away for ~15 s, and moving vehicles show. Stronger fields take longer to break with a pinpoint scan but drain the battery faster and glow on enemy scans. Switch it off, fold it up — and it is yours, whoever set it.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/ghillie/desert.rsi
-  - type: Clothing
-    sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/ghillie/desert.rsi
-  - type: DHCamoCloak
-
-# --- Маскхалат снайпера (план осады п. 13): на шее поверх брони, способность «Маскировка», как в RMC ---
-
-- type: entity
-  parent: ClothingNeckBase
-  id: DHClothingNeckGhillie
-  name: sniper ghillie cloak
-  description: A shaggy cloak of netting and burlap, worn over armour. Use "Camouflage" and hold still for three seconds to all but vanish — even from the enemy's tactical map. Moving, shooting or getting hit gives you away, and it takes 20 seconds to settle in again.
-  components:
-  - type: Sprite
-    sprite: _DarkestHour/Clothing/Neck/ghillie.rsi
-  - type: Clothing
-    sprite: _DarkestHour/Clothing/Neck/ghillie.rsi
-  - type: Item
-    size: Normal
-    sprite: _DarkestHour/Clothing/Neck/ghillie.rsi
-  - type: DHGhillie
-
-- type: entity
-  parent: BaseAction
-  id: DHActionGhillie
-  name: Camouflage
-  description: Hold still for three seconds to vanish in your ghillie cloak. Moving, shooting or taking a hit reveals you. Press again to come out of hiding.
-  components:
-  - type: Action
-    itemIconStyle: NoItem
-    useDelay: 1
-  - type: Sprite
-    sprite: _DarkestHour/Clothing/Neck/ghillie.rsi
+    sprite: Objects/Devices/station_beacon.rsi
+    color: "#a8b88c"
     layers:
     - state: icon
-      map: [ "enum.ActionVisuals.Icon" ]
-  - type: InstantAction
-    event: !type:DHGhillieActionEvent
-
-# --- Маскировочная сеть ---
-
-- type: entity
-  parent: BaseItem
-  id: DHCamoNetFolded
-  name: folded camouflage net
-  description: A rolled-up camouflage net. Use it in hand to spread it over your spot — a vehicle, gun or mortar under it is hidden from orbital scans, radar and pilots while it stands still.
-  components:
-  - type: Sprite
-    sprite: _DarkestHour/Structures/camo_net_folded.rsi
-    state: icon
+      map: [ "base" ]
+    - state: blink
+      map: [ "light" ]
+      visible: false
+      shader: unshaded
   - type: Item
     size: Large
-    sprite: _DarkestHour/Structures/camo_net_folded.rsi
-  - type: DHCamoNetFolded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHCamoFieldVisuals.Active:
+        light:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: StaticPrice
+    price: 1500
+  - type: DHCamoFieldGenerator
 
 - type: entity
-  id: DHCamoNet
-  name: camouflage net
-  description: A camouflage net stretched over a position. Vehicles and guns standing under it are hidden from orbital scans, radar and pilots above; fire from under it is only detected from the second shot. Moving or firing reveals them for ~20 seconds. Fold it up with an alternative action.
-  placement:
-    mode: SnapgridCenter
+  parent: [ BaseItem, PowerCellSlotHighItem ]
+  id: DHEMJammer
+  name: field EM jammer
+  description: A sapper's jammer. Set it up in hand (5 s) and switch it on — enemy scans within six metres see nothing but noise, and it cannot be broken through. It hides nothing from the eyes and screams on every intercept receiver.
   components:
-  - type: Transform
-    anchored: true
   - type: Sprite
-    sprite: _DarkestHour/Structures/camo_net.rsi
-    state: net
-    drawdepth: Overdoors
-    color: "#ffffffcc"
-  - type: Clickable
-  - type: InteractionOutline
-  - type: Physics
-    bodyType: Static
-    canCollide: false
-  - type: Injurable
-    damageContainer: Inorganic
+    sprite: Objects/Devices/jammer.rsi
+    layers:
+    - state: jammer
+      map: [ "base" ]
+    - state: jammer_high_charge
+      map: [ "light" ]
+      visible: false
+      shader: unshaded
+  - type: Item
+    size: Normal
+    sprite: Objects/Devices/jammer.rsi
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHCamoFieldVisuals.Active:
+        light:
+          True: { visible: true }
+          False: { visible: false }
   - type: Damageable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
     - trigger:
@@ -138,26 +109,32 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  - type: DHCamoNet
+  - type: StaticPrice
+    price: 800
+  - type: DHCamoFieldGenerator
+    jammer: true
+    radius: 6
+    drawMedium: 1.5
 
-# --- Орбитальный скан ---
+# --- Посты РЭР ---
 
 - type: entity
   parent: BaseComputer
-  id: DHComputerOrbitalScan
-  name: orbital scan computer
-  description: Sweeps the whole surface below with the carrier's sensors. The report gives the coordinates of the enemy anti-orbital bunker and base, and of mortars, guns, vehicles and anti-aircraft guns not hidden under camouflage nets; infantry shows up only in large concentrations. Positions go to the tactical map. Recharges for 7.5 minutes.
+  id: DHComputerEWEmpire
+  name: EW officer console
+  description: The electronic reconnaissance post of the carrier. Wide, sector and pinpoint scans of the surface below, signals intercept, target designation for the orbital strike and the attack craft, jamming and false signatures. A pinpoint scan held on a camouflage field breaks it. Stronger and sharper from the atmosphere; a damaged bridge blurs it.
   components:
   - type: ComputerVisuals
     stateScreen: sensors
     stateKeys: syndie_key
-  - type: DHOrbitalScanConsole
+  - type: DHEWConsole
+    faction: Empire
   - type: ActivatableUI
-    key: enum.DHOrbitalScanUiKey.Key
+    key: enum.DHEWConsoleUiKey.Key
   - type: UserInterface
     interfaces:
-      enum.DHOrbitalScanUiKey.Key:
-        type: DHOrbitalScanBoundUserInterface
+      enum.DHEWConsoleUiKey.Key:
+        type: DHEWConsoleBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: ApcPowerReceiver
@@ -165,11 +142,26 @@
     powerLoad: 0
 
 - type: entity
-  id: DHScanContact
-  name: scan contact
-  description: A position from the last global scan, shown on the tactical map.
-  categories: [ HideSpawnMenu ]
+  parent: BaseComputer
+  id: DHComputerEWRepublic
+  name: radio technician console
+  description: The signals post next to the base radar. Logs enemy scans with their sector and direction, intercepts enemy radio and emitters, jams enemy radios and lays false targets for their scans. Has no scan of its own and works only while the radar does.
   components:
-  - type: Transform
-    anchored: false
-  - type: DHScanContact
+  - type: ComputerVisuals
+    stateScreen: comm_monitor
+    stateKeys: generic_keys
+  - type: DHEWConsole
+    faction: Republic
+    abilities: [ Passive, Jam, Decoy ]
+    needsRadar: true
+  - type: ActivatableUI
+    key: enum.DHEWConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHEWConsoleUiKey.Key:
+        type: DHEWConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0

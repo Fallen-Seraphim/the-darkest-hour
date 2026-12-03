@@ -56,7 +56,7 @@
     - MedkitCombatFilled
     - DHIFAKFilled
     - DHOverwatchTabletRepublic
-    - DHMotionDetector
+    - DHPocketScanner
     - DHSignalFlareKit
   inhand: # флаг для захвата точек (решение автора 2026-11-26)
   - DHFlagRepublic
@@ -78,6 +78,23 @@
     - Binoculars
     - Wrench
     - DHIFAKFilled
+
+# Радиотехник (решение автора 2026-12-03): пост РЭР в бункере у РЛС — засечка сканов, перехват, РЭБ, ложные цели.
+- type: startingGear
+  parent: DHRepublicGearBase
+  id: DHGarrisonRadioTechnicianGear
+  equipment:
+    jumpsuit: DHRepublicClothingUniformEngineer
+    id: DHDogtagsGarrisonRadioTechnician
+    ears: DHClothingHeadsetAltRepublicCommand
+    belt: ClothingBeltUtilityEngineering
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - DHOverwatchTabletRepublic
+    - DHPocketScanner
+    - DHFieldRadioJammer
 
 - type: startingGear
   parent: DHRepublicRiflemanGear
@@ -132,9 +149,9 @@
   id: DHGarrisonSniperGear
   equipment:
     id: DHDogtagsGarrisonSniper
-    neck: DHClothingNeckGhillie
   storage:
     back:
+    - DHArmorSpecialCamo # модуль маскировки вместо маскхалата (решение автора 2026-12-03)
     - DHPainkillerAutoinjector
     - DHMedipenOmnireazin
     - Handcuffs
@@ -512,6 +529,14 @@
 
 - type: entity
   parent: DHDogtags
+  id: DHDogtagsGarrisonRadioTechnician
+  suffix: Garrison Radio Technician
+  components:
+  - type: PresetIdCard
+    job: DHGarrisonRadioTechnician
+
+- type: entity
+  parent: DHDogtags
   id: DHDogtagsGarrisonSapper
   suffix: Garrison Sapper
   components:
@@ -812,6 +837,25 @@
     - DHLaserDesignator
     - DHSignalFlareKit
 
+# Офицер РЭР (решение автора 2026-12-03): пост на мостике авианосца, подчиняется командующему операцией.
+- type: startingGear
+  parent: DHCarrierCommandGearBase
+  id: DHCarrierEWOfficerGear
+  equipment:
+    id: DHDogtagsCarrierEWOfficer
+    ears: DHClothingHeadsetAltImperialCommand
+    jumpsuit: DHImperialClothingUniformSupportOfficer
+    head: DHImperialClothingHeadCapSupportOfficer
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - PinpointerSyndicateNuclear
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - DHOverwatchTabletEmpire
+    - DHPocketScanner
+
 # Командир отряда десанта (решение автора 2026-11-19): снаряжение стрелка, плюс ЛЦУ, бинокль, планшет тактической
 # карты, детектор движения и сигнальные ракеты — как у офицера гарнизона Республики. Основное оружие — из вендомата.
 - type: startingGear
@@ -828,7 +872,7 @@
     - DHLaserDesignator
     - Binoculars
     - DHOverwatchTabletEmpire
-    - DHMotionDetector
+    - DHPocketScanner
     - DHSignalFlareKit
   inhand: # флаг для захвата точек (решение автора 2026-11-26)
   - DHFlagEmpire
@@ -1052,6 +1096,14 @@
 
 - type: entity
   parent: DHDogtags
+  id: DHDogtagsCarrierEWOfficer
+  suffix: EW Officer
+  components:
+  - type: PresetIdCard
+    job: DHCarrierEWOfficer
+
+- type: entity
+  parent: DHDogtags
   id: DHDogtagsMarineSquadLeader
   suffix: Squad Leader
   components:
@@ -1260,6 +1312,7 @@
       DHCarrierCaptain: [ 1, 1 ]
       DHCarrierOperationCommander: [ 1, 1 ]
       DHCarrierSupportOfficer: [ 1, 1 ]
+      DHCarrierEWOfficer: [ 1, 1 ] # офицер РЭР (решение автора 2026-12-03)
       DHCarrierPilot: [ 3, 3 ]
       DHCarrierAttackPilot: [ 1, 1 ]
       DHCarrierArtillerist: [ 3, 3 ]
@@ -1338,6 +1391,7 @@
           DHGarrisonAAGunner: [ 3, 3 ]
           DHGarrisonMedic: [ 4, 4 ]
           DHGarrisonSapper: [ 3, 3 ]
+          DHGarrisonRadioTechnician: [ 1, 1 ] # пост РЭР у РЛС (решение автора 2026-12-03)
           # Расчёты и экипажи (13)
           DHGarrisonMortarCommander: [ 1, 1 ]
           DHGarrisonMortarOperator: [ 4, 4 ]

@@ -39,6 +39,7 @@ namespace Content.Server._DarkestHour.ThirdParty;
 /// </summary>
 public sealed partial class DHMarsSystem : EntitySystem
 {
+    [Dependency] private Content.Server._DarkestHour.Recon.DHPocketScannerSystem _pocketScanner = default!;
     [Dependency] private Content.Shared.Actions.SharedActionsSystem _actions = default!;
     [Dependency] private DHModularArmorDamageSystem _armorDamage = default!;
     [Dependency] private DHModularArmorSystem _armor = default!;
@@ -241,12 +242,15 @@ public sealed partial class DHMarsSystem : EntitySystem
 
     private void OnMotion(Entity<DHMarsComponent> ent, ref DHMarsMotionActionEvent args)
     {
-        if (args.Handled || !CanAct(ent, out _) || !TryComp<DHMotionDetectorComponent>(ent.Comp.Detector, out var detector))
+        if (args.Handled || !CanAct(ent, out _) || ent.Comp.Detector is not { } detectorUid ||
+            !TryComp<DHPocketScannerComponent>(detectorUid, out var detector))
+        {
             return;
+        }
 
         args.Handled = true;
-        detector.Active = !detector.Active;
-        _popup.PopupEntity(Loc.GetString(detector.Active ? "dh-motion-detector-on" : "dh-motion-detector-off"), ent, ent);
+        _pocketScanner.SetActive((detectorUid, detector), !detector.Active);
+        _popup.PopupEntity(Loc.GetString(detector.Active ? "dh-pocket-scanner-on" : "dh-pocket-scanner-off"), ent, ent);
     }
 
     #endregion
@@ -471,8 +475,8 @@ public sealed partial class DHMarsSystem : EntitySystem
                     comp.CarryTo = null;
                     comp.HackTarget = null;
                     comp.JamUntil = TimeSpan.Zero;
-                    if (TryComp<DHMotionDetectorComponent>(comp.Detector, out var detector))
-                        detector.Active = false;
+                    if (comp.Detector is { } detectorUid && TryComp<DHPocketScannerComponent>(detectorUid, out var detector))
+                        _pocketScanner.SetActive((detectorUid, detector), false);
                     _ui.CloseUi(uid, DHOverwatchUiKey.Key);
                     _ui.CloseUi(uid, HealthAnalyzerUiKey.Key);
                 }

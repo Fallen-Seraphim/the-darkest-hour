@@ -522,7 +522,7 @@ public sealed partial class DHAircraftSystem
         var vehicles = EntityQueryEnumerator<DHVehicleComponent, TransformComponent>();
         while (vehicles.MoveNext(out var uid, out var vehicle, out var xform))
         {
-            // Под маскировочной сетью стоящая машина сигнатуры не даёт (план осады п. 9).
+            // В маскировочном поле стоящая машина сигнатуры не даёт (план осады п. 9, поле — 2026-12-03).
             // Заглушённый двигатель — тоже нет сигнатуры (засада, план осады п. 5).
             if (vehicle.Faction != DHAssaultFaction.Republic || xform.MapUid != surface || !vehicle.EngineRunning ||
                 HasComp<Content.Shared._DarkestHour.Recon.DHCamoHiddenComponent>(uid))

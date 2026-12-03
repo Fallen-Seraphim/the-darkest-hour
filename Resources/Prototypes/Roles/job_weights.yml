@@ -54,6 +54,7 @@
     DHCarrierCaptain: 35
     DHMarineCommander: 30
     DHCarrierSupportOfficer: 25
+    DHCarrierEWOfficer: 15 # офицер РЭР (2026-12-03)
     DHGarrisonCommander: 40
     DHGarrisonOfficer: 30
     DHGarrisonArtilleryOfficer: 25

@@ -172,6 +172,22 @@
     kind: LifeSupport
     layer: special_lifesupport
 
+# Модуль маскировки (решение автора 2026-12-03): снайперы и разведка, вместо маскхалатов. Логика — DHCamoModuleSystem.
+- type: entity
+  parent: DHArmorSpecialBase
+  id: DHArmorSpecialCamo
+  name: armour camouflage module
+  description: "A special system for snipers and scouts: a personal camouflage field. Switch it on with the special system action and you vanish from scans, radar and tactical maps; eyes see only a shimmering outline, clear up close. The reserve lasts about three minutes standing still and drains three times faster on the move; running breaks it. A shot gives you away for about five seconds. Switched off, it recovers."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Neck/ghillie.rsi
+    state: icon
+  - type: DHArmorSpecial
+    kind: Camo
+    maxReserve: 180
+    reserve: 180
+    recharge: 0.5
+
 - type: entity
   parent: DHWeaponShotgunIMPSH17P
   id: DHWeaponShotgunArmorBuiltin

@@ -155,12 +155,12 @@ public enum DHTacticalMarkerKind : byte
     ControlPoint,
     LandingZone,
 
-    /// <summary>Противник, замеченный своими РЛС или детекторами движения.</summary>
+    /// <summary>Противник, замеченный своими РЛС или глазами.</summary>
     Enemy,
     LaserMark,
     Radar,
 
-    /// <summary>Отметка глобального скана (до следующего скана).</summary>
+    /// <summary>Отметка скана РЭР: точка или «где-то в круге» (Radius), бледная к концу срока.</summary>
     ScanContact,
 
     /// <summary>Городской ориентир (DHMapBeacon): здание или адрес, видно всем.</summary>
@@ -169,7 +169,7 @@ public enum DHTacticalMarkerKind : byte
     /// <summary>Техника противника, замеченная своими (РЛС, детекторы, бойцы и экипажи в прямой видимости).</summary>
     EnemyVehicle,
 
-    /// <summary>Одиночный боец противника с последнего глобального скана (точка без подписи).</summary>
+    /// <summary>Одиночный боец противника со скана РЭР (точка без подписи).</summary>
     ScanBlip,
 
     /// <summary>Сигнатура с РЛС своего штурмовика в воздухе.</summary>
@@ -189,6 +189,15 @@ public enum DHTacticalMarkerKind : byte
 
     /// <summary>Маяк сброса: Империи — включённые свои, Республике — тот, к которому летит груз.</summary>
     DropBeacon,
+
+    /// <summary>Засечённый скан противника: круг радиусом Radius, подпись — режим.</summary>
+    ScanSector,
+
+    /// <summary>Своя зона РЭБ: круг радиусом Radius.</summary>
+    JamZone,
+
+    /// <summary>Карманный сканер своего бойца: из точки в сторону Rotation, ~Radius м до контакта.</summary>
+    Bearing,
 }
 
 [Serializable, NetSerializable]

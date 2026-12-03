@@ -992,6 +992,68 @@
   # /ranks
 
 - type: job
+  id: DHCarrierEWOfficer
+  name: dh-job-carrier-ew-officer-name
+  dhAbbreviation: dh-job-abbrev-carrier-ew-officer
+  description: dh-job-carrier-ew-officer-desc
+  playTimeTracker: JobDHCarrierEWOfficer
+  special: # навыки должности (план осады п. 12)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 2
+        DHSkillArtillery: 1
+        DHSkillCommand: 1
+  startingGear: DHCarrierEWOfficerGear
+  icon: JobIconDHCarrierEWOfficer
+  supervisors: dh-job-ew-officer-supervisors
+  accessGroups:
+  - AllAccess
+  access:
+  - NuclearOperative
+  - SyndicateAgent
+  - DHImperialCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankImperialCaptain3:
+    - !type:RoleTimeRequirement
+      role: JobDHCarrierEWOfficer
+      time: 90000 # 25 ч
+    DHRankImperialFlagLieutenant: []
+  # /ranks
+
+- type: job
+  id: DHGarrisonRadioTechnician
+  name: dh-job-garrison-radio-technician-name
+  dhAbbreviation: dh-job-abbrev-garrison-radio-technician
+  description: dh-job-garrison-radio-technician-desc
+  playTimeTracker: JobDHGarrisonRadioTechnician
+  special: # навыки должности (план осады п. 12)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 2
+        DHSkillHeavyWeapons: 1
+  startingGear: DHGarrisonRadioTechnicianGear
+  icon: JobIconDHRepublicRadioTechnician
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonRadioTechnician
+      time: 90000 # 25 ч
+    DHRankRepublicCorporal: []
+  # /ranks
+
+- type: job
   id: DHMarineMortarCommander
   name: dh-job-marine-mortar-commander-name
   dhAbbreviation: dh-job-abbrev-marine-mortar-commander
@@ -1285,6 +1347,7 @@
   - DHGarrisonAAGunner
   - DHGarrisonMedic
   - DHGarrisonSapper
+  - DHGarrisonRadioTechnician
   - DHGarrisonMortarCommander
   - DHGarrisonMortarOperator
   - DHGarrisonFieldArtillerist
@@ -1306,6 +1369,7 @@
   dhComponents: # эмоция боевого клича своей стороны
   - type: DHImperialWarcry
   roles:
+  - DHCarrierEWOfficer
   - DHCarrierPilot
   - DHCarrierAttackPilot
   - DHCarrierArtillerist
@@ -1447,3 +1511,9 @@
 
 - type: playTimeTracker
   id: JobDHMarineAPCCrew
+
+- type: playTimeTracker
+  id: JobDHCarrierEWOfficer
+
+- type: playTimeTracker
+  id: JobDHGarrisonRadioTechnician

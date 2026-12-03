@@ -16,6 +16,7 @@ public sealed partial class DHHeavyGunSystem
     private const float RadarBlindFactor = 0.4f;
 
     [Dependency] private DamageableSystem _damageableRadar = default!;
+    [Dependency] private Content.Server._DarkestHour.Recon.DHElectronicWarfareSystem _ewRadar = default!;
 
     private void InitializeRadar()
     {
@@ -52,7 +53,8 @@ public sealed partial class DHHeavyGunSystem
     /// </summary>
     public bool RadarWorking(EntityUid uid, DHRadarComponent radar)
     {
-        return radar.Active && !Unpowered(uid);
+        // РЭБ противника в секторе РЛС слепит её (пост РЭР, решение автора 2026-12-03).
+        return radar.Active && !Unpowered(uid) && !_ewRadar.Jammed(uid, radar.Faction);
     }
 
     /// <summary>Есть ли живая РЛС своей стороны на том же гриде (корабль) или той же карте (поверхность).</summary>

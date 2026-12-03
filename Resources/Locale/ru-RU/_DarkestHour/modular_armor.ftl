@@ -108,3 +108,11 @@ dh-armor-lifesupport-depleted = Жизнеобеспечение выдохло�
 dh-armor-lifesupport-examine-on = Жизнеобеспечение [color=#5fd35f]включено[/color]: запас { $minutes } мин { $seconds } с ({ $percent }%).
 dh-armor-lifesupport-examine-off = Жизнеобеспечение выключено: запас { $minutes } мин { $seconds } с ({ $percent }%), восполняется.
 dh-infantry-shield-status = Пехотный щит работает сам: держит пули, пока заряжен. Осмотрите броню, чтобы увидеть заряды.
+
+dh-armor-camo-on = Маскировка включена: вы скрыты от приборов. Не бегите.
+dh-armor-camo-off = Маскировка выключена.
+dh-armor-camo-empty = Запас маскировки исчерпан — дайте модулю восстановиться.
+dh-armor-camo-depleted = Запас маскировки кончился — вас видно!
+dh-armor-camo-broken-run = Вы побежали — маскировка сорвана!
+dh-armor-camo-examine-on = Маскировка [color=#5fd35f]включена[/color]: запас { $minutes } мин { $seconds } с ({ $percent }%).
+dh-armor-camo-examine-off = Маскировка выключена, запас { $minutes } мин { $seconds } с ({ $percent }%).
