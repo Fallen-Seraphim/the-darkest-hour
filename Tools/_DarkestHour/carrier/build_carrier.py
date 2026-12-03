@@ -768,9 +768,6 @@ for i, munition in enumerate(('DHAircraftBombHE', 'DHAircraftBombHE', 'DHAircraf
 assert rx1 - 4 > lcx + 2, 'лифт техники налезает на ось ВПП'
 put('DHVehicleLift', rx1 - 2, ry1 - 4)
 assert put('DHComputerVehicleLift', rx1, ry1 - 7, FACE['W']), 'компьютер лифта техники'
-# стеллаж запасных модулей и боеприпасов техники (решение автора 2026-12-03)
-assert put('DHVehicleModuleRackEmpire', rx1, ry1 - 9) or put('DHVehicleModuleRackEmpire', rx1 - 1, ry1 - 9), \
-    'стеллаж модулей техники'
 # лёгкий лифт (БТР, заказанные хамви) — у другого борта ВПП (решение автора 2026-11-26)
 assert rx0 + 4 < lcx - 2, 'лёгкий лифт техники налезает на ось ВПП'
 put('DHVehicleLiftLight', rx0 + 2, ry1 - 4)

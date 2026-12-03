@@ -24,6 +24,7 @@ namespace Content.Server._DarkestHour.Paradrop;
 public sealed partial class DHParachuteSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -286,9 +287,9 @@ public sealed partial class DHParachuteSystem : EntitySystem
         ent.Comp.Parachutes = 0;
         Dirty(ent);
 
-        if (TryComp<DHDropPalletComponent>(ent, out var pallet))
+        if (HasComp<DHDropPalletComponent>(ent))
         {
-            Spawn(pallet.Spawn, coordinates);
+            _vehicles.SpawnFromPallet(ent, coordinates); // с выбранными на лифте модулями
             QueueDel(ent);
         }
     }

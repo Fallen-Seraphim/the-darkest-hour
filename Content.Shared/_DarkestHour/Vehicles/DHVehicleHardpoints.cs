@@ -87,6 +87,10 @@ public sealed partial class DHHardpointComponent : Component
     [DataField]
     public EntProtoId? Gun;
 
+    /// <summary>Запасные ящики боеприпасов к орудию модуля: кладутся в отсек, когда модуль выбирают на лифте.</summary>
+    [DataField]
+    public List<EntProtoId> SpareAmmo = new();
+
     /// <summary>Сколько выстрелов было в орудии, когда модуль сняли (вернётся при установке).</summary>
     [DataField]
     public int? StoredAmmo;
@@ -147,6 +151,13 @@ public sealed partial class DHVehicleHardpointsComponent : Component
     /// <summary>Модули с завода.</summary>
     [DataField]
     public Dictionary<DHHardpointSlot, EntProtoId> Starting = new();
+
+    /// <summary>
+    /// Что можно поставить в слот на компьютере лифта, пока машина в трюме (решение автора 2026-12-03). Первый —
+    /// заводской.
+    /// </summary>
+    [DataField]
+    public Dictionary<DHHardpointSlot, List<EntProtoId>> Options = new();
 
     [DataField]
     public TimeSpan InstallTime = TimeSpan.FromSeconds(6);

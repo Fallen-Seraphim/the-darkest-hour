@@ -125,7 +125,8 @@ public sealed partial class DHVehicleServerSystem
         {
             var slotName = DHHardpoints.SlotName(module.Comp.Slot);
             var weaponContainer = _container.EnsureContainer<ContainerSlot>(ent, WeaponContainerPrefix + slotName);
-            var weapon = Spawn(gunProto, Transform(ent).Coordinates);
+            // Вне карты: машина может стоять в трюме лифта (выбор модулей на компьютере лифта).
+            var weapon = Spawn(gunProto, Robust.Shared.Map.MapCoordinates.Nullspace);
             var gun = EnsureComp<DHVehicleGunComponent>(weapon);
             gun.Vehicle = ent;
             gun.Slot = slotName;
@@ -171,6 +172,72 @@ public sealed partial class DHVehicleServerSystem
         _container.Remove(module.Owner, container);
         RefreshHardpoints(ent);
         return module.Owner;
+    }
+
+    /// <summary>Прототип модуля в слоте; пусто — слот пуст.</summary>
+    public string? ModuleProto(EntityUid vehicle, DHHardpointSlot slot)
+    {
+        return TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints) &&
+               GetModule((vehicle, hardpoints), slot) is { } module
+            ? MetaData(module).EntityPrototype?.ID
+            : null;
+    }
+
+    /// <summary>
+    /// Поставить в слот другой модуль из <see cref="DHVehicleHardpointsComponent.Options"/> (компьютер лифта, машина
+    /// в трюме): прежний модуль убирается на склад, запасные боеприпасы нового кладутся в отсек.
+    /// </summary>
+    public bool SwapModule(EntityUid vehicle, DHHardpointSlot slot, EntProtoId proto)
+    {
+        if (!TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints) ||
+            !hardpoints.Options.TryGetValue(slot, out var options) || !options.Contains(proto))
+        {
+            return false;
+        }
+
+        var ent = new Entity<DHVehicleHardpointsComponent>(vehicle, hardpoints);
+        if (ModuleProto(vehicle, slot) == proto.Id)
+            return true;
+
+        var module = Spawn(proto, Robust.Shared.Map.MapCoordinates.Nullspace);
+        if (!TryComp<DHHardpointComponent>(module, out var comp) || comp.Slot != slot)
+        {
+            Del(module);
+            return false;
+        }
+
+        if (Uninstall(ent, slot) is { } old)
+            QueueDel(old);
+
+        if (!Install(ent, (module, comp)))
+        {
+            Del(module);
+            return false;
+        }
+
+        if (TryComp<DHVehicleComponent>(vehicle, out var vehicleComp) && vehicleComp.InteriorGrid is { } grid &&
+            Exists(grid))
+        {
+            foreach (var ammo in comp.SpareAmmo)
+            {
+                Spawn(ammo, new Robust.Shared.Map.EntityCoordinates(grid, vehicleComp.InteriorEntry));
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Распаковать поддон сброса в машину с выбранными на лифте модулями.</summary>
+    public EntityUid SpawnFromPallet(EntityUid pallet, Robust.Shared.Map.EntityCoordinates coordinates)
+    {
+        var comp = Comp<Content.Shared._DarkestHour.Paradrop.DHDropPalletComponent>(pallet);
+        var vehicle = Spawn(comp.Spawn, coordinates);
+        foreach (var (slot, proto) in comp.Loadout)
+        {
+            SwapModule(vehicle, slot, proto);
+        }
+
+        return vehicle;
     }
 
     private void OnHardpointsInteractUsing(Entity<DHVehicleHardpointsComponent> ent, ref InteractUsingEvent args)

@@ -6,11 +6,15 @@ using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client._DarkestHour.Supply;
 
-/// <summary>Компьютер лифта техники: положение лифта, трюм с кнопками «Поднять» и платформа с кнопкой «Опустить».</summary>
+/// <summary>
+/// Компьютер лифта техники: положение лифта, трюм с кнопками «Поднять» и выбором модулей по слотам (что в какой слот,
+/// решение автора 2026-12-03) и платформа с кнопкой «Опустить».
+/// </summary>
 public sealed class DHVehicleLiftWindow : DefaultWindow
 {
     public event Action<NetEntity, bool>? OnRaise;
     public event Action? OnLower;
+    public event Action<NetEntity, Content.Shared._DarkestHour.Vehicles.DHHardpointSlot, string>? OnModule;
 
     private static readonly Color Ok = Color.FromHex("#8FD66B");
     private static readonly Color Warn = Color.FromHex("#E8B04A");
@@ -92,6 +96,42 @@ public sealed class DHVehicleLiftWindow : DefaultWindow
                 line.AddChild(pallet);
             }
             _stored.AddChild(line);
+
+            // Модули по слотам: пока машина в трюме, можно выбрать, что в какой слот.
+            foreach (var slotRow in row.Slots)
+            {
+                var slotLine = new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                    SeparationOverride = 8,
+                    Margin = new Thickness(16, 0, 0, 0),
+                };
+                var slotName = Content.Shared._DarkestHour.Vehicles.DHHardpoints.SlotName(slotRow.Slot).Replace('_', '-');
+                slotLine.AddChild(new Label
+                {
+                    Text = Loc.GetString("dh-hardpoint-slot-" + slotName),
+                    MinWidth = 120,
+                    FontColorOverride = Dim,
+                });
+
+                var picker = new OptionButton { HorizontalExpand = true, Disabled = !state.HasLift };
+                for (var i = 0; i < slotRow.Options.Count; i++)
+                {
+                    picker.AddItem(slotRow.Names[i], i);
+                    if (slotRow.Options[i] == slotRow.Selected)
+                        picker.SelectId(i);
+                }
+
+                var slot = slotRow.Slot;
+                var optionsList = slotRow.Options;
+                picker.OnItemSelected += args =>
+                {
+                    picker.SelectId(args.Id);
+                    OnModule?.Invoke(entity, slot, optionsList[args.Id]);
+                };
+                slotLine.AddChild(picker);
+                _stored.AddChild(slotLine);
+            }
         }
 
         if (state.Mode != DHSupplyElevatorMode.Raised)

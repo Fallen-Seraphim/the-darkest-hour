@@ -20,6 +20,7 @@ public sealed class DHVehicleLiftBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<DHVehicleLiftWindow>();
         _window.OnRaise += (entity, asPallet) => SendMessage(new DHVehicleLiftRaiseMessage(entity, asPallet));
         _window.OnLower += () => SendMessage(new DHVehicleLiftLowerMessage());
+        _window.OnModule += (entity, slot, module) => SendMessage(new DHVehicleLiftModuleMessage(entity, slot, module));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

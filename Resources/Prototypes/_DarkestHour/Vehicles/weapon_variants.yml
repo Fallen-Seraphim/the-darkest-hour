@@ -1,5 +1,6 @@
-# Варианты орудий и модули поддержки техники (решение автора 2026-12-03). Ставятся и снимаются как обычные модули
-# (hardpoints.yml); берут их со стеллажа модулей в гараже своей стороны — там же ящики боеприпасов к ним.
+# Варианты орудий и модули поддержки техники (решение автора 2026-12-03). Комплект машины выбирают на компьютере лифта
+# техники, пока она в трюме (что в какой слот, DHVehicleHardpoints.options); запасные боеприпасы выбранного модуля
+# (spareAmmo) кладутся в отсек. Снятый модуль можно поставить и руками, как обычный (hardpoints.yml).
 # Спрайты модулей, орудий на машинах и ящиков — cmss13 через RMC-14 / RuCM (CC-BY-SA-3.0).
 #  * танк Империи: 30-мм автопушка, огнемёт DRG; ПТУР TOW и гранатомёт вместо пулемёта на башенке;
 #  * танк Республики: рельсотрон; пусковая HJ-35 вместо спаренного пулемёта;
@@ -344,6 +345,7 @@
     vehicleState: railgun_0
     damagedVehicleState: railgun_1
     gun: DHVehicleGunRailgun
+    spareAmmo: [ DHVehicleAmmoRailgun, DHVehicleAmmoRailgun ]
 
 - type: entity
   parent: DHHardpointBase
@@ -363,6 +365,7 @@
     vehicleState: hj35t_0
     damagedVehicleState: hj35t_1
     gun: DHVehicleGunMissileTurret
+    spareAmmo: [ DHVehicleAmmoMissileAT, DHVehicleAmmoMissileAT ]
 
 - type: entity
   parent: DHHardpointBase
@@ -382,6 +385,7 @@
     vehicleState: ace_autocannon_0
     damagedVehicleState: ace_autocannon_1
     gun: DHVehicleGunAutocannon30
+    spareAmmo: [ DHVehicleAmmoAutocannon ]
 
 - type: entity
   parent: DHHardpointBase
@@ -401,6 +405,7 @@
     vehicleState: drgn_flamer_0
     damagedVehicleState: drgn_flamer_1
     gun: DHVehicleGunFlamer
+    spareAmmo: [ DHVehicleAmmoFlamerTank ]
 
 - type: entity
   parent: DHHardpointBase
@@ -420,6 +425,7 @@
     vehicleState: towlauncher_0
     damagedVehicleState: towlauncher_1
     gun: DHVehicleGunMissileTurret
+    spareAmmo: [ DHVehicleAmmoMissileAT, DHVehicleAmmoMissileAT ]
 
 - type: entity
   parent: DHHardpointBase
@@ -439,6 +445,7 @@
     vehicleState: glauncher_0
     damagedVehicleState: glauncher_1
     gun: DHVehicleGunGrenadeLauncher
+    spareAmmo: [ DHVehicleAmmoGrenades ]
 
 - type: entity
   parent: DHHardpointBase
@@ -458,6 +465,7 @@
     vehicleState: apc_minigun_0
     damagedVehicleState: apc_minigun_1
     gun: DHVehicleGunMinigun
+    spareAmmo: [ DHVehicleAmmoMG ]
 
 - type: entity
   parent: DHHardpointBase
@@ -477,6 +485,7 @@
     vehicleState: apc_hj35_0
     damagedVehicleState: apc_hj35_1
     gun: DHVehicleGunMissileHull
+    spareAmmo: [ DHVehicleAmmoMissileAT, DHVehicleAmmoMissileAT ]
 
 - type: entity
   parent: DHHardpointBase
@@ -496,6 +505,7 @@
     vehicleState: vlslauncher_0
     damagedVehicleState: vlslauncher_1
     gun: DHVehicleGunVLS
+    spareAmmo: [ DHVehicleAmmoVLS ]
 
 - type: entity
   parent: DHHardpointBase
@@ -515,6 +525,7 @@
     vehicleState: frontalcannon_0
     damagedVehicleState: frontalcannon_1
     gun: DHVehicleGunIM30Bow
+    spareAmmo: [ DHVehicleAmmoIM30Shell ]
 
 # ------------------------------------------------------------------ модули поддержки (оба танка, вместо дыма)
 
@@ -641,115 +652,3 @@
     ammo: DHVehicleRocketVLS
     amount: 8
     loadTime: 5
-
-# ------------------------------------------------------------------ стеллажи модулей в гаражах
-
-- type: entity
-  parent: DHGearVendorBase
-  id: DHVehicleModuleRackRepublic
-  name: RAC vehicle module rack
-  description: "Spare vehicle modules of the Republican Army Corps: other guns and support modules for the tank and the RAM-45, and ammunition for them. Take one off, put another on."
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
-    state: base
-  - type: AccessReader
-    access: [["DHRepublic"]]
-  - type: DHGearVendor
-    group: RepublicVehicles
-    sections:
-    - id: tank-modules
-      name: dh-gear-section-tank-modules
-      choices: 3
-      jobs: [ DHGarrisonTankCommander, DHGarrisonTankCrew ]
-      entries:
-      - proto: DHHardpointTankRepublicRailgun
-        stock: 1
-      - proto: DHHardpointTankRepublicHJ35
-        stock: 1
-      - proto: DHHardpointTankSensorArray
-        stock: 1
-      - proto: DHHardpointTankOverdrive
-        stock: 1
-      - proto: DHHardpointTankArtilleryModule
-        stock: 1
-    - id: apc-modules
-      name: dh-gear-section-apc-modules
-      choices: 2
-      jobs: [ DHGarrisonAPCCommander, DHGarrisonAPCCrew ]
-      entries:
-      - proto: DHHardpointRAM45Minigun
-        stock: 1
-      - proto: DHHardpointRAM45HJ35
-        stock: 1
-    - id: vehicle-ammo
-      name: dh-gear-section-vehicle-ammo
-      choices: 4
-      jobs: [ DHGarrisonTankCommander, DHGarrisonTankCrew, DHGarrisonAPCCommander, DHGarrisonAPCCrew ]
-      entries:
-      - proto: DHVehicleAmmoRailgun
-        stock: 4
-      - proto: DHVehicleAmmoMissileAT
-        stock: 6
-      - proto: DHVehicleAmmoMG
-        stock: 3
-
-- type: entity
-  parent: DHGearVendorBase
-  id: DHVehicleModuleRackEmpire
-  name: IMC vehicle module rack
-  description: "Spare vehicle modules of the Imperial Marine Corps: other guns and support modules for the tank and the IM-30, and ammunition for them. Take one off, put another on."
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
-    state: base
-  - type: AccessReader
-    access: [["NuclearOperative"]]
-  - type: DHGearVendor
-    group: EmpireVehicles
-    sections:
-    - id: tank-modules
-      name: dh-gear-section-tank-modules
-      choices: 3
-      jobs: [ DHMarineTankCommander, DHMarineTankCrew ]
-      entries:
-      - proto: DHHardpointTankEmpireAutocannon
-        stock: 1
-      - proto: DHHardpointTankEmpireFlamer
-        stock: 1
-      - proto: DHHardpointTankEmpireTOW
-        stock: 1
-      - proto: DHHardpointTankEmpireGrenadeLauncher
-        stock: 1
-      - proto: DHHardpointTankSensorArray
-        stock: 1
-      - proto: DHHardpointTankOverdrive
-        stock: 1
-      - proto: DHHardpointTankArtilleryModule
-        stock: 1
-    - id: apc-modules
-      name: dh-gear-section-apc-modules
-      choices: 2
-      jobs: [ DHMarineAPCCommander, DHMarineAPCCrew ]
-      entries:
-      - proto: DHHardpointIM30VLS
-        stock: 1
-      - proto: DHHardpointIM30BowGun
-        stock: 1
-    - id: vehicle-ammo
-      name: dh-gear-section-vehicle-ammo
-      choices: 4
-      jobs: [ DHMarineTankCommander, DHMarineTankCrew, DHMarineAPCCommander, DHMarineAPCCrew ]
-      entries:
-      - proto: DHVehicleAmmoAutocannon
-        stock: 4
-      - proto: DHVehicleAmmoFlamerTank
-        stock: 3
-      - proto: DHVehicleAmmoMissileAT
-        stock: 6
-      - proto: DHVehicleAmmoGrenades
-        stock: 4
-      - proto: DHVehicleAmmoVLS
-        stock: 4
-      - proto: DHVehicleAmmoIM30Shell
-        stock: 3

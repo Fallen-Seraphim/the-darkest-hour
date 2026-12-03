@@ -217,6 +217,10 @@
       Wheels: wheels
       PortLeft: ""
       PortRight: ""
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointRAM45DualCannon, DHHardpointRAM45Minigun ]
+      Secondary: [ DHHardpointRAM45FrontCannon, DHHardpointRAM45HJ35 ]
     starting:
       Primary: DHHardpointRAM45DualCannon
       Secondary: DHHardpointRAM45FrontCannon
@@ -325,6 +329,9 @@
       Wheels: wheels
       PortLeft: ""
       PortRight: ""
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Secondary: [ DHHardpointIM30CoaxHMG, DHHardpointIM30VLS, DHHardpointIM30BowGun ]
     starting:
       Primary: DHHardpointIM30Cannon
       Secondary: DHHardpointIM30CoaxHMG
@@ -492,6 +499,11 @@
       Support: support
       Armor: armor
       Wheels: wheels
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointTankRepublicCannon, DHHardpointTankRepublicRailgun ]
+      Secondary: [ DHHardpointTankRepublicCoaxMG, DHHardpointTankRepublicHJ35 ]
+      Support: [ DHHardpointTankRepublicSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
     starting:
       Primary: DHHardpointTankRepublicCannon
       Secondary: DHHardpointTankRepublicCoaxMG
@@ -584,6 +596,11 @@
       Support: support
       Armor: armor
       Wheels: wheels
+    # Что можно выбрать на компьютере лифта, пока машина в трюме (решение автора 2026-12-03); первый — заводской.
+    options:
+      Primary: [ DHHardpointTankEmpireCannon, DHHardpointTankEmpireAutocannon, DHHardpointTankEmpireFlamer ]
+      Secondary: [ DHHardpointTankEmpireCupolaMG, DHHardpointTankEmpireTOW, DHHardpointTankEmpireGrenadeLauncher ]
+      Support: [ DHHardpointTankEmpireSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
     starting:
       Primary: DHHardpointTankEmpireCannon
       Secondary: DHHardpointTankEmpireCupolaMG
