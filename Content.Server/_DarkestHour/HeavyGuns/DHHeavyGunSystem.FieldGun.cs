@@ -2,6 +2,9 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._DarkestHour.PowerLoader;
 using Content.Shared._DarkestHour.HeavyGuns;
+using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Overwatch;
+using Content.Shared._DarkestHour.Recon;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -36,12 +39,15 @@ public sealed partial class DHHeavyGunSystem
         SubscribeLocalEvent<DHFieldGunComponent, DHFieldGunLoadDoAfterEvent>(OnFieldGunLoaded);
         SubscribeLocalEvent<DHFieldGunComponent, ExaminedEvent>(OnFieldGunExamined);
         SubscribeLocalEvent<DHFieldShellProjectileComponent, ProjectileHitEvent>(OnFieldShellHit);
+        InitializeFieldGunPhysics();
 
         Subs.BuiEvents<DHFieldGunComponent>(DHFieldGunUiKey.Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnFieldGunUiOpened);
             subs.Event<DHFieldGunAimMessage>(OnFieldGunAim);
             subs.Event<DHFieldGunFireMessage>(OnFieldGunFire);
+            subs.Event<DHFieldGunLoadCrateMessage>(OnFieldGunLoadCrate);
+            subs.Event<DHTacticalMapRequestMessage>(OnFieldGunTerrainRequest);
         });
     }
 
@@ -49,7 +55,16 @@ public sealed partial class DHHeavyGunSystem
 
     private void OnFieldGunInteractUsing(Entity<DHFieldGunComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled || !TryComp<DHFieldGunShellComponent>(args.Used, out var shell))
+        if (args.Handled)
+            return;
+
+        if (TryStartFieldGunRepair(ent, args))
+        {
+            args.Handled = true;
+            return;
+        }
+
+        if (!TryComp<DHFieldGunShellComponent>(args.Used, out var shell))
             return;
 
         args.Handled = true;
@@ -109,6 +124,10 @@ public sealed partial class DHHeavyGunSystem
             : Loc.GetString("dh-field-gun-examine-empty"));
         args.PushMarkup(Loc.GetString("dh-field-gun-examine-aim", ("azimuth", ent.Comp.Azimuth.ToString("0.#")),
             ("elevation", ent.Comp.Elevation.ToString("0.#"))));
+        var faults = FieldGunFaults(ent.Comp);
+        args.PushMarkup(faults.Count == 0
+            ? Loc.GetString("dh-field-gun-examine-intact")
+            : Loc.GetString("dh-field-gun-examine-faults", ("parts", string.Join(", ", faults))));
     }
 
     #endregion
@@ -127,6 +146,7 @@ public sealed partial class DHHeavyGunSystem
 
         ent.Comp.Azimuth = Math.Clamp(args.Azimuth, -ent.Comp.Traverse, ent.Comp.Traverse);
         ent.Comp.Elevation = Math.Clamp(args.Elevation, ent.Comp.MinElevation, ent.Comp.MaxElevation);
+        Dirty(ent);
         UpdateFieldGunUi(ent);
     }
 
@@ -150,8 +170,8 @@ public sealed partial class DHHeavyGunSystem
     private bool FieldGunReady(Entity<DHFieldGunComponent> ent, out string status)
     {
         var xform = Transform(ent);
-        if (!xform.Anchored)
-            status = Loc.GetString("dh-field-gun-status-not-deployed");
+        if (ent.Comp.BarrelBroken)
+            status = Loc.GetString("dh-field-gun-status-barrel-broken");
         else if (HasComp<DHUndergroundMapComponent>(xform.MapUid))
             status = Loc.GetString("dh-field-gun-status-underground");
         else if (ent.Comp.Elevation > ent.Comp.DirectFireMaxElevation && _zLevels.IsCovered(ent.Owner))
@@ -162,7 +182,8 @@ public sealed partial class DHHeavyGunSystem
             status = Loc.GetString("dh-field-gun-status-too-high", ("max", (int) shell.MaxElevation));
         else
         {
-            status = Loc.GetString("dh-field-gun-status-ready");
+            // Без закрепления стрелять можно: откатит и разброс больше.
+            status = Loc.GetString(xform.Anchored ? "dh-field-gun-status-ready" : "dh-field-gun-status-ready-unanchored");
             return true;
         }
 
@@ -221,7 +242,34 @@ public sealed partial class DHHeavyGunSystem
             ent.Comp.Elevation, ent.Comp.Traverse, ent.Comp.MinElevation, ent.Comp.MaxElevation,
             ent.Comp.DirectFireMaxElevation, loadedName, shell?.MaxRange, shell?.MaxElevation ?? ent.Comp.MaxElevation,
             predicted, xform.Anchored, ready, status, TableAngles, table,
-            marks));
+            marks)
+        {
+            Position = _transform.GetWorldPosition(xform),
+            Facing = (float) _transform.GetWorldRotation(xform).Theta,
+            Map = FieldGunMapState(ent, xform.MapUid),
+            Crate = CrateEntries(ent),
+            Faults = FieldGunFaults(ent.Comp),
+            Unanchored = !xform.Anchored,
+        });
+    }
+
+    /// <summary>Тактическая карта для окна наводчика: только если пушка на поверхности планеты.</summary>
+    private DHOverwatchState? FieldGunMapState(Entity<DHFieldGunComponent> ent, EntityUid? map)
+    {
+        if (map == null || _tacmap.GetSurfaceMap() is not { } surface || surface != map)
+            return null;
+
+        var faction = _ui.GetActors(ent.Owner, DHFieldGunUiKey.Key).Select(a => FactionOf(a)).FirstOrDefault(f => f != null)
+                      ?? (TryComp<DHScanTargetComponent>(ent, out var scan) ? ScanFactionOf(ent, scan) : null)
+                      ?? DHAssaultFaction.Republic;
+        return new DHOverwatchState(faction, new List<DHOverwatchEntry>(), new Dictionary<NetEntity, NetEntity>(),
+            GetNetEntity(surface), _tacmap.TerrainVersion(surface), _tacmap.Markers(faction, surface));
+    }
+
+    private void OnFieldGunTerrainRequest(Entity<DHFieldGunComponent> ent, ref DHTacticalMapRequestMessage args)
+    {
+        if (_tacmap.GetSurfaceMap() is { } surface && TryComp<ActorComponent>(args.Actor, out var actor))
+            _tacmap.SendTerrain(surface, actor.PlayerSession);
     }
 
     #endregion
@@ -238,14 +286,26 @@ public sealed partial class DHHeavyGunSystem
 
         ent.Comp.Loaded = null;
         ent.Comp.NextLoad = _timing.CurTime + ent.Comp.ReloadTime;
+        ent.Comp.Shots++;
+        Dirty(ent);
 
         var xform = Transform(ent);
+        var anchored = xform.Anchored;
         var origin = _transform.GetWorldPosition(xform);
-        var direction = FieldGunDirection(ent) +
-                        Angle.FromDegrees(_random.NextFloat(-ent.Comp.AzimuthSpread, ent.Comp.AzimuthSpread));
+
+        // Разбитый прицел — вдвое хуже; без закрепления пушку при выстреле ведёт.
+        var spread = (ent.Comp.SightBroken ? 2f : 1f) * (anchored ? 1f : ent.Comp.UnanchoredSpread);
+        var azimuthSpread = ent.Comp.AzimuthSpread * spread;
+        var rangeSpread = ent.Comp.RangeSpread * spread;
+        var direction = FieldGunDirection(ent) + Angle.FromDegrees(_random.NextFloat(-azimuthSpread, azimuthSpread));
         var range = DHFieldGunBallistics.Range(shell.MaxRange, ent.Comp.Elevation) *
-                    (1f + _random.NextFloat(-ent.Comp.RangeSpread, ent.Comp.RangeSpread));
+                    (1f + _random.NextFloat(-rangeSpread, rangeSpread));
         var dirVec = direction.ToWorldVec();
+        var barrelDir = FieldGunDirection(ent).ToWorldVec();
+
+        DropCasing(ent, origin, barrelDir, xform.MapID);
+        if (!anchored)
+            FieldGunRecoil(ent, barrelDir);
 
         _audio.PlayPvs(FieldGunFireSound, ent, AudioParams.Default.WithMaxDistance(50f).WithVolume(2f));
         RaiseLocalEvent(new Content.Server._DarkestHour.Recon.DHArtilleryFiredEvent(ent, FactionOf(args.Actor)));
@@ -256,7 +316,19 @@ public sealed partial class DHHeavyGunSystem
             _recoil.KickCamera(actor, -dirVec * 0.5f);
         }
 
-        if (ent.Comp.Elevation <= ent.Comp.DirectFireMaxElevation)
+        if (shell.Pellets > 0)
+        {
+            // Картечь: конус пуль, бьёт пехоту в упор.
+            for (var i = 0; i < shell.Pellets; i++)
+            {
+                var pelletDir = (direction + Angle.FromDegrees(_random.NextFloat(-shell.PelletSpread, shell.PelletSpread)))
+                    .ToWorldVec();
+                var pellet = Spawn(shell.Projectile, new MapCoordinates(origin + pelletDir * 0.6f, xform.MapID));
+                _guns.ShootProjectile(pellet, pelletDir, Vector2.Zero, ent, args.Actor,
+                    shell.DirectSpeed * _random.NextFloat(0.85f, 1.1f));
+            }
+        }
+        else if (ent.Comp.Elevation <= ent.Comp.DirectFireMaxElevation)
         {
             // Прямая наводка: снаряд летит снарядом и бьёт в первое препятствие.
             var projectile = Spawn(shell.Projectile, new MapCoordinates(origin + dirVec * 0.6f, xform.MapID));
@@ -265,6 +337,7 @@ public sealed partial class DHHeavyGunSystem
             flight.Caliber = ent.Comp.Caliber;
             flight.Origin = origin;
             flight.MaxDistance = range;
+            flight.Clearance = ent.Comp.Clearance;
 
             if (TryComp<ProjectileComponent>(projectile, out var projComp) && ent.Comp.Caliber != 75)
                 projComp.Damage *= ent.Comp.Caliber / 75f;

@@ -1,6 +1,9 @@
+using System.Numerics;
+using Content.Shared._DarkestHour.Overwatch;
 using Content.Shared.DoAfter;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Pulling.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -13,8 +16,38 @@ namespace Content.Shared._DarkestHour.HeavyGuns;
 // (снаряд летит снарядом и бьёт в первое препятствие), выше — навесной огонь (перелетает препятствия и падает
 // в расчётной точке, как мина). Обслуживает 1–2 человека: если зарядить, пока за прицелом другой, — быстрее.
 
+// Доработка (решение автора 2026-12-03): ствол отдельным слоем ходит по наводке и укорачивается с возвышением, вспышка
+// и откат ствола при выстреле; стрельба без закрепления (пушку откатывает, разброс больше); инерция при буксировке;
+// взрывы толкают незакреплённую пушку; щит прикрывает расчёт от пуль и осколков спереди; прямой наводкой снаряд
+// проходит над мешками и баррикадами у самой пушки; подкалиберный рикошетит от брони под острым углом; поломки
+// узлов (прицел, колесо, ствол) с ремонтом сваркой; карта в окне наводчика; дымовой, осветительный, картечь и
+// кумулятивный (90 мм); заряжание из соседнего ящика; гильзы.
+
+/// <summary>Узлы пушки, которые выводит из строя попадание.</summary>
+[Serializable, NetSerializable]
+public enum DHFieldGunPart : byte
+{
+    /// <summary>Прицел: разброс вдвое больше.</summary>
+    Sight,
+
+    /// <summary>Колесо: не катить и не буксировать.</summary>
+    Wheel,
+
+    /// <summary>Ствол: не стрелять.</summary>
+    Barrel,
+}
+
+/// <summary>Слои спрайта пушки: лафет, ствол (поворачивается по наводке), вспышка выстрела.</summary>
+[Serializable, NetSerializable]
+public enum DHFieldGunLayers : byte
+{
+    Carriage,
+    Barrel,
+    Flash,
+}
+
 /// <summary>Пехотная пушка на колёсном лафете.</summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHFieldGunComponent : Component
 {
     [DataField]
@@ -58,12 +91,74 @@ public sealed partial class DHFieldGunComponent : Component
     [DataField]
     public float TowSpeed = 0.6f;
 
+    /// <summary>Ускорение того, кто катит пушку (множитель): тяжёлую не разогнать и не остановить сразу.</summary>
+    [DataField]
+    public float TowAcceleration = 0.4f;
+
+    /// <summary>Выстрел без закрепления: на сколько клеток откатывает пушку.</summary>
+    [DataField]
+    public float RecoilDistance = 1.5f;
+
+    /// <summary>Выстрел без закрепления: множитель разброса.</summary>
+    [DataField]
+    public float UnanchoredSpread = 3f;
+
+    /// <summary>Щит держит пули и осколки, летящие спереди в пределах этого угла от направления лафета, градусы.</summary>
+    [DataField]
+    public float ShieldArc = 45f;
+
+    [DataField]
+    public float ShieldBlockChance = 0.85f;
+
+    /// <summary>Прямой наводкой снаряд проходит над низкими препятствиями (мешки, баррикады) на этом расстоянии, м.</summary>
+    [DataField]
+    public float Clearance = 2.5f;
+
+    /// <summary>Попадание с уроном не меньше этого может вывести из строя узел.</summary>
+    [DataField]
+    public float PartBreakDamage = 25f;
+
+    [DataField]
+    public float PartBreakChance = 0.3f;
+
+    /// <summary>Ремонт одного узла сваркой, с.</summary>
+    [DataField]
+    public float RepairTime = 6f;
+
+    /// <summary>Стреляная гильза (падает у казённика).</summary>
+    [DataField]
+    public EntProtoId? Casing;
+
+    /// <summary>Ящик со снарядами ближе этого — заряжают прямо из него.</summary>
+    [DataField]
+    public float CrateRange = 1.6f;
+
     /// <summary>Горизонтальный угол наводки, градусы; плюс — вправо от направления лафета.</summary>
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField]
     public float Azimuth;
 
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField]
     public float Elevation = 5f;
+
+    /// <summary>Счётчик выстрелов: клиент по нему играет вспышку и откат ствола.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public int Shots;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool SightBroken;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool WheelBroken;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool BarrelBroken;
+
+    /// <summary>Клиент: последний показанный выстрел и когда он был.</summary>
+    [ViewVariables]
+    public int SeenShots = -1;
+
+    [ViewVariables]
+    public TimeSpan ShotAt;
 
     /// <summary>Заряженный снаряд (прототип); null — пусто.</summary>
     [ViewVariables]
@@ -95,9 +190,17 @@ public sealed partial class DHFieldGunShellComponent : Component
     [DataField]
     public float MaxElevation = 65f;
 
-    /// <summary>Чем летит при прямой наводке.</summary>
+    /// <summary>Чем летит при прямой наводке (у картечи — одна пуля, их <see cref="Pellets"/>).</summary>
     [DataField(required: true)]
     public EntProtoId Projectile;
+
+    /// <summary>Картечь: сколько пуль летит конусом (0 — обычный снаряд).</summary>
+    [DataField]
+    public int Pellets;
+
+    /// <summary>Картечь: полуугол конуса, градусы.</summary>
+    [DataField]
+    public float PelletSpread = 12f;
 }
 
 /// <summary>Снаряд пехотной пушки в полёте (прямая наводка): взрыв при попадании или на дальности падения.</summary>
@@ -118,6 +221,16 @@ public sealed partial class DHFieldShellProjectileComponent : Component
 
     [ViewVariables]
     public bool Done;
+
+    /// <summary>Проходит над низкими препятствиями до этого расстояния от пушки.</summary>
+    [ViewVariables]
+    public float Clearance;
+
+    [ViewVariables]
+    public bool Ricocheted;
+
+    [ViewVariables]
+    public EntityUid? RicochetFrom;
 }
 
 /// <summary>Тяжёлое орудие на колёсах (не пехотная пушка — например, зенитка): кто его тянет, идёт медленнее.</summary>
@@ -134,6 +247,10 @@ public sealed partial class DHTowingComponent : Component
 {
     [DataField, AutoNetworkedField]
     public float Modifier = 1f;
+
+    /// <summary>Ускорение и торможение (тяжёлое орудие — по инерции).</summary>
+    [DataField, AutoNetworkedField]
+    public float Acceleration = 1f;
 }
 
 /// <summary>
@@ -184,6 +301,18 @@ public static class DHFieldGunBallistics
 
 [Serializable, NetSerializable]
 public sealed partial class DHFieldGunLoadDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class DHFieldGunRepairDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>Снаряды в ящике рядом с пушкой: прототип, название, сколько.</summary>
+[Serializable, NetSerializable]
+public sealed class DHFieldGunCrateEntry(string proto, string name, int count)
+{
+    public readonly string Proto = proto;
+    public readonly string Name = name;
+    public readonly int Count = count;
+}
 
 [Serializable, NetSerializable]
 public enum DHFieldGunUiKey : byte
@@ -252,6 +381,23 @@ public sealed class DHFieldGunState(
 
     /// <summary>Метки ЛЦУ своей стороны: дистанция и горизонтальный угол до них.</summary>
     public readonly List<DHFieldGunMarkEntry> Marks = marks;
+
+    /// <summary>Где пушка и куда смотрит лафет (мировые координаты и угол, радианы) — для карты.</summary>
+    public Vector2 Position;
+
+    public float Facing;
+
+    /// <summary>Тактическая карта (null — пушка не на поверхности).</summary>
+    public DHOverwatchState? Map;
+
+    /// <summary>Снаряды этого калибра в ящиках рядом.</summary>
+    public List<DHFieldGunCrateEntry> Crate = new();
+
+    /// <summary>Выведенные из строя узлы (названия).</summary>
+    public List<string> Faults = new();
+
+    /// <summary>Не закреплена: стрелять можно, но откатит и разброс больше.</summary>
+    public bool Unanchored;
 }
 
 [Serializable, NetSerializable]
@@ -263,6 +409,13 @@ public sealed class DHFieldGunAimMessage(float azimuth, float elevation) : Bound
 
 [Serializable, NetSerializable]
 public sealed class DHFieldGunFireMessage : BoundUserInterfaceMessage;
+
+/// <summary>Зарядить снаряд из ящика рядом.</summary>
+[Serializable, NetSerializable]
+public sealed class DHFieldGunLoadCrateMessage(string proto) : BoundUserInterfaceMessage
+{
+    public readonly string Proto = proto;
+}
 
 /// <summary>Кто катит пушку, идёт со скоростью лафета (общая система: движение предсказывается клиентом).</summary>
 public sealed partial class DHFieldGunTowSystem : EntitySystem
@@ -278,12 +431,21 @@ public sealed partial class DHFieldGunTowSystem : EntitySystem
         SubscribeLocalEvent<DHTowableComponent, PullStartedMessage>(OnTowablePullStarted);
         SubscribeLocalEvent<DHTowableComponent, PullStoppedMessage>(OnTowablePullStopped);
         SubscribeLocalEvent<DHTowingComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<DHTowingComponent, RefreshFrictionModifiersEvent>(OnRefreshFriction);
+        SubscribeLocalEvent<DHFieldGunComponent, BeingPulledAttemptEvent>(OnBeingPulledAttempt);
+    }
+
+    /// <summary>Разбитое колесо: пушку не сдвинуть.</summary>
+    private void OnBeingPulledAttempt(Entity<DHFieldGunComponent> ent, ref BeingPulledAttemptEvent args)
+    {
+        if (ent.Comp.WheelBroken)
+            args.Cancel();
     }
 
     private void OnPullStarted(Entity<DHFieldGunComponent> ent, ref PullStartedMessage args)
     {
         if (args.PulledUid == ent.Owner)
-            StartTowing(args.PullerUid, ent.Comp.TowSpeed);
+            StartTowing(args.PullerUid, ent.Comp.TowSpeed, ent.Comp.TowAcceleration);
     }
 
     private void OnPullStopped(Entity<DHFieldGunComponent> ent, ref PullStoppedMessage args)
@@ -304,18 +466,31 @@ public sealed partial class DHFieldGunTowSystem : EntitySystem
             StopTowing(args.PullerUid);
     }
 
-    private void StartTowing(EntityUid puller, float speed)
+    private void StartTowing(EntityUid puller, float speed, float acceleration = 1f)
     {
         var towing = EnsureComp<DHTowingComponent>(puller);
         towing.Modifier = speed;
+        towing.Acceleration = acceleration;
         Dirty(puller, towing);
         _movement.RefreshMovementSpeedModifiers(puller);
+        _movement.RefreshFrictionModifiers(puller);
     }
 
     private void StopTowing(EntityUid puller)
     {
         RemComp<DHTowingComponent>(puller);
         _movement.RefreshMovementSpeedModifiers(puller);
+        _movement.RefreshFrictionModifiers(puller);
+    }
+
+    /// <summary>Тяжёлая пушка: разгоняется медленно и катится, когда перестаёшь толкать.</summary>
+    private void OnRefreshFriction(Entity<DHTowingComponent> ent, ref RefreshFrictionModifiersEvent args)
+    {
+        if (ent.Comp.Acceleration >= 1f || ent.Comp.Acceleration <= 0f)
+            return;
+
+        args.ModifyAcceleration(ent.Comp.Acceleration);
+        args.ModifyFriction(1f, ent.Comp.Acceleration);
     }
 
     private void OnRefreshSpeed(Entity<DHTowingComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
