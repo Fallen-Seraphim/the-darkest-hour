@@ -26,8 +26,8 @@ namespace Content.Server._DarkestHour.ControlPoints;
 
 /// <summary>
 /// Тактическая карта (консоль и планшет наблюдения): местность поверхности планеты базы (строится раз в несколько
-/// минут, клиент кэширует по версии) и отметки стороны — зоны захвата, ЗП, РЛС, метки ЛЦУ и противник, которого
-/// видят свои РЛС и включённые детекторы движения.
+/// минут, клиент кэширует по версии) и отметки стороны — зоны захвата, ЗП, РЛС, метки ЛЦУ, противник, которого
+/// видят свои РЛС и глаза, отметки сканов РЭР и радиоэлектронная обстановка (засечки, РЭБ, карманные сканеры).
 /// </summary>
 public sealed partial class DHTacticalMapSystem : EntitySystem
 {
@@ -42,6 +42,9 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Recon.DHConcealmentSystem _concealment = default!;
+    [Dependency] private Content.Server._DarkestHour.Recon.DHElectronicWarfareSystem _ew = default!;
+    [Dependency] private Content.Server._DarkestHour.Recon.DHPocketScannerSystem _pocket = default!;
+    [Dependency] private Content.Server._DarkestHour.Recon.DHScanSystem _scan = default!;
     [Dependency] private Robust.Shared.Containers.SharedContainerSystem _container = default!;
 
     /// <summary>Сколько видит своя РЛС по поверхности.</summary>
@@ -52,6 +55,9 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 
     /// <summary>Сколько видит экипаж своей техники (в прямой видимости).</summary>
     public const float VehicleSightRange = 13f;
+
+    /// <summary>Скрытого маскировкой (поле, модуль брони) свои замечают только так близко.</summary>
+    public const float CamoSightRange = 3f;
 
     /// <summary>Замаскированного (видимость ниже этой) глаза бойцов не замечают.</summary>
     private const float SightStealthThreshold = 0.35f;
@@ -368,7 +374,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 markers.Add(Marker(DHTacticalMarkerKind.LandingZone, xform, zone.ZoneName, null, 0f, level));
         }
 
-        // Свои глаза: РЛС (радиус RadarRange) и включённые детекторы движения у своих бойцов.
+        // Свои глаза: РЛС (радиус RadarRange). Скрытых маскировкой (поле, модуль) РЛС не видит.
         var eyes = new List<(Vector2 Position, float Range)>();
         // Глаза видят сквозь уровни (РЛС — всю стопку): по XY.
         var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
@@ -382,20 +388,6 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 level));
             if (working)
                 eyes.Add((_transform.GetWorldPosition(xform), RadarRange));
-        }
-
-        // Детектор движения видит только движущихся (как и на экране у владельца), а не всех в радиусе.
-        var motionEyes = new List<(Vector2 Position, float Range, float MinSpeed)>();
-        var detectors = EntityQueryEnumerator<DHMotionDetectorComponent, TransformComponent>();
-        while (detectors.MoveNext(out _, out var detector, out var xform))
-        {
-            if (!detector.Active || !LevelOf(levels, xform.MapUid, out _) ||
-                !TryComp<DHAssaultFighterComponent>(xform.ParentUid, out var holder) || holder.Faction != faction)
-            {
-                continue;
-            }
-
-            motionEyes.Add((_transform.GetWorldPosition(xform), detector.Range, detector.MinSpeed));
         }
 
         // Глаза бойцов и экипажей: противник в прямой видимости своих (на том же уровне).
@@ -451,12 +443,10 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             var hidden = HasComp<StealthComponent>(uid) && _stealth.GetVisibility(uid) < SightStealthThreshold;
             var lit = Lit(lasers, xform.MapUid, position);
 
-            // Снайпер, скрытый маскхалатом, не виден ни глазам, ни РЛС, ни детекторам — только под ЛЦУ.
-            if (!lit && HasComp<DHGhillieHiddenComponent>(uid))
-                continue;
-
-            if (!lit && !SeenByEyes(eyes, position) && !SeenByMotion(motionEyes, uid, position) &&
-                (hidden || !SeenBySight(sight, uid, xform.MapUid, position)))
+            // Скрытого маскировкой (поле, модуль брони) приборы не видят, а глаза — только вблизи (мерцающий силуэт).
+            var camo = HasComp<DHCamoHiddenComponent>(uid);
+            if (!lit && !(!camo && SeenByEyes(eyes, position)) &&
+                (hidden || !SeenBySight(sight, uid, xform.MapUid, position, camo ? CamoSightRange - SightRange : 0f)))
             {
                 continue;
             }
@@ -482,12 +472,12 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 continue;
 
             var position = _transform.GetWorldPosition(xform);
-            var moving = TryComp<DHGridDriveComponent>(uid, out var drive) && drive.IsMoving;
             // Под маскировочной сетью стоящую технику РЛС не берёт (решение автора 2026-11-19).
             var camo = HasComp<DHCamoHiddenComponent>(uid) || !vehicle.EngineRunning; // и заглушённая — РЛС не берёт
             var lit = Lit(lasers, xform.MapUid, position);
-            if (!lit && !(!camo && SeenByEyes(eyes, position)) && !(moving && SeenByMotionAt(motionEyes, position)) &&
-                !SeenBySight(sight, uid, xform.MapUid, position, VehicleSightRange - SightRange))
+            var sightBonus = HasComp<DHCamoHiddenComponent>(uid) ? CamoSightRange - SightRange : VehicleSightRange - SightRange;
+            if (!lit && !(!camo && SeenByEyes(eyes, position)) &&
+                !SeenBySight(sight, uid, xform.MapUid, position, sightBonus))
             {
                 continue;
             }
@@ -508,6 +498,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         }
 
         AddSightings(faction, levels, seenNow, now, markers);
+        AddElectronicWarfare(faction, map, levels, eyes, markers);
 
         // Челноки десанта над полем боя (решение автора 2026-11-19): Империи — свои всегда, Республике — если их видят
         // РЛС или детекторы. Рисуются на всех уровнях.
@@ -600,14 +591,22 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 
         markers.AddRange(Beacons(map));
 
-        var contacts = EntityQueryEnumerator<DHScanContactComponent, TransformComponent>();
-        while (contacts.MoveNext(out _, out var contact, out var xform))
+        // Отметки сканов РЭР стороны (бледнеют к концу срока).
+        foreach (var contact in _scan.Contacts)
         {
-            if (!LevelOf(levels, xform.MapUid, out var level) || contact.Faction != faction)
+            if (contact.Side != faction || !LevelOf(levels, contact.Map, out var level))
                 continue;
 
-            markers.Add(Marker(contact.Blip ? DHTacticalMarkerKind.ScanBlip : DHTacticalMarkerKind.ScanContact, xform,
-                contact.Label, null, 0f, level));
+            markers.Add(new DHTacticalMarker
+            {
+                Kind = contact.Blip ? DHTacticalMarkerKind.ScanBlip : DHTacticalMarkerKind.ScanContact,
+                X = contact.Position.X,
+                Y = contact.Position.Y,
+                Name = contact.Label,
+                Radius = contact.Radius,
+                Level = level,
+                Stale = contact.Stale(now),
+            });
         }
 
         // РЛС штурмовика в воздухе: сигнатуры техники и пехоты (только у его стороны).
@@ -706,6 +705,86 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Радиоэлектронная обстановка стороны: засечённые сканы противника, свои зоны РЭБ, ложные сигнатуры противника
+    /// на своих РЛС и направления карманных сканеров своих бойцов.
+    /// </summary>
+    private void AddElectronicWarfare(DHAssaultFaction faction, EntityUid map, List<(EntityUid Map, int Level)> levels,
+        List<(Vector2 Position, float Range)> eyes, List<DHTacticalMarker> markers)
+    {
+        var ground = _ew.Ground(map);
+        foreach (var sector in _ew.Sectors)
+        {
+            if (sector.DetectedBy != faction || sector.Ground != ground)
+                continue;
+
+            markers.Add(new DHTacticalMarker
+            {
+                Kind = DHTacticalMarkerKind.ScanSector,
+                X = sector.Center.X,
+                Y = sector.Center.Y,
+                Radius = sector.Radius,
+                Name = Loc.GetString("dh-tacmap-scan-sector", ("mode", sector.Label)),
+                Owner = faction == DHAssaultFaction.Empire ? DHAssaultFaction.Republic : DHAssaultFaction.Empire,
+            });
+        }
+
+        foreach (var zone in _ew.Zones)
+        {
+            if (zone.By != faction || zone.Ground != ground)
+                continue;
+
+            markers.Add(new DHTacticalMarker
+            {
+                Kind = DHTacticalMarkerKind.JamZone,
+                X = zone.Center.X,
+                Y = zone.Center.Y,
+                Radius = zone.Radius,
+                Name = Loc.GetString("dh-tacmap-jam-zone"),
+                Owner = faction,
+            });
+        }
+
+        // Обманки противника: РЛС стороны видит их как противника.
+        foreach (var decoy in _ew.Decoys)
+        {
+            if (decoy.By == faction || decoy.Ground != ground)
+                continue;
+
+            foreach (var point in decoy.Points)
+            {
+                if (!SeenByEyes(eyes, point))
+                    continue;
+
+                markers.Add(new DHTacticalMarker
+                {
+                    Kind = DHTacticalMarkerKind.Enemy,
+                    X = point.X,
+                    Y = point.Y,
+                    Owner = decoy.By,
+                });
+            }
+        }
+
+        foreach (var bearing in _pocket.Bearings)
+        {
+            if (bearing.Side != faction || !LevelOf(levels, bearing.Map, out var level))
+                continue;
+
+            markers.Add(new DHTacticalMarker
+            {
+                Kind = DHTacticalMarkerKind.Bearing,
+                X = bearing.From.X,
+                Y = bearing.From.Y,
+                Rotation = bearing.Angle,
+                Radius = bearing.Distance,
+                Name = Loc.GetString("dh-tacmap-bearing", ("distance", bearing.Distance)),
+                Owner = faction == DHAssaultFaction.Empire ? DHAssaultFaction.Republic : DHAssaultFaction.Empire,
+                Level = level,
+            });
+        }
+    }
+
     /// <summary>Свой штурмовик в небе над этой поверхностью или на бреющем над её уровнями.</summary>
     private void AddAircraft(EntityUid map, List<(EntityUid Map, int Level)> levels, List<DHTacticalMarker> markers)
     {
@@ -739,38 +818,10 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         }
     }
 
-    /// <summary>Точку видят РЛС или включённые детекторы движения (сквозь стены и уровни).</summary>
+    /// <summary>Точку видят РЛС (сквозь стены и уровни).</summary>
     private static bool SeenByEyes(List<(Vector2 Position, float Range)> eyes, Vector2 position)
     {
         foreach (var (eye, range) in eyes)
-        {
-            if (Vector2.Distance(eye, position) <= range)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>Детектор движения: в его радиусе и движется.</summary>
-    private bool SeenByMotion(List<(Vector2 Position, float Range, float MinSpeed)> detectors, EntityUid target,
-        Vector2 position)
-    {
-        if (detectors.Count == 0 || !TryComp<PhysicsComponent>(target, out var physics))
-            return false;
-
-        var speed = physics.LinearVelocity.Length();
-        foreach (var (eye, range, minSpeed) in detectors)
-        {
-            if (speed >= minSpeed && Vector2.Distance(eye, position) <= range)
-                return true;
-        }
-
-        return false;
-    }
-
-    private static bool SeenByMotionAt(List<(Vector2 Position, float Range, float MinSpeed)> detectors, Vector2 position)
-    {
-        foreach (var (eye, range, _) in detectors)
         {
             if (Vector2.Distance(eye, position) <= range)
                 return true;

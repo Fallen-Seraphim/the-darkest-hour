@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/27/2026 12:00:00
-  entityCount: 3500
+  entityCount: 3502
 maps: []
 grids:
 - 1
@@ -7865,6 +7865,11 @@ entities:
       rot: 3.141592653589793 rad
 - proto: ChairOfficeDark
   entities:
+  - uid: 3502
+    components:
+    - type: Transform
+      parent: 1
+      pos: 273.5,161.5
   - uid: 1430
     components:
     - type: Transform
@@ -8073,6 +8078,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 275.5,162.5
+- proto: DHComputerEWRepublic
+  entities:
+  - uid: 3501
+    components:
+    - type: Transform
+      parent: 1
+      pos: 273.5,162.5
 - proto: DHComputerOverwatchRepublic
   entities:
   - uid: 1465

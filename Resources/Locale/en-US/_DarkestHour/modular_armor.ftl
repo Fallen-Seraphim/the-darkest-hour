@@ -106,3 +106,11 @@ dh-armor-lifesupport-depleted = Life support is exhausted! Connect a tank.
 dh-armor-lifesupport-examine-on = Life support [color=#5fd35f]on[/color]: { $minutes } min { $seconds } s left ({ $percent }%).
 dh-armor-lifesupport-examine-off = Life support off: { $minutes } min { $seconds } s in reserve ({ $percent }%), recovering.
 dh-infantry-shield-status = The infantry shield works on its own while charged. Examine the armour to see its charges.
+
+dh-armor-camo-on = Camouflage on: you are hidden from sensors. Do not run.
+dh-armor-camo-off = Camouflage off.
+dh-armor-camo-empty = The camouflage reserve is spent — let the module recover.
+dh-armor-camo-depleted = The camouflage reserve is out — you can be seen!
+dh-armor-camo-broken-run = You broke into a run — the camouflage is gone!
+dh-armor-camo-examine-on = Camouflage [color=#5fd35f]on[/color]: { $minutes } min { $seconds } s left ({ $percent }%).
+dh-armor-camo-examine-off = Camouflage off, { $minutes } min { $seconds } s in reserve ({ $percent }%).

@@ -18,6 +18,7 @@
     jobs:
     - DHGarrisonOfficer
     - DHGarrisonArtilleryOfficer
+    - DHGarrisonRadioTechnician # пост РЭР — в бункере под комендатурой
   - type: Sprite
     layers:
     - state: green
@@ -168,6 +169,8 @@
   - type: SpawnPoint
     spawn_type: Job
     job_id: DHCarrierSupportOfficer
+    jobs:
+    - DHCarrierEWOfficer # офицер РЭР — в соседней каюте штаба
   - type: Sprite
     layers:
     - state: green

@@ -127,6 +127,10 @@ public sealed partial class DHAircraftSystem
         Dirty(ent);
         _audio.PlayPvs(ent.Comp.LaunchSound, user, AudioParams.Default.WithMaxDistance(30f));
         _popup.PopupEntity(Loc.GetString("dh-manpads-launched"), ent, user);
+        _ewLaunches.RecordLaunch(user,
+            TryComp<Content.Server._DarkestHour.Assault.DHAssaultFighterComponent>(user, out var shooter)
+                ? shooter.Faction
+                : null, false); // скан атмосферы РЭР
 
         var distance = Vector2.Distance(_transform.GetWorldPosition(user), _transform.GetWorldPosition(target));
         _manpads.Add(new PendingManpads

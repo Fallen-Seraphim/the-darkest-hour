@@ -67,7 +67,7 @@ public sealed partial class DHHeavyGunSystem
     #region Сторона
 
     /// <summary>Сторона бойца, а для приборов — сторона станции, к которой относится их грид.</summary>
-    private DHAssaultFaction? FactionOf(EntityUid uid)
+    public DHAssaultFaction? FactionOf(EntityUid uid)
     {
         if (TryComp<DHAssaultFighterComponent>(uid, out var fighter))
             return fighter.Faction;
@@ -81,7 +81,7 @@ public sealed partial class DHHeavyGunSystem
         return null;
     }
 
-    private static bool SameSide(DHAssaultFaction? a, DHAssaultFaction? b)
+    public static bool SameSide(DHAssaultFaction? a, DHAssaultFaction? b)
     {
         return a == null || b == null || a == b;
     }
@@ -206,7 +206,7 @@ public sealed partial class DHHeavyGunSystem
         }
     }
 
-    private int NewLaserCode()
+    public int NewLaserCode()
     {
         var used = new HashSet<int>();
         var query = EntityQueryEnumerator<DHLaserMarkComponent>();

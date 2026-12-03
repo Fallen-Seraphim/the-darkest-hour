@@ -25,6 +25,7 @@ public sealed class DHTacticalMapControl : Control
     private static readonly Color MarkColor = Color.FromHex("#ff9a2e");
     private static readonly Color ScanColor = Color.FromHex("#ff5fd2");
     private static readonly Color RadarColor = Color.FromHex("#6fc3ff");
+    private static readonly Color JamColor = Color.FromHex("#b98cff");
     private static readonly Color BeaconColor = Color.FromHex("#9fe0ff");
     private static readonly Color SelfColor = Color.FromHex("#ffe066");
 
@@ -248,10 +249,11 @@ public sealed class DHTacticalMapControl : Control
         if (_state == null)
             return;
 
-        // Зоны и РЛС — под отметками. Зоны захвата и ЗП видны на всех уровнях, остальное — на своём.
+        // Зоны, РЛС и круги РЭР — под отметками. Зоны захвата и круги РЭР видны на всех уровнях, остальное — на своём.
         foreach (var marker in _state.Markers)
         {
-            if (marker.Level != SelectedLevel && marker.Kind != DHTacticalMarkerKind.ControlPoint)
+            if (marker.Level != SelectedLevel && marker.Kind is not (DHTacticalMarkerKind.ControlPoint or
+                    DHTacticalMarkerKind.ScanSector or DHTacticalMarkerKind.JamZone))
                 continue;
 
             var p = ToPixel(new Vector2(marker.X, marker.Y));
@@ -267,6 +269,23 @@ public sealed class DHTacticalMapControl : Control
                 case DHTacticalMarkerKind.Radar when marker.Radius > 0f:
                     handle.DrawCircle(p, marker.Radius * _zoom, RadarColor.WithAlpha(0.35f), false);
                     handle.DrawCircle(p, 3f, RadarColor);
+                    break;
+                case DHTacticalMarkerKind.ScanSector:
+                    // Засечённый скан противника: пульсирующий круг цвета противника.
+                    var sectorColor = FactionColor(marker.Owner);
+                    var pulse = 0.08f + 0.06f * MathF.Sin(DateTime.Now.Millisecond / 1000f * MathF.Tau);
+                    handle.DrawCircle(p, marker.Radius * _zoom, sectorColor.WithAlpha(pulse));
+                    handle.DrawCircle(p, marker.Radius * _zoom, sectorColor.WithAlpha(0.7f), false);
+                    handle.DrawString(_font, p + new Vector2(-20, -marker.Radius * _zoom - 14), marker.Name, sectorColor);
+                    break;
+                case DHTacticalMarkerKind.JamZone:
+                    handle.DrawCircle(p, marker.Radius * _zoom, JamColor.WithAlpha(0.12f));
+                    handle.DrawCircle(p, marker.Radius * _zoom, JamColor.WithAlpha(0.6f), false);
+                    handle.DrawString(_font, p + new Vector2(-16, -6), marker.Name, JamColor);
+                    break;
+                case DHTacticalMarkerKind.ScanContact when marker.Radius > 0f:
+                    handle.DrawCircle(p, marker.Radius * _zoom, ScanColor.WithAlpha(marker.Stale ? 0.05f : 0.12f));
+                    handle.DrawCircle(p, marker.Radius * _zoom, ScanColor.WithAlpha(marker.Stale ? 0.3f : 0.6f), false);
                     break;
             }
         }
@@ -351,8 +370,20 @@ public sealed class DHTacticalMapControl : Control
                         batteryColor);
                     break;
                 case DHTacticalMarkerKind.ScanBlip:
-                    // Одиночный боец с последнего глобального скана.
-                    handle.DrawCircle(p, 2.5f, ScanColor);
+                    // Одиночный боец со скана РЭР.
+                    handle.DrawCircle(p, 2.5f, ScanColor.WithAlpha(marker.Stale ? 0.4f : 1f));
+                    break;
+                case DHTacticalMarkerKind.Bearing:
+                    // Карманный сканер: луч от бойца в сторону контакта, длиной ~до него.
+                    var bearingColor = FactionColor(marker.Owner);
+                    var bearingDir = new Vector2(MathF.Cos(marker.Rotation), -MathF.Sin(marker.Rotation));
+                    var bearingLength = MathF.Max(12f, marker.Radius * _zoom);
+                    var bearingSide = new Vector2(-bearingDir.Y, bearingDir.X);
+                    var bearingTip = p + bearingDir * bearingLength;
+                    handle.DrawLine(p, bearingTip, bearingColor.WithAlpha(0.8f));
+                    handle.DrawLine(p, bearingTip + bearingSide * bearingLength * 0.25f, bearingColor.WithAlpha(0.3f));
+                    handle.DrawLine(p, bearingTip - bearingSide * bearingLength * 0.25f, bearingColor.WithAlpha(0.3f));
+                    handle.DrawString(_font, bearingTip + new Vector2(4, -6), marker.Name, bearingColor);
                     break;
                 case DHTacticalMarkerKind.AirSignature:
                     DrawSignature(handle, p, marker.Name, FactionColor(marker.Owner));
@@ -374,12 +405,13 @@ public sealed class DHTacticalMapControl : Control
                     handle.DrawString(_font, p + new Vector2(8, -10), marker.Name, BeaconColor);
                     break;
                 case DHTacticalMarkerKind.ScanContact:
-                    // Ромб: отметка глобального скана.
-                    handle.DrawLine(p + new Vector2(0, -6), p + new Vector2(6, 0), ScanColor);
-                    handle.DrawLine(p + new Vector2(6, 0), p + new Vector2(0, 6), ScanColor);
-                    handle.DrawLine(p + new Vector2(0, 6), p + new Vector2(-6, 0), ScanColor);
-                    handle.DrawLine(p + new Vector2(-6, 0), p + new Vector2(0, -6), ScanColor);
-                    handle.DrawString(_font, p + new Vector2(8, -6), marker.Name, ScanColor);
+                    // Ромб: отметка скана РЭР (бледная — «последний раз видели здесь»).
+                    var contactColor = ScanColor.WithAlpha(marker.Stale ? 0.45f : 1f);
+                    handle.DrawLine(p + new Vector2(0, -6), p + new Vector2(6, 0), contactColor);
+                    handle.DrawLine(p + new Vector2(6, 0), p + new Vector2(0, 6), contactColor);
+                    handle.DrawLine(p + new Vector2(0, 6), p + new Vector2(-6, 0), contactColor);
+                    handle.DrawLine(p + new Vector2(-6, 0), p + new Vector2(0, -6), contactColor);
+                    handle.DrawString(_font, p + new Vector2(8, -6), marker.Name, contactColor);
                     break;
             }
         }

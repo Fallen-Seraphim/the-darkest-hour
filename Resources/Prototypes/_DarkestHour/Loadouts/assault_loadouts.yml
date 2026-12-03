@@ -676,6 +676,18 @@
   - DHLoadoutKnife
 
 - type: roleLoadout
+  id: JobDHGarrisonRadioTechnician
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutRepublicHead
+  - DHLoadoutEyewear
+  - DHLoadoutRepublicMask
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
   id: JobDHGarrisonMortarCommander
   dhAfterStartingGear: true
   groups:
@@ -816,6 +828,19 @@
   - DHLoadoutRiftJump
 
 - type: roleLoadout
+  id: JobDHCarrierEWOfficer
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutImperialHead
+  - DHLoadoutEyewear
+  - DHLoadoutImperialMask
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+  - DHLoadoutRiftJump
+
+- type: roleLoadout
   id: JobDHCarrierPilot
   dhAfterStartingGear: true
   groups:
@@ -930,6 +955,7 @@
   - DHLoadoutFlasks
   - DHLoadoutPersonal
   - DHLoadoutKnife
+  - DHLoadoutRiftJump
 
 - type: roleLoadout
   id: JobDHMarineMortarCommander

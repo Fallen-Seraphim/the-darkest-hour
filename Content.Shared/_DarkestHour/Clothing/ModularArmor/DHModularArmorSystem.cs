@@ -565,11 +565,13 @@ public sealed partial class DHModularArmorSystem : EntitySystem
                 break;
             }
             case DHArmorSpecialKind.LifeSupport:
+            case DHArmorSpecialKind.Camo:
             {
                 var seconds = (int) MathF.Ceiling(ent.Comp.Reserve);
+                var key = ent.Comp.Kind == DHArmorSpecialKind.Camo ? "dh-armor-camo" : "dh-armor-lifesupport";
                 args.PushMarkup(Loc.GetString(ent.Comp.Active
-                        ? "dh-armor-lifesupport-examine-on"
-                        : "dh-armor-lifesupport-examine-off",
+                        ? key + "-examine-on"
+                        : key + "-examine-off",
                     ("minutes", seconds / 60), ("seconds", seconds % 60),
                     ("percent", (int) (100f * ent.Comp.Reserve / MathF.Max(1f, ent.Comp.MaxReserve)))));
                 break;
@@ -672,6 +674,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
                 _popup.PopupClient(Loc.GetString("dh-armor-comms-status"), user, user);
                 break;
             case DHArmorSpecialKind.LifeSupport:
+            case DHArmorSpecialKind.Camo:
                 ToggleLifeSupport((module, special), user);
                 break;
             case DHArmorSpecialKind.Shield:
@@ -680,18 +683,21 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         }
     }
 
-    /// <summary>Жизнеобеспечение МБ-4КП: включить (если есть запас) или выключить. Расход и воздух — на сервере.</summary>
+    /// <summary>
+    /// Жизнеобеспечение МБ-4КП и модуль маскировки: включить (если есть запас) или выключить. Расход и действие — на
+    /// сервере (DHLifeSupportSystem, DHCamoModuleSystem).
+    /// </summary>
     private void ToggleLifeSupport(Entity<DHArmorSpecialComponent> module, EntityUid user)
     {
+        var key = module.Comp.Kind == DHArmorSpecialKind.Camo ? "dh-armor-camo" : "dh-armor-lifesupport";
         if (!module.Comp.Active && module.Comp.Reserve <= 0f)
         {
-            _popup.PopupClient(Loc.GetString("dh-armor-lifesupport-empty"), user, user);
+            _popup.PopupClient(Loc.GetString(key + "-empty"), user, user);
             return;
         }
 
         SetLifeSupport(module, !module.Comp.Active);
-        _popup.PopupClient(Loc.GetString(module.Comp.Active ? "dh-armor-lifesupport-on" : "dh-armor-lifesupport-off"),
-            user, user);
+        _popup.PopupClient(Loc.GetString(module.Comp.Active ? key + "-on" : key + "-off"), user, user);
     }
 
     public void SetLifeSupport(Entity<DHArmorSpecialComponent> module, bool active)

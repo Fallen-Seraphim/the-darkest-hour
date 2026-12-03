@@ -257,8 +257,8 @@
 - type: entity
   parent: BaseAction
   id: DHActionMarsMotion
-  name: Motion detector
-  description: "Toggle the suit motion detector."
+  name: Scanner
+  description: "Toggle the suit scanner: direction and signal strength of the nearest contact."
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -378,14 +378,15 @@
   - type: WorldTargetAction
     event: !type:DHMarsCarryActionEvent
 
-# Детектор движения брони: дочерняя сущность M.A.R.S. (родитель — игрок, как у ручного детектора).
+# Сканер брони: дочерняя сущность M.A.R.S. (родитель — игрок, как у карманного сканера). Та же модель, что у
+# карманного сканера (решение 2026-12-03): направление на ближайший контакт, включённый светится для перехвата.
 - type: entity
   id: DHMarsMotionDetector
-  name: M.A.R.S. motion detector
+  name: M.A.R.S. scanner
   categories: [ HideSpawnMenu ]
   save: false
   components:
-  - type: DHMotionDetector
+  - type: DHPocketScanner
 
 # Летальная инъекция (п. 28, PR 4): имплант на основе базового, ставится десантнику при высадке.
 - type: entity

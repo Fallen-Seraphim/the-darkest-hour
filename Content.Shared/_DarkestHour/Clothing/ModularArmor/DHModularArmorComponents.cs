@@ -72,6 +72,13 @@ public enum DHArmorSpecialKind : byte
 
     /// <summary>Пехотный щит ЭМБ-5 (<see cref="DHInfantryShieldComponent"/> на модуле): работает сам, действие — статус.</summary>
     Shield,
+
+    /// <summary>
+    /// Модуль маскировки (решение автора 2026-12-03, снайперы и разведка): включённый прячет носителя от приборов, глазами —
+    /// мерцающий силуэт. Запас (~3 мин) тает стоя медленно, шагом — быстрее, бег срывает маскировку; выстрел раскрывает
+    /// на ~5 с. Выключенный восполняется. Те же поля запаса, что у жизнеобеспечения.
+    /// </summary>
+    Camo,
 }
 
 [Serializable, NetSerializable]
@@ -279,7 +286,7 @@ public sealed partial class DHArmorSpecialComponent : Component
     [DataField]
     public string? Layer;
 
-    // --- жизнеобеспечение
+    // --- жизнеобеспечение и маскировка
     /// <summary>Полный запас, секунды.</summary>
     [DataField]
     public float MaxReserve = 600f;

@@ -91,6 +91,8 @@ G = {
     'apc': ['......', '.####.', '######', '######', '.#..#.', '......'],
     'eagle': ['#.##.#', '######', '.####.', '..##..', '.#..#.', '#....#'],
     'radio': ['#.....', '.#....', '..####', '..#..#', '..#..#', '..####'],
+    # РЭР (2026-12-03): мачта с волнами
+    'waves': ['.#..#.', '#.##.#', '#.##.#', '.#..#.', '..##..', '.####.'],
 }
 
 # icon state, department, rank, glyph
@@ -169,6 +171,9 @@ ICONS = [
     ('ImperialTankCrew', 'imperial', 'staff', 'armour'),
     ('ImperialAPCCommander', 'imperial', 'lead', 'apc'),
     ('ImperialAPCCrew', 'imperial', 'staff', 'apc'),
+    # радиоэлектронная разведка (2026-12-03)
+    ('ImperialEWOfficer', 'imperial', 'lead', 'waves'),
+    ('RepublicRadioTechnician', 'republic', 'staff', 'waves'),
 ]
 
 

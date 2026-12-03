@@ -89,6 +89,8 @@ for job in ('DHCarrierArtillerist', 'DHCarrierTechnician'):
 for job in ('DHCarrierPilot', 'DHCarrierAttackPilot'):
     JOBS[job] = [(I + 'FlagLieutenant', 25), (I + 'FleetLieutenant', 0)]
 JOBS['DHCarrierSupportOfficer'] = [(I + 'Captain3', 25), (I + 'FlagLieutenant', 0)]
+JOBS['DHCarrierEWOfficer'] = [(I + 'Captain3', 25), (I + 'FlagLieutenant', 0)]  # офицер РЭР (2026-12-03)
+JOBS['DHGarrisonRadioTechnician'] = [(R + 'Sergeant', 25), (R + 'Corporal', 0)]  # радиотехник (2026-12-03)
 JOBS['DHMarineCommander'] = [(I + 'FlagCaptain', 50), (I + 'Captain', 0)]
 JOBS['DHCarrierCaptain'] = [(I + 'Captain1', 50), (I + 'Captain2', 0)]
 JOBS['DHCarrierOperationCommander'] = [(I + 'FlagMajor', 100), (I + 'Major', 0)]

@@ -6,8 +6,12 @@ using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Carrier;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Recon;
+using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Vehicles;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Random;
@@ -15,7 +19,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._DarkestHour.Recon;
 
-/// <summary>Выстрел миномёта или полевого орудия (для контрбатарейной засечки и маскировочных сетей).</summary>
+/// <summary>Выстрел миномёта или полевого орудия (для контрбатарейной засечки и маскировочного поля).</summary>
 public sealed class DHArtilleryFiredEvent : EntityEventArgs
 {
     public readonly EntityUid Gun;
@@ -29,11 +33,24 @@ public sealed class DHArtilleryFiredEvent : EntityEventArgs
 }
 
 /// <summary>
-/// Маскировочные сети и контрбатарейная засечка (план осады п. 9, решения автора 2026-11-19).
+/// Персональная маскировка (модуль маскировки брони): пока висит, носитель скрыт от приборов. Ставит и снимает система
+/// модуля; выстрел раскрывает на <see cref="RevealTime"/>.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DHCamoCloakedComponent : Component
+{
+    [DataField]
+    public TimeSpan RevealTime = TimeSpan.FromSeconds(5);
+}
+
+/// <summary>
+/// Скрытность от приборов и контрбатарейная засечка (решения автора 2026-11-19 и 2026-12-03).
 /// <list type="bullet">
-/// <item>техника и орудия под сетью, пока стоят и не стреляют, не дают сигнатур на РЛС штурмовика и РЛС Республики
-/// и не видны пилоту сверху; тронулись или выстрелили — видны ~20 с;</item>
-/// <item>огонь миномёта или полевого орудия засекается противником: без сети — с первого выстрела, под сетью — со
+/// <item>в работающем маскировочном поле (своего и соседних Z-уровней) бойцы, техника и орудия скрыты от приборов
+/// (<see cref="DHCamoHiddenComponent"/>); пехота внутри ходит свободно, а выстрел выдаёт стрелка на ~15 с, движение
+/// техники — пока едет и ~15 с после; пробитое поле не прячет;</item>
+/// <item>модуль маскировки брони (<see cref="DHCamoCloakedComponent"/>) прячет носителя; выстрел раскрывает на ~5 с;</item>
+/// <item>огонь миномёта или полевого орудия засекается противником: вне поля — с первого выстрела, в поле — со
 /// второго подряд. Отметка — круг радиусом ~5 клеток, где-то в нём орудие; держится 30 с, новые выстрелы её
 /// обновляют. Республика засекает через РЛС (пока та работает), Империя — штабом авианосца (пока мостик цел).</item>
 /// </list>
@@ -42,10 +59,14 @@ public sealed partial class DHConcealmentSystem : EntitySystem
 {
     [Dependency] private DHAssaultRuleSystem _assault = default!;
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
+    [Dependency] private DHCamoFieldSystem _fields = default!;
+    [Dependency] private DHElectronicWarfareSystem _ew = default!;
     [Dependency] private DHHeavyGunSystem _guns = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private DHZLevelSystem _zLevels = default!;
 
     /// <summary>Радиус круга засечки, клеток.</summary>
     public const float CounterBatteryRadius = 5f;
@@ -55,8 +76,8 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     /// <summary>Выстрелы одного орудия считаются серией, если между ними не больше этого.</summary>
     private static readonly TimeSpan SeriesGap = TimeSpan.FromSeconds(60);
 
-    /// <summary>Сколько цель видна после движения или выстрела, хоть и под сетью.</summary>
-    private static readonly TimeSpan RevealTime = TimeSpan.FromSeconds(20);
+    /// <summary>Сколько выдаёт выстрел или движение техники в поле.</summary>
+    private static readonly TimeSpan RevealTime = TimeSpan.FromSeconds(15);
 
     /// <summary>Скорость, с которой орудие или машина считаются движущимися, м/с.</summary>
     private const float MovingSpeed = 0.2f;
@@ -67,6 +88,8 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     private readonly Dictionary<EntityUid, (int Shots, TimeSpan Last)> _series = new();
     private readonly Dictionary<EntityUid, TimeSpan> _revealedUntil = new();
     private readonly List<CounterBatteryMark> _marks = new();
+    private readonly HashSet<EntityUid> _hidden = new();
+    private readonly List<EntityUid> _toRemove = new();
 
     public sealed class CounterBatteryMark
     {
@@ -86,42 +109,68 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DHArtilleryFiredEvent>(OnArtilleryFired);
+        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
     }
 
-    #region Сети
+    #region Поле и маскировка
 
-    private List<(MapId Map, Vector2 Position, float Radius)> Nets()
+    /// <summary>Раскрыть на время (выстрел, движение): поле и модуль маскировки его не прячут.</summary>
+    public void Reveal(EntityUid uid, TimeSpan time)
     {
-        var nets = new List<(MapId, Vector2, float)>();
-        var query = EntityQueryEnumerator<DHCamoNetComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var net, out var xform))
+        var until = _timing.CurTime + time;
+        if (!_revealedUntil.TryGetValue(uid, out var current) || current < until)
+            _revealedUntil[uid] = until;
+
+        if (HasComp<DHCamoHiddenComponent>(uid))
+            RemComp<DHCamoHiddenComponent>(uid);
+    }
+
+    private bool Revealed(EntityUid uid, TimeSpan now)
+    {
+        return _revealedUntil.TryGetValue(uid, out var until) && until > now;
+    }
+
+    /// <summary>Стоит ли сущность в работающем (непробитом) маскировочном поле.</summary>
+    public bool InField(EntityUid uid)
+    {
+        return InField(Transform(uid));
+    }
+
+    private bool InField(TransformComponent xform)
+    {
+        if (_fields.Fields.Count == 0 || _ew.Ground(xform.MapUid) is not { } ground)
+            return false;
+
+        var level = _zLevels.TryGetLevel(xform.MapUid, out var z) ? z.Level : 0;
+        return _fields.Covering(ground, level, _transform.GetWorldPosition(xform)) != null;
+    }
+
+    private void OnGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
+    {
+        // Выстрел выдаёт стрелка: в поле — на ~15 с, с модулем маскировки — на его время.
+        var user = args.User;
+        if (!user.IsValid() || !Exists(user))
+            return;
+
+        if (TryComp<DHCamoCloakedComponent>(user, out var cloak) && !InField(user))
+            Reveal(user, cloak.RevealTime);
+        else if (HasComp<DHCamoHiddenComponent>(user) || HasComp<DHCamoCloakedComponent>(user) || InField(user))
+            Reveal(user, RevealTime);
+    }
+
+    private void UpdateHidden(TimeSpan now)
+    {
+        _hidden.Clear();
+
+        if (_fields.Fields.Count > 0)
         {
-            nets.Add((xform.MapID, _transform.GetWorldPosition(xform), net.Radius));
+            var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+            while (mobs.MoveNext(out var uid, out var mob, out var xform))
+            {
+                if (_mobState.IsAlive(uid, mob) && !Revealed(uid, now) && InField(xform))
+                    _hidden.Add(uid);
+            }
         }
-
-        return nets;
-    }
-
-    private static bool UnderNet(List<(MapId Map, Vector2 Position, float Radius)> nets, MapId map, Vector2 position)
-    {
-        foreach (var (netMap, netPosition, radius) in nets)
-        {
-            if (netMap == map && Vector2.Distance(netPosition, position) <= radius)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>Под сетью ли сейчас точка.</summary>
-    public bool UnderNet(MapId map, Vector2 position)
-    {
-        return UnderNet(Nets(), map, position);
-    }
-
-    private void UpdateNets(TimeSpan now)
-    {
-        var nets = Nets();
 
         var vehicles = EntityQueryEnumerator<DHVehicleComponent, TransformComponent>();
         while (vehicles.MoveNext(out var uid, out var vehicle, out var xform))
@@ -133,7 +182,11 @@ public sealed partial class DHConcealmentSystem : EntitySystem
                     active = true;
             }
 
-            Apply(uid, xform, active, nets, now);
+            if (active)
+                _revealedUntil[uid] = now + RevealTime;
+
+            if (!Revealed(uid, now) && InField(xform))
+                _hidden.Add(uid);
         }
 
         var guns = EntityQueryEnumerator<DHScanTargetComponent, TransformComponent>();
@@ -142,17 +195,46 @@ public sealed partial class DHConcealmentSystem : EntitySystem
             if (target.AlwaysVisible || HasComp<DHVehicleComponent>(uid))
                 continue;
 
-            Apply(uid, xform, Moving(uid), nets, now);
+            if (Moving(uid))
+                _revealedUntil[uid] = now + RevealTime;
+
+            if (!Revealed(uid, now) && InField(xform))
+                _hidden.Add(uid);
         }
 
-        var gone = new List<EntityUid>();
+        var cloaked = EntityQueryEnumerator<DHCamoCloakedComponent>();
+        while (cloaked.MoveNext(out var uid, out _))
+        {
+            if (!Revealed(uid, now) && _mobState.IsAlive(uid))
+                _hidden.Add(uid);
+        }
+
+        _toRemove.Clear();
+        var current = EntityQueryEnumerator<DHCamoHiddenComponent>();
+        while (current.MoveNext(out var uid, out _))
+        {
+            if (!_hidden.Contains(uid))
+                _toRemove.Add(uid);
+        }
+
+        foreach (var uid in _toRemove)
+        {
+            RemComp<DHCamoHiddenComponent>(uid);
+        }
+
+        foreach (var uid in _hidden)
+        {
+            EnsureComp<DHCamoHiddenComponent>(uid);
+        }
+
+        _toRemove.Clear();
         foreach (var (uid, until) in _revealedUntil)
         {
-            if (until < now || TerminatingOrDeleted(uid))
-                gone.Add(uid);
+            if (until <= now || TerminatingOrDeleted(uid))
+                _toRemove.Add(uid);
         }
 
-        foreach (var uid in gone)
+        foreach (var uid in _toRemove)
         {
             _revealedUntil.Remove(uid);
         }
@@ -163,21 +245,6 @@ public sealed partial class DHConcealmentSystem : EntitySystem
         return TryComp<PhysicsComponent>(uid, out var physics) && physics.LinearVelocity.Length() > MovingSpeed;
     }
 
-    private void Apply(EntityUid uid, TransformComponent xform, bool active, List<(MapId, Vector2, float)> nets,
-        TimeSpan now)
-    {
-        if (active)
-            _revealedUntil[uid] = now + RevealTime;
-
-        var hidden = (!_revealedUntil.TryGetValue(uid, out var until) || until <= now) &&
-                     UnderNet(nets, xform.MapID, _transform.GetWorldPosition(xform));
-
-        if (hidden)
-            EnsureComp<DHCamoHiddenComponent>(uid);
-        else
-            RemComp<DHCamoHiddenComponent>(uid);
-    }
-
     #endregion
 
     #region Контрбатарейная засечка
@@ -186,8 +253,7 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     {
         var now = _timing.CurTime;
         var gun = ev.Gun;
-        _revealedUntil[gun] = now + RevealTime;
-        RemComp<DHCamoHiddenComponent>(gun);
+        Reveal(gun, RevealTime);
 
         if (ev.Faction is not { } shooter)
             return;
@@ -199,7 +265,7 @@ public sealed partial class DHConcealmentSystem : EntitySystem
 
         var xform = Transform(gun);
         var position = _transform.GetWorldPosition(xform);
-        if (shots < (UnderNet(xform.MapID, position) ? 2 : 1))
+        if (shots < (InField(xform) ? 2 : 1))
             return;
 
         var detector = shooter == DHAssaultFaction.Empire ? DHAssaultFaction.Republic : DHAssaultFaction.Empire;
@@ -286,6 +352,6 @@ public sealed partial class DHConcealmentSystem : EntitySystem
             _series.Remove(gun);
         }
 
-        UpdateNets(now);
+        UpdateHidden(now);
     }
 }
