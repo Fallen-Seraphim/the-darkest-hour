@@ -89,6 +89,10 @@ dh-scan-kind-anti-air = Зенитка
 dh-scan-kind-infantry = Скопление пехоты (~{$count})
 dh-scan-kind-anomaly = Аномалия
 dh-scan-kind-jamming = Помехи
+dh-scan-kind-launch-aa = Пуск ПВО
+dh-scan-kind-launch-ao = Пуск ПКО
+dh-scan-kind-air = Воздушная цель: {$name}
+dh-ew-being-scanned = В наушниках сухой треск: район сканируют.
 
 ## Тактическая карта
 dh-tacmap-scan-sector = Скан противника: {$mode}

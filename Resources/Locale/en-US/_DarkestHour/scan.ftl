@@ -89,6 +89,10 @@ dh-scan-kind-anti-air = Anti-aircraft gun
 dh-scan-kind-infantry = Infantry concentration (~{$count})
 dh-scan-kind-anomaly = Anomaly
 dh-scan-kind-jamming = Jamming
+dh-scan-kind-launch-aa = Anti-air launch
+dh-scan-kind-launch-ao = Anti-orbital launch
+dh-scan-kind-air = Air target: {$name}
+dh-ew-being-scanned = A dry crackle in your headset: the area is being scanned.
 
 ## Tactical map
 dh-tacmap-scan-sector = Enemy scan: {$mode}

@@ -16,6 +16,8 @@ using Content.Shared._DarkestHour.Vehicles;
 using Content.Server.GameTicking;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
+using Content.Shared.Shuttles.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -60,6 +62,7 @@ public sealed partial class DHScanSystem : EntitySystem
     [Dependency] private DHLandingSystem _landing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DHPocketScannerSystem _pocket = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DHTacticalMapSystem _tacmap = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -96,6 +99,10 @@ public sealed partial class DHScanSystem : EntitySystem
     private TimeSpan _nextUpdate;
     private readonly Dictionary<DHAssaultFaction, TimeSpan> _nextPointAnnounce = new();
     private readonly HashSet<EntityUid> _scannedFields = new();
+    private readonly Dictionary<EntityUid, TimeSpan> _warned = new();
+
+    /// <summary>Предупреждать бойца о скане не чаще этого.</summary>
+    private static readonly TimeSpan WarnCooldown = TimeSpan.FromSeconds(20);
 
     #region Контакты
 
@@ -467,6 +474,9 @@ public sealed partial class DHScanSystem : EntitySystem
             });
         }
 
+        // Скан атмосферы (решение автора 2026-12-03): воздушные цели и недавние пуски ПВО/ПКО.
+        SweepAir(where, findings, InArea);
+
         // Пехота: поодиночке или только скопления.
         if (quality.Singles)
         {
@@ -533,6 +543,88 @@ public sealed partial class DHScanSystem : EntitySystem
             lines.Add(Loc.GetString("dh-scan-line-infantry", ("count", infantryCount)));
 
         return lines;
+    }
+
+    /// <summary>
+    /// Атмосфера над полем боя: корабли и челноки противника в небе и на уровнях воздуха, пуски ПВО и ПКО за последние
+    /// 30 с (пуск выдаёт и замаскированную батарею).
+    /// </summary>
+    private void SweepAir(Situation where, List<Finding> findings, Func<Vector2, bool> inArea)
+    {
+        if (where.Ground is not { } ground)
+            return;
+
+        var side = where.Side;
+        foreach (var launch in _ew.Launches)
+        {
+            if (launch.Ground != ground || launch.Faction == side && side != null || !inArea(launch.Position))
+                continue;
+
+            findings.Add(new Finding
+            {
+                Source = launch.Source,
+                Map = ground,
+                Position = launch.Position,
+                Radius = 4f,
+                Label = Loc.GetString(launch.AntiOrbital ? "dh-scan-kind-launch-ao" : "dh-scan-kind-launch-aa"),
+            });
+        }
+
+        EntityUid? sky = null;
+        if (TryComp<DHPlanetSurfaceMapComponent>(where.Surface, out var surface))
+            sky = _landing.GetAtmosphere(surface.System, surface.Body);
+
+        var grids = EntityQueryEnumerator<ShuttleComponent, TransformComponent>();
+        while (grids.MoveNext(out var uid, out _, out var xform))
+        {
+            var inSky = sky != null && xform.MapUid == sky;
+            var overField = !inSky && LevelOn(ground, xform.MapUid) is not null &&
+                            _zLevels.IsAirLevel(xform.MapID);
+            if (!inSky && !overField)
+                continue;
+
+            var owner = HasComp<DHDropshipComponent>(uid) ? DHAssaultFaction.Empire : _guns.FactionOf(uid);
+            if (owner == null || owner == side)
+                continue;
+
+            var position = _transform.GetWorldPosition(xform);
+            if (TryComp<PhysicsComponent>(uid, out var physics))
+                position += _transform.GetWorldRotation(xform).RotateVec(physics.LocalCenter);
+
+            if (!inArea(position))
+                continue;
+
+            findings.Add(new Finding
+            {
+                Source = uid,
+                Map = ground,
+                Position = position,
+                Radius = 6f,
+                Label = Loc.GetString("dh-scan-kind-air", ("name", Name(uid))),
+            });
+        }
+    }
+
+    /// <summary>Бойцы противника в круге скана слышат треск помех: «район сканируют».</summary>
+    private void WarnScanned(Situation where, Vector2 center, float radius)
+    {
+        if (where.Ground is not { } ground)
+            return;
+
+        var now = _timing.CurTime;
+        var fighters = EntityQueryEnumerator<DHAssaultFighterComponent, TransformComponent>();
+        while (fighters.MoveNext(out var uid, out var fighter, out var xform))
+        {
+            if (where.Side != null && fighter.Faction == where.Side || LevelOn(ground, xform.MapUid) is not { } level ||
+                level < 0 || Vector2.Distance(_transform.GetWorldPosition(xform), center) > radius ||
+                _warned.TryGetValue(uid, out var next) && next > now)
+            {
+                continue;
+            }
+
+            _warned[uid] = now + WarnCooldown;
+            _popup.PopupEntity(Loc.GetString("dh-ew-being-scanned"), uid, uid, PopupType.SmallCaution);
+        }
     }
 
     private Vector2 Jitter(Vector2 position, float spread)
@@ -661,6 +753,7 @@ public sealed partial class DHScanSystem : EntitySystem
                     ("report", lines.Count == 0 ? Loc.GetString("dh-scan-report-empty") : string.Join("; ", lines))));
                 _audio.PlayPvs(ScanSound, ent.Owner);
                 Detected(where, Mode.Sector, point, comp.SectorRadius);
+                WarnScanned(where, point, comp.SectorRadius);
                 break;
             }
             case DHEWAbility.Point:
@@ -672,6 +765,7 @@ public sealed partial class DHScanSystem : EntitySystem
                 AddLog(ent, Loc.GetString("dh-ew-log-point", ("x", (int) point.X), ("y", (int) point.Y)));
                 Sweep(where, Mode.Point, point, comp.PointRadius);
                 Detected(where, Mode.Point, point, comp.PointRadius);
+                WarnScanned(where, point, comp.PointRadius);
                 break;
             }
             case DHEWAbility.Designate:
@@ -808,6 +902,14 @@ public sealed partial class DHScanSystem : EntitySystem
 
         _nextUpdate = now + Interval;
         _contacts.RemoveAll(c => c.Until <= now || TerminatingOrDeleted(c.Map));
+        if (_warned.Count > 256)
+        {
+            foreach (var (uid, next) in new List<KeyValuePair<EntityUid, TimeSpan>>(_warned))
+            {
+                if (next <= now)
+                    _warned.Remove(uid);
+            }
+        }
         _scannedFields.Clear();
 
         var seconds = (float) Interval.TotalSeconds;
@@ -846,6 +948,7 @@ public sealed partial class DHScanSystem : EntitySystem
                 {
                     Sweep(where, Mode.Point, point, comp.PointRadius);
                     Detected(where, Mode.Point, point, comp.PointRadius);
+                    WarnScanned(where, point, comp.PointRadius);
                     Breach(ent, where, point, seconds);
                 }
             }
@@ -943,6 +1046,16 @@ public sealed partial class DHScanSystem : EntitySystem
 
             AddContact(side, Transform(holder).MapUid!.Value, Jitter(position, 6f), 10f,
                 Loc.GetString("dh-ew-emitter-scanner"), false, PassiveContactLifetime, holder);
+        }
+
+        foreach (var launch in _ew.Launches)
+        {
+            if (launch.Ground != ground || launch.Faction == side && side != null)
+                continue;
+
+            AddContact(side, ground, Jitter(launch.Position, 4f), 8f,
+                Loc.GetString(launch.AntiOrbital ? "dh-scan-kind-launch-ao" : "dh-scan-kind-launch-aa"), false,
+                PassiveContactLifetime, launch.Source);
         }
 
         foreach (var transmission in _ew.Transmissions)

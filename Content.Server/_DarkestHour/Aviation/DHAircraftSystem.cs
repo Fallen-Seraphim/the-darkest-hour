@@ -44,6 +44,7 @@ namespace Content.Server._DarkestHour.Aviation;
 /// </summary>
 public sealed partial class DHAircraftSystem : EntitySystem
 {
+    [Dependency] private Content.Server._DarkestHour.Recon.DHElectronicWarfareSystem _ewLaunches = default!;
     [Dependency] private Content.Server._DarkestHour.PowerLoader.DHPowerLoaderSystem _powerLoader = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;

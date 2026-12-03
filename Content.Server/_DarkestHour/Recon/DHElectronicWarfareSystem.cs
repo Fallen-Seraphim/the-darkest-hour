@@ -58,6 +58,17 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
         public TimeSpan Until;
     }
 
+    /// <summary>Пуск ПВО или ПКО (для скана атмосферы, решение автора 2026-12-03).</summary>
+    public sealed class Launch
+    {
+        public DHAssaultFaction? Faction;
+        public EntityUid Source;
+        public EntityUid Ground;
+        public Vector2 Position;
+        public bool AntiOrbital;
+        public TimeSpan Time;
+    }
+
     public sealed class Transmission
     {
         public DHAssaultFaction Faction;
@@ -71,12 +82,17 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
     private readonly List<Decoy> _decoys = new();
     private readonly List<ScanSector> _sectors = new();
     private readonly List<Transmission> _transmissions = new();
+    private readonly List<Launch> _launches = new();
     private readonly Dictionary<EntityUid, TimeSpan> _jamPopups = new();
 
     public IReadOnlyList<Zone> Zones => _zones;
     public IReadOnlyList<Decoy> Decoys => _decoys;
     public IReadOnlyList<ScanSector> Sectors => _sectors;
     public IReadOnlyList<Transmission> Transmissions => _transmissions;
+    public IReadOnlyList<Launch> Launches => _launches;
+
+    /// <summary>Сколько помнится пуск ПВО/ПКО для скана атмосферы.</summary>
+    public static readonly TimeSpan LaunchMemory = TimeSpan.FromSeconds(30);
 
     public override void Initialize()
     {
@@ -191,6 +207,29 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
 
     #endregion
 
+    #region Пуски
+
+    /// <summary>Пуск ПВО (зенитка, ПЗРК) или ПКО с поверхности: его видит скан атмосферы противника.</summary>
+    public void RecordLaunch(EntityUid source, DHAssaultFaction? faction, bool antiOrbital)
+    {
+        var xform = Transform(source);
+        if (Ground(xform.MapUid) is not { } ground)
+            return;
+
+        _launches.RemoveAll(l => l.Source == source);
+        _launches.Add(new Launch
+        {
+            Faction = faction,
+            Source = source,
+            Ground = ground,
+            Position = _transform.GetWorldPosition(xform),
+            AntiOrbital = antiOrbital,
+            Time = _timing.CurTime,
+        });
+    }
+
+    #endregion
+
     #region Ложные цели и засечки
 
     public void AddDecoy(DHAssaultFaction by, EntityUid ground, List<Vector2> points, TimeSpan duration)
@@ -244,6 +283,7 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
         _decoys.RemoveAll(d => d.Until <= now);
         _sectors.RemoveAll(s => s.Until <= now);
         _transmissions.RemoveAll(t => now - t.Time > TransmissionMemory);
+        _launches.RemoveAll(l => now - l.Time > LaunchMemory);
 
         if (_jamPopups.Count > 64)
         {

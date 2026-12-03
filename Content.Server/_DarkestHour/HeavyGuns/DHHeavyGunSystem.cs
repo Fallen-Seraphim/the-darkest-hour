@@ -771,6 +771,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             Muzzle(gun);
             UpdateAppearance(gun);
             _strikes.Add(strike);
+            if (strike.Role == DHGunRole.AntiOrbital)
+                _ewRadar.RecordLaunch(gun, strike.Faction, true); // скан атмосферы РЭР
             fired++;
         }
 
@@ -898,6 +900,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             {
                 comp.Ammo--;
                 comp.NextReady = now + comp.Cooldown;
+            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
                 _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                     AudioParams.Default.WithMaxDistance(40f));
                 _aircraft.WarnLocked(pass.Aircraft);
@@ -945,6 +948,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             {
                 comp.Ammo--;
                 comp.NextReady = now + comp.Cooldown;
+            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
                 _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                     AudioParams.Default.WithMaxDistance(40f));
                 _aircraft.WarnLocked(plane);
@@ -958,6 +962,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
             comp.Ammo--;
             comp.NextReady = now + comp.Cooldown;
+            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
             _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                 AudioParams.Default.WithMaxDistance(40f));
 
