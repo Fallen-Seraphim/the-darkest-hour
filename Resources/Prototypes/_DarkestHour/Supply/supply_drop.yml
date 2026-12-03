@@ -167,15 +167,23 @@
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
 
-# --- Компьютер лифта штурмовика: одна кнопка «Поднять» ---
+# --- Компьютер лифта авиации: выбор машины из ангара (решение автора 2026-12-03) ---
 
 - type: entity
   parent: BaseComputer
   id: DHComputerAircraftLift
-  name: attack aircraft elevator console
-  description: One button — RAISE. Brings the attack aircraft up from the hangar onto the deck at the head of the runway.
+  name: aircraft elevator console
+  description: Lists the aircraft in the hangar below — attack aircraft, fighter, heavy fighter — and brings the chosen one up onto the deck at the head of the runway. Only one can be out at a time.
   components:
   - type: ComputerVisuals
     stateScreen: shuttle
     stateKeys: generic_keys
   - type: DHAircraftLiftConsole
+  - type: ActivatableUI
+    key: enum.DHAircraftLiftUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHAircraftLiftUiKey.Key:
+        type: DHAircraftLiftConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface

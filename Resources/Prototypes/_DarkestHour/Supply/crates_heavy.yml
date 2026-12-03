@@ -298,3 +298,78 @@
     contents:
     - id: DHAircraftFlareCassette
       amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAircraftARM
+  name: aircraft anti-radiation missile crate
+  description: "Two anti-radiation missiles for the fighters."
+  components:
+  - type: Icon
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: Sprite
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: StorageFill
+    contents:
+    - id: DHAircraftMissileARM
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAircraftBunkerBusters
+  name: aircraft bunker-buster crate
+  description: "Two bunker-buster bombs for the fighters."
+  components:
+  - type: Icon
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: Sprite
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: StorageFill
+    contents:
+    - id: DHAircraftBombBunkerBuster
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAircraftGlideCluster
+  name: aircraft glide cluster bomb crate
+  description: "Two glide cluster bombs for the fighters."
+  components:
+  - type: Icon
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: Sprite
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: StorageFill
+    contents:
+    - id: DHAircraftBombGlideCluster
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAircraftPods
+  name: aircraft pod crate
+  description: "A reconnaissance pod and a jamming pod for the fighters."
+  components:
+  - type: Icon
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: Sprite
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: StorageFill
+    contents:
+    - id: DHAircraftReconPod
+    - id: DHAircraftJammerPod
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAircraftThermobaric
+  name: aircraft thermobaric missile crate
+  description: "Two thermobaric missiles for the fighters."
+  components:
+  - type: Icon
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: Sprite
+    sprite: Structures/Storage/Crates/syndicate.rsi
+  - type: StorageFill
+    contents:
+    - id: DHAircraftMissileThermobaric
+      amount: 2
