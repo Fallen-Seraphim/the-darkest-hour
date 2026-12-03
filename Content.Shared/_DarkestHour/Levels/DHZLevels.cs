@@ -68,6 +68,21 @@ public sealed partial class DHZLadderComponent : Component
     public TimeSpan Delay = TimeSpan.FromSeconds(2);
 
     /// <summary>
+    /// Универсальная лестница (как в RuCM): ведёт на соседний уровень в ту же точку, если там есть пол, и пары на
+    /// том уровне не требует. Обычная (false) ведёт только к лестнице в той же точке соседнего уровня.
+    /// </summary>
+    [DataField]
+    public bool Universal;
+
+    /// <summary>По лестнице можно подняться.</summary>
+    [DataField]
+    public bool CanUp = true;
+
+    /// <summary>По лестнице можно спуститься.</summary>
+    [DataField]
+    public bool CanDown = true;
+
+    /// <summary>
     /// Второй конец разложенной лестницы из набора: стоит на соседнем уровне у края, не обязательно в той же точке.
     /// Только в раунде (наборы на картах не сохраняются).
     /// </summary>

@@ -152,13 +152,75 @@ public sealed partial class DHZLadderSystem : EntitySystem
     }
 
     /// <summary>Куда встаёт поднявшийся/спустившийся: на лестницу соседнего уровня, если там можно стоять.</summary>
-    private MapCoordinates? Destination(EntityUid ladder, int step)
+    public MapCoordinates? Destination(EntityUid ladder, int step)
     {
-        if (Neighbour(ladder, step) is not { } other)
+        if (!TryComp<DHZLadderComponent>(ladder, out var comp) || !Allows(comp, step))
             return null;
 
-        var to = _transform.GetMapCoordinates(other);
-        return _zTransit.CanStand(to) ? to : null;
+        if (Neighbour(ladder, step) is { } other)
+        {
+            var to = _transform.GetMapCoordinates(other);
+            if (_zTransit.CanStand(to))
+                return to;
+        }
+
+        // Универсальная: в ту же точку соседнего уровня, если там есть на чём стоять.
+        if (!comp.Universal)
+            return null;
+
+        var here = _transform.GetMapCoordinates(ladder);
+        if (!_z.TryGetAdjacentMap(_map.GetMapOrInvalid(here.MapId), step, out var adjacent))
+            return null;
+
+        return Landing(here, Transform(adjacent).MapID);
+    }
+
+    /// <summary>
+    /// Где встать на соседнем уровне у универсальной лестницы: в той же точке, а если там стена (лестница на стене,
+    /// спуск с крыши над стеной) — на соседней свободной клетке, сначала с открытой стороны (где на своём уровне
+    /// нет пола — снаружи у края крыши).
+    /// </summary>
+    private MapCoordinates? Landing(MapCoordinates here, MapId target)
+    {
+        var same = new MapCoordinates(here.Position, target);
+        if (_zTransit.CanStand(same) && !IsBlocked(same))
+            return same;
+
+        MapCoordinates? fallback = null;
+        foreach (var offset in new[] { new Vector2(0, -1), new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1) })
+        {
+            var point = new MapCoordinates(here.Position + offset, target);
+            if (!_zTransit.CanStand(point) || IsBlocked(point))
+                continue;
+
+            if (!_z.HasFloor(new MapCoordinates(here.Position + offset, here.MapId)))
+                return point;
+
+            fallback ??= point;
+        }
+
+        return fallback;
+    }
+
+    private static bool Allows(DHZLadderComponent comp, int step)
+    {
+        return step > 0 ? comp.CanUp : step < 0 && comp.CanDown;
+    }
+
+    /// <summary>
+    /// Ведёт ли лестница в эту сторону (для действий): обычная — есть пара; универсальная — есть соседний уровень
+    /// (смотреть туда можно, даже если встать негде).
+    /// </summary>
+    private bool Leads(Entity<DHZLadderComponent> ent, int step)
+    {
+        if (!Allows(ent.Comp, step))
+            return false;
+
+        if (!ent.Comp.Universal)
+            return Neighbour(ent, step) != null;
+
+        var here = _transform.GetMapCoordinates(ent);
+        return _z.TryGetAdjacentMap(_map.GetMapOrInvalid(here.MapId), step, out _);
     }
 
     #endregion
@@ -341,7 +403,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
         args.Handled = true;
 
         // Клик — наверх, если есть куда; иначе вниз. Обе стороны — в альтернативных действиях.
-        var step = Neighbour(ent, 1) != null ? 1 : Neighbour(ent, -1) != null ? -1 : 0;
+        var step = Destination(ent, 1) != null ? 1 : Destination(ent, -1) != null ? -1 : 0;
         if (step == 0)
         {
             _popup.PopupEntity(Loc.GetString("dh-ladder-blocked"), ent, args.User);
@@ -413,7 +475,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
         var viewer = CompOrNull<DHZViewerComponent>(user);
         foreach (var step in new[] { 1, -1 })
         {
-            if (Neighbour(ent, step) == null)
+            if (!Leads(ent, step))
                 continue;
 
             var s = step;
@@ -479,7 +541,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
         foreach (var step in new[] { 1, -1 })
         {
-            if (Neighbour(ent, step) is not { } other || !_z.TryGetLevel(Transform(other).MapUid, out var level))
+            if (Destination(ent, step) is not { } there || !_z.TryGetLevel(there.MapId, out var level))
                 continue;
 
             args.PushMarkup(Loc.GetString(step > 0 ? "dh-ladder-examine-up" : "dh-ladder-examine-down",

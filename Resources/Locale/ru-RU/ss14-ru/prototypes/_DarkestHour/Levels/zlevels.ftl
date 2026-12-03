@@ -10,6 +10,68 @@ ent-DHZLadderKit = складная лестница
 ent-DHZRopeLadderKit = смотанная верёвочная лестница
     .desc = Верёвочная лестница с крюками. Зацепите за край крыши или этажа выше либо спустите с края в проём. Сквозь потолок и под землю не ставится.
 
+ent-DHZUniversalLadderUpBase = лестница наверх
+    .desc = Стальная лестница на стене. По ней поднимаются на уровень выше.
+
+ent-DHZUniversalLadderDownBase = лестница вниз
+    .desc = Стальная лестница, спущенная с края. По ней спускаются на уровень ниже.
+
+ent-DHZUniversalLadderUp = { ent-DHZUniversalLadderUpBase }
+    .suffix = Универсальная, наверх, на стене
+    .desc = { ent-DHZUniversalLadderUpBase.desc }
+
+ent-DHZUniversalLadderUpPlain = { ent-DHZUniversalLadderUpBase }
+    .suffix = Универсальная, наверх, простая
+    .desc = { ent-DHZUniversalLadderUpBase.desc }
+
+ent-DHZUniversalLadderUp1 = { ent-DHZUniversalLadderUpBase }
+    .suffix = Универсальная, наверх 1
+    .desc = { ent-DHZUniversalLadderUpBase.desc }
+
+ent-DHZUniversalLadderUp2 = { ent-DHZUniversalLadderUpBase }
+    .suffix = Универсальная, наверх 2
+    .desc = { ent-DHZUniversalLadderUpBase.desc }
+
+ent-DHZUniversalLadderUp3 = { ent-DHZUniversalLadderUpBase }
+    .suffix = Универсальная, наверх 3
+    .desc = { ent-DHZUniversalLadderUpBase.desc }
+
+ent-DHZUniversalLadderDown1 = { ent-DHZUniversalLadderDownBase }
+    .suffix = Универсальная, вниз 1
+    .desc = { ent-DHZUniversalLadderDownBase.desc }
+
+ent-DHZUniversalLadderDown2 = { ent-DHZUniversalLadderDownBase }
+    .suffix = Универсальная, вниз 2
+    .desc = { ent-DHZUniversalLadderDownBase.desc }
+
+ent-DHZUniversalLadderDown3 = { ent-DHZUniversalLadderDownBase }
+    .suffix = Универсальная, вниз 3
+    .desc = { ent-DHZUniversalLadderDownBase.desc }
+
+ent-DHZUniversalLadderThrough = лестница
+    .suffix = Универсальная, вверх и вниз
+    .desc = Стальная лестница сквозь перекрытие. Клик — подняться (если выше некуда — спуститься); остальное — в альтернативных действиях.
+
+ent-DHZUniversalRopeUp = верёвка
+    .suffix = Универсальная, наверх
+    .desc = Прочная верёвка, свисающая с уровня выше. По ней можно забраться наверх.
+
+ent-DHZUniversalRopeDown = верёвка
+    .suffix = Универсальная, вниз
+    .desc = Прочная верёвка, привязанная у края. По ней можно спуститься на уровень ниже.
+
+ent-DHZUniversalHatchDown = люк
+    .suffix = Универсальный, вниз
+    .desc = Открытый технический люк с лестницей вниз.
+
+ent-DHZUniversalManholeOpenDown = открытый люк
+    .suffix = Универсальный, вниз
+    .desc = Открытый колодец со скобами вниз.
+
+ent-DHZUniversalManholeDown = люк колодца
+    .suffix = Универсальный, вниз
+    .desc = Тяжёлая крышка над колодцем со скобами вниз.
+
 ent-DHZManhole = канализационный люк
     .desc = Тяжёлая чугунная крышка над колодцем в канализацию. Используйте, чтобы спуститься.
 

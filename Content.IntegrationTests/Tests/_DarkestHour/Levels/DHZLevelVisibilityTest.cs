@@ -191,6 +191,44 @@ public sealed class DHZLevelVisibilityTest : GameTest
     }
 
     [Test]
+    public async Task UniversalLadderLeadsWithoutPair()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var lowerMap = mapSystem.CreateMap(out var lowerMapId);
+            var upperMap = mapSystem.CreateMap(out var upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lowerMap);
+            lowerLevel.Stack = 16;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upperMap);
+            upperLevel.Stack = 16;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(16);
+
+            mapSystem.SetTile(lowerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(upperGrid, new Vector2i(0, 0), new Tile(1));
+
+            var ladders = server.System<DHZLadderSystem>();
+            var up = entityManager.SpawnEntity("DHZUniversalLadderUp",
+                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+            Assert.That(ladders.Destination(up, 1)?.MapId, Is.EqualTo(upperMapId));
+            Assert.That(ladders.Destination(up, -1), Is.Null);
+
+            var down = entityManager.SpawnEntity("DHZUniversalLadderDown3",
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            Assert.That(ladders.Destination(down, -1)?.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(ladders.Destination(down, 1), Is.Null);
+        });
+    }
+
+    [Test]
     public async Task LadderKitDoesNotDigUnderground()
     {
         var server = Pair.Server;

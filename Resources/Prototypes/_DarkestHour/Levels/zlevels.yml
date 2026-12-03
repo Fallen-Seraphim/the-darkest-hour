@@ -68,6 +68,184 @@
   - type: Sprite
     color: "#b28a5a"
 
+# --- Универсальные лестницы (порт из RuCM, 2026-12-03): одна лестница без пары на другом уровне. Ведут в ту же
+# точку соседнего уровня, если там есть пол; если там стена — на соседнюю свободную клетку (сначала снаружи).
+# «Наверх» ставят у стены или прямо на стену под краем крыши, «вниз» — на краю или в проёме.
+
+- type: entity
+  abstract: true
+  parent: DHZLadderBase
+  id: DHZUniversalLadderBase
+  name: ladder
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/ladder.rsi
+    drawdepth: WallTops
+  - type: DHZLadder
+    universal: true
+
+- type: entity
+  abstract: true
+  parent: DHZUniversalLadderBase
+  id: DHZUniversalLadderUpBase
+  name: ladder up
+  description: A steel ladder fixed to the wall. Climb it to get onto the level above.
+  components:
+  - type: DHZLadder
+    universal: true
+    canDown: false
+
+- type: entity
+  abstract: true
+  parent: DHZUniversalLadderBase
+  id: DHZUniversalLadderDownBase
+  name: ladder down
+  description: A steel ladder going down over the edge. Climb it to get to the level below.
+  components:
+  - type: DHZLadder
+    universal: true
+    canUp: false
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalLadderUp
+  suffix: Universal, Up, wall
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/ladders.rsi
+    state: ladderup
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalLadderUpPlain
+  suffix: Universal, Up, plain
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/ladders.rsi
+    state: ladder00
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalLadderUp1
+  suffix: Universal, Up 1
+  components:
+  - type: Sprite
+    state: ladder10
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalLadderUp2
+  suffix: Universal, Up 2
+  components:
+  - type: Sprite
+    state: ladder00
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalLadderUp3
+  suffix: Universal, Up 3
+  components:
+  - type: Sprite
+    state: ladderup
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalLadderDown1
+  suffix: Universal, Down 1
+  components:
+  - type: Sprite
+    state: ladder10
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalLadderDown2
+  suffix: Universal, Down 2
+  components:
+  - type: Sprite
+    state: ladder00
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalLadderDown3
+  suffix: Universal, Down 3
+  components:
+  - type: Sprite
+    state: ladderdown
+
+- type: entity
+  parent: DHZUniversalLadderBase
+  id: DHZUniversalLadderThrough
+  name: ladder
+  suffix: Universal, Up and down
+  description: A steel ladder running through the floor. Click to climb up (or down if there is nowhere to go up); more in the alternative actions.
+  components:
+  - type: Sprite
+    state: ladder11
+
+- type: entity
+  parent: DHZUniversalLadderUpBase
+  id: DHZUniversalRopeUp
+  name: rope
+  suffix: Universal, Up
+  description: A sturdy rope hanging from the level above. Climb it to get up.
+  components:
+  - type: Sprite
+    state: rope
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalRopeDown
+  name: rope
+  suffix: Universal, Down
+  description: A sturdy rope tied over the edge. Climb down it to the level below.
+  components:
+  - type: Sprite
+    state: rope
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalHatchDown
+  name: hatch
+  suffix: Universal, Down
+  description: An open maintenance hatch with a ladder going down.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/hatches.rsi
+    state: maintenancehatch_alt
+    offset: 0, 0.2
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalManholeOpenDown
+  name: open manhole
+  suffix: Universal, Down
+  description: An open manhole with rungs going down into the shaft.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/ladders.rsi
+    state: wymanhole_open3
+    drawdepth: FloorObjects
+  - type: DHZLadder
+    universal: true
+    canUp: false
+    delay: 3
+
+- type: entity
+  parent: DHZUniversalLadderDownBase
+  id: DHZUniversalManholeDown
+  name: manhole
+  suffix: Universal, Down
+  description: A heavy manhole cover over a shaft with rungs going down.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/hatches.rsi
+    state: wymanhole
+    drawdepth: FloorObjects
+  - type: DHZLadder
+    universal: true
+    canUp: false
+    delay: 3
+
 - type: entity
   abstract: true
   parent: BaseItem
