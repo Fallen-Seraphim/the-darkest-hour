@@ -67,7 +67,8 @@ public static class DHAircraftBallistics
     public static bool IsGuided(DHAircraftMunition munition)
     {
         return munition is DHAircraftMunition.GuidedBomb or DHAircraftMunition.MissileAT or DHAircraftMunition.MissileHE
-            or DHAircraftMunition.AntiRadiation or DHAircraftMunition.BunkerBuster or DHAircraftMunition.GlideCluster;
+            or DHAircraftMunition.AntiRadiation or DHAircraftMunition.BunkerBuster or DHAircraftMunition.GlideCluster
+            or DHAircraftMunition.Thermobaric;
     }
 
     /// <summary>Ракета: быстрее бомбы, наводится на цель (а не в точку).</summary>

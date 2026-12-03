@@ -260,6 +260,7 @@ STORE_SOURCES = {
     'missile_arm': ('dropship_ammo_64.rsi', 'harpoon', 50, True),
     'bomb_bunker': ('dropship_ammo_64.rsi', 'fatty', 52, True),
     'bomb_glide': ('dropship_ammo_64.rsi', 'chubby', 52, True),
+    'missile_tb': ('dropship_ammo_64.rsi', 'bansheem', 50, True),
     'recon_pod': ('dropship_attachments.rsi', 'fuel_enhancer', 40, False),
     'jammer_pod': ('dropship_attachments.rsi', 'cooling_system', 40, False),
 }

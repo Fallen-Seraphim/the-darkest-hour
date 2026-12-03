@@ -56,6 +56,9 @@
             "name": "hp0_bomb_glide"
         },
         {
+            "name": "hp0_missile_tb"
+        },
+        {
             "name": "hp0_recon_pod"
         },
         {
@@ -96,6 +99,9 @@
         },
         {
             "name": "hp1_bomb_glide"
+        },
+        {
+            "name": "hp1_missile_tb"
         },
         {
             "name": "hp1_recon_pod"
@@ -140,6 +146,9 @@
             "name": "hp2_bomb_glide"
         },
         {
+            "name": "hp2_missile_tb"
+        },
+        {
             "name": "hp2_recon_pod"
         },
         {
@@ -180,6 +189,9 @@
         },
         {
             "name": "hp3_bomb_glide"
+        },
+        {
+            "name": "hp3_missile_tb"
         },
         {
             "name": "hp3_recon_pod"
@@ -224,6 +236,9 @@
             "name": "hp4_bomb_glide"
         },
         {
+            "name": "hp4_missile_tb"
+        },
+        {
             "name": "hp4_recon_pod"
         },
         {
@@ -264,6 +279,9 @@
         },
         {
             "name": "hp5_bomb_glide"
+        },
+        {
+            "name": "hp5_missile_tb"
         },
         {
             "name": "hp5_recon_pod"

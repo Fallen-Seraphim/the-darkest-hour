@@ -79,6 +79,7 @@ public sealed partial class DHAircraftVisualsSystem : EntitySystem
             DHAircraftMunition.DropTank => "drop_tank",
             DHAircraftMunition.AntiRadiation => "missile_arm",
             DHAircraftMunition.BunkerBuster => "bomb_bunker",
+            DHAircraftMunition.Thermobaric => "missile_tb",
             DHAircraftMunition.GlideCluster => "bomb_glide",
             DHAircraftMunition.ReconPod => "recon_pod",
             DHAircraftMunition.JammerPod => "jammer_pod",

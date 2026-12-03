@@ -270,6 +270,7 @@ public sealed partial class DHAircraftComponent : Component
         { DHAircraftMunition.AntiRadiation, "DHAircraftMissileARM" },
         { DHAircraftMunition.BunkerBuster, "DHAircraftBombBunkerBuster" },
         { DHAircraftMunition.GlideCluster, "DHAircraftBombGlideCluster" },
+        { DHAircraftMunition.Thermobaric, "DHAircraftMissileThermobaric" },
         { DHAircraftMunition.ReconPod, "DHAircraftReconPod" },
         { DHAircraftMunition.JammerPod, "DHAircraftJammerPod" },
     };
@@ -486,6 +487,12 @@ public enum DHAircraftMunition : byte
 
     /// <summary>Планирующая кассетная бомба (2026-12-03): из атмосферы по метке или отметке РЭР, накрывает ~8×8.</summary>
     GlideCluster,
+
+    /// <summary>
+    /// Термобарическая ракета (2026-12-03): из атмосферы по точке, по зданиям — проламывает лёгкую крышу и рвётся этажом
+    /// ниже объёмным взрывом: большой радиус, огонь, слабо против брони.
+    /// </summary>
+    Thermobaric,
 
     /// <summary>Контейнер разведки (2026-12-03): пока висит, снимает полосу под самолётом для РЭР.</summary>
     ReconPod,

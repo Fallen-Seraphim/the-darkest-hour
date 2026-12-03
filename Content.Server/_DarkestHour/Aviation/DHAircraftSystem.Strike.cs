@@ -381,6 +381,7 @@ public sealed partial class DHAircraftSystem
         var flight = kind switch
         {
             DHAircraftMunition.GlideCluster => 12f, // планирует дольше бомбы
+            DHAircraftMunition.Thermobaric => 6f,   // ракета, но по точке (без захвата)
             _ when missile => 4f,
             _ => 8f,
         };
@@ -542,6 +543,29 @@ public sealed partial class DHAircraftSystem
         _explosion.QueueExplosion(below, HeavyExplosion, 420f, 12f, 70f, null);
     }
 
+    /// <summary>
+    /// Термобарическая ракета (решение автора 2026-12-03): по зданию — проламывает лёгкую крышу и рвётся этажом ниже,
+    /// на открытом — на земле. Объёмный взрыв: широкий и слабый на клетку (по пехоте и укрытиям, броне — мало), поджигает.
+    /// </summary>
+    private void Thermobaric(MapCoordinates target)
+    {
+        var impact = _zLevels.ImpactPoint(target, out var level);
+        var blast = impact;
+        if (level > 0)
+        {
+            _battlefield.RoofStrike(impact, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light, 2f);
+            if (_map.TryGetMap(impact.MapId, out var roofMap) &&
+                _zLevels.TryGetAdjacentMap(roofMap.Value, -1, out var floorBelow))
+            {
+                blast = new MapCoordinates(impact.Position, Transform(floorBelow).MapID);
+            }
+        }
+
+        _heavyGuns.PrepareGround(blast, 9f);
+        _explosion.QueueExplosion(blast, FireExplosion, 520f, 2.5f, 16f, null, canCreateVacuum: false);
+        _heavyGuns.Ignite(blast, 3f, IncendiaryBurn * 0.5f, NapalmFuel, 0.6f);
+    }
+
     /// <summary>Разрыв боеприпаса в точке; <paramref name="course"/> — курс самолёта (кассеты и напалм ложатся вдоль него).</summary>
     /// <summary>
     /// Тяжёлая бомба (разрушаемость, решение автора 2026-11-19): ломает любую крышу с завалами, на открытой земле
@@ -639,6 +663,10 @@ public sealed partial class DHAircraftSystem
 
             case DHAircraftMunition.BunkerBuster:
                 BunkerBust(target);
+                break;
+
+            case DHAircraftMunition.Thermobaric:
+                Thermobaric(target);
                 break;
 
             case DHAircraftMunition.GlideCluster:

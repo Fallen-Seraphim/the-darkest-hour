@@ -61,6 +61,7 @@
   # атмосферное оружие истребителей (решение автора 2026-12-03)
   - { id: aircraft-arm, proto: DHSupplyCrateAircraftARM, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
   - { id: aircraft-bunker-busters, proto: DHSupplyCrateAircraftBunkerBusters, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
+  - { id: aircraft-thermobaric, proto: DHSupplyCrateAircraftThermobaric, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
   - { id: aircraft-glide-cluster, proto: DHSupplyCrateAircraftGlideCluster, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
   - { id: aircraft-pods, proto: DHSupplyCrateAircraftPods, category: dh-supply-category-aviation, initial: 1, refill: 0, max: 1 }
   - { id: aircraft-cannon-ammo, proto: DHSupplyCrateAircraftCannonAmmo, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }

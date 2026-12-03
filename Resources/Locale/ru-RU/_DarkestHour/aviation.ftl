@@ -224,6 +224,7 @@ dh-aircraft-cockpit-occupied = Кабина занята.
 dh-aircraft-munition-name-antiradiation = ПРР
 dh-aircraft-munition-name-bunkerbuster = бетонобойная бомба
 dh-aircraft-munition-name-glidecluster = планирующая кассетная
+dh-aircraft-munition-name-thermobaric = термобарическая ракета
 dh-aircraft-munition-name-reconpod = контейнер разведки
 dh-aircraft-munition-name-jammerpod = контейнер РЭБ
 dh-aircraft-munition-not-allowed = На эту машину { $munition } не вешается.

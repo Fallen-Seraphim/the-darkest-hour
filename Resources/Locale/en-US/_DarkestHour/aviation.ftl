@@ -220,6 +220,7 @@ dh-aircraft-cockpit-occupied = The cockpit is occupied.
 dh-aircraft-munition-name-antiradiation = ARM
 dh-aircraft-munition-name-bunkerbuster = bunker-buster bomb
 dh-aircraft-munition-name-glidecluster = glide cluster bomb
+dh-aircraft-munition-name-thermobaric = thermobaric missile
 dh-aircraft-munition-name-reconpod = reconnaissance pod
 dh-aircraft-munition-name-jammerpod = jamming pod
 dh-aircraft-munition-not-allowed = A { $munition } does not fit this aircraft.

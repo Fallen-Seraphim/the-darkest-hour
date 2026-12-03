@@ -42,3 +42,5 @@ ent-DHSupplyCrateAircraftGlideCluster = ящик планирующих касс
     .desc = Две планирующие кассетные бомбы для истребителей.
 ent-DHSupplyCrateAircraftPods = ящик подвесных контейнеров
     .desc = Контейнер разведки и контейнер РЭБ для истребителей.
+ent-DHSupplyCrateAircraftThermobaric = ящик термобарических ракет
+    .desc = Две термобарические ракеты для истребителей.

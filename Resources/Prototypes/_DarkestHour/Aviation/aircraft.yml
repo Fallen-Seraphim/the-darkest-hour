@@ -238,7 +238,7 @@
     canPass: false
     hardpoints: [ None, None, None, None, None, None ]
     hardpointAmmo: [ 0, 0, 0, 0, 0, 0 ]
-    allowedMunitions: [ GuidedBomb, MissileAT, MissileHE, AntiRadiation, BunkerBuster, GlideCluster, ReconPod, JammerPod, DropTank ]
+    allowedMunitions: [ GuidedBomb, MissileAT, MissileHE, AntiRadiation, BunkerBuster, GlideCluster, Thermobaric, ReconPod, JammerPod, DropTank ]
     minSpeed: 7
     maxSpeed: 17
     turnRate: 60
@@ -722,6 +722,22 @@
     size: Huge
   - type: DHAircraftMunition
     kind: GlideCluster
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftMissileThermobaric
+  name: thermobaric missile
+  description: "Launched from the atmosphere at a point, no lock needed. Against buildings: it punches through a light roof and goes off on the floor below as a fuel-air blast — a wide fireball that clears rooms and trenches and sets them alight, but barely scratches armour."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: bansheem
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: Thermobaric
   - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
   - type: DHPowerLoaderGrabbable
 
