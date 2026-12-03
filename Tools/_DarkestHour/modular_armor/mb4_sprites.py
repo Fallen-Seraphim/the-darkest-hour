@@ -236,6 +236,161 @@ BODY['mb4t'] = {
 }
 
 
+# МБ-3Р — разведка: лёгкий, без наплечников и пресса. Маленькие накладки на плечах, нагрудник, наручи,
+# набедренники и наколенники; на поясе подсумки; мягкие ботинки.
+BODY['mb3r'] = {
+    S: grid({
+        10: (11, 'KkDGvGDkK'),
+        11: (8, 'kWwKkWWWWWkKwvk'),
+        12: (8, 'WwvKWWWWWWvKwvg'),
+        13: (8, 'KgkKWWWwwwvKkGK'),
+        14: (8, 'KDkKgWWwwvgKkDK'),
+        15: (7, 'KKDkKKgvvvgKKkDKK'),
+        16: (7, 'KwWvKDDDDDDDKwvgK'),
+        17: (7, 'KwWvKdDdKdDdKwvgK'),
+        18: (7, 'KwWvKdDdKdDdKwvgK'),
+        19: (7, 'KDkkKKKKKKKKKkkDK'),
+        20: (7, 'KDkKKkkkKkkkKKkDK'),
+        21: (8, 'kk.KKKKKKKKK.kk'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KWwK.KWvK'),
+        24: (11, 'KWwK.KWvK'),
+        25: (11, 'KDkK.KkDK'),
+        26: (11, 'KWWK.KWWK'),
+        27: (11, 'KgvK.KvgK'),
+        28: (11, 'KDkK.KkDK'),
+        29: (10, 'DkKkK.KkKkD'),
+        30: (9, 'dkkkkD.Dkkkkd'),
+        31: (9, 'DDKKDD.DDKKDD'),
+    }),
+    N: grid({
+        10: (11, 'KkDDDDDkK'),
+        11: (8, 'kWwKkDDDDDkKwvk'),
+        12: (8, 'WwvKWWWgWWvKwvg'),
+        13: (8, 'KgkKWWWgwwvKkGK'),
+        14: (8, 'KDkKgWWgwvgKkDK'),
+        15: (7, 'KKDkKKKdDdKKKkDKK'),
+        16: (7, 'KwWvKDDDDDDDKwvgK'),
+        17: (7, 'KwWvKdDdKdDdKwvgK'),
+        18: (7, 'KwWvKdDdKdDdKwvgK'),
+        19: (7, 'KDkkKKKKKKKKKkkDK'),
+        20: (7, 'KDkKKkkkKkkkKKkDK'),
+        21: (8, 'kk.KKKKKKKKK.kk'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KDkK.KkDK'),
+        24: (11, 'KDkK.KkDK'),
+        25: (11, 'KkkK.KkkK'),
+        26: (11, 'KDDK.KDDK'),
+        27: (11, 'KkkK.KkkK'),
+        28: (11, 'KDkK.KkDK'),
+        29: (10, 'DkKkK.KkKkD'),
+        30: (9, 'dkkkkD.Dkkkkd'),
+        31: (9, 'DDKKDD.DDKKDD'),
+    }),
+    E: grid({
+        10: (14, 'KkDDK'),
+        11: (12, 'WwvkKWWv'),
+        12: (11, 'kWwvkKWWWv'),
+        13: (11, 'KgvkkKWWwv'),
+        14: (11, 'KDkkkKgWvg'),
+        15: (11, 'KDkDkKKgvK'),
+        16: (11, 'KwWWvKDDDK'),
+        17: (11, 'KwWWvKdDdK'),
+        18: (11, 'KwWvgKdDdK'),
+        19: (11, 'KDkkKKKKKK'),
+        20: (11, 'KDkkKkkkkK'),
+        21: (11, 'KKKKKKkkKK'),
+        22: (12, 'KKKKKKKK'),
+        23: (13, 'KWWwvK'),
+        24: (13, 'KWwwvK'),
+        25: (13, 'KDkkDK'),
+        26: (13, 'KWWWvK'),
+        27: (13, 'KgvvgK'),
+        28: (13, 'KDkkDK'),
+        29: (12, 'DkKkkkKD'),
+        30: (12, 'dkkkkkkkD'),
+        31: (12, 'DDKKKKDDD'),
+    }),
+}
+
+# МБ-4КП — космический пилот: гермокостюм с гермокольцом воротника, блок управления жизнеобеспечением на груди
+# (индикаторы), подвесная система, оранжевые полосы, белые перчатки и магнитные ботинки.
+BODY['mb4kp'] = {
+    S: grid({
+        10: (11, 'GvwWWWwvG'),
+        11: (8, 'wWvKKDDDDDKKwwv'),
+        12: (8, 'WWvKWWWWWWvKwwg'),
+        13: (8, 'vgKKWKCOCKvKKgv'),
+        14: (8, 'KDKKWKKKKKvKKDK'),
+        15: (7, 'KDkKKWWWwwwvKKkDK'),
+        16: (7, 'KOOKKDDDGDDDKKOOK'),
+        17: (7, 'KwWvKDwWWwvDKwwvK'),
+        18: (7, 'KwWvKDWWwwvDKwwvK'),
+        19: (7, 'KWWvKDgwwvgDKwwvK'),
+        20: (7, 'KWWWKKKKKKKKKwwvK'),
+        21: (8, 'KK.KKDKKKDKK.KK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KWWK.KWvK'),
+        24: (11, 'KWwK.KwvK'),
+        25: (11, 'KDOK.KODK'),
+        26: (11, 'KGGK.KGGK'),
+        27: (11, 'KWwK.KWvK'),
+        28: (11, 'KgvK.KvgK'),
+        29: (10, 'GWWWK.KWWwG'),
+        30: (9, 'GWWwvG.GWwwvG'),
+        31: (9, 'KDDDDK.KDDDDK'),
+    }),
+    N: grid({
+        10: (11, 'GvwWWWwvG'),
+        11: (8, 'wWvKKDDDDDKKwwv'),
+        12: (8, 'WWvKWWWgWWvKwwg'),
+        13: (8, 'vgKKWWWgWwvKKgv'),
+        14: (8, 'KDKKWWWgwwvKKDK'),
+        15: (7, 'KDkKKgWWgwvgKKkDK'),
+        16: (7, 'KOOKKDDDDDDDKKOOK'),
+        17: (7, 'KwWvKKDkDkDKKwwvK'),
+        18: (7, 'KwWvKKkDkDkKKwwvK'),
+        19: (7, 'KWWvKKKKKKKKKwwvK'),
+        20: (7, 'KWWWKKKKKKKKKwwvK'),
+        21: (8, 'KK.KKKKKKKKK.KK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KDkK.KkDK'),
+        24: (11, 'KDkK.KkDK'),
+        25: (11, 'KDOK.KODK'),
+        26: (11, 'KkkK.KkkK'),
+        27: (11, 'KWwK.KWvK'),
+        28: (11, 'KgvK.KvgK'),
+        29: (10, 'GWWWK.KWWwG'),
+        30: (9, 'GWWwvG.GWwwvG'),
+        31: (9, 'KDDDDK.KDDDDK'),
+    }),
+    E: grid({
+        10: (14, 'GvwWG'),
+        11: (12, 'wWvKKDDK'),
+        12: (11, 'wWWvKKWWWv'),
+        13: (11, 'vgvKKKWWCK'),
+        14: (11, 'KDkKKKWWKK'),
+        15: (11, 'KDkKKKWwvK'),
+        16: (11, 'KOOOKDDGDK'),
+        17: (11, 'KwWWvKwWvK'),
+        18: (11, 'KwWWvKWwvK'),
+        19: (11, 'KWWWvKgwvK'),
+        20: (11, 'KWWWWKKKKK'),
+        21: (11, 'KKKKKKKKKK'),
+        22: (12, 'KKKKKKKK'),
+        23: (13, 'KWWwvK'),
+        24: (13, 'KWwwvK'),
+        25: (13, 'KOOODK'),
+        26: (13, 'KGGGGK'),
+        27: (13, 'KWWwvK'),
+        28: (13, 'KgvvgK'),
+        29: (12, 'GWWWwvG'),
+        30: (12, 'GWWWWwwvG'),
+        31: (12, 'KDDDDDDDK'),
+    }),
+}
+
+
 def segmented(body, step, phase, vertical=False, trim_shoulders=False, no_shoulders=False, tone=0):
     """Композитные пластины: тот же силуэт, но пластины разбиты швами комбинезона на сегменты."""
     out = {}
@@ -261,32 +416,6 @@ def segmented(body, step, phase, vertical=False, trim_shoulders=False, no_should
                         continue
                 for _ in range(tone):
                     g[y][x] = DARKER[g[y][x]] if g[y][x] in 'Wwv' else g[y][x]
-        out[d] = g
-    return out
-
-
-def harness(body):
-    """МБ-4КП: стандартные пластины + ремни подвесной системы и пряжка."""
-    out = {}
-    for d, g in body.items():
-        g = copyg(g)
-        if d == S:
-            for y in range(11, 21):
-                for x in (13, 17):
-                    if g[y][x] != '.':
-                        g[y][x] = 'D'
-            for x in range(13, 18):
-                g[16][x] = 'D'
-            g[16][15] = 'G'
-            g[17][15] = 'O'
-        elif d == N:
-            for y in range(11, 21):
-                g[y][12 + (y - 11) // 3] = 'D'
-                g[y][18 - (y - 11) // 3] = 'D'
-        elif d == E:
-            for y in range(11, 21):
-                if g[y][17] != '.':
-                    g[y][17] = 'D'
         out[d] = g
     return out
 
@@ -344,23 +473,25 @@ HELMETS = {
         E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWKKKK', 6: '....wWWWKYYK',
             7: '....vWWwKKKKK', 8: '....gvwwkKDKG', 9: '.....gvvkkGG'},
     },
-    # Разведка: низкий шлем, монокуляр на правом глазу, антенна слева.
+    # Разведка (МБ-3Р): низкий шлем без капюшона, откидной монокуляр на правом глазу, антенна слева,
+    # не герметичен — балаклава и компактный респиратор вместо противогаза.
     'mb3r': {
-        S: {1: '............K', 2: '.....wWWWv..K', 3: '....wWWWWwv.K', 4: '...wWWWWWwwvK', 5: '...WGGGGkkkv',
-            6: '...wGYYGkYkv', 7: '...vGGGGkKKg', 8: '....KkkDkkK', 9: '.....KdGdK'},
-        N: {1: '..K', 2: '..K..wWWWv', 3: '..K.wWWWWwv', 4: '..KwWWWWWwwv', 5: '...WWWWWWwwv',
-            6: '...wWWWWwwvg', 7: '...vWWwwwvvg', 8: '....gvvvvvg', 9: '.....KDDDK'},
-        E: {1: '......K', 2: '.....wKWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWGGGK',
-            6: '....wWWWGYYG', 7: '....vWWWGGGKG', 8: '....gvWwwKkKG', 9: '.....gvvKkkD'},
+        S: {1: '............K', 2: '.....wWWWv..K', 3: '....wWWWWWv.K', 4: '...wWWWWWWwvK', 5: '...gGGGGvvwg',
+            6: '...kGYYGkYkk', 7: '...kGGGGkkkk', 8: '....kKDDDKk', 9: '.....KDGDK'},
+        N: {1: '..K', 2: '..K..wWWWv', 3: '..K.wWWWWWv', 4: '..KwWWWWWWwv', 5: '...gwvvvvvwg',
+            6: '...kkkDDDkkk', 7: '...kkkkkkkkk', 8: '....kkDDDkk', 9: '.....kkkkk'},
+        E: {1: '......K', 2: '.....wKWWv', 3: '....wWWWWWv', 4: '....wWWWWWWv', 5: '....gwvvGGGGg',
+            6: '....kkkkGYYGk', 7: '....kkkkGGGGK', 8: '....kkkkKDDK', 9: '.....kkkKDGK'},
     },
-    # Космический пилот: круглый шлем с широким золотым визором, разъёмы шлангов.
+    # Космический пилот (МБ-4КП): круглый гермошлем, широкий золотой визор с бликом, фонари по бокам,
+    # шланги к гермокольцу воротника.
     'mb4kp': {
-        S: {1: '.....gvvvg', 2: '....wWWWWwv', 3: '...wWWWWWWwv', 4: '...WKKKKKKKv', 5: '..wKQQQQQQQKv',
-            6: '..wKQQQQQQQKv', 7: '..vKKKKKKKKKg', 8: '...vwwGDGwwg', 9: '....gKDGDKg'},
-        N: {1: '.....gvvvg', 2: '....wWWWWwv', 3: '...wWWWWWWwv', 4: '...WWWWWWWwv', 5: '..wWWWWWWWwwv',
-            6: '..wWWWWWWwwvv', 7: '..vwWWwwwwvvg', 8: '...vGDDDDDGg', 9: '....gDDDDDg'},
-        E: {1: '.....gvvvg', 2: '....wWWWWWv', 3: '...wWWWWWWWv', 4: '...wWWWWWKKKv', 5: '..wWWWWWKQQQKv',
-            6: '..wWWWWWKQQQKv', 7: '..vWWWwwKKKKKg', 8: '...vwwvvGDGgg', 9: '....gvvKDGDg'},
+        S: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..CwKKKKKKKvC', 5: '..GKQQQWQQQKG',
+            6: '..GKQQQQQQQKG', 7: '...vKQQQQQKg', 8: '...vwKKKKKwg', 9: '....GDvvvDG'},
+        N: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..GwWWWWWWwvG', 5: '..GWWWWgWWwvG',
+            6: '..GwWWWgWwvvG', 7: '...vwWWgwvvg', 8: '...gvvvgvvgg', 9: '....GDDDDDG'},
+        E: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWWv', 4: '...wWWWWWKKKK', 5: '...wCWWWKWQQK',
+            6: '...wWWWWKQQQK', 7: '...vWWWwvKQQK', 8: '...gvwwvvKKKg', 9: '....GDvvGDDg'},
     },
 }
 
@@ -592,8 +723,8 @@ def classes():
         'mb4t2': (b4t, 'mb4t2', 'heavy'),
         'mb4l': (segmented(b4, 3, 1, trim_shoulders=True), 'mb4l', 'light'),
         'mb4l2': (segmented(b4, 3, 0, vertical=True), 'mb4l2', 'light'),
-        'mb3r': (segmented(b4, 3, 2, no_shoulders=True, tone=1), 'mb3r', 'light'),
-        'mb4kp': (harness(b4), 'mb4kp', 'medium'),
+        'mb3r': (full_body(BODY['mb3r']), 'mb3r', 'light'),
+        'mb4kp': (full_body(BODY['mb4kp']), 'mb4kp', 'medium'),
     }
 
 
