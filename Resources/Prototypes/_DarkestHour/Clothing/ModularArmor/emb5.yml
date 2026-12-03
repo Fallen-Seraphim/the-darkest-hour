@@ -73,15 +73,23 @@
     price: 7000
 
 - type: entity
-  parent: ClothingHeadHardsuitBase
+  parent: ClothingHeadEVAHelmetBase
   id: DHClothingHeadHelmetEMB5
   name: EMB-5 helmet
   description: "A smooth closed helmet of the Association Paratrooper Corps with six blue visor lenses, three on each side, and an integrated filter. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/EMB5/emb5_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/EMB5/emb5_helmet.rsi
+    quickEquip: false
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
