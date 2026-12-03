@@ -916,13 +916,18 @@ open('Resources/Prototypes/_DarkestHour/Carrier/compartments.yml', 'w', encoding
 # =============================================================== запись
 
 
-def write(level, path, name, carrier):
+def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=()):
+    """roof_tiles — ходовая крыша нижнего уровня, влитая в грид этого (без воздуха); roof_flags — клетки с флагом
+    крыши (видна пилоту сверху, выйти на неё нельзя)."""
     use_deck(level)
-    tile_ids = ['Space'] + sorted(set(T.values()))
+    roof_tiles = roof_tiles or {}
+    tiles_all = dict(T)
+    tiles_all.update(roof_tiles)
+    tile_ids = ['Space'] + sorted(set(tiles_all.values()))
     tid = {n: i for i, n in enumerate(tile_ids)}
 
     by = {}
-    for (x, y), tname in T.items():
+    for (x, y), tname in tiles_all.items():
         by.setdefault((x // 16, y // 16), {})[(x % 16, y % 16)] = tid[tname]
     chunk_list = []
     for (cx, cy), cells in sorted(by.items()):
@@ -940,6 +945,7 @@ def write(level, path, name, carrier):
     for (x, y), proto in W.items():
         ents.append((proto, x, y, None))
     ents += E
+    ents += list(roof_ents)
     for kind, cells in CABLE.items():
         for (x, y) in cells:
             if (x, y) in T:
@@ -1017,6 +1023,14 @@ def write(level, path, name, carrier):
     w('    - type: ExplosionAirtightGrid')
     w('    - type: DHCarrierCompartments')
     w('      layout: %s' % LAYOUTS[level])
+    if roof_flags:
+        rf = {}
+        for x, y in roof_flags:
+            rf[(x // 8, y // 8)] = rf.get((x // 8, y // 8), 0) | (1 << ((x % 8) + (y % 8) * 8))
+        w('    - type: Roof')
+        w('      data:')
+        for (cx, cy), mask in sorted(rf.items()):
+            w('        %d,%d: %d' % (cx, cy, mask))
     by_proto = {}
     for proto, x, y, rot in ents:
         by_proto.setdefault(proto, []).append((x, y, rot))
@@ -1037,18 +1051,17 @@ def write(level, path, name, carrier):
     text = '\n'.join(lines) + '\n'
     text = text.replace('ENTITY_COUNT', str(uid - 1))
     open(path, 'w', encoding='utf-8').write(text)
-    print(path, 'entities', uid - 1, 'tiles', len(T))
+    print(path, 'entities', uid - 1, 'tiles', len(tiles_all))
 
-
-write(0, OUT, 'IC-3 Sovereign', True)
-write(1, OUT_DECK, 'IC-3 Sovereign — flight deck', False)
-write(2, OUT_ISLAND, 'IC-3 Sovereign — island', False)
 
 # ================================================================ крыша над всем кораблём (решение автора 2026-11-27)
-# Крыша — отдельные гриды без своего воздуха (в космосе — вакуум, нужен скафандр): над нижней палубой там, где нет
-# полётной (уровень 1), над полётной палубой — кроме ВПП (проём для штурмовика), выреза под «Мидуэй» (там его крыша)
-# и надстройки (уровень 2), над надстройкой — уровень 3. Люк с мостика на крышу надстройки, люк из казарм на крышу
-# нижней палубы; с крыши надстройки на крышу палубы — спрыгнуть.
+# Крыша без своего воздуха (в космосе — вакуум, нужен скафандр): над нижней палубой там, где нет полётной (уровень 1),
+# над полётной палубой — кроме ВПП (проём для штурмовика), выреза под «Мидуэй» (там его крыша) и надстройки
+# (уровень 2), над надстройкой — уровень 3. Люк из казарм на крышу нижней палубы; с крыши надстройки на крышу палубы —
+# спрыгнуть.
+# Правка 2026-12-03: крыши больше не отдельные гриды — те телепортом ехали за корпусом и при сбое (прыжок, переход)
+# оставались висеть повёрнутыми поверх палуб. Крыша уровня 1 влита в грид полётной палубы, уровня 2 — в грид
+# надстройки; над надстройкой (уровень 3) — только флаг крыши на её гриде: пилот видит крышу, выйти на неё нельзя.
 ROOF_TILE, ROOF_EDGE = 'RMCFloorPlatingNoBuild', 'RMCFloorPlatingAlt'
 foot0 = set(DECKS[0]['T'])
 foot1 = set(DECKS[1]['T']) | HOLE
@@ -1090,56 +1103,26 @@ def roof_hatch(level, deck_level, room, near):
     ROOF_ENTS[level].append(('DHZLadder', p[0], p[1], None))
 
 
-b = DECKS[2]['INNER']['bridge']
-roof_hatch(3, 2, 'bridge', (min(x for x, _ in b), min(y for _, y in b)))
 k = DECKS[0]['INNER']['barracks']
 roof_hatch(1, 0, 'barracks', (min(x for x, _ in k), max(y for _, y in k)))
-# люки поставлены после записи уровней 0 и 2 — перезаписать их
-write(0, OUT, 'IC-3 Sovereign', True)
-write(2, OUT_ISLAND, 'IC-3 Sovereign — island', False)
 
 
-def write_roof(level, path):
+def roof_tiles(level):
+    """Тайлы ходовой крыши уровня: край — другой плитой (край там, где рядом ни крыши, ни палубы этого уровня)."""
     cells = ROOFS[level]
-    tiles = {}
+    deck = set(DECKS[level]['T']) if level in DECKS else set()
+    out = {}
     for (x, y) in cells:
-        edge = any((x + dx, y + dy) not in cells for dx, dy in N8)
-        tiles[(x, y)] = ROOF_EDGE if edge else ROOF_TILE
-    tile_ids = ['Space'] + sorted(set(tiles.values()))
-    tid = {n: i for i, n in enumerate(tile_ids)}
-    by = {}
-    for (x, y), tname in tiles.items():
-        by.setdefault((x // 16, y // 16), {})[(x % 16, y % 16)] = tid[tname]
-    L = ['meta:', '  format: 7', '  category: Grid', '  engineVersion: 289.0.0', '  forkId: ""', '  forkVersion: ""',
-         '  time: 11/27/2026 08:00:00', '  entityCount: ENTITY_COUNT', 'maps: []', 'grids:', '- 1', 'orphans:', '- 1',
-         'nullspace: []', 'tilemap:']
-    L += ['  %d: %s' % (i, n) for i, n in enumerate(tile_ids)]
-    L += ['entities:', '- proto: ""', '  entities:', '  - uid: 1', '    components:', '    - type: MetaData',
-          '      name: IC-3 Sovereign — roof %d' % level, '    - type: Transform', '      parent: invalid',
-          '    - type: MapGrid', '      chunks:']
-    for (cx, cy), c in sorted(by.items()):
-        data = bytearray()
-        for i in range(256):
-            data += struct.pack('<iBBB', c.get((i % 16, i // 16), 0), 0, 0, 0)
-        L += ['        %d,%d:' % (cx, cy), '          ind: %d,%d' % (cx, cy),
-              '          tiles: %s' % base64.b64encode(bytes(data)).decode(), '          version: 7']
-    L += ['    - type: Broadphase', '    - type: Physics', '      fixedRotation: False', '      bodyType: Dynamic',
-          '      bodyStatus: InAir', '    - type: Fixtures', '      fixtures: {}', '    - type: OccluderTree',
-          '    - type: GridPathfinding', '    - type: Gravity', '      enabled: True', '      inherent: True']
-    by_proto = {}
-    for proto, x, y, rot in ROOF_ENTS[level]:
-        by_proto.setdefault(proto, []).append((x, y))
-    uid = 2
-    for proto in sorted(by_proto):
-        L += ['- proto: %s' % proto, '  entities:']
-        for x, y in by_proto[proto]:
-            L += ['  - uid: %d' % uid, '    components:', '    - type: Transform',
-                  '      pos: %s,%s' % (x + 0.5, y + 0.5), '      parent: 1']
-            uid += 1
-    L.append('...')
-    open(path, 'w', encoding='utf-8').write('\n'.join(L).replace('ENTITY_COUNT', str(uid - 1)) + '\n')
-    print(path, 'tiles', len(tiles))
+        edge = any((x + dx, y + dy) not in cells and (x + dx, y + dy) not in deck for dx, dy in N8)
+        out[(x, y)] = ROOF_EDGE if edge else ROOF_TILE
+    return out
 
 
+write(0, OUT, 'IC-3 Sovereign', True)
+write(1, OUT_DECK, 'IC-3 Sovereign — flight deck', False, roof_tiles=roof_tiles(1), roof_ents=ROOF_ENTS[1])
+write(2, OUT_ISLAND, 'IC-3 Sovereign — island', False, roof_tiles=roof_tiles(2), roof_ents=ROOF_ENTS[2],
+      roof_flags=ROOFS[3])
 for level in (1, 2, 3):
-    write_roof(level, 'Resources/Maps/_DarkestHour/Shuttles/imperial_carrier_roof%d.yml' % level)
+    old = 'Resources/Maps/_DarkestHour/Shuttles/imperial_carrier_roof%d.yml' % level
+    if os.path.exists(old):
+        os.remove(old)
