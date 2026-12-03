@@ -202,6 +202,7 @@ public sealed partial class CCVars
     /// <summary>
     /// Whether admins should gain role playtime even when playing while not de-adminned.
     /// </summary>
+    /// <remarks>DarkestHour: по умолчанию true — хост и админы играют без деадмина, и без этого статистика должностей пустая.</remarks>
     public static readonly CVarDef<bool> GameAdminJobTracking =
-        CVarDef.Create("game.admin_job_tracking", false, CVar.SERVERONLY);
+        CVarDef.Create("game.admin_job_tracking", true, CVar.SERVERONLY);
 }
