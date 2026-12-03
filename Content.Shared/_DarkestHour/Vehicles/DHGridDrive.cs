@@ -1,3 +1,4 @@
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._DarkestHour.Vehicles;
@@ -68,6 +69,30 @@ public sealed partial class DHGridDriveComponent : Component
 
     [DataField]
     public TimeSpan SmashCooldown = TimeSpan.FromSeconds(0.35);
+
+    // --- столкновения (по образцу RuCM CMUVehicleCrash, решение автора 2026-12-03) ---
+
+    /// <summary>С такой скорости (тайлов/с) упор в стену или другую технику — удар: урон корпусу и звук.</summary>
+    [DataField]
+    public float CrashMinSpeed = 1.2f;
+
+    /// <summary>Урон корпусу (Structural) от удара на полной скорости; на <see cref="CrashMinSpeed"/> — треть.</summary>
+    [DataField]
+    public float CrashDamage = 45f;
+
+    [DataField]
+    public TimeSpan CrashCooldown = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>Звук удара — снаружи и в отсеке.</summary>
+    [DataField]
+    public SoundSpecifier CrashSound = new SoundPathSpecifier("/Audio/_DarkestHour/Vehicles/metal_crash.ogg");
+
+    /// <summary>Звук, когда машина сбивает человека.</summary>
+    [DataField]
+    public SoundSpecifier? RunoverSound = new SoundPathSpecifier("/Audio/Effects/hit_kick.ogg");
+
+    [ViewVariables]
+    public TimeSpan NextCrash;
 
     // --- состояние (сервер) ---
 

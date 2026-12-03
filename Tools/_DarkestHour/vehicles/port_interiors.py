@@ -51,14 +51,18 @@ SEATS = {
     'RMCSeatVehiclePassenger': 'DHInteriorSeatPassenger',
     'RMCSeatHumveePassenger': 'DHInteriorSeatPassenger',
     'CMChairComfy': 'DHInteriorSeatPassengerComfy',
-    'AU14VehicleRadioSet': 'DHInteriorTacticalMap',
     'RMCLightFixtureSmallBlueAlwaysPoweredOffset': 'DHVehicleInteriorLight',
     'RMCWallInvisibleBulletBlocker': 'DHInteriorInvisibleWall',
     'RMCWallInvisibleBulletLightBlocker': 'DHInteriorInvisibleWall',
     'VehicleInteriorExtinguisher': 'ExtinguisherCabinetFilled',
 }
 DROP = {'VehicleInteriorCamera', 'VehicleInteriorNanomed', 'VehicleInteriorLocker', 'VehicleTankLocker',
-        'VehicleInteriorWallPhone', 'RMCRotaryPhoneWallmount', 'VehicleAPCSupplyVendor'}
+        'VehicleInteriorWallPhone', 'RMCRotaryPhoneWallmount', 'VehicleAPCSupplyVendor',
+        'AU14VehicleRadioSet'}  # тактическая карта в отсеке не нужна (решение автора 2026-12-03)
+
+# Свет в отсеке (решение автора 2026-12-03): где в исходнике ламп нет — лампы через LIGHT_STEP клеток по полу.
+LIGHT = 'DHVehicleInteriorLight'
+LIGHT_STEP = 3.0
 
 # Деталям RMC с рабочей ролью — наши компоненты поверх спрайта.
 CLICK = [{'type': 'Clickable'}, {'type': 'InteractionOutline'}]
@@ -332,6 +336,16 @@ def build(kind, path, used_protos, used_tiles):
         extra = []
         # отдельная стена кабины CMU с выходом (VehicleExit на экземпляре) — у нас это проём в кузов
         by_proto.setdefault(target, []).append((x, y, rot, extra))
+
+    if LIGHT not in by_proto:
+        floor = sorted((pos for pos, name in tiles.items() if name not in VOID.values()), key=lambda p: (p[1], p[0]))
+        if not floor:
+            floor = sorted(tiles, key=lambda p: (p[1], p[0]))
+        lights = []
+        for fx, fy in floor:
+            if all((fx - lx) ** 2 + (fy - ly) ** 2 >= LIGHT_STEP ** 2 for lx, ly in lights):
+                lights.append((fx, fy))
+        by_proto[LIGHT] = [(fx + 0.5, fy + 0.5, None, []) for fx, fy in lights]
 
     uid = 1
     grid_entity = {

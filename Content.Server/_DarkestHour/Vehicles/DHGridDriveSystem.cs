@@ -1,3 +1,4 @@
+using Robust.Shared.Audio;
 using System.Numerics;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Damage;
@@ -32,6 +33,7 @@ namespace Content.Server._DarkestHour.Vehicles;
 public sealed partial class DHGridDriveSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private Robust.Server.Audio.AudioSystem _audio = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private SharedDoorSystem _door = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -223,6 +225,7 @@ public sealed partial class DHGridDriveSystem : EntitySystem
             else if (!(steering == 0f && cardinal &&
                        TryLaneCorrection(ent, xform.MapID, center, direction, travel, rotation, runOver, frameTime, now)))
             {
+                Crash(ent, MathF.Abs(drive.CurrentSpeed), maxSpeed, now);
                 drive.CurrentSpeed = 0f;
             }
         }
@@ -449,8 +452,41 @@ public sealed partial class DHGridDriveSystem : EntitySystem
             _transform.SetWorldPosition(mob, position + side * (offset >= 0f ? push : -push));
     }
 
+    /// <summary>
+    /// Машина на ходу упёрлась в стену, скалу или другую технику (по образцу RuCM CMUVehicleCrash): урон корпусу по
+    /// скорости — от трети на <see cref="DHGridDriveComponent.CrashMinSpeed"/> до полного на максимальной — и удар,
+    /// слышный снаружи и в отсеке.
+    /// </summary>
+    private void Crash(Entity<DHGridDriveComponent, DHVehicleComponent> ent, float speed, float maxSpeed, TimeSpan now)
+    {
+        var drive = ent.Comp1;
+        if (speed < drive.CrashMinSpeed || now < drive.NextCrash)
+            return;
+
+        drive.NextCrash = now + drive.CrashCooldown;
+        var t = maxSpeed > drive.CrashMinSpeed
+            ? Math.Clamp((speed - drive.CrashMinSpeed) / (maxSpeed - drive.CrashMinSpeed), 0f, 1f)
+            : 1f;
+        var amount = drive.CrashDamage * (1f / 3f + 2f / 3f * t);
+        if (amount > 0f)
+        {
+            _damageable.TryChangeDamage(ent.Owner, new DamageSpecifier(_proto.Index(Structural), amount),
+                ignoreResistances: true, origin: ent.Owner);
+        }
+
+        _audio.PlayPvs(drive.CrashSound, ent.Owner, AudioParams.Default.WithMaxDistance(25f));
+        if (ent.Comp2.InteriorGrid is { } grid && Exists(grid))
+        {
+            _audio.PlayPvs(drive.CrashSound, new EntityCoordinates(grid, ent.Comp2.InteriorEntry),
+                AudioParams.Default.WithMaxDistance(20f).WithVolume(2f));
+        }
+    }
+
     private void Harm(Entity<DHVehicleComponent> vehicle, EntityUid mob, TimeSpan now)
     {
+        if (TryComp<DHGridDriveComponent>(vehicle, out var drive) && drive.RunoverSound != null)
+            _audio.PlayPvs(drive.RunoverSound, mob);
+
         _runoverCooldown[mob] = now + TimeSpan.FromSeconds(1.5);
         _damageable.TryChangeDamage(mob, new DamageSpecifier(_proto.Index(Blunt), vehicle.Comp.RunoverDamage),
             origin: vehicle);

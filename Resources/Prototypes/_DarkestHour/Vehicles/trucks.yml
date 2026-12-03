@@ -69,6 +69,11 @@
     rotationDecelerationDegrees: 300
     alignmentAssistDegrees: 8
     smashDamage: 150
+    crashDamage: 40 # удар о стену или технику (решение автора 2026-12-03); звук — как у фургона RMC
+    crashSound:
+      path: /Audio/Effects/metal_thud1.ogg
+      params:
+        volume: -2
   - type: DHVehicleTow
     distance: 2
   - type: PointLight

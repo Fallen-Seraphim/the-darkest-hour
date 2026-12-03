@@ -86,6 +86,11 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         var dhImpact = new Content.Server._DarkestHour.Weapons.DHProjectileImpactEvent(target, damage, args.OurBody.LinearVelocity);
         if (!Deleted(target))
             RaiseLocalEvent(uid, ref dhImpact);
+        // Цели — тоже (техника: звон металла снаружи и в отсеке).
+        var dhHit = new Content.Server._DarkestHour.Weapons.DHHitByProjectileEvent(uid, dhImpact.Handled);
+        if (!Deleted(target))
+            RaiseLocalEvent(target, ref dhHit);
+        dhImpact.Handled |= dhHit.Handled;
         // DH-end
 
         if (!Deleted(target) && !dhImpact.Handled)

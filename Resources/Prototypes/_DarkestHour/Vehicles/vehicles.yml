@@ -354,6 +354,11 @@
     alignmentAssistDegrees: 8
     turnInPlace: true
     smashDamage: 500
+    crashDamage: 35 # удар о стену или технику (решение автора 2026-12-03); звук — как у танка RMC
+    crashSound:
+      path: /Audio/Effects/metal_slam3.ogg
+      params:
+        volume: -3
   - type: MovementSpeedModifier
     weightlessModifier: 0
     acceleration: 1
