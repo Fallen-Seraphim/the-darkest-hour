@@ -1,0 +1,510 @@
+# DarkestHour: снаряжение Имперской Морской Пехоты в «Осаде» — стартовые наборы подклассов, кейсы выбора
+# снаряжения (`thiefBackpackSet`, выбирается один), жетоны, огнемёт IFL-17. Раньше жило в режиме Имперского Рейда
+# (удалён 2026-12-03 вместе с отрядом зачистки Республики).
+
+- type: startingGear
+  id: DHImperialGearBase
+  equipment:
+    jumpsuit: DHImperialClothingUniformFatigues
+    back: DHImperialClothingBackpack
+    eyes: ClothingEyesHudSyndicate
+    ears: ClothingHeadsetAltSyndicate
+    gloves: DHImperialClothingHandsGlovesCombat
+    shoes: DHClothingShoesMagArmoredLightImperial
+    id: DHDogtagsImperialRifleman
+    belt: DHImperialClothingBeltWebbing
+    pocket1: CombatKnife
+    pocket2: DHParachute
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - PinpointerSyndicateNuclear
+    - DHMedipenOmnireazin
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHImperialGearBase
+  id: DHImperialCommanderGear
+  equipment:
+    jumpsuit: DHImperialClothingUniformLead
+    ears: DHClothingHeadsetAltImperialCommand
+    id: DHDogtagsImperialCommander
+    neck: SyndicateWhistle
+    outerClothing: DHClothingOuterModularImpCompositeComms # ком-модуль сразу в броне (план осады п. 26)
+    head: DHClothingHeadHelmetMB4Imp
+    suitstorage: DHWeaponPistolIMP17
+  storage:
+    back:
+    - DHAttachmentKitRifle
+    - DHPainkillerAutoinjector
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - DHLaserDesignator
+    - DHLandingZoneBeacon
+    - DHMotionDetector
+    - PinpointerSyndicateNuclear
+    - DHDropBeacon
+    - DHDropBeacon
+    - DHIFAKFilled
+    - DHOverwatchTabletEmpire
+    - DHSignalFlareKit
+
+- type: startingGear
+  parent: DHImperialGearBase
+  id: DHImperialWeaponsSpecialistGear
+  equipment:
+    id: DHDogtagsImperialWeaponsSpecialist
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - PinpointerSyndicateNuclear
+    - DHMedipenOmnireazin
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHImperialGearBase
+  id: DHImperialFieldMedicGear
+  equipment:
+    back: DHImperialClothingBackpackMedic
+    id: DHDogtagsImperialFieldMedic
+    belt: DHImperialClothingBeltMedicFilled
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHPainBlockerAutoinjector
+    - DHPainBlockerAutoinjector
+    - PinpointerSyndicateNuclear
+    - SyndiHypo
+    - HandheldHealthAnalyzer
+    - DHBloodPackFull
+    - Cautery
+    - SawAdvanced
+    - DHMedipenOmnireazin
+    - DHIFAKFilled
+    - DHFieldSurgeryKitFilled
+
+- type: startingGear
+  parent: DHImperialGearBase
+  id: DHImperialMachinegunnerGear
+  equipment:
+    id: DHDogtagsImperialMachinegunner
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - PinpointerSyndicateNuclear
+    - DHMedipenOmnireazin
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHImperialGearBase
+  id: DHImperialRiflemanGear
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - PinpointerSyndicateNuclear
+    - DHMedipenOmnireazin
+    - DHIFAKFilled
+
+- type: entity
+  parent: ToolboxThief
+  id: DHImperialKitWeaponsSpecialist
+  name: Imperial weapons kit selector
+  description: A sealed requisition case of the Imperial Marine Corps. Open it and choose your loadout; the case turns into the chosen gear.
+  components:
+  - type: DHKitAutoEquip
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    maxSelectedSets: 1
+    toolName: dh-imperial-kit-window-title
+    toolDesc: dh-imperial-kit-window-description
+    possibleSets:
+    - DHImperialSetWeaponsSpecialistAssault
+    - DHImperialSetWeaponsSpecialistRifle
+    - DHImperialSetWeaponsSpecialistFlamer
+
+- type: thiefBackpackSet
+  id: DHImperialSetWeaponsSpecialistAssault
+  name: dh-imperial-set-weapons-assault-name
+  description: dh-imperial-set-weapons-assault-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/imsh17.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponShotgunIMSH17
+  - DHMagazineDrum14gShot
+  - DHMagazineDrum14gShot
+  - DHMagazineDrum14gSlug
+  - DHMagazineDrum14gFlech
+
+- type: thiefBackpackSet
+  id: DHImperialSetWeaponsSpecialistRifle
+  name: dh-imperial-set-weapons-rifle-name
+  description: dh-imperial-set-weapons-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardStorage
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponRifleIR17
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpR
+  - DHMagazine842x54ImpZ
+
+- type: thiefBackpackSet
+  id: DHImperialSetWeaponsSpecialistFlamer
+  name: dh-imperial-set-weapons-flamer-name
+  description: dh-imperial-set-weapons-flamer-description
+  sprite:
+    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardTanks
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponFlamerImperial
+  - DHFlamerTankNapalm
+  - DHFlamerTankNapalm
+  - DHFlamerTankNapalm
+  - DHFlamerTankWeldingFuel
+
+- type: entity
+  parent: ToolboxThief
+  id: DHImperialKitFieldMedic
+  name: Imperial medic kit selector
+  description: A sealed requisition case of the Imperial Marine Corps. Open it and choose your loadout; the case turns into the chosen gear.
+  components:
+  - type: DHKitAutoEquip
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    maxSelectedSets: 1
+    toolName: dh-imperial-kit-window-title
+    toolDesc: dh-imperial-kit-window-description
+    possibleSets:
+    - DHImperialSetFieldMedicSmg
+    - DHImperialSetFieldMedicRifle
+
+- type: thiefBackpackSet
+  id: DHImperialSetFieldMedicSmg
+  name: dh-imperial-set-medic-smg-name
+  description: dh-imperial-set-medic-smg-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpLightFlamer
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponSMGIMG17L
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+
+- type: thiefBackpackSet
+  id: DHImperialSetFieldMedicRifle
+  name: dh-imperial-set-medic-rifle-name
+  description: dh-imperial-set-medic-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpLightShotgun
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponRifleIR17
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHAmmoBox14gShot
+
+- type: entity
+  parent: ToolboxThief
+  id: DHImperialKitMachinegunner
+  name: Imperial machinegunner kit selector
+  description: A sealed requisition case of the Imperial Marine Corps. Open it and choose your loadout; the case turns into the chosen gear.
+  components:
+  - type: DHKitAutoEquip
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    maxSelectedSets: 1
+    toolName: dh-imperial-kit-window-title
+    toolDesc: dh-imperial-kit-window-description
+    possibleSets:
+    - DHImperialSetMachinegunnerLight
+    - DHImperialSetMachinegunnerHeavy
+
+- type: thiefBackpackSet
+  id: DHImperialSetMachinegunnerLight
+  name: dh-imperial-set-machinegunner-light-name
+  description: dh-imperial-set-machinegunner-light-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/img17t.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpLightAutoMed
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponLMGIMG17T
+  - DHMagazineDrum842x54ImpS
+  - DHMagazineDrum842x54ImpS
+  - DHMagazineDrum842x54ImpR
+
+- type: thiefBackpackSet
+  id: DHImperialSetMachinegunnerHeavy
+  name: dh-imperial-set-machinegunner-heavy-name
+  description: dh-imperial-set-machinegunner-heavy-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/Emplacements/ihmg_17.rsi
+    state: folded
+  content:
+  - DHClothingOuterModularImpHeavyAutoMed
+  - DHClothingHeadHelmetMB4TImp
+  - DHClothingShoesMagArmoredHeavyImperial
+  - DHClothingHandsGlovesHeavyImperial
+  - DHWeaponHMGIHMG17
+  - DHMagazineBelt842x54ImpS
+  - DHMagazineBelt842x54ImpS
+  - DHMagazineBelt842x54ImpR
+
+- type: entity
+  parent: ToolboxThief
+  id: DHImperialKitRifleman
+  name: Imperial rifleman kit selector
+  description: A sealed requisition case of the Imperial Marine Corps. Open it and choose your loadout; the case turns into the chosen gear.
+  components:
+  - type: DHKitAutoEquip
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    maxSelectedSets: 1
+    toolName: dh-imperial-kit-window-title
+    toolDesc: dh-imperial-kit-window-description
+    possibleSets:
+    - DHImperialSetRiflemanRifle
+    - DHImperialSetRiflemanSmg
+    - DHImperialSetRiflemanShotgun
+
+- type: thiefBackpackSet
+  id: DHImperialSetRiflemanRifle
+  name: dh-imperial-set-rifleman-rifle-name
+  description: dh-imperial-set-rifleman-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponRifleIR17
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+
+- type: thiefBackpackSet
+  id: DHImperialSetRiflemanSmg
+  name: dh-imperial-set-rifleman-smg-name
+  description: dh-imperial-set-rifleman-smg-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponSMGIMG17L
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+
+- type: thiefBackpackSet
+  id: DHImperialSetRiflemanShotgun
+  name: dh-imperial-set-rifleman-shotgun-name
+  description: dh-imperial-set-rifleman-shotgun-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/impsh17p.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardStorage
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponShotgunIMPSH17P
+  - DHAmmoBox14gShot
+  - DHAmmoBox14gShot
+  - DHAmmoBox14gSlug
+
+# Улучшенный огнемёт специалиста по вооружению: дальше бьёт, по умолчанию с напалмом.
+- type: entity
+  parent: DHWeaponFlamer
+  id: DHWeaponFlamerImperial
+  name: IFL-17 incinerator
+  description: An Imperial Marine Corps incinerator with a high-pressure pump and a long nozzle. Throws burning fuel twice as far as a civilian unit. Alt-click to light the pilot flame.
+  components:
+  # DarkestHour: имперская расцветка (Tools/_DarkestHour/weapons/imperial_flamer.py)
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/ifl17.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+    - state: lit
+      map: [ "enum.DHFlamerVisuals.Ignited" ]
+      visible: false
+      shader: unshaded
+  - type: Item
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/ifl17.rsi
+    size: Huge
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/ifl17.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: DHFlamer
+    maxRange: 9
+    igniteSound:
+      path: /Audio/_RMC14/Weapons/Guns/Flamer/surv_flamer_ignite.ogg
+  - type: Gun
+    fireRate: 1
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Tank
+        startingItem: DHFlamerTankNapalm
+        insertSound: /Audio/_RMC14/Weapons/Handling/flamer_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Handling/flamer_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - DHFlamerTank
+  - type: StaticPrice
+    price: 2500
+
+# Стойки обслуживания брони на базе и шаттле Рейда ставятся картой (DHArmorRack).
+
+# Жетоны морпехов: доступ Имперской Морской Пехоты и Имперской Службы Безопасности, иконка подкласса.
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialCommander
+  suffix: Imperial Commander
+  components:
+  - type: IdCard
+    jobTitle: dh-imperial-job-commander
+    jobIcon: JobIconDHImperialCommander
+  - type: Access
+    tags:
+    - NuclearOperative
+    - SyndicateAgent
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialWeaponsSpecialist
+  suffix: Imperial WeaponsSpecialist
+  components:
+  - type: IdCard
+    jobTitle: dh-imperial-job-weapons
+    jobIcon: JobIconDHImperialWeapons
+  - type: Access
+    tags:
+    - NuclearOperative
+    - SyndicateAgent
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialFieldMedic
+  suffix: Imperial FieldMedic
+  components:
+  - type: IdCard
+    jobTitle: dh-imperial-job-medic
+    jobIcon: JobIconDHImperialMedic
+  - type: Access
+    tags:
+    - NuclearOperative
+    - SyndicateAgent
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialMachinegunner
+  suffix: Imperial Machinegunner
+  components:
+  - type: IdCard
+    jobTitle: dh-imperial-job-machinegunner
+    jobIcon: JobIconDHImperialMachinegunner
+  - type: Access
+    tags:
+    - NuclearOperative
+    - SyndicateAgent
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialRifleman
+  suffix: Imperial Rifleman
+  components:
+  - type: IdCard
+    jobTitle: dh-imperial-job-rifleman
+    jobIcon: JobIconDHImperialRifleman
+  - type: Access
+    tags:
+    - NuclearOperative
+    - SyndicateAgent
+
+# Командир отряда (план осады п. 26): те же комплекты, что у стрелка, но броня с ком-модулем.
+- type: thiefBackpackSet
+  id: DHImperialSetSquadLeaderRifle
+  name: dh-imperial-set-squadleader-rifle-name
+  description: dh-imperial-set-squadleader-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponRifleIR17
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+  - DHMagazine842x54ImpS
+
+- type: thiefBackpackSet
+  id: DHImperialSetSquadLeaderSmg
+  name: dh-imperial-set-squadleader-smg-name
+  description: dh-imperial-set-squadleader-smg-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponSMGIMG17L
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+  - DHMagazine104x16ImpB
+
+- type: thiefBackpackSet
+  id: DHImperialSetSquadLeaderShotgun
+  name: dh-imperial-set-squadleader-shotgun-name
+  description: dh-imperial-set-squadleader-shotgun-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/impsh17p.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponShotgunIMPSH17P
+  - DHAmmoBox14gShot
+  - DHAmmoBox14gShot
+  - DHAmmoBox14gSlug

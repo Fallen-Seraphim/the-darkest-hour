@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 12:00:00
-  entityCount: 61221
+  entityCount: 61222
 maps:
 - 1
 grids:
@@ -16204,6 +16204,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 169.5,-140.5
+- proto: DHGearVendorRepublicArmor
+  entities:
+  - uid: 61222
+    components:
+    - type: Transform
+      parent: 1
+      pos: 238.5,167.5
 - proto: DHGearVendorRepublicAttachments
   entities:
   - uid: 1340

@@ -1,5 +1,9 @@
 using Content.Client.Overlays;
+using Content.Shared._DarkestHour.Clothing.ModularArmor;
 using Content.Shared._DarkestHour.Squads;
+using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
+using Content.Shared.Item;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
@@ -9,10 +13,13 @@ namespace Content.Client._DarkestHour.Squads;
 
 /// <summary>
 /// Цвет отряда виден (решение автора 2026-11-19): значок отряда в худе (у кого HUD с должностями; у командира —
-/// с латунной рамкой) и нашивка цвета отряда на левом плече.
+/// с латунной рамкой) и нашивка цвета отряда на левом плече. На МБ-4 цвет отряда — весь правый наплечник брони
+/// (DHModularArmorVisualsSystem), тогда общая нашивка скрыта.
 /// </summary>
 public sealed partial class DHSquadVisualsSystem : EntitySystem
 {
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private ShowJobIconsSystem _jobIcons = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -28,6 +35,20 @@ public sealed partial class DHSquadVisualsSystem : EntitySystem
         SubscribeLocalEvent<DHSquadMemberComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<DHSquadMemberComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<DHSquadMemberComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<DHSquadMemberComponent, DidEquipEvent>(OnDidEquip);
+        SubscribeLocalEvent<DHSquadMemberComponent, DidUnequipEvent>(OnDidUnequip);
+    }
+
+    private void OnDidEquip(Entity<DHSquadMemberComponent> ent, ref DidEquipEvent args)
+    {
+        if (HasComp<DHModularArmorComponent>(args.Equipment))
+            UpdatePatch(ent);
+    }
+
+    private void OnDidUnequip(Entity<DHSquadMemberComponent> ent, ref DidUnequipEvent args)
+    {
+        if (HasComp<DHModularArmorComponent>(args.Equipment))
+            UpdatePatch(ent);
     }
 
     private void OnGetStatusIcons(Entity<DHSquadMemberComponent> ent, ref GetStatusIconsEvent args)
@@ -64,11 +85,20 @@ public sealed partial class DHSquadVisualsSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite) || !_proto.TryIndex(ent.Comp.Squad, out var squad))
             return;
 
+        // Броня с наплечником цвета отряда (МБ-4): перерисовать его, общую нашивку — скрыть.
+        var armorPatch = false;
+        if (_inventory.TryGetSlotEntity(ent, "outerClothing", out var outer) &&
+            TryComp<DHModularArmorComponent>(outer, out var armor) && armor.PatchRsi != null)
+        {
+            armorPatch = true;
+            _item.VisualsChanged(outer.Value);
+        }
+
         var target = (ent.Owner, sprite);
         var index = _sprite.LayerMapReserve(target, DHSquadPatchLayer.Patch);
         _sprite.LayerSetSprite(target, index, Patch);
         _sprite.LayerSetColor(target, index, squad.Color);
-        _sprite.LayerSetVisible(target, index, true);
+        _sprite.LayerSetVisible(target, index, !armorPatch);
     }
 
     private enum DHSquadPatchLayer : byte

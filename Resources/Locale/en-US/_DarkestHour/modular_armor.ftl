@@ -18,6 +18,8 @@ dh-armor-class-light = light
 dh-armor-class-heavy = heavy
 dh-armor-class-composite = composite
 dh-armor-class-experimental = experimental
+dh-armor-class-recon = reconnaissance
+dh-armor-class-pilot = pilot
 
 dh-armor-automed-status = The auto-medic is armed and watches your vitals.
 dh-armor-automed-injected = Your armour injects you with omnireazine.
@@ -51,6 +53,7 @@ dh-armor-slot-armright = Right arm
 dh-armor-slot-legleft = Left leg
 dh-armor-slot-legright = Right leg
 dh-armor-slot-special = Special system
+dh-armor-slot-special2 = Second special system
 dh-armor-part-head = head
 dh-armor-part-torso = torso
 dh-armor-part-armleft = left arm
@@ -70,7 +73,7 @@ dh-exo-speed-same = unchanged
 dh-exo-class-light = light
 dh-exo-class-medium = medium
 dh-exo-class-heavy = heavy
-dh-exo-no-special = A light exoskeleton has no mount for a special system.
+dh-exo-no-special = This exoskeleton has no mount for a special system.
 dh-exo-wrong-plate = A { $exo } exoskeleton does not take { $plate } plates.
 dh-exo-examine = [color=lightblue]{ CAPITALIZE($exo) } exoskeleton[/color]: takes { $plates } plates; speed { $speed }, carries { $load }% of your gear, melee strikes (fists and weapons) +{ $melee }% plus { $blunt } blunt.
 
@@ -94,3 +97,12 @@ dh-infantry-shield-up = Your shield is back up.
 dh-infantry-shield-burned = The shield emitter burns out!
 dh-infantry-shield-examine = Infantry shield: [color=#7fdcff]{ $charges }/{ $max }[/color] hits left, emitter at { $integrity }%.
 dh-infantry-shield-examine-burned = The infantry shield emitter has [color=red]burned out[/color].
+
+# MB-4KP life support
+dh-armor-lifesupport-on = Life support on: air and heating from the suit.
+dh-armor-lifesupport-off = Life support off.
+dh-armor-lifesupport-empty = The life support reserve is spent — you need a tank.
+dh-armor-lifesupport-depleted = Life support is exhausted! Connect a tank.
+dh-armor-lifesupport-examine-on = Life support [color=#5fd35f]on[/color]: { $minutes } min { $seconds } s left ({ $percent }%).
+dh-armor-lifesupport-examine-off = Life support off: { $minutes } min { $seconds } s in reserve ({ $percent }%), recovering.
+dh-infantry-shield-status = The infantry shield works on its own while charged. Examine the armour to see its charges.

@@ -34,6 +34,12 @@ public sealed partial class DHExoskeletonSystem : EntitySystem
             : null;
     }
 
+    /// <summary>Множитель урона от падения и аварии для носителя (МБ-4КП — ×0,5).</summary>
+    public float FallDamageMultiplier(EntityUid wearer)
+    {
+        return GetWorn(wearer)?.FallDamageMultiplier ?? 1f;
+    }
+
     private void OnGetMeleeDamage(Entity<MeleeWeaponComponent> ent, ref GetMeleeDamageEvent args)
     {
         // Кибер-рука «Тиски» (план осады п. 29).

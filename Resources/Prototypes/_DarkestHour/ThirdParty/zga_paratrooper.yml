@@ -53,6 +53,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitERTSecurity
     outerClothing: DHClothingOuterModularEMB5
+    head: DHClothingHeadHelmetEMB5
     back: ClothingBackpackERTSecurity
     shoes: ClothingShoesBootsCombatFilled
     gloves: ClothingHandsGlovesCombat

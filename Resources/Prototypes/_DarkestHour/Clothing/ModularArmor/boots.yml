@@ -40,7 +40,7 @@
   parent: ClothingShoesBootsMagERT
   id: DHClothingShoesMagArmoredLightRepublic
   name: light armoured magboots
-  description: RMB-1 magnetic boots with plated toecaps. Protection class 2 for the feet. Can hold 0.75 L of gas for the thrusters.
+  description: MB-4 magnetic boots with plated toecaps. Protection class 2 for the feet. Can hold 0.75 L of gas for the thrusters.
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_republic.rsi
@@ -54,7 +54,7 @@
   parent: ClothingShoesBootsMagERT
   id: DHClothingShoesMagArmoredHeavyRepublic
   name: heavy armoured magboots
-  description: RMB-1 heavy plated magnetic boots. Protection class 3 for the feet; slower than the light pair.
+  description: MB-4 heavy plated magnetic boots. Protection class 3 for the feet; slower than the light pair.
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_republic.rsi
@@ -71,7 +71,7 @@
   parent: ClothingShoesBootsMagSyndie
   id: DHClothingShoesMagArmoredLightImperial
   name: light armoured magboots
-  description: IMB-1 magnetic boots with plated toecaps. Protection class 2 for the feet. Can hold 0.75 L of gas for the thrusters.
+  description: MB-4 magnetic boots with plated toecaps. Protection class 2 for the feet. Can hold 0.75 L of gas for the thrusters.
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_imperial.rsi
@@ -85,7 +85,7 @@
   parent: ClothingShoesBootsMagSyndie
   id: DHClothingShoesMagArmoredHeavyImperial
   name: heavy armoured magboots
-  description: IMB-1 heavy plated magnetic boots. Protection class 3 for the feet; slower than the light pair.
+  description: MB-4 heavy plated magnetic boots. Protection class 3 for the feet; slower than the light pair.
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_imperial.rsi
@@ -106,7 +106,7 @@
   parent: ClothingHandsGlovesCombat
   id: DHClothingHandsGlovesHeavyImperial
   name: heavy armoured gloves
-  description: IMB-1 plated gauntlets. Protection class 2 for the hands, but clumsy — anything that takes time takes half as long again.
+  description: MB-4 plated gauntlets. Protection class 2 for the hands, but clumsy — anything that takes time takes half as long again.
   components:
   - type: Sprite
     sprite: Clothing/Hands/Gloves/combat.rsi
@@ -121,7 +121,7 @@
   parent: ClothingHandsMercGlovesCombat
   id: DHClothingHandsGlovesHeavyRepublic
   name: heavy armoured gloves
-  description: RMB-1 plated gauntlets. Protection class 2 for the hands, but clumsy — anything that takes time takes half as long again.
+  description: MB-4 plated gauntlets. Protection class 2 for the hands, but clumsy — anything that takes time takes half as long again.
   components:
   - type: DHPartArmor
     parts: [ HandLeft, HandRight ]

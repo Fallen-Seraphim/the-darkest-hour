@@ -35,28 +35,6 @@ public sealed partial class DHAdminTab : Control
         callMetallArmed.OnPressed += _ => _console.ExecuteCommand("dhcallmetallarmed");
         root.AddChild(callMetallArmed);
 
-        var callRepublic = new ConfirmButton
-        {
-            Text = Loc.GetString("dh-admin-tab-call-republic"),
-            ToolTip = Loc.GetString("dh-admin-tab-call-republic-tooltip"),
-            HorizontalAlignment = HAlignment.Left,
-            MinWidth = 260,
-            ModulateSelfOverride = Color.FromHex("#5E8C2A"),
-        };
-        callRepublic.OnPressed += _ => _console.ExecuteCommand("dhcallrepublic");
-        root.AddChild(callRepublic);
-
-        var callDeadend = new ConfirmButton
-        {
-            Text = Loc.GetString("dh-admin-tab-call-republic-deadend"),
-            ToolTip = Loc.GetString("dh-admin-tab-call-republic-deadend-tooltip"),
-            HorizontalAlignment = HAlignment.Left,
-            MinWidth = 260,
-            ModulateSelfOverride = Color.FromHex("#7B2FBE"),
-        };
-        callDeadend.OnPressed += _ => _console.ExecuteCommand("dhcallrepublicdeadend");
-        root.AddChild(callDeadend);
-
         var callPmc = new ConfirmButton
         {
             Text = Loc.GetString("dh-admin-tab-call-lav-pmc"),

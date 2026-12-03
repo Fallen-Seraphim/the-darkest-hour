@@ -316,7 +316,7 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
     {
         suit = default;
         var parent = Transform(module).ParentUid;
-        if (!HasComp<DHModularArmorComponent>(parent) || _armor.GetModule(parent, DHArmorSlot.Special) != module)
+        if (!HasComp<DHModularArmorComponent>(parent) || !_armor.IsSpecialOf(parent, module))
             return false;
 
         suit = parent;

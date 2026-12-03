@@ -169,7 +169,7 @@
   parent: DHGearVendorBase
   id: DHGearVendorRepublicEquipment
   name: RAC equipment rack
-  description: "Field equipment and armour upgrades of the Republican Army Corps."
+  description: "Field equipment of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/gear.rsi
@@ -179,20 +179,6 @@
   - type: DHGearVendor
     group: Republic
     sections:
-    - id: armor
-      name: dh-gear-section-armor
-      entries:
-      - proto: DHArmorSpecialAutoMed
-      - proto: DHArmorSpecialStorage
-      - proto: DHArmorSpecialTankStorage
-      - proto: DHArmorSpecialShotgun
-      - proto: DHArmorSpecialFlamer
-    - id: plates
-      name: dh-gear-section-plates
-      entries:
-      - proto: DHArmorModuleRMB1LightTorso
-      - proto: DHArmorModuleRMB1HeavyTorso
-      - proto: DHArmorModuleRMB1CompositeTorso
     - id: equipment
       name: dh-gear-section-equipment
       choices: 3
@@ -373,7 +359,7 @@
   parent: DHGearVendorBase
   id: DHGearVendorEmpireEquipment
   name: IMC equipment rack
-  description: "Field equipment and armour upgrades of the Imperial Marine Corps."
+  description: "Field equipment of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
@@ -383,20 +369,6 @@
   - type: DHGearVendor
     group: Empire
     sections:
-    - id: armor
-      name: dh-gear-section-armor
-      entries:
-      - proto: DHArmorSpecialAutoMed
-      - proto: DHArmorSpecialStorage
-      - proto: DHArmorSpecialTankStorage
-      - proto: DHArmorSpecialShotgun
-      - proto: DHArmorSpecialFlamer
-    - id: plates
-      name: dh-gear-section-plates
-      entries:
-      - proto: DHArmorModuleIMB1LightTorso
-      - proto: DHArmorModuleIMB1HeavyTorso
-      - proto: DHArmorModuleIMB1CompositeTorso
     - id: equipment
       name: dh-gear-section-equipment
       choices: 3
@@ -454,3 +426,123 @@
       - proto: DHDecompressionNeedle
         count: 3
       - proto: DHFieldSurgeryKitFilled
+
+# Вендомат модулей МБ-4 (решение автора 2026-12-03): пластины всех классов, спецсистемы и ранец пластин — с лимитом
+# на бойца, вместо разделов «броня» и «пластины» в стойке снаряжения. Пластины другой стороны тоже встают (МБ-4 —
+# одна модель), но здесь — только свои.
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorRepublicArmor
+  name: RAC armour rack
+  description: "Spare MB-4 plates of every class, special systems and plate packs. Each soldier gets a limited number of choices."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/gear.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHRepublic"]]
+  - type: DHGearVendor
+    group: Republic
+    sections:
+    - id: armor
+      name: dh-gear-section-armor
+      entries:
+      - proto: DHArmorSpecialAutoMed
+      - proto: DHArmorSpecialStorage
+      - proto: DHArmorSpecialTankStorage
+      - proto: DHArmorSpecialShotgun
+      - proto: DHArmorSpecialFlamer
+    - id: plates
+      name: dh-gear-section-plates
+      choices: 3
+      entries:
+      - proto: DHArmorModuleMB4RepTorso
+      - proto: DHArmorModuleMB4RepArmLeft
+      - proto: DHArmorModuleMB4RepArmRight
+      - proto: DHArmorModuleMB4RepLegLeft
+      - proto: DHArmorModuleMB4RepLegRight
+      - proto: DHArmorModuleMB4TRepTorso
+      - proto: DHArmorModuleMB4TRepArmLeft
+      - proto: DHArmorModuleMB4TRepArmRight
+      - proto: DHArmorModuleMB4TRepLegLeft
+      - proto: DHArmorModuleMB4TRepLegRight
+      - proto: DHArmorModuleMB4LRepTorso
+      - proto: DHArmorModuleMB4LRepArmLeft
+      - proto: DHArmorModuleMB4LRepArmRight
+      - proto: DHArmorModuleMB4LRepLegLeft
+      - proto: DHArmorModuleMB4LRepLegRight
+      - proto: DHArmorModuleMB3RRepTorso
+      - proto: DHArmorModuleMB3RRepArmLeft
+      - proto: DHArmorModuleMB3RRepArmRight
+      - proto: DHArmorModuleMB3RRepLegLeft
+      - proto: DHArmorModuleMB3RRepLegRight
+      - proto: DHArmorModuleMB4KPRepTorso
+      - proto: DHArmorModuleMB4KPRepArmLeft
+      - proto: DHArmorModuleMB4KPRepArmRight
+      - proto: DHArmorModuleMB4KPRepLegLeft
+      - proto: DHArmorModuleMB4KPRepLegRight
+    - id: platepack
+      name: dh-gear-section-platepack
+      entries:
+      - proto: DHClothingBackpackArmorPlatesRep
+
+# Вендомат модулей МБ-4 (решение автора 2026-12-03): пластины всех классов, спецсистемы и ранец пластин — с лимитом
+# на бойца, вместо разделов «броня» и «пластины» в стойке снаряжения. Пластины другой стороны тоже встают (МБ-4 —
+# одна модель), но здесь — только свои.
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorEmpireArmor
+  name: IMC armour rack
+  description: "Spare MB-4 plates of every class, special systems and plate packs. Each soldier gets a limited number of choices."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
+    state: base
+  - type: AccessReader
+    access: [["NuclearOperative"]]
+  - type: DHGearVendor
+    group: Empire
+    sections:
+    - id: armor
+      name: dh-gear-section-armor
+      entries:
+      - proto: DHArmorSpecialAutoMed
+      - proto: DHArmorSpecialStorage
+      - proto: DHArmorSpecialTankStorage
+      - proto: DHArmorSpecialShotgun
+      - proto: DHArmorSpecialFlamer
+      - proto: DHArmorSpecialLifeSupport
+        jobs: [ DHCarrierPilot, DHCarrierAttackPilot ]
+    - id: plates
+      name: dh-gear-section-plates
+      choices: 3
+      entries:
+      - proto: DHArmorModuleMB4ImpTorso
+      - proto: DHArmorModuleMB4ImpArmLeft
+      - proto: DHArmorModuleMB4ImpArmRight
+      - proto: DHArmorModuleMB4ImpLegLeft
+      - proto: DHArmorModuleMB4ImpLegRight
+      - proto: DHArmorModuleMB4TImpTorso
+      - proto: DHArmorModuleMB4TImpArmLeft
+      - proto: DHArmorModuleMB4TImpArmRight
+      - proto: DHArmorModuleMB4TImpLegLeft
+      - proto: DHArmorModuleMB4TImpLegRight
+      - proto: DHArmorModuleMB4LImpTorso
+      - proto: DHArmorModuleMB4LImpArmLeft
+      - proto: DHArmorModuleMB4LImpArmRight
+      - proto: DHArmorModuleMB4LImpLegLeft
+      - proto: DHArmorModuleMB4LImpLegRight
+      - proto: DHArmorModuleMB3RImpTorso
+      - proto: DHArmorModuleMB3RImpArmLeft
+      - proto: DHArmorModuleMB3RImpArmRight
+      - proto: DHArmorModuleMB3RImpLegLeft
+      - proto: DHArmorModuleMB3RImpLegRight
+      - proto: DHArmorModuleMB4KPImpTorso
+      - proto: DHArmorModuleMB4KPImpArmLeft
+      - proto: DHArmorModuleMB4KPImpArmRight
+      - proto: DHArmorModuleMB4KPImpLegLeft
+      - proto: DHArmorModuleMB4KPImpLegRight
+    - id: platepack
+      name: dh-gear-section-platepack
+      entries:
+      - proto: DHClothingBackpackArmorPlatesImp

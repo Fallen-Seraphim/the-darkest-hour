@@ -1,18 +1,23 @@
-# DarkestHour: ЭМБ-5 — экспериментальная модульная броня ассоциативного десантника ЗГА (план осады п. 28).
-# Средний экзоскелет со встроенным в грудь пехотным щитом (DHInfantryShield), экспериментальные пластины (класс брони 2,
-# прочность выше лёгких, вес композитных) и шлем в духе Max Tac. Спрайты — Tools/_DarkestHour/modular_armor/exo_sprites.py --emb5.
+# DarkestHour: ЭМБ-5 — экспериментальная модульная броня ассоциативного десантника ЗГА (план осады п. 28; перерисовка
+# 2026-12-03 в стиле МБ-4). Средний экзоскелет с двумя слотами спецсистем: пехотный щит — отдельный модуль
+# (DHArmorSpecialInfantryShieldEMB5), во втором слоте — любая спецсистема. Экспериментальные пластины (класс брони 2,
+# прочность выше лёгких, вес композитных), шлем в духе Max Tac — отдельный предмет головы.
+# Спрайты — Tools/_DarkestHour/modular_armor/mb4_sprites.py (build_emb5).
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterEVASuitBase, GeigerCounterClothing ]
   id: DHClothingOuterExoEMB5
-  name: EMB-5 experimental exoskeleton
-  description: "A white Association exoskeleton over a dark pressure suit. Takes only experimental plates and carries them with ease: the wearer moves a little faster than unarmoured. An infantry shield emitter is built into the chest: the field stops five bullets, then drops and comes back after half a minute without hits."
+  name: EMB-5 exoskeleton
+  description: "A white Association exoskeleton over a dark pressure suit. Takes only EMB-5 experimental plates and carries them with ease: the wearer moves a little faster than unarmoured. Two special system mounts: one usually carries the infantry shield emitter."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_exo.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_exo.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
+    equipDelay: 8
+    unequipDelay: 5
+    stripDelay: 8
   - type: Item
     size: Huge
     shape:
@@ -33,11 +38,6 @@
     walkModifier: 1
     sprintModifier: 1
   - type: HeldSpeedModifier
-  - type: ToggleableClothing
-    slot: head
-    verbText: toggle-clothing-verb-helmet
-    action: ActionToggleSuitPiece
-    clothingPrototype: DHClothingHeadHelmetEMB5
   - type: DHExoskeleton
     class: Medium
     plates: [ Experimental ]
@@ -46,43 +46,50 @@
     meleeMultiplier: 1.6
     meleeBluntBonus: 6
     special: true
+    specialSlots: 2
   - type: DHModularArmor
     faction: emb5
+    specialRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5_specials.rsi
     covers:
       ArmLeft: DHArmorCoverEMB5ArmLeft
       ArmRight: DHArmorCoverEMB5ArmRight
       LegLeft: DHArmorCoverEMB5LegLeft
       LegRight: DHArmorCoverEMB5LegRight
-  - type: DHInfantryShield
   - type: ContainerContainer
     containers:
-      toggleable-clothing: !type:ContainerSlot {}
       dh_armor_torso: !type:ContainerSlot {}
       dh_armor_armleft: !type:ContainerSlot {}
       dh_armor_armright: !type:ContainerSlot {}
       dh_armor_legleft: !type:ContainerSlot {}
       dh_armor_legright: !type:ContainerSlot {}
       dh_armor_special: !type:ContainerSlot {}
+      dh_armor_special2: !type:ContainerSlot {}
   - type: GroupExamine
   - type: Tag
     tags:
     - Hardsuit
+    - WhitelistChameleon
   - type: StaticPrice
-    price: 9000
+    price: 7000
 
 - type: entity
   parent: ClothingHeadHardsuitBase
   id: DHClothingHeadHelmetEMB5
   name: EMB-5 helmet
-  description: "A smooth closed helmet of the Association Paratrooper Corps: a narrow dark visor with a blue light strip and an integrated filter. Seals the suit."
+  description: "A smooth closed helmet of the Association Paratrooper Corps with six blue visor lenses, three on each side, and an integrated filter. Seals the suit."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Head/ModularArmor/emb5_helmet.rsi
+    sprite: _DarkestHour/Clothing/Head/ModularArmor/EMB5/emb5_helmet.rsi
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Head/ModularArmor/emb5_helmet.rsi
+    sprite: _DarkestHour/Clothing/Head/ModularArmor/EMB5/emb5_helmet.rsi
+    equipDelay: 3
+    unequipDelay: 2
+    stripDelay: 3
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
+  - type: DHWeight
+    weight: 1.5
   - type: Armor
     modifiers:
       coefficients:
@@ -101,12 +108,12 @@
 - type: entity
   parent: BaseItem
   id: DHArmorCoverEMB5ArmLeft
-  name: EMB-5 left arm module
+  name: EMB-5 left arm plate
   description: "A plate of the worn EMB-5 exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_arm_left
   - type: Item
     size: Normal
@@ -123,12 +130,12 @@
 - type: entity
   parent: BaseItem
   id: DHArmorCoverEMB5ArmRight
-  name: EMB-5 right arm module
+  name: EMB-5 right arm plate
   description: "A plate of the worn EMB-5 exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_arm_right
   - type: Item
     size: Normal
@@ -145,12 +152,12 @@
 - type: entity
   parent: BaseItem
   id: DHArmorCoverEMB5LegLeft
-  name: EMB-5 left leg module
+  name: EMB-5 left leg plate
   description: "A plate of the worn EMB-5 exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_leg_left
   - type: Item
     size: Normal
@@ -167,12 +174,12 @@
 - type: entity
   parent: BaseItem
   id: DHArmorCoverEMB5LegRight
-  name: EMB-5 right leg module
+  name: EMB-5 right leg plate
   description: "A plate of the worn EMB-5 exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_leg_right
   - type: Item
     size: Normal
@@ -189,11 +196,11 @@
 - type: entity
   parent: BaseItem
   id: DHArmorModuleEMB5Torso
-  name: EMB-5 experimental torso plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only EMB-5 exoskeletons; can be swapped in the field."
+  name: EMB-5 torso plate
+  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_torso
   - type: Item
     size: Normal
@@ -205,19 +212,20 @@
     faction: emb5
     maxIntegrity: 330
     integrity: 330
-    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     equippedState: torso
+    damageStates: true
   - type: StaticPrice
     price: 1100
 
 - type: entity
   parent: BaseItem
   id: DHArmorModuleEMB5ArmLeft
-  name: EMB-5 experimental left arm plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only EMB-5 exoskeletons; can be swapped in the field."
+  name: EMB-5 left arm plate
+  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_arm_left
   - type: Item
     size: Normal
@@ -229,19 +237,20 @@
     faction: emb5
     maxIntegrity: 220
     integrity: 220
-    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     equippedState: arm_left
+    damageStates: true
   - type: StaticPrice
     price: 800
 
 - type: entity
   parent: BaseItem
   id: DHArmorModuleEMB5ArmRight
-  name: EMB-5 experimental right arm plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only EMB-5 exoskeletons; can be swapped in the field."
+  name: EMB-5 right arm plate
+  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_arm_right
   - type: Item
     size: Normal
@@ -253,19 +262,20 @@
     faction: emb5
     maxIntegrity: 220
     integrity: 220
-    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     equippedState: arm_right
+    damageStates: true
   - type: StaticPrice
     price: 800
 
 - type: entity
   parent: BaseItem
   id: DHArmorModuleEMB5LegLeft
-  name: EMB-5 experimental left leg plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only EMB-5 exoskeletons; can be swapped in the field."
+  name: EMB-5 left leg plate
+  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_leg_left
   - type: Item
     size: Normal
@@ -277,19 +287,20 @@
     faction: emb5
     maxIntegrity: 220
     integrity: 220
-    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     equippedState: leg_left
+    damageStates: true
   - type: StaticPrice
     price: 800
 
 - type: entity
   parent: BaseItem
   id: DHArmorModuleEMB5LegRight
-  name: EMB-5 experimental right leg plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only EMB-5 exoskeletons; can be swapped in the field."
+  name: EMB-5 right leg plate
+  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     state: icon_leg_right
   - type: Item
     size: Normal
@@ -301,12 +312,30 @@
     faction: emb5
     maxIntegrity: 220
     integrity: 220
-    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/emb5_experimental.rsi
+    equippedRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
     equippedState: leg_right
+    damageStates: true
   - type: StaticPrice
     price: 800
 
-# Полный комплект десантника: экспериментальные пластины, автоаптечка в слоте спецсистемы.
+# Пехотный щит (решение автора 2026-12-03): отдельный модуль спецсистемы, у десантника — во втором слоте.
+- type: entity
+  parent: DHArmorSpecialBase
+  id: DHArmorSpecialInfantryShieldEMB5
+  name: EMB-5 infantry shield emitter
+  description: "A special system of the EMB-5: a chest-mounted infantry shield emitter. The field stops five bullets, then drops and comes back after half a minute without hits. While it is down, bullets to the chest wear the emitter out until it burns."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5_specials.rsi
+    state: icon_shield
+  - type: DHArmorSpecial
+    kind: Shield
+    layer: special_shield
+  - type: DHInfantryShield
+  - type: StaticPrice
+    price: 2000
+
+# Полный комплект десантника: экспериментальные пластины, автоаптечка и пехотный щит в слотах спецсистем.
 - type: entity
   parent: DHClothingOuterExoEMB5
   id: DHClothingOuterModularEMB5
@@ -314,6 +343,7 @@
   components:
   - type: DHModularArmor
     faction: emb5
+    specialRsi: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5_specials.rsi
     covers:
       ArmLeft: DHArmorCoverEMB5ArmLeft
       ArmRight: DHArmorCoverEMB5ArmRight
@@ -326,6 +356,7 @@
       LegLeft: DHArmorModuleEMB5LegLeft
       LegRight: DHArmorModuleEMB5LegRight
       Special: DHArmorSpecialAutoMed
+      Special2: DHArmorSpecialInfantryShieldEMB5
 
 # Поле пехотного щита на носителе: состояние и свет. Сам щит клиент рисует голубым контуром по силуэту носителя
 # (шейдер DHInfantryShieldOutline, как старый щит Monolith — решение автора 2026-11-26).

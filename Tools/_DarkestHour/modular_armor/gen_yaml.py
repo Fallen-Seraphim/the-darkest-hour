@@ -1,167 +1,207 @@
-"""Prototypes of the modular armour IMB-1 / RMB-1: exoskeletons (light / medium / heavy), their gas-mask helmets,
-armour plates, limb covers and the exoskeleton builds that the squad kits hand out; plus the ru-RU entity names.
+"""Прототипы модульной брони МБ-4 (переработка 2026-12-03, решения автора — claude/modular-armor.md):
+экзоскелеты МБ-4 / МБ-4Т / МБ-4Л / МБ-3Р / МБ-4КП обеих сторон, их шлемы (отдельный предмет головы), пластины,
+заглушки слотов конечностей, сборки для наборов, ранец для запасных пластин; плюс русские названия.
 
-Run from the repository root:  python3 Tools/_DarkestHour/modular_armor/gen_yaml.py
-Writes Resources/Prototypes/_DarkestHour/Clothing/ModularArmor/{imb1,rmb1}.yml and
-Resources/Locale/ru-RU/ss14-ru/prototypes/_DarkestHour/Clothing/ModularArmor/{imb1,rmb1}.ftl (the shared parts — special
-systems, built-in weapons, the maintenance rack — live in special.yml, written by hand). Sprites — exo_sprites.py."""
+Запуск из корня репозитория:  python3 Tools/_DarkestHour/modular_armor/gen_yaml.py
+Пишет Resources/Prototypes/_DarkestHour/Clothing/ModularArmor/mb4.yml и
+Resources/Locale/ru-RU/ss14-ru/prototypes/_DarkestHour/Clothing/ModularArmor/mb4.ftl. Общие части (спецсистемы,
+встроенное оружие, стойка обслуживания) — special.yml, вручную. Спрайты — mb4_sprites.py."""
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'Resources/Prototypes/_DarkestHour/Clothing/ModularArmor')
 OUT_FTL = os.path.join(ROOT, 'Resources/Locale/ru-RU/ss14-ru/prototypes/_DarkestHour/Clothing/ModularArmor')
+OUTER = '_DarkestHour/Clothing/OuterClothing/ModularArmor/MB4'
+HEAD = '_DarkestHour/Clothing/Head/ModularArmor/MB4'
+BACK = '_DarkestHour/Clothing/Back/Backpacks/MB4'
+
+# МБ-4 — одна модель у обеих сторон: пластины встают на экзоскелет другой стороны, но остаются своего цвета.
+COMPAT = 'mb4'
 
 FACTIONS = {
-    'imb1': dict(Id='IMB1', name='IMB-1', ru='ИМБ-1', who='Imperial Marine Corps', contra='BaseSyndicateContraband',
-                 suit='black', ru_suit='чёрного'),
-    'rmb1': dict(Id='RMB1', name='RMB-1', ru='РМБ-1', who='Republican Army Corps', contra='BaseTaskForceContraband',
-                 suit='dark olive', ru_suit='тёмно-оливкового'),
+    'imp': dict(Id='Imp', en='Imperial', ru='Империи', contra='BaseSyndicateContraband',
+                plates='white', ru_plates='белые', suit='black', ru_suit='чёрного'),
+    'rep': dict(Id='Rep', en='Republican', ru='Республики', contra='BaseTaskForceContraband',
+                plates='green', ru_plates='зелёные', suit='khaki', ru_suit='цвета хаки'),
 }
 
-# Экзоскелеты (решение автора 2026-11-11): лёгкий — композитные пластины, средний — композитные и лёгкие, тяжёлый —
-# тяжёлые. Пластины экзоскелет несёт сам: лёгкий слегка ускоряет, средний компенсирует ровно, тяжёлый замедляет.
-# load — доля веса остального снаряжения на носителе, melee — множитель урона в ближнем бою. Все, кроме лёгкого,
-# герметичны; у лёгкого нет спецсистемы.
-EXOS = {
-    'Light': dict(plates=['Composite'], speed=1.05, load=0.85, melee=1.1, sealed=False, special=False, weight=8,
-                  price=2500, ru='лёгкий', ru_n='лёгкого'),
-    'Medium': dict(plates=['Composite', 'Light'], speed=1.0, load=0.7, melee=1.25, sealed=True, special=True,
-                   weight=14, price=4000, ru='средний', ru_n='среднего'),
-    'Heavy': dict(plates=['Heavy'], speed=0.9, load=0.55, melee=1.5, sealed=True, special=True, weight=24,
-                  price=6000, ru='тяжёлый', ru_n='тяжёлого'),
-}
-EXO_DESC = {
-    'Light': ('A light open-frame exoskeleton worn over the uniform: struts along the limbs, actuators in the joints. '
-              'Takes composite plates only, carries itself and its plates and even quickens the step. Not sealed; no '
-              'mount for a special system.',
-              'Лёгкий открытый экзоскелет поверх формы: стойки вдоль рук и ног, приводы в суставах. Берёт только '
-              'композитные пластины, несёт себя и их сам и даже слегка ускоряет шаг. Не герметичен, спецсистему не '
-              'поставить.'),
-    'Medium': ('A sealed exoskeleton over a %(suit)s pressure suit. Takes composite and light plates and carries them '
-               'exactly: the wearer moves as if unarmoured. A special system mounts on the back power unit.',
-               'Герметичный экзоскелет поверх %(ru_suit)s комбинезона. Берёт композитные и лёгкие пластины и несёт их '
-               'ровно: носитель двигается как без брони. На спинной силовой блок ставится спецсистема.'),
-    'Heavy': ('A sealed heavy exoskeleton with massive actuators over a %(suit)s pressure suit. Takes only heavy plates; '
-              'slower, but it carries most of the gear and hits hard in melee. A special system mounts on the back '
-              'power unit.',
-              'Герметичный тяжёлый экзоскелет с мощными приводами поверх %(ru_suit)s комбинезона. Берёт только '
-              'тяжёлые пластины; медленнее, зато берёт на себя большую часть снаряжения и сильно бьёт в ближнем бою. '
-              'На спинной силовой блок ставится спецсистема.'),
-}
-HELMET_DESC = {
-    'Heavy': ('A tall bulky helmet with an integrated gas mask: two lenses and two side filters. Seals the suit.',
-              'Высокий массивный шлем со встроенным противогазом: две линзы и два боковых фильтра. Герметизирует '
-              'костюм.'),
-    'Medium': ('A combat helmet over an integrated panoramic gas mask: a wide visor, a round speech diaphragm and a '
-               'cheek filter. Seals the suit.',
-               'Каска поверх встроенного панорамного противогаза: широкое стекло, круглое переговорное устройство и '
-               'фильтр на щеке. Герметизирует костюм.'),
-    'Light': ('A combat helmet over an integrated panoramic gas mask: a wide visor, a round speech diaphragm and a '
-              'cheek filter. The light exoskeleton is not sealed.',
-              'Каска поверх встроенного панорамного противогаза: широкое стекло, круглое переговорное устройство и '
-              'фильтр на щеке. Лёгкий экзоскелет не герметичен.'),
+# Модели (решения автора 2026-11-11 и 2026-12-03). module — класс своих пластин; plates — какие встают; fall — урон от
+# падения и аварии; sealed — держит давление (и даёт шлему герметизацию).
+MODELS = {
+    'MB4': dict(name='MB-4', ru='МБ-4', exo='Medium', module='Light', plates=['Composite', 'Light'], speed=1.0,
+                load=0.7, melee=1.25, sealed=True, special=True, weight=14, price=4000, fall=1.0, sprite='mb4',
+                en='A sealed medium exoskeleton over a %(suit)s pressure suit. Takes MB-4 and MB-4L plates and carries '
+                   'them exactly: the wearer moves as if unarmoured. A special system mounts on the back power unit.',
+                ru_desc='Герметичный средний экзоскелет поверх %(ru_suit)s комбинезона. Берёт пластины МБ-4 и МБ-4Л '
+                        'и несёт их ровно: носитель двигается как без брони. На спинной силовой блок ставится '
+                        'спецсистема.',
+                helmet_en='A hooded helmet with a black face plate, two lenses and an integrated gas mask. Seals the '
+                          'suit.',
+                helmet_ru='Каска-капюшон с чёрной лицевой пластиной, двумя линзами и встроенным противогазом. '
+                          'Герметизирует костюм.'),
+    'MB4T': dict(name='MB-4T', ru='МБ-4Т', exo='Heavy', module='Heavy', plates=['Heavy'], speed=0.9, load=0.55,
+                 melee=1.5, sealed=True, special=True, weight=24, price=6000, fall=1.0, sprite='mb4t',
+                 en='A sealed heavy exoskeleton with massive actuators over a %(suit)s pressure suit. Takes only MB-4T '
+                    'plates; slower, but it carries most of the gear and hits hard in melee.',
+                 ru_desc='Герметичный тяжёлый экзоскелет с мощными приводами поверх %(ru_suit)s комбинезона. Берёт '
+                         'только пластины МБ-4Т; медленнее, зато берёт на себя большую часть снаряжения и сильно бьёт '
+                         'в ближнем бою.',
+                 helmet_en='A tall heavy helmet with a T-shaped visor and cheek filters. Seals the suit.',
+                 helmet_ru='Высокий тяжёлый шлем с Т-образным визором и фильтрами на щеках. Герметизирует костюм.'),
+    'MB4L': dict(name='MB-4L', ru='МБ-4Л', exo='Light', module='Composite', plates=['Composite'], speed=1.05,
+                 load=0.85, melee=1.1, sealed=False, special=False, weight=8, price=2500, fall=1.0, sprite='mb4l',
+                 en='A light open-frame exoskeleton. Takes only MB-4L composite plates, carries itself and them and '
+                    'even quickens the step. Not sealed; no mount for a special system.',
+                 ru_desc='Лёгкий открытый экзоскелет. Берёт только композитные пластины МБ-4Л, несёт себя и их сам и '
+                         'даже слегка ускоряет шаг. Не герметичен, спецсистему не поставить.',
+                 helmet_en='A helmet with a narrow visor band over a gas mask. The MB-4L is not sealed.',
+                 helmet_ru='Каска с узким визором-полосой поверх противогаза. МБ-4Л не герметичен.'),
+    'MB3R': dict(name='MB-3R', ru='МБ-3Р', exo='Light', module='Recon', plates=['Recon'], speed=1.05, load=0.85,
+                 melee=1.1, sealed=False, special=True, weight=8, price=3000, fall=1.0, sprite='mb3r',
+                 en='A reconnaissance exoskeleton of the previous series: small plates, quiet actuators and a back '
+                    'mount for a special system. Takes only MB-3R plates. Not sealed.',
+                 ru_desc='Разведывательный экзоскелет прошлой серии: мелкие пластины, тихие приводы и крепление '
+                         'спецсистемы на спине. Берёт только пластины МБ-3Р. Не герметичен.',
+                 helmet_en='A low helmet with a flip-down monocular, an antenna and a compact respirator. Not sealed.',
+                 helmet_ru='Низкий шлем с откидным монокуляром, антенной и компактным респиратором. Не герметичен.'),
+    'MB4KP': dict(name='MB-4KP', ru='МБ-4КП', exo='Light', module='Pilot', plates=['Pilot'], speed=1.0, load=0.85,
+                  melee=1.1, sealed=True, special=True, weight=10, price=4500, fall=0.5, sprite='mb4kp',
+                  en='A space pilot\'s pressure suit on a light exoskeleton: a neck seal ring, a flight harness and a '
+                     'life support unit. Takes only MB-4KP plates. Halves the damage of falls and crashes.',
+                  ru_desc='Гермокостюм космического пилота на лёгком экзоскелете: гермокольцо, подвесная система и '
+                          'блок жизнеобеспечения. Берёт только пластины МБ-4КП. Урон от падения и аварии — вдвое '
+                          'меньше.',
+                  helmet_en='A round pressure helmet with a wide tinted visor and lamps. Seals the suit.',
+                  helmet_ru='Круглый гермошлем с широким тонированным визором и фонарями. Герметизирует костюм.'),
 }
 
-# Классы брони (решение автора 2026-10-30): без брони 0, композитный 1, лёгкий 2, тяжёлый 3. Резистов у пластин нет:
-# пуля с классом бронепробития не ниже класса пластины проходит полностью, иначе — 15% тупым уроном (заброневая
-# травма); холодное оружие и взрывы — ×0,5 физического урона. Логика — DHModularArmorDamageSystem.
-# class: (sprite name, integrity, limb plate weight kg, ru adjective m/f)
+# Классы пластин (решение автора 2026-10-30, МБ-3Р и КП — 2026-12-03): прочность, вес пластины конечности (торс ×2),
+# цена. Класс брони — DHModularArmor.Level.
 CLASSES = {
-    'Light': ('light', 100, 1.5, ('лёгкий', 'лёгкая')),
-    'Heavy': ('heavy', 260, 4.0, ('тяжёлый', 'тяжёлая')),
-    'Composite': ('composite', 170, 2.5, ('композитный', 'композитная')),
+    'Light': dict(model='MB4', hp=100, weight=1.5, price=300, level=2,
+                  en='A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 '
+                     'exoskeleton; can be swapped in the field.',
+                  ru='Лёгкая бронепластина МБ-4, класс защиты 2: держит обычные патроны. Встаёт на экзоскелет МБ-4, '
+                     'меняется в поле.'),
+    'Heavy': dict(model='MB4T', hp=260, weight=4.0, price=900, level=3,
+                  en='A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds '
+                     'get through. Fits the MB-4T only; quick to swap at an armour maintenance rack.',
+                  ru='Тяжёлая бронепластина МБ-4Т, класс защиты 3: пробивают только тяжёлые бронебойные патроны. '
+                     'Встаёт только на МБ-4Т; быстро меняется у стойки обслуживания брони.'),
+    'Composite': dict(model='MB4L', hp=170, weight=2.5, price=700, level=1,
+                      en='A composite armour plate of the MB-4L, protection class 1: layered plates that stop only '
+                         'the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field.',
+                      ru='Композитная бронепластина МБ-4Л, класс защиты 1: слоёные пластины держат только самые '
+                         'слабые патроны. Встаёт на МБ-4Л и МБ-4, меняется в поле.'),
+    'Recon': dict(model='MB3R', hp=140, weight=2.0, price=600, level=1,
+                  en='A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in '
+                     'the field.',
+                  ru='Небольшая бронепластина МБ-3Р, класс защиты 1. Встаёт только на МБ-3Р, меняется в поле.'),
+    'Pilot': dict(model='MB4KP', hp=140, weight=2.0, price=600, level=1,
+                  en='A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be '
+                     'swapped in the field.',
+                  ru='Бронепластина гермокостюма МБ-4КП, класс защиты 1. Встаёт только на МБ-4КП, меняется в поле.'),
 }
 HELMET_CLASS = 1
-CLASS_DESC = {
-    'Light': ('A light armour plate, protection class 2: stops ordinary rounds. Fits medium exoskeletons; can be '
-              'swapped in the field.',
-              'Лёгкая бронепластина, класс защиты 2: держит обычные патроны. Встаёт на средний экзоскелет, меняется '
-              'в поле.'),
-    'Heavy': ('A heavy armour plate, protection class 3: only the heaviest armour-piercing rounds get through. Fits '
-              'heavy exoskeletons only and can only be fitted or removed at an armour maintenance rack.',
-              'Тяжёлая бронепластина, класс защиты 3: пробивают только тяжёлые бронебойные патроны. Встаёт только на '
-              'тяжёлый экзоскелет, ставится и снимается только на стойке обслуживания брони.'),
-    'Composite': ('A composite armour plate, protection class 1: layered plates that stop only the weakest rounds. '
-                  'Fits light and medium exoskeletons; can be swapped in the field.',
-                  'Композитная бронепластина, класс защиты 1: слоёные пластины держат только самые слабые патроны. '
-                  'Встаёт на лёгкий и средний экзоскелет, меняется в поле.'),
-}
 
-# slot: (enum, part state, item name, ru name, ru gender 0 m / 1 f, integrity multiplier, weight multiplier)
+# slot: (state, item name, ru name, ru gender 0 m / 1 f, integrity multiplier, weight multiplier)
 SLOTS = {
-    'Torso': ('Torso', 'torso', 'torso plate', 'пластина торса', 1, 1.5, 2.0),
-    'ArmLeft': ('ArmLeft', 'arm_left', 'left arm guard', 'щиток левой руки', 0, 1.0, 1.0),
-    'ArmRight': ('ArmRight', 'arm_right', 'right arm guard', 'щиток правой руки', 0, 1.0, 1.0),
-    'LegLeft': ('LegLeft', 'leg_left', 'left leg guard', 'щиток левой ноги', 0, 1.0, 1.0),
-    'LegRight': ('LegRight', 'leg_right', 'right leg guard', 'щиток правой ноги', 0, 1.0, 1.0),
+    'Torso': ('torso', 'torso plate', 'пластина торса', 1, 1.5, 2.0),
+    'ArmLeft': ('arm_left', 'left arm guard', 'щиток левой руки', 0, 1.0, 1.0),
+    'ArmRight': ('arm_right', 'right arm guard', 'щиток правой руки', 0, 1.0, 1.0),
+    'LegLeft': ('leg_left', 'left leg guard', 'щиток левой ноги', 0, 1.0, 1.0),
+    'LegRight': ('leg_right', 'right leg guard', 'щиток правой ноги', 0, 1.0, 1.0),
 }
+RU_ADJ = {'Light': ('лёгкий', 'лёгкая'), 'Heavy': ('тяжёлый', 'тяжёлая'), 'Composite': ('композитный', 'композитная'),
+          'Recon': ('разведывательный', 'разведывательная'), 'Pilot': ('пилотский', 'пилотская')}
 
-# preset id suffix: (exo, torso, arms, legs, special or None). Id остались со времён корпусов — на них ссылаются
-# наборы отрядов.
+# Сборки для наборов: модель, пластины торса / рук / ног, спецсистема. Суффиксы прежние — по составу пластин
+# (Composite — МБ-4Л, Standard — МБ-4 с композитным торсом, Light — МБ-4, Heavy — МБ-4Т).
 PRESETS = {
-    'imb1': {
-        'Composite': ('Light', 'Composite', 'Composite', 'Composite', None),
-        'Standard': ('Medium', 'Composite', 'Light', 'Light', None),
-        'StandardAutoMed': ('Medium', 'Composite', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
-        'StandardStorage': ('Medium', 'Composite', 'Light', 'Light', 'DHArmorSpecialStorage'),
-        'StandardTanks': ('Medium', 'Composite', 'Light', 'Light', 'DHArmorSpecialTankStorage'),
-        'LightFlamer': ('Medium', 'Light', 'Light', 'Light', 'DHArmorSpecialFlamer'),
-        'LightShotgun': ('Medium', 'Light', 'Light', 'Light', 'DHArmorSpecialShotgun'),
-        'LightAutoMed': ('Medium', 'Light', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
-        'HeavyAutoMed': ('Heavy', 'Heavy', 'Heavy', 'Heavy', 'DHArmorSpecialAutoMed'),
-    },
-    'rmb1': {
-        'Composite': ('Light', 'Composite', 'Composite', 'Composite', None),
-        'CompositeAutoMed': ('Medium', 'Composite', 'Composite', 'Composite', 'DHArmorSpecialAutoMed'),
-        'StandardAutoMed': ('Medium', 'Composite', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
-        'StandardStorage': ('Medium', 'Composite', 'Light', 'Light', 'DHArmorSpecialStorage'),
-        'LightAutoMed': ('Medium', 'Light', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
-        'HeavyAutoMed': ('Heavy', 'Heavy', 'Heavy', 'Heavy', 'DHArmorSpecialAutoMed'),
-        'HeavyTanks': ('Heavy', 'Heavy', 'Heavy', 'Heavy', 'DHArmorSpecialTankStorage'),
-    },
+    'Composite': ('MB4L', 'Composite', 'Composite', 'Composite', None),
+    'CompositeAutoMed': ('MB4', 'Composite', 'Composite', 'Composite', 'DHArmorSpecialAutoMed'),
+    'CompositeComms': ('MB4', 'Composite', 'Composite', 'Composite', 'DHArmorSpecialComms'),
+    'Standard': ('MB4', 'Composite', 'Light', 'Light', None),
+    'StandardAutoMed': ('MB4', 'Composite', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
+    'StandardStorage': ('MB4', 'Composite', 'Light', 'Light', 'DHArmorSpecialStorage'),
+    'StandardTanks': ('MB4', 'Composite', 'Light', 'Light', 'DHArmorSpecialTankStorage'),
+    'StandardComms': ('MB4', 'Composite', 'Light', 'Light', 'DHArmorSpecialComms'),
+    'Light': ('MB4', 'Light', 'Light', 'Light', None),
+    'LightAutoMed': ('MB4', 'Light', 'Light', 'Light', 'DHArmorSpecialAutoMed'),
+    'LightFlamer': ('MB4', 'Light', 'Light', 'Light', 'DHArmorSpecialFlamer'),
+    'LightShotgun': ('MB4', 'Light', 'Light', 'Light', 'DHArmorSpecialShotgun'),
+    'Heavy': ('MB4T', 'Heavy', 'Heavy', 'Heavy', None),
+    'HeavyAutoMed': ('MB4T', 'Heavy', 'Heavy', 'Heavy', 'DHArmorSpecialAutoMed'),
+    'HeavyTanks': ('MB4T', 'Heavy', 'Heavy', 'Heavy', 'DHArmorSpecialTankStorage'),
+    'Recon': ('MB3R', 'Recon', 'Recon', 'Recon', None),
+    'ReconAutoMed': ('MB3R', 'Recon', 'Recon', 'Recon', 'DHArmorSpecialAutoMed'),
+    'Pilot': ('MB4KP', 'Pilot', 'Pilot', 'Pilot', 'DHArmorSpecialLifeSupport'),
 }
 
-OUTER = '_DarkestHour/Clothing/OuterClothing/ModularArmor'
-HEAD = '_DarkestHour/Clothing/Head/ModularArmor'
+# Надеть экзоскелет — 8 с, снять — 5 с; шлем — 3 / 2 с; на другого — дольше на столько же (stripDelay).
+EXO_EQUIP, EXO_UNEQUIP = 8, 5
+HELMET_EQUIP, HELMET_UNEQUIP = 3, 2
+
+
+def exo_id(f, m):
+    return 'DHClothingOuterExo%s%s' % (m, FACTIONS[f]['Id'])
+
+
+def helmet_id(f, m):
+    return 'DHClothingHeadHelmet%s%s' % (m, FACTIONS[f]['Id'])
 
 
 def module_id(f, cls, slot):
-    return 'DHArmorModule%s%s%s' % (FACTIONS[f]['Id'], cls, slot)
+    return 'DHArmorModule%s%s%s' % (CLASSES[cls]['model'], FACTIONS[f]['Id'], slot)
 
 
-def exo_id(f, exo):
-    return 'DHClothingOuterExo%s%s' % (FACTIONS[f]['Id'], exo)
+def cover_id(f, slot):
+    return 'DHArmorCover%s%s' % (FACTIONS[f]['Id'], slot)
 
 
-def helmet_id(f, exo):
-    return 'DHClothingHeadHelmetExo%s%s' % (FACTIONS[f]['Id'], exo)
+def preset_id(f, preset):
+    return 'DHClothingOuterModular%s%s' % (FACTIONS[f]['Id'], preset)
+
+
+def rsi(f, m):
+    return '%s/%s_%s.rsi' % (OUTER, f, MODELS[m]['sprite'])
 
 
 def q(s):
     return s.replace('"', '\\"')
 
 
-def gen_exo(f, exo):
-    F, E = FACTIONS[f], EXOS[exo]
-    sealed = E['sealed']
-    d = dict(F, f=f, outer=OUTER, head=HEAD, cls=exo.lower(), exo=exo, eid=exo_id(f, exo), hid=helmet_id(f, exo),
-             desc=q(EXO_DESC[exo][0] % F), hdesc=q(HELMET_DESC[exo][0]), plates=', '.join(E['plates']),
-             speed=E['speed'], load=E['load'], melee=E['melee'], special='true' if E['special'] else 'false',
-             weight=E['weight'], price=E['price'], helmet_class=HELMET_CLASS,
-             parent='ClothingOuterHardsuitBase' if sealed else 'ClothingOuterBase',
-             tags='    - Hardsuit\n    - WhitelistChameleon\n' if sealed else '    - WhitelistChameleon\n')
+def covers_block(f):
+    return '\n'.join('      %s: %s' % (s, cover_id(f, s)) for s in ('ArmLeft', 'ArmRight', 'LegLeft', 'LegRight'))
+
+
+def gen_exo(f, m):
+    F, M = FACTIONS[f], MODELS[m]
+    d = dict(F, f=f, m=m, eid=exo_id(f, m), hid=helmet_id(f, m), rsi=rsi(f, m), name=M['name'],
+             desc=q(M['en'] % F), plates=', '.join(M['plates']), exo=M['exo'], speed=M['speed'], load=M['load'],
+             melee=M['melee'], special='true' if M['special'] else 'false', weight=M['weight'], price=M['price'],
+             fall=M['fall'], compat=COMPAT, covers=covers_block(f), eq=EXO_EQUIP, uneq=EXO_UNEQUIP,
+             specials='%s/%s_specials.rsi' % (OUTER, f), helmet_class=HELMET_CLASS,
+             hrsi='%s/%s_%s_helmet.rsi' % (HEAD, f, M['sprite']), hdesc=q(M['helmet_en']),
+             # Не от ClothingOuterHardsuitBase: у него выдвижной шлем (ToggleableClothing), а у МБ-4 шлем — отдельный.
+             parent='ClothingOuterEVASuitBase, GeigerCounterClothing' if M['sealed']
+             else 'ClothingOuterBase, AllowSuitStorageClothing',
+             tags='    - Hardsuit\n    - WhitelistChameleon\n' if M['sealed'] else '    - WhitelistChameleon\n')
     out = ['''
 - type: entity
   parent: [ %(parent)s, %(contra)s ]
   id: %(eid)s
-  name: %(name)s %(cls)s exoskeleton
+  name: %(en)s %(name)s exoskeleton
   description: "%(desc)s"
   components:
   - type: Sprite
-    sprite: %(outer)s/%(f)s_exo_%(cls)s.rsi
+    sprite: %(rsi)s
     state: icon
   - type: Clothing
-    sprite: %(outer)s/%(f)s_exo_%(cls)s.rsi
+    sprite: %(rsi)s
+    equipDelay: %(eq)s
+    unequipDelay: %(uneq)s
+    stripDelay: %(eq)s
   - type: Item
     size: Huge
     shape:
@@ -169,7 +209,7 @@ def gen_exo(f, exo):
   - type: DHWeight
     weight: %(weight)s
 ''' % d]
-    if sealed:
+    if M['sealed']:
         out.append('''  - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -182,16 +222,11 @@ def gen_exo(f, exo):
         Radiation: 0.6
         Caustic: 0.6
 ''')
-    out.append('''  # Скорость задаёт класс экзоскелета (DHExoskeleton), пластины её не меняют.
+    out.append('''  # Скорость задаёт модель экзоскелета (DHExoskeleton), пластины её не меняют.
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
   - type: HeldSpeedModifier
-  - type: ToggleableClothing
-    slot: head
-    verbText: toggle-clothing-verb-helmet
-    action: ActionToggleSuitPiece
-    clothingPrototype: %(hid)s
   - type: DHExoskeleton
     class: %(exo)s
     plates: [ %(plates)s ]
@@ -199,17 +234,17 @@ def gen_exo(f, exo):
     loadFactor: %(load)s
     meleeMultiplier: %(melee)s
     special: %(special)s
+    fallDamageMultiplier: %(fall)s
   # Пока экзоскелет надет, пластины рук и ног занимают слоты правой/левой руки и ноги (DHArmorLimbCover).
+  # specialRsi и patchRsi — слои спецсистемы и нашивки отряда на персонаже (DHModularArmorVisualsSystem).
   - type: DHModularArmor
-    faction: %(f)s
+    faction: %(compat)s
+    specialRsi: %(specials)s
+    patchRsi: %(rsi)s
     covers:
-      ArmLeft: DHArmorCover%(Id)sArmLeft
-      ArmRight: DHArmorCover%(Id)sArmRight
-      LegLeft: DHArmorCover%(Id)sLegLeft
-      LegRight: DHArmorCover%(Id)sLegRight
+%(covers)s
   - type: ContainerContainer
     containers:
-      toggleable-clothing: !type:ContainerSlot {}
       dh_armor_torso: !type:ContainerSlot {}
       dh_armor_armleft: !type:ContainerSlot {}
       dh_armor_armright: !type:ContainerSlot {}
@@ -223,48 +258,60 @@ def gen_exo(f, exo):
     price: %(price)s
 ''' % d)
 
-    # шлем с встроенным противогазом
-    if sealed:
+    # Шлем — отдельный предмет головы (решение автора 2026-12-03) со встроенным противогазом.
+    if M['sealed']:
         out.append('''
 - type: entity
   parent: [ ClothingHeadHardsuitBase, %(contra)s ]
   id: %(hid)s
-  name: %(name)s %(cls)s exoskeleton helmet
+  name: %(en)s %(name)s helmet
   description: "%(hdesc)s"
   components:
   - type: Sprite
-    sprite: %(head)s/%(f)s_helmet_%(cls)s.rsi
+    sprite: %(hrsi)s
   - type: Clothing
-    sprite: %(head)s/%(f)s_helmet_%(cls)s.rsi
+    sprite: %(hrsi)s
+    equipDelay: %(heq)s
+    unequipDelay: %(huneq)s
+    stripDelay: %(heq)s
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
-''' % d)
+''' % dict(d, heq=HELMET_EQUIP, huneq=HELMET_UNEQUIP))
     else:
         out.append('''
 - type: entity
   parent: [ ClothingHeadBase, %(contra)s ]
   id: %(hid)s
-  name: %(name)s %(cls)s exoskeleton helmet
+  name: %(en)s %(name)s helmet
   description: "%(hdesc)s"
-  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: %(head)s/%(f)s_helmet_%(cls)s.rsi
+    sprite: %(hrsi)s
     state: icon
   - type: Clothing
-    sprite: %(head)s/%(f)s_helmet_%(cls)s.rsi
+    sprite: %(hrsi)s
     equipSound: /Audio/Mecha/mechmove03.ogg
     unequipSound: /Audio/Mecha/mechmove03.ogg
     quickEquip: false
+    equipDelay: %(heq)s
+    unequipDelay: %(huneq)s
+    stripDelay: %(heq)s
     slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
   - type: BreathMask
   - type: IngestionBlocker
   - type: IdentityBlocker
   - type: HideLayerClothing
   - type: GroupExamine
-''' % d)
-    out.append('''  # Шлем защищает только голову (часть тела выбирают травмы), общей брони у него нет.
+''' % dict(d, heq=HELMET_EQUIP, huneq=HELMET_UNEQUIP))
+    out.append('''  - type: DHWeight
+    weight: 1.5
+  # Шлем защищает только голову (часть тела выбирают травмы), общей брони у него нет.
   - type: Armor
     modifiers:
       coefficients:
@@ -280,37 +327,37 @@ def gen_exo(f, exo):
   - type: DHIntegratedMask
   - type: SlotBlock
     slots: [ MASK ]
+  - type: StaticPrice
+    price: 400
 ''' % d)
-    ftl = ['ent-%s = %s экзоскелет %s\n    .desc = %s\n' % (d['eid'], E['ru'], F['ru'], EXO_DESC[exo][1] % F),
-           'ent-%s = шлем %s экзоскелета %s\n    .desc = %s\n' % (d['hid'], E['ru_n'], F['ru'], HELMET_DESC[exo][1])]
+    ftl = ['ent-%s = экзоскелет %s %s\n    .desc = %s\n' % (d['eid'], M['ru'], F['ru'], M['ru_desc'] % F),
+           'ent-%s = шлем %s %s\n    .desc = %s\n' % (d['hid'], M['ru'], F['ru'], M['helmet_ru'])]
     return ''.join(out), ftl
 
 
 def gen(f):
     F = FACTIONS[f]
-    out = ['# DarkestHour: модульная броня %s (%s) — экзоскелеты и пластины. Сгенерировано\n'
-           '# Tools/_DarkestHour/modular_armor/gen_yaml.py — правьте генератор. Спрайты — exo_sprites.py.\n'
-           % (F['name'], F['who'])]
+    out = []
     ftl = []
-    for exo in EXOS:
-        yml, lines = gen_exo(f, exo)
+    for m in MODELS:
+        yml, lines = gen_exo(f, m)
         out.append(yml)
         ftl += lines
 
-    for part, slot_flag, state, pname, ru_part in (('ArmLeft', 'ARMS', 'arm_left', 'left arm module', 'левой руки'),
-                                                   ('ArmRight', 'ARMS', 'arm_right', 'right arm module', 'правой руки'),
-                                                   ('LegLeft', 'LEGS', 'leg_left', 'left leg module', 'левой ноги'),
-                                                   ('LegRight', 'LEGS', 'leg_right', 'right leg module', 'правой ноги')):
+    for part, slot_flag, state, pname, ru_part in (('ArmLeft', 'ARMS', 'arm_left', 'left arm plate', 'левой руки'),
+                                                   ('ArmRight', 'ARMS', 'arm_right', 'right arm plate', 'правой руки'),
+                                                   ('LegLeft', 'LEGS', 'leg_left', 'left leg plate', 'левой ноги'),
+                                                   ('LegRight', 'LEGS', 'leg_right', 'right leg plate', 'правой ноги')):
         out.append('''
 - type: entity
   parent: BaseItem
-  id: DHArmorCover%(Id)s%(part)s
-  name: %(name)s %(pname)s
-  description: "A plate of the worn %(name)s exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
+  id: %(cid)s
+  name: MB-4 %(pname)s
+  description: "A plate of the worn exoskeleton. It comes off together with the exoskeleton or when the plate is taken out; examine for its protection."
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: %(outer)s/%(f)s_light.rsi
+    sprite: %(rsi)s
     state: icon_%(state)s
   - type: Item
     size: Normal
@@ -325,49 +372,52 @@ def gen(f):
   - type: Unremoveable
     deleteOnDrop: true
   - type: DHArmorLimbCover
-''' % dict(F, part=part, pname=pname, outer=OUTER, f=f, state=state, slot_flag=slot_flag,
+''' % dict(cid=cover_id(f, part), pname=pname, rsi=rsi(f, 'MB4'), state=state, slot_flag=slot_flag,
            slot=part[0].lower() + part[1:]))
-        ftl.append('ent-DHArmorCover%s%s = пластина %s %s\n    .desc = Пластина надетого экзоскелета %s. Снимается '
-                   'вместе с экзоскелетом или когда пластину вынимают; осмотрите, чтобы увидеть её защиту.\n'
-                   % (F['Id'], part, ru_part, F['ru'], F['ru']))
+        ftl.append('ent-%s = пластина %s МБ-4\n    .desc = Пластина надетого экзоскелета. Снимается вместе с '
+                   'экзоскелетом или когда пластину вынимают; осмотрите, чтобы увидеть её защиту.\n'
+                   % (cover_id(f, part), ru_part))
 
-    for cls, (cname, integrity, weight, ru_adj) in CLASSES.items():
-        for slot, (enum, state, iname, ru_name, gender, mult, wmult) in SLOTS.items():
-            hp = int(integrity * mult)
+    for cls, C in CLASSES.items():
+        M = MODELS[C['model']]
+        for slot, (state, iname, ru_name, gender, mult, wmult) in SLOTS.items():
+            hp = int(C['hp'] * mult)
             out.append('''
 - type: entity
   parent: [ BaseItem, %(contra)s ]
   id: %(mid)s
-  name: %(name)s %(cname)s %(iname)s
+  name: %(en)s %(name)s %(iname)s
   description: "%(desc)s"
   components:
   - type: Sprite
-    sprite: %(outer)s/%(f)s_%(cname)s.rsi
+    sprite: %(rsi)s
     state: icon_%(state)s
   - type: Item
     size: %(size)s
   - type: DHWeight
     weight: %(weight)s
   - type: DHArmorModule
-    slot: %(enum)s
+    slot: %(slot)s
     class: %(cls)s
-    faction: %(f)s
+    faction: %(compat)s
     maxIntegrity: %(hp)s
     integrity: %(hp)s
-    equippedRsi: %(outer)s/%(f)s_%(cname)s.rsi
+    equippedRsi: %(rsi)s
     equippedState: %(state)s
+    damageStates: true
   - type: StaticPrice
     price: %(price)s
-''' % dict(F, mid=module_id(f, cls, slot), cname=cname, iname=iname, desc=q(CLASS_DESC[cls][0]), outer=OUTER, f=f,
-                state=state, size='Large' if cls == 'Heavy' else 'Normal', enum=enum, cls=cls, hp=hp,
-                weight=round(weight * wmult, 1), price={'Light': 300, 'Composite': 700, 'Heavy': 900}[cls]))
-            ftl.append('ent-%s = %s %s %s\n    .desc = %s\n' % (module_id(f, cls, slot), ru_adj[gender], ru_name,
-                                                              F['ru'], CLASS_DESC[cls][1]))
+''' % dict(F, mid=module_id(f, cls, slot), name=M['name'], iname=iname, desc=q(C['en']), rsi=rsi(f, C['model']),
+                state=state, size='Large' if cls == 'Heavy' else 'Normal', slot=slot, cls=cls, hp=hp,
+                compat=COMPAT, weight=round(C['weight'] * wmult, 1), price=C['price']))
+            ftl.append('ent-%s = %s %s %s %s\n    .desc = %s\n' % (module_id(f, cls, slot), ru_name, M['ru'],
+                                                                F['ru'], '', C['ru']))
 
-    for preset, (exo, torso, arms, legs, special) in PRESETS[f].items():
+    for preset, (m, torso, arms, legs, special) in PRESETS.items():
+        M = MODELS[m]
         for plate in {torso, arms, legs}:
-            assert plate in EXOS[exo]['plates'], (f, preset)
-        assert special is None or EXOS[exo]['special'], (f, preset)
+            assert plate in M['plates'], (f, preset)
+        assert special is None or M['special'], (f, preset)
         lines = [
             '      Torso: %s' % module_id(f, torso, 'Torso'),
             '      ArmLeft: %s' % module_id(f, arms, 'ArmLeft'),
@@ -380,33 +430,67 @@ def gen(f):
         out.append('''
 - type: entity
   parent: %(eid)s
-  id: DHClothingOuterModular%(Id)s%(preset)s
+  id: %(pid)s
   suffix: %(preset)s
   components:
   - type: DHModularArmor
-    faction: %(f)s
+    faction: %(compat)s
+    specialRsi: %(specials)s
+    patchRsi: %(rsi)s
     covers:
-      ArmLeft: DHArmorCover%(Id)sArmLeft
-      ArmRight: DHArmorCover%(Id)sArmRight
-      LegLeft: DHArmorCover%(Id)sLegLeft
-      LegRight: DHArmorCover%(Id)sLegRight
+%(covers)s
     startingModules:
 %(lines)s
-''' % dict(F, f=f, preset=preset, lines='\n'.join(lines), eid=exo_id(f, exo)))
-        ftl.append('ent-DHClothingOuterModular%s%s = { ent-%s }\n    .desc = { ent-%s.desc }\n'
-                   % (F['Id'], preset, exo_id(f, exo), exo_id(f, exo)))
-    return ''.join(out), ftl
+''' % dict(eid=exo_id(f, m), pid=preset_id(f, preset), preset=preset, compat=COMPAT, covers=covers_block(f),
+           specials='%s/%s_specials.rsi' % (OUTER, f), rsi=rsi(f, m), lines='\n'.join(lines)))
+        ftl.append('ent-%s = { ent-%s }\n    .desc = { ent-%s.desc }\n' % (preset_id(f, preset), exo_id(f, m),
+                                                                       exo_id(f, m)))
+
+    # Ранец для запасных пластин (решение автора 2026-12-03): легче нести, пластины меняются быстрее.
+    out.append('''
+- type: entity
+  parent: [ ClothingBackpack, %(contra)s ]
+  id: DHClothingBackpackArmorPlates%(Id)s
+  name: %(en)s MB-4 plate pack
+  description: "A flat frame pack for spare MB-4 plates and special systems. Carries them closer to the body — lighter on the back — and keeps them at hand: plates are swapped faster while it is worn."
+  components:
+  - type: Sprite
+    sprite: %(back)s/%(f)s_module_pack.rsi
+    state: icon
+  - type: Clothing
+    sprite: %(back)s/%(f)s_module_pack.rsi
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,5,3
+    whitelist:
+      components:
+      - DHArmorModule
+  - type: DHLoadBearing
+    factor: 0.4
+  - type: DHArmorModulePack
+''' % dict(F, f=f, back=BACK))
+    ftl.append('ent-DHClothingBackpackArmorPlates%s = ранец пластин МБ-4 %s\n    .desc = Плоский ранец-рама для '
+               'запасных пластин МБ-4 и спецсистем. Держит их ближе к телу — спине легче — и под рукой: пока он '
+               'надет, пластины меняются быстрее.\n' % (F['Id'], F['ru']))
+    return ''.join(out), [l.replace('  \n', '\n').replace(' \n', '\n') for l in ftl]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(OUT_FTL, exist_ok=True)
+    yml = ['# DarkestHour: модульная броня МБ-4 обеих сторон (переработка 2026-12-03) — экзоскелеты, шлемы, пластины,\n'
+           '# сборки для наборов, ранец пластин. Сгенерировано Tools/_DarkestHour/modular_armor/gen_yaml.py — правьте\n'
+           '# генератор. Спрайты — mb4_sprites.py (рисунок автора, made by Fallen Seraphim).\n']
+    ftl = []
     for f in FACTIONS:
-        yml, ftl = gen(f)
-        with open(os.path.join(OUT, f + '.yml'), 'w', encoding='utf-8') as fh:
-            fh.write(yml.rstrip('\n') + '\n')
-        with open(os.path.join(OUT_FTL, f + '.ftl'), 'w', encoding='utf-8') as fh:
-            fh.write('\n'.join(sorted(ftl)))
+        y, l = gen(f)
+        yml.append(y)
+        ftl += l
+    with open(os.path.join(OUT, 'mb4.yml'), 'w', encoding='utf-8') as fh:
+        fh.write(''.join(yml).rstrip('\n') + '\n')
+    with open(os.path.join(OUT_FTL, 'mb4.ftl'), 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(sorted(ftl)))
 
 
 if __name__ == '__main__':

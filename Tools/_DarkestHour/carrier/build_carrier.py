@@ -418,7 +418,8 @@ door('cargo', 'hangar', 'AirlockCargoGlassLocked', width=2)
 # --- казармы (как на «Алмаере») с уголком подготовки у входа
 x0, y0, x1, y1 = ibox('barracks')
 vend = ['DHGearVendorEmpireWeapons', 'DHGearVendorEmpireAttachments', 'DHGearVendorEmpireEquipment',
-        'DHGearVendorEmpireMedic', 'DHArmorRack', 'DHArmorRack', 'DHFieldLathe', 'VendingMachineTankDispenserEVA']
+        'DHGearVendorEmpireMedic', 'DHArmorRack', 'DHGearVendorEmpireArmor', 'DHFieldLathe',
+        'VendingMachineTankDispenserEVA']  # стойка брони МБ-4 — вместо второй стойки обслуживания (2026-12-03)
 for i, v in enumerate(vend):
     put(v, x0 + 1 + i * 2, y1)
 put('WeaponCapacitorRecharger', x1, y1 - 2)

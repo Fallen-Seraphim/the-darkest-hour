@@ -124,12 +124,13 @@ public sealed partial class DHMarsSystem : EntitySystem
         }
     }
 
-    /// <summary>ИИ работает: десантник жив и на нём экзоскелет ЭМБ-5.</summary>
+    /// <summary>ИИ работает: десантник жив и на нём экзоскелет ЭМБ-5 (экзоскелет со вторым слотом спецсистемы).</summary>
     private bool IsOnline(DHMarsComponent comp, out EntityUid host)
     {
         host = comp.Host ?? EntityUid.Invalid;
         return comp.Host is { } h && !TerminatingOrDeleted(h) && !_mobState.IsDead(h) &&
-               _inventory.TryGetSlotEntity(h, "outerClothing", out var suit) && HasComp<DHInfantryShieldComponent>(suit);
+               _inventory.TryGetSlotEntity(h, "outerClothing", out var suit) &&
+               TryComp<DHExoskeletonComponent>(suit, out var exo) && exo.SpecialSlots >= 2;
     }
 
     private bool CanAct(Entity<DHMarsComponent> ent, out EntityUid host)
@@ -337,13 +338,24 @@ public sealed partial class DHMarsSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (!_inventory.TryGetSlotEntity(host, "outerClothing", out var suit) ||
-            _armor.GetModule(suit.Value, DHArmorSlot.Special) is not { } module ||
-            !TryComp<DHArmorSpecialComponent>(module, out var special) ||
-            !_armorDamage.TryInjectAutoMed((module, special), host))
+        // Автоаптечка — в любом из двух слотов спецсистем ЭМБ-5.
+        var injected = false;
+        if (_inventory.TryGetSlotEntity(host, "outerClothing", out var suit))
         {
-            _popup.PopupEntity(Loc.GetString("dh-mars-inject-failed"), ent, ent);
+            foreach (var module in _armor.GetSpecials(suit.Value))
+            {
+                if (TryComp<DHArmorSpecialComponent>(module, out var special) &&
+                    special.Kind == DHArmorSpecialKind.AutoMed &&
+                    _armorDamage.TryInjectAutoMed((module, special), host))
+                {
+                    injected = true;
+                    break;
+                }
+            }
         }
+
+        if (!injected)
+            _popup.PopupEntity(Loc.GetString("dh-mars-inject-failed"), ent, ent);
     }
 
     /// <summary>Проверка здоровья: окно анализатора здоровья на носителя, обновляется раз в секунду, пока открыто.</summary>

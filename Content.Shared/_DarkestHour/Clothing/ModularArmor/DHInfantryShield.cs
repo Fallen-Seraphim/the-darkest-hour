@@ -5,7 +5,8 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._DarkestHour.Clothing.ModularArmor;
 
 /// <summary>
-/// Пехотный щит, встроенный в грудь экзоскелета ЭМБ-5 (план осады п. 28): поле вокруг носителя гасит пули целиком —
+/// Пехотный щит ЭМБ-5 (план осады п. 28) — модуль спецсистемы (с 2026-12-03 отдельный, во втором слоте): поле вокруг
+/// носителя гасит пули целиком —
 /// <see cref="MaxCharges"/> попаданий, после чего падает и через <see cref="RechargeTime"/> без попаданий
 /// поднимается снова. Пока поле лежит, пули в грудь бьют по излучателю (по калибру и пробитию); прочность излучателя
 /// кончилась — он сгорает насовсем.
@@ -40,7 +41,7 @@ public sealed partial class DHInfantryShieldComponent : Component
     [DataField]
     public float BlockedEmitterWear = 0.35f;
 
-    /// <summary>Поле на носителе (свечение и свет), пока экзоскелет надет.</summary>
+    /// <summary>Поле на носителе (свечение и свет), пока модуль стоит в надетом экзоскелете.</summary>
     [DataField]
     public EntProtoId FieldPrototype = "DHInfantryShieldField";
 

@@ -1,8 +1,6 @@
 using System.Numerics;
 using Content.Shared._DarkestHour.Clothing.ModularArmor;
-using Content.Shared.Examine;
 using Content.Shared.Inventory;
-using Content.Shared.Inventory.Events;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -12,12 +10,14 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.Clothing.ModularArmor;
 
 /// <summary>
-/// Пехотный щит ЭМБ-5 (план осады п. 28): поле гасит пули до брони (спрашивает модульная броня при попадании пули),
+/// Пехотный щит ЭМБ-5 (план осады п. 28; с 2026-12-03 — отдельный модуль во втором слоте спецсистемы): поле гасит
+/// пули до брони (спрашивает модульная броня при попадании пули),
 /// падает после пяти попаданий и поднимается через 30 секунд без попаданий; пока лежит — пули в грудь бьют по
 /// излучателю, и тот может сгореть насовсем.
 /// </summary>
 public sealed partial class DHInfantryShieldSystem : EntitySystem
 {
+    [Dependency] private DHModularArmorSystem _armor = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -34,25 +34,36 @@ public sealed partial class DHInfantryShieldSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DHInfantryShieldComponent, GotEquippedEvent>(OnEquipped);
-        SubscribeLocalEvent<DHInfantryShieldComponent, GotUnequippedEvent>(OnUnequipped);
-        SubscribeLocalEvent<DHInfantryShieldComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<DHInfantryShieldComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnEquipped(Entity<DHInfantryShieldComponent> ent, ref GotEquippedEvent args)
+    /// <summary>Носитель щита: модуль в слоте спецсистемы надетого экзоскелета.</summary>
+    private EntityUid? WearerOf(EntityUid module)
     {
-        if ((args.SlotFlags & SlotFlags.OUTERCLOTHING) == 0)
+        var suit = Transform(module).ParentUid;
+        if (!HasComp<DHModularArmorComponent>(suit) || !_armor.IsSpecialOf(suit, module))
+            return null;
+
+        return _armor.GetWearer(suit);
+    }
+
+    /// <summary>Поле — на текущем носителе модуля; модуль сняли или экзоскелет сняли — поля нет.</summary>
+    private void SyncField(Entity<DHInfantryShieldComponent> ent)
+    {
+        var wearer = WearerOf(ent);
+        var field = ent.Comp.Field is { } f && !TerminatingOrDeleted(f) ? f : (EntityUid?) null;
+        if (wearer == null)
+        {
+            DeleteField(ent);
+            return;
+        }
+
+        if (field != null && Transform(field.Value).ParentUid == wearer)
             return;
 
         DeleteField(ent);
-        ent.Comp.Field = Spawn(ent.Comp.FieldPrototype, new EntityCoordinates(args.EquipTarget, Vector2.Zero));
+        ent.Comp.Field = Spawn(ent.Comp.FieldPrototype, new EntityCoordinates(wearer.Value, Vector2.Zero));
         SetFieldState(ent, CurrentState(ent.Comp));
-    }
-
-    private void OnUnequipped(Entity<DHInfantryShieldComponent> ent, ref GotUnequippedEvent args)
-    {
-        DeleteField(ent);
     }
 
     private void OnShutdown(Entity<DHInfantryShieldComponent> ent, ref ComponentShutdown args)
@@ -66,21 +77,6 @@ public sealed partial class DHInfantryShieldSystem : EntitySystem
             QueueDel(field);
 
         ent.Comp.Field = null;
-    }
-
-    private void OnExamined(Entity<DHInfantryShieldComponent> ent, ref ExaminedEvent args)
-    {
-        var comp = ent.Comp;
-        if (comp.Burned)
-        {
-            args.PushMarkup(Loc.GetString("dh-infantry-shield-examine-burned"));
-            return;
-        }
-
-        args.PushMarkup(Loc.GetString("dh-infantry-shield-examine",
-            ("charges", comp.Charges),
-            ("max", comp.MaxCharges),
-            ("integrity", (int) MathF.Ceiling(comp.EmitterIntegrity / comp.EmitterMaxIntegrity * 100f))));
     }
 
     private static DHInfantryShieldState CurrentState(DHInfantryShieldComponent comp)
@@ -107,18 +103,23 @@ public sealed partial class DHInfantryShieldSystem : EntitySystem
         Dirty(field, visual);
     }
 
-    /// <summary>Щит носителя (экзоскелет в слоте верхней одежды).</summary>
+    /// <summary>Щит носителя: модуль щита в одном из слотов спецсистем надетого экзоскелета.</summary>
     private bool TryGetShield(EntityUid wearer, out Entity<DHInfantryShieldComponent> shield)
     {
         shield = default;
-        if (!_inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit) ||
-            !TryComp<DHInfantryShieldComponent>(suit, out var comp))
-        {
+        if (!_inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit))
             return false;
+
+        foreach (var module in _armor.GetSpecials(suit.Value))
+        {
+            if (TryComp<DHInfantryShieldComponent>(module, out var comp))
+            {
+                shield = (module, comp);
+                return true;
+            }
         }
 
-        shield = (suit.Value, comp);
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -180,6 +181,7 @@ public sealed partial class DHInfantryShieldSystem : EntitySystem
         var query = EntityQueryEnumerator<DHInfantryShieldComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            SyncField((uid, comp));
             if (comp.Burned || comp.Charges >= comp.MaxCharges || now < comp.NextRecharge)
                 continue;
 
