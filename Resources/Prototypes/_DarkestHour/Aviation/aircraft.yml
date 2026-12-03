@@ -4,7 +4,7 @@
 - type: entity
   id: DHAttackAircraft
   name: Gyrfalcon attack aircraft
-  description: An Imperial atmospheric attack aircraft. Straight wings with engines on the tips, intakes at the wing roots, a built-in 30 mm cannon and four hardpoints. Click it on the deck to climb into the cockpit. Fuel it from a fuel tank parked alongside, load flares and patch it up with a welder.
+  description: An Imperial armoured attack aircraft for low passes. Straight wings with engines on the tips, intakes at the wing roots and four hardpoints for bombs, napalm, cannon pods and drop tanks — no guided weapons. Click it on the deck to climb into the cockpit. Fuel it from a fuel tank parked alongside, load flares and patch it up with a welder.
   placement:
     mode: SnapgridCenter
   components:
@@ -71,7 +71,16 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 0
     baseSprintSpeed: 0
+  # Аэронавигационные огни (решение автора 2026-12-03): мягкий свет вокруг машины.
+  - type: PointLight
+    radius: 3.5
+    energy: 0.8
+    color: "#f4f0e0"
+  # Штурмовик (решение автора 2026-12-03): только оружие для бреющего, бронирован — прочность 150.
   - type: DHAircraft
+    integrity: 150
+    maxIntegrity: 150
+    allowedMunitions: [ BombHE, BombCluster, BombNapalm, BombMagnesium, CannonPod, DropTank ]
   - type: Solution
     id: fuel
     solution:
@@ -87,6 +96,164 @@
         type: DHAircraftBoundUserInterface
       enum.DHAircraftUiKey.Weapons:
         type: DHAircraftWeaponsBoundUserInterface
+
+# Истребитель (решение автора 2026-12-03, по образу F-5C): оружие и для бреющего, и для атмосферы, 4 подвески, быстрый
+# и вёрткий, но без брони — прочность 60. Рисунок — Tools/_DarkestHour/aviation/fighters_sprite.py.
+- type: entity
+  parent: DHAttackAircraft
+  id: DHFighterAircraft
+  name: Peregrine fighter
+  description: An Imperial light fighter. A needle nose, small trapezoid wings with wingtip rails and two engines in the tail; four hardpoints take anything — bombs and pods for a low pass, guided weapons and pods for the atmosphere. Fast and agile, but unarmoured — a couple of hits bring it down.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/fighter_aircraft.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow
+      offset: "0.25,-0.25"
+    - state: hp0_bomb_he
+      map: [ "hp0" ]
+      visible: false
+    - state: hp1_bomb_he
+      map: [ "hp1" ]
+      visible: false
+    - state: hp2_bomb_he
+      map: [ "hp2" ]
+      visible: false
+    - state: hp3_bomb_he
+      map: [ "hp3" ]
+      visible: false
+    - state: base
+  - type: Fixtures
+    fixtures:
+      fuselage:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-2.3,0.3,2.4"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+      wing:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.7,-0.8,1.7,-0.3"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+      tail:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.85,-2.1,0.85,-1.6"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+  - type: DHAircraft
+    integrity: 60
+    maxIntegrity: 60
+    allowedMunitions: []
+    minSpeed: 8
+    maxSpeed: 20
+    turnRate: 95
+    passSpeed: 14
+    fuelPerSecond: 0.6
+    flares: 6
+    maxFlares: 6
+    canopyPrototype: DHFighterAircraftCanopy
+    shadowPrototype: DHFighterAircraftShadow
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 240
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 100
+
+# Тяжёлый истребитель (решение автора 2026-12-03, по образу F-35): на бреющий не ходит, 6 подвесок, только высокоточное
+# оружие и контейнеры; прочность 100, больше ЛТЦ и дальше пуск.
+- type: entity
+  parent: DHAttackAircraft
+  id: DHHeavyFighterAircraft
+  name: Golden Eagle heavy fighter
+  description: An Imperial heavy fighter. A wide blended body, trapezoid wings and twin canted fins. It does not fly low passes — six hardpoints carry only precision weapons and pods for strikes from the atmosphere, with more flares and a longer launch range.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow
+      offset: "0.25,-0.25"
+    - state: hp0_bomb_guided
+      map: [ "hp0" ]
+      visible: false
+    - state: hp1_bomb_guided
+      map: [ "hp1" ]
+      visible: false
+    - state: hp2_bomb_guided
+      map: [ "hp2" ]
+      visible: false
+    - state: hp3_bomb_guided
+      map: [ "hp3" ]
+      visible: false
+    - state: hp4_bomb_guided
+      map: [ "hp4" ]
+      visible: false
+    - state: hp5_bomb_guided
+      map: [ "hp5" ]
+      visible: false
+    - state: base
+  - type: Fixtures
+    fixtures:
+      fuselage:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,-2.3,0.7,2.3"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+      wing:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-2.1,-1.2,2.1,-0.3"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+      tail:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.35,-2.2,1.35,-1.4"
+        density: 100
+        layer:
+        - MidImpassable
+        - HighImpassable
+  - type: DHAircraft
+    integrity: 100
+    maxIntegrity: 100
+    canPass: false
+    hardpoints: [ None, None, None, None, None, None ]
+    hardpointAmmo: [ 0, 0, 0, 0, 0, 0 ]
+    allowedMunitions: [ GuidedBomb, MissileAT, MissileHE, AntiRadiation, BunkerBuster, GlideCluster, Thermobaric, ReconPod, JammerPod, DropTank ]
+    minSpeed: 7
+    maxSpeed: 17
+    turnRate: 60
+    flares: 12
+    maxFlares: 12
+    launchRange: 210
+    canopyPrototype: DHHeavyFighterAircraftCanopy
+    shadowPrototype: DHHeavyFighterAircraftShadow
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 360
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 100
 
 - type: entity
   id: DHAttackAircraftSeat
@@ -124,11 +291,37 @@
     noRot: false
     drawdepth: OverMobs
 
+- type: entity
+  parent: DHAttackAircraftCanopy
+  id: DHFighterAircraftCanopy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/fighter_aircraft.rsi
+    layers:
+    - state: canopy_open
+      map: [ "canopy" ]
+    noRot: false
+    drawdepth: OverMobs
+
+- type: entity
+  parent: DHAttackAircraftCanopy
+  id: DHHeavyFighterAircraftCanopy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi
+    layers:
+    - state: canopy_open
+      map: [ "canopy" ]
+    noRot: false
+    drawdepth: OverMobs
+
 # Лифт штурмовика в начале ВПП (он же — начало катапульты; разгон в сторону «вверх» лифта).
 - type: entity
   id: DHAircraftLift
   name: aircraft lift
-  description: Brings the attack aircraft up from the hangar deck below and takes it back down. The catapult track starts here. Use the alternative action to raise or lower it.
+  description: Brings an aircraft up from the hangar deck below and takes it back down; pick which one on the elevator console. The catapult track starts here. Use the alternative action to raise or lower it.
   placement:
     mode: SnapgridCenter
   components:
@@ -151,8 +344,10 @@
           Lowering: { state: supply_elevator_lowering }
   - type: Clickable
   - type: InteractionOutline
+  # Ангар (решение автора 2026-12-03): штурмовик, истребитель, тяжёлый истребитель; в воздухе — одна машина.
   - type: DHAircraftLift
     runwayLength: 50
+    hangar: [ DHAttackAircraft, DHFighterAircraft, DHHeavyFighterAircraft ]
 
 - type: entity
   parent: BaseItem
@@ -455,3 +650,127 @@
     color: "#000000AA"
   - type: TimedDespawn
     lifetime: 180
+
+- type: entity
+  parent: DHAttackAircraftShadow
+  id: DHFighterAircraftShadow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/fighter_aircraft.rsi
+    state: shadow
+    noRot: false
+    drawdepth: Overdoors
+    color: "#000000AA"
+
+- type: entity
+  parent: DHAttackAircraftShadow
+  id: DHHeavyFighterAircraftShadow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi
+    state: shadow
+    noRot: false
+    drawdepth: Overdoors
+    color: "#000000AA"
+
+# --- Атмосферное оружие истребителей (решение автора 2026-12-03)
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftMissileARM
+  name: anti-radiation missile
+  description: "Launched from the atmosphere at a point: homes on the working enemy emitter nearest to it — a radar, a camouflage field generator, a jammer, a switched-on scanner. If the emitter goes silent before impact, the missile loses it and falls wide."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: harpoon
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: AntiRadiation
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftBombBunkerBuster
+  name: bunker-buster bomb
+  description: "A guided penetrator launched from the atmosphere at a point. It smashes through the roof or the floor above the target and goes off one level below — in the storey beneath, or in the cellar or bunker under the ground."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: fatty
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: BunkerBuster
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftBombGlideCluster
+  name: glide cluster bomb
+  description: "A gliding dispenser launched from the atmosphere. Only at a laser mark or a fresh EW scan contact: it scatters bomblets over an 8 by 8 square — against infantry and positions."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: chubby
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: GlideCluster
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftMissileThermobaric
+  name: thermobaric missile
+  description: "Launched from the atmosphere at a point, no lock needed. Against buildings: it punches through a light roof and goes off on the floor below as a fuel-air blast — a wide fireball that clears rooms and trenches and sets them alight, but barely scratches armour."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: bansheem
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: Thermobaric
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftReconPod
+  name: reconnaissance pod
+  description: "A wing pod with cameras and receivers. While it hangs on the aircraft over the battlefield, every few seconds it maps the strip under the aircraft for the carrier EW officer — like a sector scan. It is not fired and not used up."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_attachments.rsi
+    state: fuel_enhancer
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: ReconPod
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+
+- type: entity
+  parent: BaseItem
+  id: DHAircraftJammerPod
+  name: jamming pod
+  description: "A wing jamming pod. Select its hardpoint and fire over the battlefield: for 20 seconds enemy air defence and radios within 20 metres under the aircraft are jammed. Two jamming runs per pod."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/dropship_attachments.rsi
+    state: cooling_system
+  - type: Item
+    size: Huge
+  - type: DHAircraftMunition
+    kind: JammerPod
+    rounds: 2
+  - type: DHPowerLoaderOnly # руками не поднять — только погрузчиком
+  - type: DHPowerLoaderGrabbable
+

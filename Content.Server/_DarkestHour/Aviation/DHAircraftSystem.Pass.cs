@@ -79,6 +79,8 @@ public sealed partial class DHAircraftSystem
     /// <summary>Почему нельзя начать заход (ключ локализации) или null.</summary>
     private string? PassBlocker(Entity<DHAircraftComponent> ent)
     {
+        if (!ent.Comp.CanPass)
+            return "dh-aircraft-pass-blocker-type";
         if (ent.Comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning))
             return "dh-aircraft-pass-blocker-state";
         if (ent.Comp.PassStart == null || ent.Comp.PassEnd == null)

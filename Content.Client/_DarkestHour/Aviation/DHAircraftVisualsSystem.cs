@@ -47,7 +47,7 @@ public sealed partial class DHAircraftVisualsSystem : EntitySystem
     /// <summary>Слой «hpN» — то, что висит на узле N (или ничего).</summary>
     private void UpdateHardpoints(Entity<SpriteComponent> sprite, DHAircraftComponent comp)
     {
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 6; i++)
         {
             if (!_sprite.LayerMapTryGet(sprite.AsNullable(), $"hp{i}", out var layer, false))
                 continue;
@@ -77,6 +77,12 @@ public sealed partial class DHAircraftVisualsSystem : EntitySystem
             DHAircraftMunition.MissileHE => "missile_he",
             DHAircraftMunition.CannonPod => "cannon_pod",
             DHAircraftMunition.DropTank => "drop_tank",
+            DHAircraftMunition.AntiRadiation => "missile_arm",
+            DHAircraftMunition.BunkerBuster => "bomb_bunker",
+            DHAircraftMunition.Thermobaric => "missile_tb",
+            DHAircraftMunition.GlideCluster => "bomb_glide",
+            DHAircraftMunition.ReconPod => "recon_pod",
+            DHAircraftMunition.JammerPod => "jammer_pod",
             _ => null,
         };
     }

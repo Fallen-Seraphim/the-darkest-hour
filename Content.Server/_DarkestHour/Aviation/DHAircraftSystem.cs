@@ -457,6 +457,15 @@ public sealed partial class DHAircraftSystem : EntitySystem
                 return;
             }
 
+            // Штурмовику — только бреющее, тяжёлому истребителю — только высокоточное (решение автора 2026-12-03).
+            if (TryComp<DHAircraftMunitionComponent>(args.Used, out var offered) && !MunitionAllowed(ent.Comp, offered.Kind))
+            {
+                _popup.PopupEntity(Loc.GetString("dh-aircraft-munition-not-allowed",
+                    ("munition", Loc.GetString("dh-aircraft-munition-name-" + offered.Kind.ToString().ToLowerInvariant()))),
+                    ent, args.User);
+                return;
+            }
+
             StartLoad(ent, args.User, args.Used);
             return;
         }
@@ -492,6 +501,11 @@ public sealed partial class DHAircraftSystem : EntitySystem
             BreakOnMove = true,
             NeedHand = true,
         }.AllowPowerLoader(EntityManager));
+    }
+
+    public static bool MunitionAllowed(DHAircraftComponent comp, DHAircraftMunition kind)
+    {
+        return comp.AllowedMunitions.Count == 0 || comp.AllowedMunitions.Contains(kind);
     }
 
     public static bool HasModule(DHAircraftComponent comp, DHAircraftModule module)
@@ -548,7 +562,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return;
         }
 
-        if (!TryComp<DHAircraftMunitionComponent>(used, out var munition))
+        if (!TryComp<DHAircraftMunitionComponent>(used, out var munition) || !MunitionAllowed(ent.Comp, munition.Kind))
             return;
 
         var slot = ent.Comp.Hardpoints.IndexOf(DHAircraftMunition.None);
@@ -561,6 +575,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         {
             DHAircraftMunition.CannonPod => Math.Min(ent.Comp.PodCapacity, munition.Rounds),
             DHAircraftMunition.DropTank => Math.Min(ent.Comp.DropTankCapacity, munition.Rounds),
+            DHAircraftMunition.JammerPod => Math.Min(ent.Comp.JammerPodCharges, munition.Rounds),
             _ => 0,
         });
         Dirty(ent);
@@ -590,7 +605,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         }
 
         if (TryComp<DHAircraftMunitionComponent>(item, out var munition))
-            munition.Rounds = kind is DHAircraftMunition.CannonPod or DHAircraftMunition.DropTank
+            munition.Rounds = kind is DHAircraftMunition.CannonPod or DHAircraftMunition.DropTank or DHAircraftMunition.JammerPod
                 ? PodAmmo(ent.Comp, slot)
                 : munition.Rounds;
 
@@ -761,14 +776,34 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
     private void OnLiftMapInit(Entity<DHAircraftLiftComponent> ent, ref MapInitEvent args)
     {
-        if (ent.Comp.StartingAircraft is not { } proto)
+        if (ent.Comp.Hangar.Count == 0 && ent.Comp.StartingAircraft == null)
             return;
 
-        SpawnStarting(ent, proto);
+        SpawnHangar(ent);
         SetLiftMode(ent, DHAircraftLiftMode.Lowered);
     }
 
-    /// <summary>Выдать лифту стартовый самолёт — сразу в ангар.</summary>
+    /// <summary>
+    /// Ангар лифта (решение автора 2026-12-03): по машине каждого типа из <see cref="DHAircraftLiftComponent.Hangar"/>
+    /// (или одна стартовая) — сразу в ангар. Поднимается та, что выбрана на компьютере лифта.
+    /// </summary>
+    private void SpawnHangar(Entity<DHAircraftLiftComponent> ent)
+    {
+        ent.Comp.StartingSpawned = true;
+        var protos = ent.Comp.Hangar.Count > 0
+            ? ent.Comp.Hangar
+            : ent.Comp.StartingAircraft is { } starting ? new List<EntProtoId> { starting } : new List<EntProtoId>();
+
+        foreach (var proto in protos)
+        {
+            SpawnStarting(ent, proto);
+        }
+
+        if (ent.Comp.Fleet.Count > 0)
+            ent.Comp.Aircraft = ent.Comp.Fleet[0];
+    }
+
+    /// <summary>Выдать лифту самолёт — сразу в ангар.</summary>
     private void SpawnStarting(Entity<DHAircraftLiftComponent> ent, EntProtoId proto)
     {
         ent.Comp.StartingSpawned = true;
@@ -781,7 +816,38 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         comp.Lift = ent;
         ent.Comp.Aircraft = aircraft;
+        if (!ent.Comp.Fleet.Contains(aircraft))
+            ent.Comp.Fleet.Add(aircraft);
         Stow((aircraft, comp));
+    }
+
+    /// <summary>Машины лифта, которые ещё существуют (сбитые — уже нет).</summary>
+    public List<Entity<DHAircraftComponent>> Fleet(Entity<DHAircraftLiftComponent> ent)
+    {
+        var result = new List<Entity<DHAircraftComponent>>();
+        ent.Comp.Fleet.RemoveAll(uid => TerminatingOrDeleted(uid));
+        if (ent.Comp.Aircraft is { } current && !TerminatingOrDeleted(current) && !ent.Comp.Fleet.Contains(current))
+            ent.Comp.Fleet.Add(current);
+
+        foreach (var uid in ent.Comp.Fleet)
+        {
+            if (TryComp<DHAircraftComponent>(uid, out var comp))
+                result.Add((uid, comp));
+        }
+
+        return result;
+    }
+
+    /// <summary>Машина лифта на палубе или в воздухе: пока она не в ангаре, другую не поднять (в воздухе — одна).</summary>
+    public EntityUid? FleetOut(Entity<DHAircraftLiftComponent> ent)
+    {
+        foreach (var aircraft in Fleet(ent))
+        {
+            if (aircraft.Comp.State != DHAircraftState.Stowed)
+                return aircraft;
+        }
+
+        return null;
     }
 
     /// <summary>Стоящий на лифте самолёт (не в полёте).</summary>
@@ -863,16 +929,28 @@ public sealed partial class DHAircraftSystem : EntitySystem
         }
     }
 
-    private void TryRaise(Entity<DHAircraftLiftComponent> ent, EntityUid user)
+    private void TryRaise(Entity<DHAircraftLiftComponent> ent, EntityUid user, EntityUid? choice = null)
     {
         if (ent.Comp.Mode != DHAircraftLiftMode.Lowered)
             return;
 
-        // Лифт поставлен без инициализации карты (маппинг, спавн на паузе) — стартовый самолёт выдаётся сейчас.
-        if ((ent.Comp.Aircraft is not { } existing || !Exists(existing)) &&
-            !ent.Comp.StartingSpawned && ent.Comp.StartingAircraft is { } proto)
+        // Лифт поставлен без инициализации карты (маппинг, спавн на паузе) — ангар выдаётся сейчас.
+        if ((ent.Comp.Aircraft is not { } existing || !Exists(existing)) && !ent.Comp.StartingSpawned)
+            SpawnHangar(ent);
+
+        // В воздухе (и на палубе) — одна машина: пока другая не в ангаре, выбрать нельзя.
+        if (choice is { } chosen && chosen != ent.Comp.Aircraft)
         {
-            SpawnStarting(ent, proto);
+            if (FleetOut(ent) is { } outside && outside != chosen)
+            {
+                _popup.PopupEntity(Loc.GetString("dh-aircraft-lift-one-out", ("aircraft", Name(outside))), ent, user);
+                return;
+            }
+
+            if (!ent.Comp.Fleet.Contains(chosen))
+                return;
+
+            ent.Comp.Aircraft = chosen;
         }
 
         if (ent.Comp.Aircraft is not { } aircraft || !Exists(aircraft) ||
@@ -1269,6 +1347,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
         var refreshUi = now >= _nextUi;
         if (refreshUi)
             _nextUi = now + UiInterval;
+        if (refreshUi)
+            UpdateLiftConsoles();
 
         var query = EntityQueryEnumerator<DHAircraftComponent>();
         while (query.MoveNext(out var uid, out var comp))
@@ -1298,7 +1378,10 @@ public sealed partial class DHAircraftSystem : EntitySystem
                 RemoveShadow(ent);
 
             if (comp.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass)
+            {
                 UpdateRadar(ent, now);
+                UpdateReconPod(ent, now);
+            }
 
             if (refreshUi)
                 UpdateUi(ent);

@@ -12,6 +12,7 @@ namespace Content.Server._DarkestHour.Aviation;
 
 /// <summary>
 /// ПЗРК Республики: захват и пуск по штурмовику на бреющем (в атмосфере он недосягаем). См. <see cref="DHManpadsComponent"/>.
+/// Ракеты ПВО и ПЗРК летят до самолёта 4 с с писком у пилота (решение автора 2026-12-03): <see cref="LaunchAirDefence"/>.
 /// </summary>
 public sealed partial class DHAircraftSystem
 {
@@ -24,6 +25,35 @@ public sealed partial class DHAircraftSystem
         public float HitChance;
         public float DecoyChance;
         public float Damage;
+
+        /// <summary>ПЗРК: самолёт, ушедший с бреющего, ракета не догоняет. ПВО бьёт и в атмосфере.</summary>
+        public bool RequirePass = true;
+    }
+
+    /// <summary>
+    /// Подлёт ракеты ПВО или ПЗРК до самолёта (решение автора 2026-12-03): при пуске у пилота писк и предупреждение,
+    /// через столько — попадание; ЛТЦ, отстрелянные в это окно, уводят ракету.
+    /// </summary>
+    public static readonly TimeSpan AirDefenceFlight = TimeSpan.FromSeconds(4);
+
+    /// <summary>Пуск ПВО по самолёту: ракета придёт через <see cref="AirDefenceFlight"/>.</summary>
+    public void LaunchAirDefence(EntityUid aircraft, float hitChance, float damage, bool requirePass,
+        float decoyChance = 0.85f)
+    {
+        if (!TryComp<DHAircraftComponent>(aircraft, out var comp))
+            return;
+
+        _manpads.Add(new PendingManpads
+        {
+            Aircraft = aircraft,
+            Impact = _timing.CurTime + AirDefenceFlight,
+            HitChance = Math.Min(0.95f, hitChance),
+            DecoyChance = decoyChance,
+            Damage = damage,
+            RequirePass = requirePass,
+        });
+        Notify((aircraft, comp), Loc.GetString("dh-aircraft-missile-incoming",
+            ("seconds", (int) AirDefenceFlight.TotalSeconds)), true);
     }
 
     private void InitializeManpads()
@@ -132,15 +162,9 @@ public sealed partial class DHAircraftSystem
                 ? shooter.Faction
                 : null, false); // скан атмосферы РЭР
 
-        var distance = Vector2.Distance(_transform.GetWorldPosition(user), _transform.GetWorldPosition(target));
-        _manpads.Add(new PendingManpads
-        {
-            Aircraft = target.Owner,
-            Impact = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(0.4f, distance / ent.Comp.MissileSpeed)),
-            HitChance = Math.Min(0.95f, ent.Comp.HitChance * AirDefenceFactor(target.Comp.Altitude)),
-            DecoyChance = ent.Comp.FlareDecoyChance,
-            Damage = ent.Comp.Damage,
-        });
+        // Подлёт — всегда 4 с с писком у пилота (решение автора 2026-12-03).
+        LaunchAirDefence(target.Owner, ent.Comp.HitChance * AirDefenceFactor(target.Comp.Altitude), ent.Comp.Damage,
+            true, ent.Comp.FlareDecoyChance);
     }
 
     private void UpdateManpads(TimeSpan now)
@@ -157,9 +181,12 @@ public sealed partial class DHAircraftSystem
 
             var plane = (missile.Aircraft, comp);
 
-            // Ушёл с бреющего — ракета не догнала.
-            if (comp.State != DHAircraftState.Pass)
+            // ПЗРК: ушёл с бреющего — ракета не догнала. Сел или разбился — тоже мимо.
+            if (missile.RequirePass ? comp.State != DHAircraftState.Pass
+                    : comp.State is not (DHAircraftState.Pass or DHAircraftState.Airborne or DHAircraftState.Returning))
+            {
                 continue;
+            }
 
             if (now < comp.FlaresUntil && _random.Prob(missile.DecoyChance))
             {
