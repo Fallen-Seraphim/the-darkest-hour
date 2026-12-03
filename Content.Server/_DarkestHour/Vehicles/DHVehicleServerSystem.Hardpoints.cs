@@ -132,7 +132,15 @@ public sealed partial class DHVehicleServerSystem
             gun.Slot = slotName;
             gun.Disabled = module.Comp.Broken;
             Dirty(weapon, gun);
-            _container.Insert(weapon, weaponContainer);
+            if (!_container.Insert(weapon, weaponContainer))
+            {
+                // Орудие, оставшееся вне карты, клиенту не приходит: наводчик не может ни стрелять, ни крутить башню.
+                Log.Error($"Не удалось поставить орудие {ToPrettyString(weapon)} в {ToPrettyString(ent)} ({slotName})");
+                Del(weapon);
+                RefreshHardpoints(ent);
+                return true;
+            }
+
             _gun.RefreshModifiers(weapon); // модули поддержки (сенсорный блок)
             vehicle.WeaponEntities[slotName] = weapon;
 
@@ -165,6 +173,10 @@ public sealed partial class DHVehicleServerSystem
                 module.Comp.StoredAmmo = ammo.Count;
 
             vehicle.WeaponEntities.Remove(slotName);
+            // Сначала вынуть из гнезда: удаление отложенное, и иначе новое орудие при замене модуля (компьютер лифта)
+            // не влезало в занятое гнездо и оставалось вне карты — у наводчика не было ни выстрела, ни башни.
+            if (_container.TryGetContainer(ent, WeaponContainerPrefix + slotName, out var weaponContainer))
+                _container.Remove(weapon, weaponContainer, force: true);
             QueueDel(weapon);
         }
 
