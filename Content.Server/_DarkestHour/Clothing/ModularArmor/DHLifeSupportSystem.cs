@@ -121,7 +121,7 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
     private EntityUid? WearerOf(EntityUid module)
     {
         var suit = Transform(module).ParentUid;
-        if (!HasComp<DHModularArmorComponent>(suit) || _armor.GetModule(suit, DHArmorSlot.Special) != module)
+        if (!HasComp<DHModularArmorComponent>(suit) || !_armor.IsSpecialOf(suit, module))
             return null;
 
         return _armor.GetWearer(suit);

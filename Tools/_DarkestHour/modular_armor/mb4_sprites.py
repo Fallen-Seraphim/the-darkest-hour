@@ -648,6 +648,9 @@ def special_grids(name):
                   {12: (8, 'KDK'), 13: (8, 'KYK'), 14: (8, 'KdK'), 15: (8, 'KKK'), 6: (8, 'K'), 7: (8, 'K'),
                    8: (8, 'K'), 9: (8, 'K'), 10: (8, 'K'), 11: (8, 'K')}, {5: (11, 'K'), 6: (11, 'K'), 7: (11, 'K'),
                                                                           8: (11, 'K')}),
+        'shield': ({11: (11, 'C.......C'), 12: (11, 'b.......b')},
+                   {12: (18, 'bC'), 13: (18, 'Kb')},
+                   {12: (14, 'bCb'), 13: (14, 'KbK')}),
         'cloak': ({12: (12, 'KDDDDDK'), 13: (12, 'KDCDCDK'), 14: (12, 'KDDGDDK'), 15: (12, 'KKKKKKK'),
                    8: (15, 'G'), 9: (15, 'G'), 10: (15, 'K'), 11: (15, 'K')},
                   {12: (8, 'KDK'), 13: (8, 'KCK'), 14: (8, 'KDK'), 15: (8, 'KKK'), 9: (9, 'G'), 10: (9, 'G'),
@@ -757,6 +760,82 @@ def write_rsi(path, states):
         fh.write('\n')
 
 
+# --------------------------------------------------------------------------------------------------------------------
+# ЭМБ-5 ассоциативного десантника ЗГА (перерисовка 2026-12-03): силуэт и стиль МБ-4 автора, белые пластины с голубыми
+# полосами, тёмно-синий комбинезон; шлем в духе Max Tac — гладкий закрытый, по три голубых визора с каждой стороны,
+# расставленных как глаза паука, в габаритах обычного шлема. Пехотный щит — отдельный модуль (special_shield).
+# --------------------------------------------------------------------------------------------------------------------
+OUT_EMB5_OUTER = os.path.join(TEX, 'OuterClothing/ModularArmor/EMB5')
+OUT_EMB5_HEAD = os.path.join(TEX, 'Head/ModularArmor/EMB5')
+EMB5_PAL = {
+    'W': '#ffffff', 'w': '#e8eef5', 'v': '#cbd6e2', 'g': '#a6b4c6', 'G': '#7a899e',
+    'd': '#2d3a50', 'D': '#222d3f', 'k': '#18202d', 'K': '#0d121a',
+    'Y': '#7fdcff', 'Q': '#7fdcff', 'C': '#46d0ff', 'B': '#2f8fe0', 'b': '#3fb8ff',
+    'R': '#c82828', 'O': '#e6821e', 'P': '#ffffff',
+}
+EMB5_HELMET = {
+    S: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WYKWWWKYv', 6: '...wKYKWKYKv',
+        7: '...vkKYKYKkg', 8: '....gKDDDKg', 9: '.....KDbDK'},
+    N: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WWWWbWWwv', 6: '...wWWWbWwvg',
+        7: '...vWWwbwvvg', 8: '....gvvbvvg', 9: '.....KDDDK'},
+    E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWWv', 5: '....wWWWYKKK', 6: '....wWWWKYKK',
+        7: '....vWWwKKYKK', 8: '....gvWwvKDKb', 9: '.....gvvKbbK'},
+}
+EMB5_SPECIALS = SPECIALS + ['shield']
+EMB5_STRIPES = (15, 18, 24, 29)  # голубые полосы по пластинам: низ нагрудника, наручи, бёдра, голени
+
+
+def emb5_body():
+    """Тело МБ-4 автора с голубыми полосами ЭМБ-5."""
+    out = {}
+    for d, g in full_body(BODY['mb4']).items():
+        g = copyg(g)
+        for y in EMB5_STRIPES:
+            for x in range(32):
+                if g[y][x] in 'Wwv':
+                    g[y][x] = 'b' if g[y][x] == 'W' else 'B'
+        out[d] = g
+    return out
+
+
+def emb5_helmet_grids():
+    g = {d: hgrid(EMB5_HELMET[d]) for d in (S, N, E)}
+    g[W] = mirror(g[E])
+    return g
+
+
+def build_emb5():
+    pal = EMB5_PAL
+    exo, layers = split(emb5_body(), 'medium')
+    states = [('icon', centered(render(exo[S], pal)), 1),
+              ('equipped-OUTERCLOTHING', sheet([render(exo[d], pal) for d in range(4)]), 4)]
+    for p in PARTS:
+        for lvl in ('', '_damaged', '_broken'):
+            lay = layers[p] if not lvl else damage(layers[p], p, lvl[1:])
+            states.append((p + lvl, sheet([render(lay[d], pal) for d in range(4)]), 4))
+        states.append(('icon_' + p, centered(render(layers[p][S], pal)), 1))
+    write_rsi(os.path.join(OUT_EMB5_OUTER, 'emb5.rsi'), states)
+
+    hg = emb5_helmet_grids()
+    hframes = [render(hg[d], pal) for d in range(4)]
+    glow = [render(hg[d], pal, GLOW) for d in range(4)]
+    write_rsi(os.path.join(OUT_EMB5_HEAD, 'emb5_helmet.rsi'), [
+        ('icon', centered(hframes[S]), 1),
+        ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
+        ('equipped-head', sheet(hframes), 4),
+        ('equipped-head-unshaded', sheet(glow), 4),
+    ])
+
+    sp_states = []
+    for name in EMB5_SPECIALS:
+        sg = special_grids(name)
+        sp_states.append(('special_' + name, sheet([render(sg[d], pal) for d in range(4)]), 4))
+        icon = sg[S] if name == 'shield' else sg[N]
+        sp_states.append(('icon_' + name, centered(render(icon, pal)), 1))
+    write_rsi(os.path.join(OUT_EMB5_OUTER, 'emb5_specials.rsi'), sp_states)
+    return exo, layers, hg
+
+
 def build():
     """Пишет все RSI, возвращает данные для превью."""
     preview = {}
@@ -799,6 +878,7 @@ def build():
             ('icon', render(micon, pal), 1),
             ('equipped-BACKPACK', sheet([render(mg[d], pal) for d in range(4)]), 4),
         ])
+    preview[('emb5', 'emb5')] = build_emb5()
     return preview
 
 
@@ -813,8 +893,8 @@ def centered_like(base, img):
     return out
 
 
-def compose(fac, cls, preview, d, damaged=None, special=None, patch=True):
-    pal = PALETTES[fac]
+def compose(fac, cls, preview, d, damaged=None, special=None, patch=True, special2=None):
+    pal = EMB5_PAL if fac == 'emb5' else PALETTES[fac]
     exo, layers, hg = preview[(fac, cls)]
     im = render(exo[d], pal)
     for p in PARTS:
@@ -831,8 +911,9 @@ def compose(fac, cls, preview, d, damaged=None, special=None, patch=True):
                 if a:
                     px[x, y] = (r * tint[0] // 255, g * tint[1] // 255, b * tint[2] // 255, a)
         im.alpha_composite(pt)
-    if special:
-        im.alpha_composite(render(special_grids(special)[d], pal))
+    for sp in (special, special2):
+        if sp:
+            im.alpha_composite(render(special_grids(sp)[d], pal))
     im.alpha_composite(render(hg[d], pal))
     return im
 

@@ -55,6 +55,7 @@ dh-armor-slot-armright = Правая рука
 dh-armor-slot-legleft = Левая нога
 dh-armor-slot-legright = Правая нога
 dh-armor-slot-special = Спецсистема
+dh-armor-slot-special2 = Вторая спецсистема
 dh-armor-part-head = голова
 dh-armor-part-torso = торс
 dh-armor-part-armleft = левая рука
@@ -106,3 +107,4 @@ dh-armor-lifesupport-empty = Запас жизнеобеспечения исч�
 dh-armor-lifesupport-depleted = Жизнеобеспечение выдохлось! Подключите баллон.
 dh-armor-lifesupport-examine-on = Жизнеобеспечение [color=#5fd35f]включено[/color]: запас { $minutes } мин { $seconds } с ({ $percent }%).
 dh-armor-lifesupport-examine-off = Жизнеобеспечение выключено: запас { $minutes } мин { $seconds } с ({ $percent }%), восполняется.
+dh-infantry-shield-status = Пехотный щит работает сам: держит пули, пока заряжен. Осмотрите броню, чтобы увидеть заряды.

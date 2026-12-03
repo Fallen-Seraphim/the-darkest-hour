@@ -21,6 +21,12 @@ public enum DHArmorSlot : byte
     LegLeft,
     LegRight,
     Special,
+
+    /// <summary>
+    /// Второй слот спецсистемы (ЭМБ-5, решение автора 2026-12-03): встаёт любая спецсистема, когда первый занят —
+    /// у десантника там пехотный щит.
+    /// </summary>
+    Special2,
 }
 
 [Serializable, NetSerializable]
@@ -63,6 +69,9 @@ public enum DHArmorSpecialKind : byte
     /// кончится запас (~10 мин); выключенный — медленно восполняется. Дальше нужен баллон.
     /// </summary>
     LifeSupport,
+
+    /// <summary>Пехотный щит ЭМБ-5 (<see cref="DHInfantryShieldComponent"/> на модуле): работает сам, действие — статус.</summary>
+    Shield,
 }
 
 [Serializable, NetSerializable]
@@ -112,6 +121,10 @@ public sealed partial class DHExoskeletonComponent : Component
     [DataField]
     public bool Special = true;
 
+    /// <summary>Сколько слотов спецсистем (2 — у ЭМБ-5: второй под щит или ещё одну систему).</summary>
+    [DataField]
+    public int SpecialSlots = 1;
+
     /// <summary>Множитель урона от падения с высоты и аварии летательного аппарата (у МБ-4КП — вдвое меньше).</summary>
     [DataField]
     public float FallDamageMultiplier = 1f;
@@ -133,6 +146,13 @@ public sealed partial class DHModularArmorComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? SpecialActionEntity;
+
+    /// <summary>Действие второй спецсистемы (<see cref="DHArmorSlot.Special2"/>).</summary>
+    [DataField]
+    public EntProtoId SpecialAction2 = "DHActionArmorSpecial2";
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? SpecialAction2Entity;
 
     /// <summary>Задержка установки/снятия модуля по классам, секунды.</summary>
     [DataField]
@@ -410,7 +430,12 @@ public sealed partial class DHArmorModuleRemoveDoAfterEvent : DoAfterEvent
 [Serializable, NetSerializable]
 public sealed partial class DHArmorModuleRepairDoAfterEvent : SimpleDoAfterEvent;
 
-public sealed partial class DHArmorSpecialActionEvent : InstantActionEvent;
+public sealed partial class DHArmorSpecialActionEvent : InstantActionEvent
+{
+    /// <summary>Чья спецсистема: первого или второго слота.</summary>
+    [DataField]
+    public DHArmorSlot Slot = DHArmorSlot.Special;
+}
 
 public static class DHModularArmor
 {
@@ -474,8 +499,13 @@ public static class DHModularArmor
     public static readonly DHArmorSlot[] Slots =
     {
         DHArmorSlot.Torso, DHArmorSlot.ArmLeft, DHArmorSlot.ArmRight, DHArmorSlot.LegLeft, DHArmorSlot.LegRight,
-        DHArmorSlot.Special,
+        DHArmorSlot.Special, DHArmorSlot.Special2,
     };
+
+    /// <summary>Слоты спецсистем.</summary>
+    public static readonly DHArmorSlot[] SpecialSlots = { DHArmorSlot.Special, DHArmorSlot.Special2 };
+
+    public static bool IsSpecial(DHArmorSlot slot) => slot is DHArmorSlot.Special or DHArmorSlot.Special2;
 
     /// <summary>Какой слот защищает часть тела (категория органа из травм).</summary>
     public static DHArmorSlot? SlotFor(string part)

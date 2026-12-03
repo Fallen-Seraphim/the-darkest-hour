@@ -88,7 +88,7 @@ public sealed partial class DHArmorClassExamineSystem : EntitySystem
 
     private void OnModuleVerb(Entity<DHArmorModuleComponent> ent, ref GetVerbsEvent<ExamineVerb> args)
     {
-        if (!args.CanInteract || ent.Comp.Slot == DHArmorSlot.Special)
+        if (!args.CanInteract || DHModularArmor.IsSpecial(ent.Comp.Slot))
             return;
 
         var msg = new FormattedMessage();
@@ -105,7 +105,7 @@ public sealed partial class DHArmorClassExamineSystem : EntitySystem
         msg.AddMarkupOrThrow(Loc.GetString("dh-armor-verb-suit"));
         foreach (var slot in DHModularArmor.Slots)
         {
-            if (slot == DHArmorSlot.Special)
+            if (DHModularArmor.IsSpecial(slot))
                 continue;
 
             msg.PushNewline();

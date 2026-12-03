@@ -70,7 +70,7 @@ public sealed partial class DHModularArmorVisualsSystem : EntitySystem
                 }
             }
             // Спецсистема своим слоем — из RSI экзоскелета (цвет стороны).
-            else if (slot == DHArmorSlot.Special && ent.Comp.SpecialRsi != null &&
+            else if (DHModularArmor.IsSpecial(slot) && ent.Comp.SpecialRsi != null &&
                      TryComp<DHArmorSpecialComponent>(item, out var special) && special.Layer != null)
             {
                 layer = new PrototypeLayerData { RsiPath = ent.Comp.SpecialRsi, State = special.Layer };

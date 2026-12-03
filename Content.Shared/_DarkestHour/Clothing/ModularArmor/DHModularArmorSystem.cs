@@ -83,6 +83,8 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     private void OnMapInit(Entity<DHModularArmorComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent, ref ent.Comp.SpecialActionEntity, ent.Comp.SpecialAction);
+        if (TryComp<DHExoskeletonComponent>(ent, out var exoskeleton) && exoskeleton.SpecialSlots >= 2)
+            _actions.AddAction(ent, ref ent.Comp.SpecialAction2Entity, ent.Comp.SpecialAction2);
 
         foreach (var slot in DHModularArmor.Slots)
         {
@@ -118,6 +120,28 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         }
     }
 
+    /// <summary>Спецсистемы в обоих слотах.</summary>
+    public IEnumerable<EntityUid> GetSpecials(EntityUid suit)
+    {
+        foreach (var slot in DHModularArmor.SpecialSlots)
+        {
+            if (GetModule(suit, slot) is { } module)
+                yield return module;
+        }
+    }
+
+    /// <summary>Стоит ли модуль в одном из слотов спецсистем этого корпуса.</summary>
+    public bool IsSpecialOf(EntityUid suit, EntityUid module)
+    {
+        foreach (var special in GetSpecials(suit))
+        {
+            if (special == module)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Кто носит корпус (null — лежит или в руках).</summary>
     public EntityUid? GetWearer(EntityUid suit)
     {
@@ -150,13 +174,13 @@ public sealed partial class DHModularArmorSystem : EntitySystem
 
         if (TryComp<DHExoskeletonComponent>(ent, out var exo))
         {
-            if (module.Slot == DHArmorSlot.Special && !exo.Special)
+            if (DHModularArmor.IsSpecial(module.Slot) && !exo.Special)
             {
                 reason = Loc.GetString("dh-exo-no-special");
                 return false;
             }
 
-            if (module.Slot != DHArmorSlot.Special && !exo.Plates.Contains(module.Class))
+            if (!DHModularArmor.IsSpecial(module.Slot) && !exo.Plates.Contains(module.Class))
             {
                 reason = Loc.GetString("dh-exo-wrong-plate",
                     ("plate", Loc.GetString("dh-armor-class-" + module.Class.ToString().ToLowerInvariant())),
@@ -192,6 +216,14 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     private void TryStartInsert(Entity<DHModularArmorComponent> ent, Entity<DHArmorModuleComponent> module, EntityUid user)
     {
         var slot = module.Comp.Slot;
+        // Первый слот спецсистемы занят — во второй, если он есть (ЭМБ-5).
+        if (slot == DHArmorSlot.Special && GetModule(ent, slot) != null &&
+            TryComp<DHExoskeletonComponent>(ent, out var exo) && exo.SpecialSlots >= 2 &&
+            GetModule(ent, DHArmorSlot.Special2) == null)
+        {
+            slot = DHArmorSlot.Special2;
+        }
+
         if (GetModule(ent, slot) != null)
         {
             _popup.PopupClient(Loc.GetString("dh-armor-module-slot-taken"), ent, user);
@@ -340,8 +372,11 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             RefreshCovers(ent, wearer);
 
         // Ком-модуль в слоте спецсистемы надетой брони — приказы носителю (план осады п. 26).
-        if (args.Container.ID == DHModularArmor.ContainerId(DHArmorSlot.Special))
+        if (args.Container.ID == DHModularArmor.ContainerId(DHArmorSlot.Special) ||
+            args.Container.ID == DHModularArmor.ContainerId(DHArmorSlot.Special2))
+        {
             _orders.Sync(args.Entity, GetWearer(ent));
+        }
     }
 
     private void OnContentsRemoved(Entity<DHModularArmorComponent> ent, ref EntRemovedFromContainerMessage args)
@@ -412,7 +447,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             foreach (var (slot, module, comp) in GetModules(ent))
             {
                 any = true;
-                if (comp == null || slot == DHArmorSlot.Special)
+                if (comp == null || DHModularArmor.IsSpecial(slot))
                 {
                     args.PushMarkup(Loc.GetString("dh-armor-examine-special", ("module", Name(module))));
                     if (TryComp<DHArmorSpecialComponent>(module, out var special))
@@ -446,7 +481,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        if (ent.Comp.Slot == DHArmorSlot.Special)
+        if (DHModularArmor.IsSpecial(ent.Comp.Slot))
         {
             if (TryComp<DHArmorSpecialComponent>(ent, out var special))
                 PushSpecialStatus((ent, special), ref args);
@@ -470,7 +505,8 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     {
         if (args.Target != ent.Owner ||
             !_container.TryGetContainingContainer((ent.Owner, null, null), out var container) ||
-            container.ID != DHModularArmor.ContainerId(DHArmorSlot.Special) ||
+            container.ID != DHModularArmor.ContainerId(DHArmorSlot.Special) &&
+            container.ID != DHModularArmor.ContainerId(DHArmorSlot.Special2) ||
             GetWearer(container.Owner) != args.User)
         {
             return;
@@ -515,6 +551,17 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             {
                 if (_container.TryGetContainer(ent.Owner, "storagebase", out var storage))
                     args.PushMarkup(Loc.GetString("dh-armor-storage-examine", ("count", storage.ContainedEntities.Count)));
+                break;
+            }
+            case DHArmorSpecialKind.Shield:
+            {
+                if (!TryComp<DHInfantryShieldComponent>(ent, out var shield))
+                    break;
+
+                args.PushMarkup(shield.Burned
+                    ? Loc.GetString("dh-infantry-shield-examine-burned")
+                    : Loc.GetString("dh-infantry-shield-examine", ("charges", shield.Charges), ("max", shield.MaxCharges),
+                        ("integrity", (int) MathF.Ceiling(shield.EmitterIntegrity / shield.EmitterMaxIntegrity * 100f))));
                 break;
             }
             case DHArmorSpecialKind.LifeSupport:
@@ -594,11 +641,13 @@ public sealed partial class DHModularArmorSystem : EntitySystem
 
         if (GetModule(ent, DHArmorSlot.Special) != null)
             args.AddAction(ent.Comp.SpecialActionEntity);
+        if (GetModule(ent, DHArmorSlot.Special2) != null && ent.Comp.SpecialAction2Entity != null)
+            args.AddAction(ent.Comp.SpecialAction2Entity);
     }
 
     private void OnSpecialAction(Entity<DHModularArmorComponent> ent, ref DHArmorSpecialActionEvent args)
     {
-        if (args.Handled || GetModule(ent, DHArmorSlot.Special) is not { } module ||
+        if (args.Handled || GetModule(ent, args.Slot) is not { } module ||
             !TryComp<DHArmorSpecialComponent>(module, out var special))
         {
             return;
@@ -624,6 +673,9 @@ public sealed partial class DHModularArmorSystem : EntitySystem
                 break;
             case DHArmorSpecialKind.LifeSupport:
                 ToggleLifeSupport((module, special), user);
+                break;
+            case DHArmorSpecialKind.Shield:
+                _popup.PopupClient(Loc.GetString("dh-infantry-shield-status"), user, user);
                 break;
         }
     }
@@ -693,8 +745,10 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     private void OnEquipped(Entity<DHModularArmorComponent> ent, ref ClothingGotEquippedEvent args)
     {
         RefreshCovers(ent, args.Wearer);
-        if (GetModule(ent, DHArmorSlot.Special) is { } module)
+        foreach (var module in GetSpecials(ent))
+        {
             _orders.Sync(module, GetWearer(ent));
+        }
     }
 
     /// <summary>
@@ -769,7 +823,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     {
         RemoveCovers(ent);
 
-        if (GetModule(ent, DHArmorSlot.Special) is { } module)
+        foreach (var module in GetSpecials(ent))
         {
             RetractWeapon(module);
             _orders.Sync(module, null);

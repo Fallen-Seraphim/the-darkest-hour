@@ -13,6 +13,17 @@
   - type: InstantAction
     event: !type:DHArmorSpecialActionEvent
 
+# Второй слот спецсистемы (ЭМБ-5): своё действие.
+- type: entity
+  parent: DHActionArmorSpecial
+  id: DHActionArmorSpecial2
+  name: Use second special system
+  description: Use the special system in the second mount of your modular armour.
+  components:
+  - type: InstantAction
+    event: !type:DHArmorSpecialActionEvent
+      slot: Special2
+
 - type: entity
   abstract: true
   parent: BaseItem

@@ -53,6 +53,7 @@ dh-armor-slot-armright = Right arm
 dh-armor-slot-legleft = Left leg
 dh-armor-slot-legright = Right leg
 dh-armor-slot-special = Special system
+dh-armor-slot-special2 = Second special system
 dh-armor-part-head = head
 dh-armor-part-torso = torso
 dh-armor-part-armleft = left arm
@@ -104,3 +105,4 @@ dh-armor-lifesupport-empty = The life support reserve is spent — you need a ta
 dh-armor-lifesupport-depleted = Life support is exhausted! Connect a tank.
 dh-armor-lifesupport-examine-on = Life support [color=#5fd35f]on[/color]: { $minutes } min { $seconds } s left ({ $percent }%).
 dh-armor-lifesupport-examine-off = Life support off: { $minutes } min { $seconds } s in reserve ({ $percent }%), recovering.
+dh-infantry-shield-status = The infantry shield works on its own while charged. Examine the armour to see its charges.
