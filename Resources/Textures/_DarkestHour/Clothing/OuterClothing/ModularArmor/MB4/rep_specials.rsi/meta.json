@@ -1,0 +1,60 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "made by Fallen Seraphim",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "special_automed",
+            "directions": 4
+        },
+        {
+            "name": "icon_automed"
+        },
+        {
+            "name": "special_storage",
+            "directions": 4
+        },
+        {
+            "name": "icon_storage"
+        },
+        {
+            "name": "special_tanks",
+            "directions": 4
+        },
+        {
+            "name": "icon_tanks"
+        },
+        {
+            "name": "special_shotgun",
+            "directions": 4
+        },
+        {
+            "name": "icon_shotgun"
+        },
+        {
+            "name": "special_flamer",
+            "directions": 4
+        },
+        {
+            "name": "icon_flamer"
+        },
+        {
+            "name": "special_lifesupport",
+            "directions": 4
+        },
+        {
+            "name": "icon_lifesupport"
+        },
+        {
+            "name": "special_cloak",
+            "directions": 4
+        },
+        {
+            "name": "icon_cloak"
+        }
+    ]
+}

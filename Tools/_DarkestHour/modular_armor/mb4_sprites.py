@@ -1,0 +1,722 @@
+#!/usr/bin/env python3
+"""Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
+
+Основа — рисунок автора: МБ-4 Империи с лёгкими модулями, вид спереди. Он перенесён попиксельно в сетку ниже (юг),
+остальные направления дорисованы в том же стиле: белые пластины без контура, чёрный комбинезон, жёлтые линзы.
+Республика — перекраска: пластины зелёные, комбинезон хаки, линзы зелёные.
+
+Слои (каждый — свой state в RSI, все по 4 направления):
+  * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
+  * пластины торса, рук и ног (`torso`, `arm_left`, ... ) и их состояния `_damaged` / `_broken`;
+  * нашивка отряда (`patch`, белая — красится в цвет отряда кодом);
+  * спецсистемы (`special_*`, свой RSI на фракцию);
+  * шлем — отдельный предмет головы (`equipped-HELMET` + светящиеся линзы `equipped-HELMET-unshaded`).
+
+Классы: МБ-4, МБ-4Т (+ запасной вариант t2), МБ-4Л (+ запасной l2), МБ-3Р, МБ-4КП.
+
+Запуск из корня репозитория:
+    python3 Tools/_DarkestHour/modular_armor/mb4_sprites.py
+"""
+import hashlib
+import json
+import os
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+TEX = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Clothing')
+OUT_OUTER = os.path.join(TEX, 'OuterClothing/ModularArmor/MB4')
+OUT_HEAD = os.path.join(TEX, 'Head/ModularArmor/MB4')
+OUT_BACK = os.path.join(TEX, 'Back/Backpacks/MB4')
+COPYRIGHT = 'made by Fallen Seraphim'
+LICENSE = 'CC-BY-SA-3.0'
+
+S, N, E, W = range(4)
+PARTS = ['torso', 'arm_left', 'arm_right', 'leg_left', 'leg_right']
+PLATE = set('WwvgG')
+SUIT = set('KkDd')
+DARKER = {'W': 'v', 'w': 'g', 'v': 'g', 'g': 'G', 'G': 'd', 'd': 'D', 'D': 'k', 'k': 'K', 'K': 'K'}
+
+
+def rgb(h):
+    h = h.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+
+# Палитра — от рисунка автора (кластеры его цветов).
+PALETTES = {
+    'imp': {
+        'W': '#f8f8f8', 'w': '#e2e2e4', 'v': '#c8c8cc', 'g': '#a6a6aa', 'G': '#7c7c80',
+        'd': '#56565a', 'D': '#343438', 'k': '#1e1e20', 'K': '#0c0c0e',
+        'Y': '#f0e800', 'Q': '#e6b428', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+    },
+    'rep': {
+        'W': '#a2b872', 'w': '#8b9f5d', 'v': '#748a4c', 'g': '#5e723e', 'G': '#4a5a32',
+        'd': '#7a6c48', 'D': '#5c5036', 'k': '#433a26', 'K': '#221e12',
+        'Y': '#6ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+    },
+}
+GLOW = set('YQC')  # светятся (unshaded)
+
+
+def grid(rows):
+    """rows: {y: (x0, 'chars')} -> 32x32 список строк."""
+    g = [['.'] * 32 for _ in range(32)]
+    for y, (x0, s) in rows.items():
+        for i, ch in enumerate(s):
+            if ch != '.':
+                assert 0 <= x0 + i < 32, (y, x0, s)
+                g[y][x0 + i] = ch
+    return g
+
+
+def mirror(g):
+    """Запад из востока: зеркало по x (31 - x), как у человека в parts.rsi."""
+    return [list(reversed(r)) for r in g]
+
+
+def copyg(g):
+    return [list(r) for r in g]
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Тела (y 10..31). Юг МБ-4 — рисунок автора.
+# --------------------------------------------------------------------------------------------------------------------
+BODY = {}
+BODY['mb4'] = {
+    S: grid({
+        10: (9, 'wWWkDGvGDkWwv'),
+        11: (8, 'wWWWkKDGDKkWwwv'),
+        12: (8, 'wWvKWWWWWWWKwwv'),
+        13: (8, 'KKKWWWWWwwwvKKK'),
+        14: (8, 'wwKWWWWwwwwvKwv'),
+        15: (7, 'wWwKgWWWwwwvgKwwv'),
+        16: (7, 'wWdKKKKKKKKKKKdwv'),
+        17: (7, 'wWd.KwWvKvwgK.dwv'),
+        18: (7, 'wWWdKwWwKwwvKdwwv'),
+        19: (7, 'wWddKKWwKwvKKddwv'),
+        20: (7, 'KWWdKKWwgwvKKdwvK'),
+        21: (8, 'ddKKKKGwGKKKKdd'),
+        22: (10, 'KKWKKWKKvKK'),
+        23: (11, 'KWKKWKKvk'),
+        24: (11, 'KWdKWKDvK'),
+        25: (11, 'KWWKKKwvK'),
+        26: (11, 'KKGG.ggKk'),
+        27: (11, 'KKgg.GGkK'),
+        28: (11, 'KwwK.KwvK'),
+        29: (10, 'DwWwK.KwwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
+    }),
+    N: grid({
+        10: (9, 'wWWkKKKKKkWwv'),
+        11: (8, 'wWWKWWWWWWWKwwv'),
+        12: (8, 'wWvKWWWgWWvKwwv'),
+        13: (8, 'KKKWWWWgWwwvKKK'),
+        14: (8, 'wwKWWWWgwwwvKwv'),
+        15: (7, 'wWwKgWWWgwwvgKwwv'),
+        16: (7, 'wWdKKKKKKKKKKKdwv'),
+        17: (7, 'wWd.KKdGgGdKK.dwv'),
+        18: (7, 'wWWdKKdGgGdKKdwwv'),
+        19: (7, 'wWddKKKdGdKKKddwv'),
+        20: (7, 'KWWdKKKKdKKKKdwvK'),
+        21: (8, 'ddKKKKKKKKKKKdd'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KWwK.KWwK'),
+        24: (11, 'KWwK.KWwK'),
+        25: (11, 'KvgK.KvgK'),
+        26: (11, 'KKKK.KKKK'),
+        27: (11, 'KWwK.KWwK'),
+        28: (11, 'KWwK.KWvK'),
+        29: (10, 'DwWwK.KwwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
+    }),
+    E: grid({
+        10: (14, 'KkkKD'),
+        11: (11, 'wWWWWvKWv'),
+        12: (10, 'wWWWWWvKWWv'),
+        13: (10, 'wWWWWvgKWWv'),
+        14: (10, 'KKKKKKKWWWv'),
+        15: (11, 'KwWWvKgWvg'),
+        16: (11, 'KwWWvKKKKK'),
+        17: (11, 'KwWvdKwWvK'),
+        18: (11, 'KwWWvKwwvK'),
+        19: (11, 'KwWWvKKKKK'),
+        20: (11, 'KKggKKwWvK'),
+        21: (11, 'KKKKKKwvKK'),
+        22: (12, 'KKKKKKKK'),
+        23: (13, 'KWWwvK'),
+        24: (13, 'KWWwvK'),
+        25: (13, 'KWwwvK'),
+        26: (13, 'KGggGK'),
+        27: (13, 'KKgGKK'),
+        28: (13, 'KwWwvK'),
+        29: (12, 'DwWWwvKD'),
+        30: (12, 'dwWwwwwvG'),
+        31: (12, 'DgKKKgggGd'),
+    }),
+}
+
+# МБ-4Т — тяжёлый: шире наплечники, цельный пресс с вентиляцией, широкие бёдра, большие наколенники.
+BODY['mb4t'] = {
+    S: grid({
+        10: (8, 'wWWWKDGvGDKWwwv'),
+        11: (7, 'wWWWWKKDGDKKWwwwv'),
+        12: (7, 'wWWvKWWWWWWWKwwwv'),
+        13: (7, 'vwwgKWWWWWwwKgvvg'),
+        14: (7, 'KwWKWWWWwwwwvKwvK'),
+        15: (7, 'KwWKgWWWwwwvgKwvK'),
+        16: (7, 'KwWdKKKKKKKKKdwvK'),
+        17: (7, 'KwWdKWWWwwwvKdwvK'),
+        18: (7, 'KwWdKWGWGwGvKdwvK'),
+        19: (7, 'KWWWKWWWwwwvKwwvv'),
+        20: (7, 'KWWWKKgWwwgKKwwvv'),
+        21: (8, 'KDDKKKKKKKKKDDK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (10, 'KWWwK.KWwvK'),
+        24: (10, 'KWWwK.KWwvK'),
+        25: (10, 'KvggK.KvggK'),
+        26: (10, 'GWWvG.GWwvG'),
+        27: (10, 'KGGGK.KGGGK'),
+        28: (10, 'KWWwK.KWwvK'),
+        29: (9, 'DwWWwK.KwWwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
+    }),
+    N: grid({
+        10: (8, 'wWWWKKKKKKKWwwv'),
+        11: (7, 'wWWWKWWWWWWWKwwwv'),
+        12: (7, 'wWWvKWWWgWWvKwwwv'),
+        13: (7, 'vwwgKWGGGGGvKgvvg'),
+        14: (7, 'KwWKKGDYDDDGKKwvK'),
+        15: (7, 'KwWKKGDDDDDGKKwvK'),
+        16: (7, 'KwWdKGGGGGGGKdwvK'),
+        17: (7, 'KwWdKKdGgGdKKdwvK'),
+        18: (7, 'KwWdKKdGgGdKKdwvK'),
+        19: (7, 'KWWWKKKdGdKKKwwvv'),
+        20: (7, 'KWWWKKKKdKKKKwwvv'),
+        21: (8, 'KDDKKKKKKKKKDDK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (10, 'KWWwK.KWwvK'),
+        24: (10, 'KWWwK.KWwvK'),
+        25: (10, 'KvggK.KvggK'),
+        26: (10, 'KKKKK.KKKKK'),
+        27: (10, 'KWWwK.KWwvK'),
+        28: (10, 'KWWwK.KWwvK'),
+        29: (9, 'DwWWwK.KwWwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
+    }),
+    E: grid({
+        10: (13, 'KkkKD'),
+        11: (10, 'wWWWWWvKWWv'),
+        12: (9, 'wWWWWWWvKWWWv'),
+        13: (9, 'vwWWWWvgKWWWv'),
+        14: (9, 'KKKKKKKKKWWWv'),
+        15: (10, 'KwWWWvKgWWvg'),
+        16: (10, 'KwWWWvKKKKKK'),
+        17: (10, 'KwWWvdKWWwvK'),
+        18: (10, 'KWWWWvKWGwvK'),
+        19: (10, 'KWWWWvKWWwvK'),
+        20: (10, 'KKggKKKKgKKK'),
+        21: (11, 'KKKKKKKKKK'),
+        22: (12, 'KKKKKKKKK'),
+        23: (12, 'KWWWwwvK'),
+        24: (12, 'KWWWwwvK'),
+        25: (12, 'KvgggvgK'),
+        26: (12, 'GWWWwwvG'),
+        27: (12, 'KGGGGGGK'),
+        28: (12, 'KwWWwwvK'),
+        29: (11, 'DwWWWwvKD'),
+        30: (11, 'dwWWwwwwvG'),
+        31: (11, 'DgKKKKgggGd'),
+    }),
+}
+
+
+def segmented(body, step, phase, vertical=False, trim_shoulders=False, no_shoulders=False, tone=0):
+    """Композитные пластины: тот же силуэт, но пластины разбиты швами комбинезона на сегменты."""
+    out = {}
+    for d, g in body.items():
+        g = copyg(g)
+        for y in range(10, 32):
+            for x in range(32):
+                ch = g[y][x]
+                if ch not in PLATE:
+                    continue
+                k = x if vertical and y < 22 else y
+                if y >= 13 and (k + phase) % step == 0:
+                    g[y][x] = 'D'
+                    continue
+                arm = part_of(d, x, y) in ('arm_left', 'arm_right')
+                if arm and y <= 12 and no_shoulders:
+                    g[y][x] = 'k' if y == 12 else '.'
+                    continue
+                if trim_shoulders and arm and y <= 12:
+                    row = [i for i in range(32) if g[y][i] in PLATE and part_of(d, i, y) == part_of(d, x, y)]
+                    if row and x in (min(row), max(row)) and len(row) > 2:
+                        g[y][x] = '.' if y == 10 else 'k'
+                        continue
+                for _ in range(tone):
+                    g[y][x] = DARKER[g[y][x]] if g[y][x] in 'Wwv' else g[y][x]
+        out[d] = g
+    return out
+
+
+def harness(body):
+    """МБ-4КП: стандартные пластины + ремни подвесной системы и пряжка."""
+    out = {}
+    for d, g in body.items():
+        g = copyg(g)
+        if d == S:
+            for y in range(11, 21):
+                for x in (13, 17):
+                    if g[y][x] != '.':
+                        g[y][x] = 'D'
+            for x in range(13, 18):
+                g[16][x] = 'D'
+            g[16][15] = 'G'
+            g[17][15] = 'O'
+        elif d == N:
+            for y in range(11, 21):
+                g[y][12 + (y - 11) // 3] = 'D'
+                g[y][18 - (y - 11) // 3] = 'D'
+        elif d == E:
+            for y in range(11, 21):
+                if g[y][17] != '.':
+                    g[y][17] = 'D'
+        out[d] = g
+    return out
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Шлемы (y 1..9, x от 8). У каждого класса свой, чтобы броню различали.
+# --------------------------------------------------------------------------------------------------------------------
+def hgrid(rows):
+    return grid({y: (8 + x, s) for y, (x, s) in ((y, (len(r) - len(r.lstrip('.')), r.strip('.'))) for y, r in rows.items())})
+
+
+HELMETS = {
+    # Рисунок автора: капюшон-каска, чёрная лицевая пластина, две жёлтые линзы, противогазовый фильтр.
+    'mb4': {
+        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWkkkkkwv', 6: '...wdKYkYKdv',
+            7: '...vKkDkDkKg', 8: '....KkkDkkK', 9: '.....KdGdK'},
+        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
+            7: '...vWWwwwvvg', 8: '....gvvvvvg', 9: '.....KDDDK'},
+        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWWkkkK', 6: '....wWWWwkYkK',
+            7: '....vWWWwkkkKG', 8: '....gvWwwKkKGG', 9: '.....gvvKkkD'},
+    },
+    # Тяжёлый: высокий шлем, Т-образный визор, фильтры на щеках.
+    'mb4t': {
+        S: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WKKKKKKKg', 5: '...WKYYYYYKg',
+            6: '...wWWKYKwwv', 7: '..GwWWKkKwvG', 8: '..GgvwKkKvgG', 9: '...gDKKKKKDg'},
+        N: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WWWWgWWwv', 5: '...wWWWgWwwv',
+            6: '...wWWWgwwvg', 7: '..GvWwwgwwvgG', 8: '..GgvvvgvvggG', 9: '...gDDDDDDDg'},
+        E: {1: '....wWWWWWv', 2: '....wWWWWWWv', 3: '....WWWWWWWwv', 4: '....wWWWKKKKK', 5: '....wWWWKYYYK',
+            6: '....wWWWwwKYK', 7: '....vWWwGGKkK', 8: '....gvwvGGKkKg', 9: '.....gDDDDDDg'},
+    },
+    # Тяжёлый, запасной: купол, две круглые линзы, решётка.
+    'mb4t2': {
+        S: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WKKWWWKKv', 6: '...WKYKWKYKv',
+            7: '...wKKGgGKKg', 8: '...vgKGKGKgg', 9: '....gKGKGKg'},
+        N: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '...wWWWWWWwv', 5: '...WWWWWWwwv', 6: '...WWWWWwwvv',
+            7: '...wWWWwwvvg', 8: '...vvwwvvvgg', 9: '....gDDDDDg'},
+        E: {2: '.....wWWWv', 3: '....wWWWWWWv', 4: '....wWWWWWWwv', 5: '....WWWWWKKKv', 6: '....WWWWWKYKv',
+            7: '....wWWWwKKGG', 8: '....vwwvvgGKG', 9: '.....gvvgKGKg'},
+    },
+    # Лёгкий: мягкая каска, большие круглые очки, фильтр спереди.
+    'mb4l': {
+        S: {3: '.....wWWWv', 4: '....wWWWWwv', 5: '...wWWWWWwwv', 6: '...wKKwWwKKv', 7: '...kKYKkKYKk',
+            8: '....kKKDKKk', 9: '.....kKGKk'},
+        N: {3: '.....wWWWv', 4: '....wWWWWwv', 5: '...wWWWWWwwv', 6: '...vwWWWwwvg', 7: '...kDDDDDDDk',
+            8: '....kkkkkkk', 9: '.....kDDDk'},
+        E: {3: '.....wWWWv', 4: '....wWWWWWv', 5: '....wWWWWWwv', 6: '....vwWWwKKK', 7: '....kDDDkKYkK',
+            8: '....kkkkKKDKG', 9: '.....kkkkKGG'},
+    },
+    # Лёгкий, запасной: каска с узким визором-полосой.
+    'mb4l2': {
+        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WKKKKKKKv', 6: '...WKYYYYYKv',
+            7: '...wKKKKKKKg', 8: '....kKDGDKk', 9: '.....kDGDk'},
+        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
+            7: '...vWWwwwvvg', 8: '....kDDDDDk', 9: '.....kDDDk'},
+        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWKKKK', 6: '....wWWWKYYK',
+            7: '....vWWwKKKKK', 8: '....gvwwkKDKG', 9: '.....gvvkkGG'},
+    },
+    # Разведка: низкий шлем, монокуляр на правом глазу, антенна слева.
+    'mb3r': {
+        S: {1: '............K', 2: '.....wWWWv..K', 3: '....wWWWWwv.K', 4: '...wWWWWWwwvK', 5: '...WGGGGkkkv',
+            6: '...wGYYGkYkv', 7: '...vGGGGkKKg', 8: '....KkkDkkK', 9: '.....KdGdK'},
+        N: {1: '..K', 2: '..K..wWWWv', 3: '..K.wWWWWwv', 4: '..KwWWWWWwwv', 5: '...WWWWWWwwv',
+            6: '...wWWWWwwvg', 7: '...vWWwwwvvg', 8: '....gvvvvvg', 9: '.....KDDDK'},
+        E: {1: '......K', 2: '.....wKWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWGGGK',
+            6: '....wWWWGYYG', 7: '....vWWWGGGKG', 8: '....gvWwwKkKG', 9: '.....gvvKkkD'},
+    },
+    # Космический пилот: круглый шлем с широким золотым визором, разъёмы шлангов.
+    'mb4kp': {
+        S: {1: '.....gvvvg', 2: '....wWWWWwv', 3: '...wWWWWWWwv', 4: '...WKKKKKKKv', 5: '..wKQQQQQQQKv',
+            6: '..wKQQQQQQQKv', 7: '..vKKKKKKKKKg', 8: '...vwwGDGwwg', 9: '....gKDGDKg'},
+        N: {1: '.....gvvvg', 2: '....wWWWWwv', 3: '...wWWWWWWwv', 4: '...WWWWWWWwv', 5: '..wWWWWWWWwwv',
+            6: '..wWWWWWWwwvv', 7: '..vwWWwwwwvvg', 8: '...vGDDDDDGg', 9: '....gDDDDDg'},
+        E: {1: '.....gvvvg', 2: '....wWWWWWv', 3: '...wWWWWWWWv', 4: '...wWWWWWKKKv', 5: '..wWWWWWKQQQKv',
+            6: '..wWWWWWKQQQKv', 7: '..vWWWwwKKKKKg', 8: '...vwwvvGDGgg', 9: '....gvvKDGDg'},
+    },
+}
+
+
+def helmet_grids(cls):
+    h = HELMETS[cls]
+    g = {d: hgrid(h[d]) for d in (S, N, E)}
+    g[W] = mirror(g[E])
+    return g
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Разбивка на слои
+# --------------------------------------------------------------------------------------------------------------------
+def part_of(d, x, y):
+    if y <= 9:
+        return 'helmet'
+    if d in (S, N):
+        right_screen_left = d == S
+        if y <= 21:
+            if x <= 10:
+                return 'arm_right' if right_screen_left else 'arm_left'
+            if x >= 20:
+                return 'arm_left' if right_screen_left else 'arm_right'
+            return 'torso'
+        if x <= 14:
+            return 'leg_right' if right_screen_left else 'leg_left'
+        if x >= 16:
+            return 'leg_left' if right_screen_left else 'leg_right'
+        return 'torso'
+    # Восток: правая рука/нога спереди. Запад — зеркало востока, спереди левые.
+    xx = x if d == E else 31 - x
+    near = 'right' if d == E else 'left'
+    far = 'left' if d == E else 'right'
+    if y <= 21:
+        return 'arm_' + near if xx <= 15 else 'torso'
+    return 'leg_' + near if xx <= 15 else 'leg_' + far
+
+
+def full_body(cls_body):
+    b = dict(cls_body)
+    b[W] = mirror(b[E])
+    return b
+
+
+_HUMAN = {}
+
+
+def human_mask(d):
+    """Силуэт человека (parts.rsi) — комбинезон закрывает его целиком, кожа не просвечивает."""
+    if not _HUMAN:
+        base = os.path.join(ROOT, 'Resources/Textures/Mobs/Species/Human/parts.rsi')
+        for dd in range(4):
+            m = [[False] * 32 for _ in range(32)]
+            for part in ('head_m', 'torso_m', 'l_arm', 'r_arm', 'l_hand', 'r_hand', 'l_leg', 'r_leg', 'l_foot',
+                         'r_foot'):
+                im = Image.open(os.path.join(base, part + '.png')).convert('RGBA')
+                fr = im.crop(((dd % 2) * 32, (dd // 2) * 32, (dd % 2) * 32 + 32, (dd // 2) * 32 + 32)).load()
+                for y in range(32):
+                    for x in range(32):
+                        if fr[x, y][3]:
+                            m[y][x] = True
+            _HUMAN[dd] = m
+    return _HUMAN[d]
+
+
+def split(body, exo_style):
+    """Тело -> экзоскелет (комбинезон с рамой) + пластины по частям."""
+    layers = {p: {} for p in PARTS}
+    exo = {}
+    for d in range(4):
+        g = body[d]
+        ex = [['.'] * 32 for _ in range(32)]
+        hm = human_mask(d)
+        for y in range(10, 32):
+            for x in range(32):
+                if hm[y][x] and g[y][x] == '.':
+                    ex[y][x] = 'K'
+        parts = {p: [['.'] * 32 for _ in range(32)] for p in PARTS}
+        for y in range(10, 32):
+            for x in range(32):
+                ch = g[y][x]
+                if ch == '.':
+                    continue
+                p = part_of(d, x, y)
+                if ch in PLATE and p in parts:
+                    parts[p][y][x] = ch
+                    ex[y][x] = 'k'
+                elif ch in PLATE:
+                    ex[y][x] = 'k'
+                elif ch in SUIT:
+                    ex[y][x] = ch
+                else:  # детали (индикаторы, пряжки) — на пластинах торса
+                    parts['torso' if p not in parts else p][y][x] = ch
+                    ex[y][x] = 'k'
+        frame(d, ex, exo_style)
+        exo[d] = ex
+        for p in PARTS:
+            layers[p][d] = parts[p]
+    return exo, layers
+
+
+def frame(d, ex, style):
+    """Рама экзоскелета: стойки по рукам и ногам, приводы в локтях и коленях, у тяжёлого — толще."""
+    strut = 'G' if style != 'light' else 'd'
+    joint = 'g' if style != 'light' else 'G'
+    for limb in ('arm', 'leg'):
+        for side in ('left', 'right'):
+            p = limb + '_' + side
+            ys = range(11, 21) if limb == 'arm' else range(22, 29)
+            for y in ys:
+                xs = [x for x in range(32) if ex[y][x] != '.' and part_of(d, x, y) == p]
+                if len(xs) < 3:
+                    continue
+                c = xs[len(xs) // 2]
+                ex[y][c] = strut
+                if style == 'heavy' and len(xs) >= 4:
+                    ex[y][xs[len(xs) // 2 - 1]] = 'd'
+            jy = 15 if limb == 'arm' else 26
+            xs = [x for x in range(32) if ex[jy][x] != '.' and part_of(d, x, jy) == p]
+            if len(xs) >= 3:
+                ex[jy][xs[len(xs) // 2]] = joint
+    # Хребет и силовой блок на спине.
+    if d == N:
+        for y in range(11, 21):
+            ex[y][15] = strut
+        ex[13][15] = joint
+        ex[17][15] = joint
+
+
+def damage(layer, part, level):
+    """Повреждения: трещины, нагар, сколы. Детерминированный узор на каждую часть."""
+    out = {}
+    for d, g in layer.items():
+        g = copyg(g)
+        for y in range(32):
+            for x in range(32):
+                ch = g[y][x]
+                if ch not in PLATE:
+                    continue
+                hsh = int(hashlib.md5(f'{part}:{d}:{x}:{y}'.encode()).hexdigest()[:4], 16) / 65535
+                if level == 'broken' and hsh < 0.12:
+                    g[y][x] = '.'  # скол — виден комбинезон экзоскелета
+                elif hsh < (0.14 if level == 'damaged' else 0.28):
+                    g[y][x] = DARKER[ch]
+                    if hsh < 0.06:
+                        g[y][x] = 'd'  # нагар
+                elif level == 'broken' and hsh > 0.9:
+                    g[y][x] = 'D'  # трещина
+        out[d] = g
+    return out
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Спецсистемы, нашивка, ранец
+# --------------------------------------------------------------------------------------------------------------------
+def special_grids(name):
+    """Спецсистема сидит на спине: видна сзади и сбоку; спереди — только то, что торчит над плечами."""
+    def back(rows):
+        return grid(rows)
+    packs = {
+        'automed': ({11: (12, 'KvvvvvK'), 12: (12, 'KvwRwvK'), 13: (12, 'KvRRRvK'), 14: (12, 'KvwRwvK'),
+                     15: (12, 'KvvvvvK'), 16: (12, 'KDDCDDK')}, {12: (8, 'Kvv'), 13: (8, 'KRv'), 14: (8, 'Kvv'),
+                                                                  15: (8, 'KDC')}, {}),
+        'storage': ({12: (11, 'KDDDDDDDK'), 13: (11, 'KdddddddK'), 14: (11, 'KdDDGDDdK'), 15: (11, 'KdddddddK'),
+                     16: (11, 'KdddddddK'), 17: (11, 'KKKKKKKKK')}, {12: (7, 'KDDK'), 13: (7, 'KddK'),
+                                                                      14: (7, 'KdGK'), 15: (7, 'KddK'),
+                                                                      16: (7, 'KKKK')}, {}),
+        'tanks': ({10: (12, 'O...O'), 11: (11, 'KGGKKGGK'), 12: (11, 'KgGKKgGK'), 13: (11, 'KgGKKgGK'),
+                   14: (11, 'KgGKKgGK'), 15: (11, 'KgGKKgGK'), 16: (11, 'KgGKKgGK'), 17: (11, 'KGGKKGGK')},
+                  {10: (8, 'O'), 11: (7, 'KGGK'), 12: (7, 'KgGK'), 13: (7, 'KgGK'), 14: (7, 'KgGK'),
+                   15: (7, 'KgGK'), 16: (7, 'KGGK')}, {9: (20, 'O'), 10: (20, 'G')}),
+        'shotgun': ({7: (20, 'K'), 8: (20, 'K'), 9: (19, 'KK'), 10: (18, 'KDK'), 11: (12, 'KDDDDDK'),
+                     12: (12, 'KdGGGdK'), 13: (12, 'KdddddK'), 14: (12, 'KKKKKKK')},
+                    {6: (10, 'K'), 7: (10, 'K'), 8: (10, 'K'), 9: (9, 'KD'), 10: (8, 'KDK'), 11: (7, 'KDDK'),
+                     12: (7, 'KdGK'), 13: (7, 'KKKK')}, {7: (10, 'K'), 8: (10, 'K'), 9: (10, 'K')}),
+        'flamer': ({11: (12, 'KRRRRRK'), 12: (12, 'KROOORK'), 13: (12, 'KRRRRRK'), 14: (12, 'KRRRRRK'),
+                    15: (12, 'KRRRRRK'), 16: (12, 'KKGGGKK'), 17: (14, 'KDK')},
+                   {11: (7, 'KRRK'), 12: (7, 'KROK'), 13: (7, 'KRRK'), 14: (7, 'KRRK'), 15: (7, 'KKGK'),
+                    16: (9, 'D'), 17: (10, 'D')}, {}),
+        'lifesupport': ({11: (12, 'KvvvvvK'), 12: (12, 'KCvGvCK'), 13: (12, 'KvvGvvK'), 14: (12, 'KvvGvvK'),
+                         15: (12, 'KCvGvCK'), 16: (12, 'KKKKKKK'), 9: (13, 'D...D'), 10: (13, 'D...D')},
+                        {11: (8, 'KvK'), 12: (8, 'KCK'), 13: (8, 'KvK'), 14: (8, 'KvK'), 15: (8, 'KCK'),
+                         16: (8, 'KKK'), 9: (10, 'D'), 10: (10, 'D')}, {}),
+        'cloak': ({12: (12, 'KDDDDDK'), 13: (12, 'KDCDCDK'), 14: (12, 'KDDGDDK'), 15: (12, 'KKKKKKK'),
+                   8: (15, 'G'), 9: (15, 'G'), 10: (15, 'K'), 11: (15, 'K')},
+                  {12: (8, 'KDK'), 13: (8, 'KCK'), 14: (8, 'KDK'), 15: (8, 'KKK'), 9: (9, 'G'), 10: (9, 'G'),
+                   11: (9, 'K')}, {}),
+    }
+    n_rows, e_rows, s_rows = packs[name]
+    g = {N: back(n_rows), E: back(e_rows), S: back(s_rows)}
+    g[W] = mirror(g[E])
+    return g
+
+
+def patch_grids():
+    """Нашивка отряда на правом наплечнике: белая, цвет отряда задаёт код (color слоя)."""
+    g = {S: grid({11: (8, 'PP'), 12: (8, 'PP')}), N: grid({11: (21, 'PP'), 12: (21, 'PP')}),
+         E: grid({12: (12, 'PP'), 13: (12, 'PP')}), W: grid({})}
+    return g
+
+
+def module_pack_grids():
+    """Ранец для запасных пластин: плоский короб с торчащими краями пластин."""
+    n = grid({10: (11, 'wWWwWWvg'), 11: (10, 'KKKKKKKKKK'), 12: (10, 'KDDDDDDDDK'), 13: (10, 'KDddddddDK'),
+              14: (10, 'KDdGGGGdDK'), 15: (10, 'KDddddddDK'), 16: (10, 'KDddddddDK'), 17: (10, 'KDDDDDDDDK'),
+              18: (10, 'KKKKKKKKKK'), 19: (11, 'D......D')})
+    e = grid({10: (8, 'wW'), 11: (7, 'KKKK'), 12: (7, 'KDDK'), 13: (7, 'KdDK'), 14: (7, 'KdGK'),
+              15: (7, 'KdDK'), 16: (7, 'KdDK'), 17: (7, 'KDDK'), 18: (7, 'KKKK')})
+    s = grid({10: (11, 'K.......K'), 11: (11, 'K.......K')})  # лямки
+    g = {S: s, N: n, E: e, W: mirror(e)}
+    icon = grid({8: (11, 'wWWwWWvg'), 9: (10, 'KKKKKKKKKK'), 10: (10, 'KDDDDDDDDK'), 11: (10, 'KDddddddDK'),
+                 12: (10, 'KDdGGGGdDK'), 13: (10, 'KDddddddDK'), 14: (10, 'KDdDDDDdDK'), 15: (10, 'KDddddddDK'),
+                 16: (10, 'KDddddddDK'), 17: (10, 'KDddddddDK'), 18: (10, 'KDDDDDDDDK'), 19: (10, 'KKKKKKKKKK'),
+                 20: (11, 'DD....DD')})
+    return g, icon
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Сборка
+# --------------------------------------------------------------------------------------------------------------------
+def classes():
+    b4 = full_body(BODY['mb4'])
+    b4t = full_body(BODY['mb4t'])
+    return {
+        # id: (тело, шлем, стиль рамы)
+        'mb4': (b4, 'mb4', 'medium'),
+        'mb4t': (b4t, 'mb4t', 'heavy'),
+        'mb4t2': (b4t, 'mb4t2', 'heavy'),
+        'mb4l': (segmented(b4, 3, 1, trim_shoulders=True), 'mb4l', 'light'),
+        'mb4l2': (segmented(b4, 3, 0, vertical=True), 'mb4l2', 'light'),
+        'mb3r': (segmented(b4, 3, 2, no_shoulders=True, tone=1), 'mb3r', 'light'),
+        'mb4kp': (harness(b4), 'mb4kp', 'medium'),
+    }
+
+
+SPECIALS = ['automed', 'storage', 'tanks', 'shotgun', 'flamer', 'lifesupport', 'cloak']
+
+
+def render(g, pal, only=None):
+    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            ch = g[y][x]
+            if ch == '.' or (only is not None and ch not in only):
+                continue
+            px[x, y] = rgb(pal[ch])
+    return im
+
+
+def sheet(frames):
+    """4 направления в сетку 2x2 (юг, север, восток, запад) — как в RSI."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        im.paste(f, ((i % 2) * 32, (i // 2) * 32))
+    return im
+
+
+def centered(img):
+    bbox = img.getbbox()
+    out = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    if not bbox:
+        return out
+    c = img.crop(bbox)
+    out.paste(c, ((32 - c.width) // 2, (32 - c.height) // 2))
+    return out
+
+
+def write_rsi(path, states):
+    os.makedirs(path, exist_ok=True)
+    for f in os.listdir(path):
+        os.remove(os.path.join(path, f))
+    meta_states = []
+    for name, img, dirs in states:
+        img.save(os.path.join(path, name + '.png'))
+        st = {'name': name}
+        if dirs == 4:
+            st['directions'] = 4
+        meta_states.append(st)
+    meta = {'version': 1, 'license': LICENSE, 'copyright': COPYRIGHT, 'size': {'x': 32, 'y': 32},
+            'states': meta_states}
+    with open(os.path.join(path, 'meta.json'), 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, indent=4, ensure_ascii=False)
+        fh.write('\n')
+
+
+def build():
+    """Пишет все RSI, возвращает данные для превью."""
+    preview = {}
+    for fac, pal in PALETTES.items():
+        for cls, (body, helm, style) in classes().items():
+            exo, layers = split(body, style)
+            states = [('icon', centered(render(exo[S], pal)), 1),
+                      ('equipped-OUTERCLOTHING', sheet([render(exo[d], pal) for d in range(4)]), 4)]
+            for p in PARTS:
+                for lvl in ('', '_damaged', '_broken'):
+                    lay = layers[p] if not lvl else damage(layers[p], p, lvl[1:])
+                    states.append((p + lvl, sheet([render(lay[d], pal) for d in range(4)]), 4))
+                states.append(('icon_' + p, centered(render(layers[p][S], pal)), 1))
+            pg = patch_grids()
+            states.append(('patch', sheet([render(pg[d], pal) for d in range(4)]), 4))
+            write_rsi(os.path.join(OUT_OUTER, f'{fac}_{cls}.rsi'), states)
+
+            hg = helmet_grids(helm)
+            hframes = [render(hg[d], pal) for d in range(4)]
+            glow = [render(hg[d], pal, GLOW) for d in range(4)]
+            write_rsi(os.path.join(OUT_HEAD, f'{fac}_{cls}_helmet.rsi'), [
+                ('icon', centered(hframes[S]), 1),
+                ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
+                ('equipped-HELMET', sheet(hframes), 4),
+                ('equipped-HELMET-unshaded', sheet(glow), 4),
+            ])
+            preview[(fac, cls)] = (exo, layers, hg)
+
+        sp_states = []
+        for name in SPECIALS:
+            sg = special_grids(name)
+            sp_states.append(('special_' + name, sheet([render(sg[d], pal) for d in range(4)]), 4))
+            sp_states.append(('icon_' + name, centered(render(sg[N], pal)), 1))
+        write_rsi(os.path.join(OUT_OUTER, f'{fac}_specials.rsi'), sp_states)
+
+        mg, micon = module_pack_grids()
+        write_rsi(os.path.join(OUT_BACK, f'{fac}_module_pack.rsi'), [
+            ('icon', render(micon, pal), 1),
+            ('equipped-BACKPACK', sheet([render(mg[d], pal) for d in range(4)]), 4),
+        ])
+    return preview
+
+
+def centered_like(base, img):
+    """Смещает img так же, как centered() смещает base (для unshaded-иконки)."""
+    bbox = base.getbbox()
+    out = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    if not bbox:
+        return out
+    c = img.crop(bbox)
+    out.paste(c, ((32 - c.width) // 2, (32 - c.height) // 2))
+    return out
+
+
+def compose(fac, cls, preview, d, damaged=None, special=None, patch=True):
+    pal = PALETTES[fac]
+    exo, layers, hg = preview[(fac, cls)]
+    im = render(exo[d], pal)
+    for p in PARTS:
+        lay = layers[p] if not damaged else damage(layers[p], p, damaged)
+        im.alpha_composite(render(lay[d], pal))
+    if patch:
+        pt = render(patch_grids()[d], {**pal, 'P': '#c83232'})
+        im.alpha_composite(pt)
+    if special:
+        im.alpha_composite(render(special_grids(special)[d], pal))
+    im.alpha_composite(render(hg[d], pal))
+    return im
+
+
+if __name__ == '__main__':
+    build()
