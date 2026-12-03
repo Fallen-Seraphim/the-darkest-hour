@@ -73,19 +73,32 @@
   - type: StaticPrice
     price: 4000
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseSyndicateContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseSyndicateContraband ]
   id: DHClothingHeadHelmetMB4Imp
   name: Imperial MB-4 helmet
   description: "A hooded helmet with a black face plate, two lenses and an integrated gas mask. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -181,19 +194,32 @@
   - type: StaticPrice
     price: 6000
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseSyndicateContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseSyndicateContraband ]
   id: DHClothingHeadHelmetMB4TImp
   name: Imperial MB-4T helmet
   description: "A tall heavy helmet with a T-shaped visor and cheek filters. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4t_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4t_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -505,19 +531,32 @@
   - type: StaticPrice
     price: 4500
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseSyndicateContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseSyndicateContraband ]
   id: DHClothingHeadHelmetMB4KPImp
   name: Imperial MB-4KP helmet
   description: "A round pressure helmet with a wide tinted visor and lamps. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4kp_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/imp_mb4kp_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -1747,19 +1786,32 @@
   - type: StaticPrice
     price: 4000
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseTaskForceContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseTaskForceContraband ]
   id: DHClothingHeadHelmetMB4Rep
   name: Republican MB-4 helmet
   description: "A hooded helmet with a black face plate, two lenses and an integrated gas mask. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -1855,19 +1907,32 @@
   - type: StaticPrice
     price: 6000
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseTaskForceContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseTaskForceContraband ]
   id: DHClothingHeadHelmetMB4TRep
   name: Republican MB-4T helmet
   description: "A tall heavy helmet with a T-shaped visor and cheek filters. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4t_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4t_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
@@ -2179,19 +2244,32 @@
   - type: StaticPrice
     price: 4500
 
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, BaseTaskForceContraband ]
+  parent: [ ClothingHeadEVAHelmetBase, BaseTaskForceContraband ]
   id: DHClothingHeadHelmetMB4KPRep
   name: Republican MB-4KP helmet
   description: "A round pressure helmet with a wide tinted visor and lamps. Seals the suit."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4kp_helmet.rsi
+    state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/rep_mb4kp_helmet.rsi
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: 3
     unequipDelay: 2
     stripDelay: 3
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000

@@ -261,19 +261,32 @@ def gen_exo(f, m):
     # Шлем — отдельный предмет головы (решение автора 2026-12-03) со встроенным противогазом.
     if M['sealed']:
         out.append('''
+# От ClothingHeadEVAHelmetBase, а не ClothingHeadHardsuitBase: у шлема скафандра нет компонентов предмета (он только
+# выдвигается из костюма), снятый он падал и не поднимался.
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, %(contra)s ]
+  parent: [ ClothingHeadEVAHelmetBase, %(contra)s ]
   id: %(hid)s
   name: %(en)s %(name)s helmet
   description: "%(hdesc)s"
   components:
   - type: Sprite
     sprite: %(hrsi)s
+    state: icon
   - type: Clothing
     sprite: %(hrsi)s
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    quickEquip: false
     equipDelay: %(heq)s
     unequipDelay: %(huneq)s
     stripDelay: %(heq)s
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: GroupExamine
   - type: PressureProtection
     highPressureMultiplier: 0.1
     lowPressureMultiplier: 1000
