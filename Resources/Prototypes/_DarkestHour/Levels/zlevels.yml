@@ -246,6 +246,164 @@
     canUp: false
     delay: 3
 
+# --- Лестничные марши (по образцу RuCM, 2026-12-03): по ним просто идут, без клика. Направление подъёма — куда
+# повёрнут марш. «Низ» ставят на нижнем уровне (над ним на верхнем — проём), «верх» — последняя ступень на верхнем
+# уровне сразу за проёмом в сторону подъёма. Идёшь по низу в сторону подъёма — выходишь на верх; по верху обратно —
+# спускаешься на низ. Механика — DHZStairsSystem.
+
+- type: entity
+  abstract: true
+  id: DHZStairsBase
+  name: stairs
+  description: A flight of stairs between levels. Just walk up or down it.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Sprite
+    sprite: _RMC14/Structures/stairs.rsi
+    state: p_stair_full
+    drawdepth: FloorTiles
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      slowdown:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        layer:
+        - SlipLayer
+        mask:
+        - ItemMask
+        density: 1000
+        hard: false
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.75
+    sprintSpeedModifier: 0.75
+  - type: DHZStairs
+
+- type: entity
+  parent: DHZStairsBase
+  id: DHZStairs
+  suffix: Bottom
+
+- type: entity
+  parent: DHZStairs
+  id: DHZStairsLeft
+  suffix: Bottom, left edge
+  components:
+  - type: Sprite
+    state: p_stair_left_cap
+
+- type: entity
+  parent: DHZStairs
+  id: DHZStairsRight
+  suffix: Bottom, right edge
+  components:
+  - type: Sprite
+    state: p_stair_right_cap
+
+- type: entity
+  parent: DHZStairs
+  id: DHZStairsSolo
+  suffix: Bottom, narrow
+  components:
+  - type: Sprite
+    state: p_stair_solo_cap
+
+- type: entity
+  parent: DHZStairs
+  id: DHZStairsConcrete
+  suffix: Bottom, concrete
+  components:
+  - type: Sprite
+    state: p_stair_kutjevo_full
+
+- type: entity
+  parent: DHZStairs
+  id: DHZStairsConcreteSolo
+  suffix: Bottom, concrete, narrow
+  components:
+  - type: Sprite
+    state: p_stair_kutjevo_solo_cap
+
+- type: entity
+  parent: DHZStairs
+  id: DHZRamp
+  name: ramp
+  suffix: Bottom
+  description: A sloped ramp between levels. Just walk up or down it.
+  components:
+  - type: Sprite
+    state: rampbottom
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.85
+    sprintSpeedModifier: 0.85
+
+- type: entity
+  parent: DHZStairsBase
+  id: DHZStairsTop
+  suffix: Top
+  components:
+  - type: DHZStairs
+    down: true
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZStairsTopLeft
+  suffix: Top, left edge
+  components:
+  - type: Sprite
+    state: p_stair_left_cap
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZStairsTopRight
+  suffix: Top, right edge
+  components:
+  - type: Sprite
+    state: p_stair_right_cap
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZStairsTopSolo
+  suffix: Top, narrow
+  components:
+  - type: Sprite
+    state: p_stair_solo_cap
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZStairsTopConcrete
+  suffix: Top, concrete
+  components:
+  - type: Sprite
+    state: p_stair_kutjevo_full
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZStairsTopConcreteSolo
+  suffix: Top, concrete, narrow
+  components:
+  - type: Sprite
+    state: p_stair_kutjevo_solo_cap
+
+- type: entity
+  parent: DHZStairsTop
+  id: DHZRampTop
+  name: ramp
+  suffix: Top
+  description: A sloped ramp between levels. Just walk up or down it.
+  components:
+  - type: Sprite
+    state: ramptop
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.85
+    sprintSpeedModifier: 0.85
+
 - type: entity
   abstract: true
   parent: BaseItem
