@@ -66,7 +66,24 @@ public sealed partial class DHZLadderComponent : Component
 {
     [DataField]
     public TimeSpan Delay = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Второй конец разложенной лестницы из набора: стоит на соседнем уровне у края, не обязательно в той же точке.
+    /// Только в раунде (наборы на картах не сохраняются).
+    /// </summary>
+    [ViewVariables]
+    public EntityUid? Linked;
+
+    /// <summary>Набор, в который лестница складывается обратно; null — стационарная лестница карты.</summary>
+    [DataField]
+    public EntProtoId? FoldsInto;
+
+    [DataField]
+    public TimeSpan FoldTime = TimeSpan.FromSeconds(3);
 }
+
+[Serializable, NetSerializable]
+public sealed partial class DHZLadderFoldDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>Folded ladder kit that creates connected ladder endpoints on the current and adjacent levels.</summary>
 [RegisterComponent, NetworkedComponent]
