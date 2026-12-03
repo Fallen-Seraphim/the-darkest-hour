@@ -258,19 +258,28 @@ def gen_exo(f, m):
     price: %(price)s
 ''' % d)
 
-    # Шлем — отдельный предмет головы (решение автора 2026-12-03) со встроенным противогазом.
+    # Шлем — отдельный предмет головы (решение автора 2026-12-03) со встроенным противогазом. База — шлем EVA, а не
+    # шлем скафандра: у того нет Item, и снятый шлем нельзя было поднять.
     if M['sealed']:
         out.append('''
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, %(contra)s ]
+  parent: [ ClothingHeadEVAHelmetBase, %(contra)s ]
   id: %(hid)s
   name: %(en)s %(name)s helmet
   description: "%(hdesc)s"
   components:
   - type: Sprite
     sprite: %(hrsi)s
+    state: icon
   - type: Clothing
     sprite: %(hrsi)s
+    quickEquip: false
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
     equipDelay: %(heq)s
     unequipDelay: %(huneq)s
     stripDelay: %(heq)s
