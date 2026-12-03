@@ -8,7 +8,7 @@
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
   * пластины торса, рук и ног (`torso`, `arm_left`, ... ) и их состояния `_damaged` / `_broken`;
-  * нашивка отряда (`patch`, белая — красится в цвет отряда кодом);
+  * правый наплечник цвета отряда (`patch`, `_damaged`, `_broken` — в оттенках серого, красится кодом);
   * спецсистемы (`special_*`, свой RSI на фракцию);
   * шлем — отдельный предмет головы (`equipped-head` + светящиеся линзы `equipped-head-unshaded`).
 
@@ -659,11 +659,19 @@ def special_grids(name):
     return g
 
 
-def patch_grids():
-    """Нашивка отряда на правом наплечнике: белая, цвет отряда задаёт код (color слоя)."""
-    g = {S: grid({11: (8, 'PP'), 12: (8, 'PP')}), N: grid({11: (21, 'PP'), 12: (21, 'PP')}),
-         E: grid({12: (12, 'PP'), 13: (12, 'PP')}), W: grid({})}
-    return g
+# Наплечник цвета отряда (решение автора 2026-12-03): весь правый наплечник перекрашивается. Слой — тот же наплечник
+# в оттенках серого (свет и тени сохраняются), код красит его в цвет отряда (color слоя = умножение).
+GRAY = {'W': '#ffffff', 'w': '#ececec', 'v': '#d4d4d4', 'g': '#b0b0b0', 'G': '#888888', 'd': '#5c5c5c',
+        'D': '#3c3c3c', 'k': '#222222', 'K': '#101010'}
+PAULDRON_MAX_Y = 13  # наплечник — верх правой руки, до локтевого шва
+
+
+def patch_grids(arm_right):
+    """Правый наплечник из слоя пластины правой руки (с её повреждениями): только пиксели плеча."""
+    out = {}
+    for d, g in arm_right.items():
+        out[d] = [[ch if y <= PAULDRON_MAX_Y and ch in GRAY else '.' for ch in row] for y, row in enumerate(g)]
+    return out
 
 
 def module_pack_grids():
@@ -762,8 +770,10 @@ def build():
                     lay = layers[p] if not lvl else damage(layers[p], p, lvl[1:])
                     states.append((p + lvl, sheet([render(lay[d], pal) for d in range(4)]), 4))
                 states.append(('icon_' + p, centered(render(layers[p][S], pal)), 1))
-            pg = patch_grids()
-            states.append(('patch', sheet([render(pg[d], pal) for d in range(4)]), 4))
+            for lvl in ('', '_damaged', '_broken'):
+                arm = layers['arm_right'] if not lvl else damage(layers['arm_right'], 'arm_right', lvl[1:])
+                pg = patch_grids(arm)
+                states.append(('patch' + lvl, sheet([render(pg[d], GRAY) for d in range(4)]), 4))
             write_rsi(os.path.join(OUT_OUTER, f'{fac}_{cls}.rsi'), states)
 
             hg = helmet_grids(helm)
@@ -811,7 +821,15 @@ def compose(fac, cls, preview, d, damaged=None, special=None, patch=True):
         lay = layers[p] if not damaged else damage(layers[p], p, damaged)
         im.alpha_composite(render(lay[d], pal))
     if patch:
-        pt = render(patch_grids()[d], {**pal, 'P': '#c83232'})
+        arm = layers['arm_right'] if not damaged else damage(layers['arm_right'], 'arm_right', damaged)
+        pt = render(patch_grids(arm)[d], GRAY)
+        px = pt.load()
+        tint = patch if isinstance(patch, tuple) else (200, 50, 50)
+        for y in range(32):
+            for x in range(32):
+                r, g, b, a = px[x, y]
+                if a:
+                    px[x, y] = (r * tint[0] // 255, g * tint[1] // 255, b * tint[2] // 255, a)
         im.alpha_composite(pt)
     if special:
         im.alpha_composite(render(special_grids(special)[d], pal))

@@ -10,7 +10,7 @@ namespace Content.Client._DarkestHour.Clothing;
 
 /// <summary>
 /// Модули брони рисуются отдельными слоями поверх корпуса на персонаже: видно, что надето. У МБ-4 — свои состояния
-/// повреждённой и разбитой пластины, слой спецсистемы и нашивка отряда цвета отряда; у остальных разбитый модуль
+/// повреждённой и разбитой пластины, слой спецсистемы и правый наплечник цвета отряда; у остальных разбитый модуль
 /// затемнён. Смену модулей (вставка/извлечение) отслеживает общая система брони — повторная
 /// подписка на те же события здесь уронила бы клиент.
 /// </summary>
@@ -80,15 +80,28 @@ public sealed partial class DHModularArmorVisualsSystem : EntitySystem
                 args.Layers.Add(($"{args.Slot}-dh-armor-{slot}", layer));
         }
 
-        // Нашивка отряда на наплечнике — цвета отряда носителя.
+        // Правый наплечник цвета отряда (решение автора 2026-12-03): серый слой наплечника поверх пластины правой руки,
+        // окрашенный в цвет отряда. Есть только вместе с пластиной; повреждения — как у неё.
         if (ent.Comp.PatchRsi != null &&
             TryComp<DHSquadMemberComponent>(args.Equipee, out var member) &&
-            _proto.TryIndex(member.Squad, out var squad))
+            _proto.TryIndex(member.Squad, out var squad) &&
+            _container.TryGetContainer(ent, DHModularArmor.ContainerId(DHArmorSlot.ArmRight), out var armSlot) &&
+            armSlot.ContainedEntities.Count > 0 &&
+            TryComp<DHArmorModuleComponent>(armSlot.ContainedEntities[0], out var arm))
         {
+            var state = ent.Comp.PatchState;
+            if (arm.DamageStates)
+            {
+                if (arm.Broken)
+                    state += "_broken";
+                else if (arm.Integrity < arm.MaxIntegrity * 0.5f)
+                    state += "_damaged";
+            }
+
             args.Layers.Add(($"{args.Slot}-dh-armor-patch", new PrototypeLayerData
             {
                 RsiPath = ent.Comp.PatchRsi,
-                State = ent.Comp.PatchState,
+                State = state,
                 Color = squad.Color,
             }));
         }

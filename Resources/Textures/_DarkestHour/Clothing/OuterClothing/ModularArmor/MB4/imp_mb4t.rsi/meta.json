@@ -92,6 +92,14 @@
         {
             "name": "patch",
             "directions": 4
+        },
+        {
+            "name": "patch_damaged",
+            "directions": 4
+        },
+        {
+            "name": "patch_broken",
+            "directions": 4
         }
     ]
 }

@@ -165,7 +165,10 @@ public sealed partial class DHModularArmorComponent : Component
     [DataField]
     public string? SpecialRsi;
 
-    /// <summary>RSI нашивки отряда на наплечнике (белая, красится в цвет отряда); null — нашивки нет.</summary>
+    /// <summary>
+    /// RSI правого наплечника цвета отряда (серый, красится в цвет отряда; рисуется, пока стоит пластина правой руки,
+    /// с её повреждениями — <c>_damaged</c> / <c>_broken</c>); null — нет.
+    /// </summary>
     [DataField]
     public string? PatchRsi;
 

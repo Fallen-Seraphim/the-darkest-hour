@@ -13,8 +13,8 @@ namespace Content.Client._DarkestHour.Squads;
 
 /// <summary>
 /// Цвет отряда виден (решение автора 2026-11-19): значок отряда в худе (у кого HUD с должностями; у командира —
-/// с латунной рамкой) и нашивка цвета отряда на левом плече. На МБ-4 нашивку рисует сама броня — на наплечнике
-/// (DHModularArmorVisualsSystem), тогда общая скрыта.
+/// с латунной рамкой) и нашивка цвета отряда на левом плече. На МБ-4 цвет отряда — весь правый наплечник брони
+/// (DHModularArmorVisualsSystem), тогда общая нашивка скрыта.
 /// </summary>
 public sealed partial class DHSquadVisualsSystem : EntitySystem
 {
@@ -85,7 +85,7 @@ public sealed partial class DHSquadVisualsSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite) || !_proto.TryIndex(ent.Comp.Squad, out var squad))
             return;
 
-        // Броня с нашивкой на наплечнике (МБ-4): перерисовать её в цвет отряда, общую — скрыть.
+        // Броня с наплечником цвета отряда (МБ-4): перерисовать его, общую нашивку — скрыть.
         var armorPatch = false;
         if (_inventory.TryGetSlotEntity(ent, "outerClothing", out var outer) &&
             TryComp<DHModularArmorComponent>(outer, out var armor) && armor.PatchRsi != null)
