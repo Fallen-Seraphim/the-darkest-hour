@@ -52,6 +52,24 @@ public sealed partial class DHAircraftSystem
     private static readonly ProtoId<DamageTypePrototype> StructuralType = "Structural";
     private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
 
+    /// <summary>ПРР: в каком радиусе от цели ищется ЭМ-источник.</summary>
+    private const float ArmSeekRadius = 10f;
+
+    /// <summary>ПРР, потерявшая цель, ложится с таким разбросом.</summary>
+    private const float ArmLostSpread = 8f;
+
+    /// <summary>Контейнер РЭБ: радиус и время помех под самолётом.</summary>
+    private const float JamPodRadius = 20f;
+
+    private static readonly TimeSpan JamPodTime = TimeSpan.FromSeconds(20);
+
+    /// <summary>Контейнер разведки: радиус снимка под самолётом и интервал.</summary>
+    private const float ReconPodRadius = 12f;
+
+    private static readonly TimeSpan ReconPodInterval = TimeSpan.FromSeconds(3);
+
+    [Dependency] private Content.Server._DarkestHour.Recon.DHScanSystem _scan = default!;
+
     /// <summary>Радиус, в котором правый клик «цепляет» метку или сигнатуру.</summary>
     private const float PickRadius = 6f;
 
@@ -250,6 +268,22 @@ public sealed partial class DHAircraftSystem
                 continue;
             }
 
+            // Контейнеры (решение автора 2026-12-03): разведка работает сама, РЭБ ставит помехи под самолётом.
+            if (kind == DHAircraftMunition.ReconPod)
+            {
+                problems.Add(Loc.GetString("dh-aircraft-recon-pod-passive"));
+                continue;
+            }
+
+            if (kind == DHAircraftMunition.JammerPod)
+            {
+                if (JamFromPod(ent, slot) is { } jamProblem)
+                    problems.Add(jamProblem);
+                else
+                    launched++;
+                continue;
+            }
+
             if (IsFreeFall(kind))
             {
                 if (comp.State != DHAircraftState.Pass)
@@ -308,6 +342,19 @@ public sealed partial class DHAircraftSystem
         if (Vector2.Distance(_transform.GetWorldPosition(Transform(ent)), point) > comp.LaunchRange)
             return Loc.GetString("dh-aircraft-fire-out-of-range", ("range", (int) comp.LaunchRange));
 
+        // ПРР наводится не на машину, а на работающий ЭМ-источник у цели.
+        if (kind == DHAircraftMunition.AntiRadiation)
+        {
+            return ArmTarget(point) == null ? Loc.GetString("dh-aircraft-fire-arm-no-emitter") : null;
+        }
+
+        // Планирующая кассетная — только по метке ЛЦУ или свежей отметке РЭР (по пустой точке её не тратят).
+        if (kind == DHAircraftMunition.GlideCluster && !comp.TargetIsMark && comp.TargetEntity == null &&
+            !_scan.HasContactNear(DHAssaultFaction.Empire, point, PickRadius))
+        {
+            return Loc.GetString("dh-aircraft-fire-glide-needs-data");
+        }
+
         if (IsMissile(kind) && comp.TargetEntity == null && !comp.TargetIsMark)
             return Loc.GetString(comp.TargetIsInfantry ? "dh-aircraft-fire-infantry-needs-mark" : "dh-aircraft-fire-needs-lock");
 
@@ -330,17 +377,77 @@ public sealed partial class DHAircraftSystem
         comp.SelectedHardpoints.Remove(slot);
         Dirty(ent);
 
+        var homing = kind == DHAircraftMunition.AntiRadiation ? ArmTarget(point) : missile ? comp.TargetEntity : null;
+        var flight = kind switch
+        {
+            DHAircraftMunition.GlideCluster => 12f, // планирует дольше бомбы
+            _ when missile => 4f,
+            _ => 8f,
+        };
+
         _strikes.Add(new PendingStrike
         {
             Target = new MapCoordinates(point, surfaceMap.MapId),
-            Homing = missile ? comp.TargetEntity : null,
-            Impact = _timing.CurTime + TimeSpan.FromSeconds((missile ? 4 : 8) + index * GuidedSalvoInterval),
+            Homing = homing,
+            Impact = _timing.CurTime + TimeSpan.FromSeconds(flight + index * GuidedSalvoInterval),
             Kind = kind,
             Aircraft = ent,
         });
     }
 
     #endregion
+
+    /// <summary>ЭМ-источник противника у точки цели (для ПРР).</summary>
+    private EntityUid? ArmTarget(Vector2 point)
+    {
+        return _tacmap.GetSurfaceMap() is { } surface
+            ? _scan.EmitterNear(DHAssaultFaction.Empire, surface, point, ArmSeekRadius)
+            : null;
+    }
+
+    /// <summary>Самолёт над полем боя (в атмосфере или на бреющем): точка на поверхности под ним.</summary>
+    private (EntityUid Surface, Vector2 Position)? OverField(Entity<DHAircraftComponent> ent)
+    {
+        if (ent.Comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass) ||
+            _tacmap.GetSurfaceMap() is not { } surface)
+        {
+            return null;
+        }
+
+        return (surface, _transform.GetWorldPosition(Transform(ent)));
+    }
+
+    /// <summary>Контейнер РЭБ: помехи ПВО и рациям противника под самолётом; тратит одну постановку.</summary>
+    private string? JamFromPod(Entity<DHAircraftComponent> ent, int slot)
+    {
+        if (OverField(ent) is not { } over)
+            return Loc.GetString("dh-aircraft-jam-pod-not-airborne");
+
+        if (PodAmmo(ent.Comp, slot) <= 0)
+            return Loc.GetString("dh-aircraft-jam-pod-empty");
+
+        SetPodAmmo(ent.Comp, slot, PodAmmo(ent.Comp, slot) - 1);
+        if (_ewLaunches.Ground(over.Surface) is { } ground)
+            _ewLaunches.AddJam(DHAssaultFaction.Empire, ground, over.Position, JamPodRadius, JamPodTime);
+
+        Dirty(ent);
+        Notify(ent, Loc.GetString("dh-aircraft-jam-pod-on", ("seconds", (int) JamPodTime.TotalSeconds),
+            ("left", PodAmmo(ent.Comp, slot))));
+        return null;
+    }
+
+    /// <summary>Контейнер разведки: снимок полосы под самолётом для РЭР раз в несколько секунд.</summary>
+    private void UpdateReconPod(Entity<DHAircraftComponent> ent, TimeSpan now)
+    {
+        if (now < ent.Comp.NextRecon || !ent.Comp.Hardpoints.Contains(DHAircraftMunition.ReconPod) ||
+            OverField(ent) is not { } over)
+        {
+            return;
+        }
+
+        ent.Comp.NextRecon = now + ReconPodInterval;
+        _scan.AirRecon(DHAssaultFaction.Empire, over.Surface, over.Position, ReconPodRadius);
+    }
 
     #region Попадание, перехват, разрывы
 
@@ -354,8 +461,23 @@ public sealed partial class DHAircraftSystem
 
             _strikes.RemoveAt(i);
 
-            // Ракета наводится на машину до самого попадания.
+            // ПРР: источник замолчал — ракета теряет цель и уходит в последнюю точку с разбросом.
             var target = strike.Target;
+            if (strike.Kind == DHAircraftMunition.AntiRadiation && strike.Homing is { } emitter && !_scan.Emitting(emitter))
+            {
+                if (!TerminatingOrDeleted(emitter) && _transform.GetMapCoordinates(emitter) is { } last &&
+                    last.MapId == target.MapId)
+                {
+                    target = last;
+                }
+
+                target = new MapCoordinates(target.Position + RandomInDisc(ArmLostSpread), target.MapId);
+                strike.Homing = null;
+                if (TryComp<DHAircraftComponent>(strike.Aircraft, out var armPlane))
+                    Notify((strike.Aircraft, armPlane), Loc.GetString("dh-aircraft-arm-lost"));
+            }
+
+            // Ракета наводится на машину до самого попадания.
             if (strike.Homing is { } homing && !TerminatingOrDeleted(homing))
             {
                 var coords = _transform.GetMapCoordinates(homing);
@@ -373,7 +495,7 @@ public sealed partial class DHAircraftSystem
     /// <summary>ПВО противника у точки попадания пытается сбить подлетающий боеприпас (ракету — вдвое труднее).</summary>
     private bool TryIntercept(PendingStrike strike, MapCoordinates target, TimeSpan now)
     {
-        var missile = strike.Kind is DHAircraftMunition.MissileAT or DHAircraftMunition.MissileHE;
+        var missile = IsMissile(strike.Kind);
         var query = EntityQueryEnumerator<DHInterceptorComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var interceptor, out var xform))
         {
@@ -397,6 +519,27 @@ public sealed partial class DHAircraftSystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Бетонобойная бомба (решение автора 2026-12-03): проламывает крышу или перекрытие верхнего пола над точкой и рвётся
+    /// уровнем ниже — в доме этажом ниже, на земле — в подвале или бункере под ней (если он есть).
+    /// </summary>
+    private void BunkerBust(MapCoordinates target)
+    {
+        var impact = _zLevels.ImpactPoint(target, out _);
+        _battlefield.RoofStrike(impact, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Heavy, 2f);
+        _explosion.QueueExplosion(impact, HeavyExplosion, 120f, 8f, 30f, null);
+
+        var below = impact;
+        if (_map.TryGetMap(impact.MapId, out var impactMap) &&
+            _zLevels.TryGetAdjacentMap(impactMap.Value, -1, out var lower))
+        {
+            below = new MapCoordinates(impact.Position, Transform(lower).MapID);
+        }
+
+        _heavyGuns.PrepareGround(below, 6f);
+        _explosion.QueueExplosion(below, HeavyExplosion, 420f, 12f, 70f, null);
     }
 
     /// <summary>Разрыв боеприпаса в точке; <paramref name="course"/> — курс самолёта (кассеты и напалм ложатся вдоль него).</summary>
@@ -480,6 +623,33 @@ public sealed partial class DHAircraftSystem
                 _explosion.QueueExplosion(target, HeavyExplosion, 180f, 8f, 35f, null);
                 // Ракета проламывает лёгкую крышу, бетонную — нет.
                 _battlefield.RoofStrike(target, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light, 1.5f);
+                break;
+
+            case DHAircraftMunition.AntiRadiation:
+                // Осколочная БЧ по излучателю: РЛС, генератор, пост выходят из строя.
+                _explosion.QueueExplosion(target, HeavyExplosion, 140f, 8f, 30f, null);
+                if (hit is { } emitterUid && !TerminatingOrDeleted(emitterUid) &&
+                    (_transform.GetMapCoordinates(emitterUid).Position - target.Position).Length() < 2.5f)
+                {
+                    _damage.TryChangeDamage(emitterUid,
+                        new DamageSpecifier(_proto.Index(StructuralType), FixedPoint2.New(400)));
+                }
+
+                break;
+
+            case DHAircraftMunition.BunkerBuster:
+                BunkerBust(target);
+                break;
+
+            case DHAircraftMunition.GlideCluster:
+                // Суббоеприпасы по квадрату ~8×8.
+                for (var i = 0; i < 16; i++)
+                {
+                    var point = target.Position + new Vector2(_random.NextFloat(-4f, 4f), _random.NextFloat(-4f, 4f));
+                    _explosion.QueueExplosion(new MapCoordinates(point, target.MapId), CannonExplosion, 26f, 6f, 9f, null,
+                        canCreateVacuum: false);
+                }
+
                 break;
 
             case DHAircraftMunition.MissileAT:

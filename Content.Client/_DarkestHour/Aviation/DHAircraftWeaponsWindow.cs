@@ -46,7 +46,8 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
     private readonly Label _altitude = new() { HorizontalExpand = true };
     private readonly Button _lower = new() { Text = "▼" };
     private readonly Button _higher = new() { Text = "▲" };
-    private readonly Button[] _pylons = new Button[4];
+    // До шести узлов (тяжёлый истребитель, решение автора 2026-12-03); лишние скрыты.
+    private readonly Button[] _pylons = new Button[6];
     private readonly Button _all = new() { HorizontalExpand = true };
     private readonly Button _none = new() { HorizontalExpand = true };
     private readonly Label _target = new();
@@ -181,7 +182,11 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
         for (var i = 0; i < _pylons.Length; i++)
         {
             var munition = i < state.Hardpoints.Count ? state.Hardpoints[i] : DHAircraftMunition.None;
-            _pylons[i].Text = munition == DHAircraftMunition.CannonPod
+            _pylons[i].Visible = i < state.Hardpoints.Count;
+            _pylons[i].Text = munition == DHAircraftMunition.JammerPod
+                ? Loc.GetString("dh-aircraft-weapons-pylon-jammer", ("slot", i + 1),
+                    ("charges", i < state.HardpointAmmo.Count ? state.HardpointAmmo[i] : 0))
+                : munition == DHAircraftMunition.CannonPod
                 ? Loc.GetString("dh-aircraft-weapons-pylon-pod", ("slot", i + 1),
                     ("rounds", i < state.HardpointAmmo.Count ? state.HardpointAmmo[i] : 0))
                 : munition == DHAircraftMunition.DropTank
@@ -325,7 +330,7 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
                     ("distance", (int) distance),
                     ("range", (int) _state.LaunchRange),
                     ("ok", inRange ? "yes" : "no")));
-                if (guided.Exists(s => IsMissile(s.Kind)) && !_state.TargetLocked)
+                if (guided.Exists(s => IsMissile(s.Kind) && s.Kind != DHAircraftMunition.AntiRadiation) && !_state.TargetLocked)
                     sb.AppendLine(Loc.GetString(_state.TargetInfantry ? "dh-aircraft-fire-infantry-needs-mark" : "dh-aircraft-fire-needs-lock"));
             }
             else
@@ -428,7 +433,7 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
             if (_state.TargetPoint is { } target)
             {
                 var inRange = Vector2.Distance(self, target) <= _state.LaunchRange;
-                var lockOk = !_selected.Exists(s => IsMissile(s.Kind)) || _state.TargetLocked;
+                var lockOk = !_selected.Exists(s => IsMissile(s.Kind) && s.Kind != DHAircraftMunition.AntiRadiation) || _state.TargetLocked;
                 var color = inRange && lockOk && airborne ? OkColor : BadColor;
                 var tp = _map.WorldToPixel(target);
                 DashedLine(handle, sp, tp, color, 8f);

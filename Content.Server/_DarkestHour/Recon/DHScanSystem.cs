@@ -1075,6 +1075,110 @@ public sealed partial class DHScanSystem : EntitySystem
 
     #endregion
 
+    #region Для авиации
+
+    /// <summary>
+    /// Контейнер разведки самолёта (решение автора 2026-12-03): снимок круга под самолётом — как секторный скан, отметки
+    /// уходят стороне; поля не пробивает.
+    /// </summary>
+    public void AirRecon(DHAssaultFaction side, EntityUid surface, Vector2 center, float radius)
+    {
+        if (_ew.Ground(surface) is not { } ground)
+            return;
+
+        var where = new Situation(surface, ground, side, false, false, string.Empty);
+        Sweep(where, Mode.Sector, center, radius);
+    }
+
+    /// <summary>
+    /// Ближайший к точке работающий ЭМ-источник противника стороны <paramref name="side"/> (для ПРР): РЛС, генератор
+    /// поля или глушилка, пост РЭР противника у РЛС, включённый карманный сканер.
+    /// </summary>
+    public EntityUid? EmitterNear(DHAssaultFaction side, EntityUid surface, Vector2 point, float radius)
+    {
+        if (_ew.Ground(surface) is not { } ground)
+            return null;
+
+        EntityUid? best = null;
+        var bestDistance = radius;
+
+        void Consider(EntityUid uid, Vector2 position)
+        {
+            var distance = Vector2.Distance(position, point);
+            if (distance > bestDistance)
+                return;
+
+            bestDistance = distance;
+            best = uid;
+        }
+
+        var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
+        while (radars.MoveNext(out var uid, out var radar, out var xform))
+        {
+            if (radar.Faction != side && LevelOn(ground, xform.MapUid) is >= 0 && _guns.RadarWorking(uid, radar))
+                Consider(uid, _transform.GetWorldPosition(xform));
+        }
+
+        foreach (var field in _fields.Fields)
+        {
+            if (field.Ground == ground && field.Level >= 0 &&
+                !(TryComp<DHCamoFieldGeneratorComponent>(field.Generator, out var gen) && gen.Faction == side))
+            {
+                Consider(field.Generator, field.Position);
+            }
+        }
+
+        foreach (var (holder, position) in _pocket.ActiveScanners())
+        {
+            if (TryComp<DHAssaultFighterComponent>(holder, out var fighter) && fighter.Faction != side &&
+                LevelOn(ground, Transform(holder).MapUid) is >= 0)
+            {
+                Consider(holder, position);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>ЭМ-источник ещё излучает (ПРР теряет цель, если его выключили).</summary>
+    public bool Emitting(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid))
+            return false;
+
+        if (TryComp<DHRadarComponent>(uid, out var radar))
+            return _guns.RadarWorking(uid, radar);
+
+        if (TryComp<DHCamoFieldGeneratorComponent>(uid, out var gen))
+            return gen.Active;
+
+        foreach (var (holder, _) in _pocket.ActiveScanners())
+        {
+            if (holder == uid)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Есть ли у стороны свежая отметка скана рядом с точкой (для планирующей кассетной).</summary>
+    public bool HasContactNear(DHAssaultFaction side, Vector2 point, float radius)
+    {
+        var now = _timing.CurTime;
+        foreach (var contact in _contacts)
+        {
+            if (contact.Side == side && !contact.Stale(now) &&
+                Vector2.Distance(contact.Position, point) <= radius + contact.Radius)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    #endregion
+
     #region Интерфейс
 
     private void OnUiOpened(Entity<DHEWConsoleComponent> ent, ref BoundUIOpenedEvent args)

@@ -65,8 +65,8 @@ dh-aircraft-ui-return = Land (autopilot)
 dh-aircraft-ui-return-cancel = Cancel approach
 dh-aircraft-ui-control-on = Take the stick (WASD)
 dh-aircraft-ui-control-off = Release the stick
-dh-job-carrier-attack-pilot-name = Attack Pilot
-dh-job-carrier-attack-pilot-desc = Fly the Imperial attack aircraft: raise it on the lift, see it fuelled and loaded with flares, launch from the catapult and support the landing force from the air. Fire flares over enemy anti-air.
+dh-job-carrier-attack-pilot-name = Atmospheric Aviation Pilot
+dh-job-carrier-attack-pilot-desc = Fly the attack aircraft, the fighter or the heavy fighter: pick one on the elevator console, raise it, see it fuelled and loaded with flares, launch from the catapult and support the landing force from the air. Fire flares over enemy anti-air.
 
 # Бреющий заход (этап 2)
 dh-aircraft-state-pass = low pass
@@ -215,3 +215,29 @@ dh-aircraft-lift-console-moving = The elevator is still moving.
 dh-aircraft-boarding = { CAPITALIZE($user) } climbs into the cockpit.
 dh-aircraft-exiting = You open the canopy and climb out of the cockpit…
 dh-aircraft-cockpit-occupied = The cockpit is occupied.
+
+## Aviation fleet and new weapons (2026-12-03)
+dh-aircraft-munition-name-antiradiation = ARM
+dh-aircraft-munition-name-bunkerbuster = bunker-buster bomb
+dh-aircraft-munition-name-glidecluster = glide cluster bomb
+dh-aircraft-munition-name-reconpod = reconnaissance pod
+dh-aircraft-munition-name-jammerpod = jamming pod
+dh-aircraft-munition-not-allowed = A { $munition } does not fit this aircraft.
+dh-aircraft-pass-blocker-type = This aircraft does not fly low passes.
+dh-aircraft-recon-pod-passive = The reconnaissance pod works on its own while over the battlefield.
+dh-aircraft-jam-pod-not-airborne = Jamming only works over the battlefield.
+dh-aircraft-jam-pod-empty = The jamming pod is spent.
+dh-aircraft-jam-pod-on = Jamming for { $seconds } s: air defence and radios below go deaf. Runs left: { $left }.
+dh-aircraft-fire-arm-no-emitter = No working emitter at the target — nothing for the ARM to home on.
+dh-aircraft-fire-glide-needs-data = The glide cluster bomb needs a laser mark or a fresh EW scan contact.
+dh-aircraft-arm-lost = ARM: the emitter went silent, the missile lost it.
+dh-aircraft-missile-incoming = MISSILE! Impact in { $seconds } s — FLARES!
+dh-aircraft-lift-one-out = Lower { $aircraft } to the hangar first: only one aircraft can be out.
+dh-aircraft-lift-ui-hangar = Hangar
+dh-aircraft-lift-ui-raise = Raise
+dh-aircraft-lift-ui-lower = Lower the aircraft on the lift
+dh-aircraft-lift-ui-empty = The hangar is empty.
+dh-aircraft-lift-ui-entry = { $state } · integrity { $integrity }/{ $max } · { $hardpoints } hardpoints · { $role }
+dh-aircraft-lift-ui-role-pass = low passes and atmosphere
+dh-aircraft-lift-ui-role-high = atmosphere only
+dh-aircraft-weapons-pylon-jammer = { $slot } · jamming pod — { $charges } runs

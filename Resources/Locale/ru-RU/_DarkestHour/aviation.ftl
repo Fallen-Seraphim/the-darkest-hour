@@ -69,8 +69,8 @@ dh-aircraft-ui-return-cancel = Отменить заход
 dh-aircraft-ui-control-on = Взять ручку (WASD)
 dh-aircraft-ui-control-off = Отпустить ручку
 
-dh-job-carrier-attack-pilot-name = Пилот штурмовика
-dh-job-carrier-attack-pilot-desc = Летайте на имперском штурмовике: поднимите его лифтом, проследите за заправкой и ЛТЦ, взлетайте с катапульты и поддерживайте десант с воздуха. Над зенитками отстреливайте ЛТЦ.
+dh-job-carrier-attack-pilot-name = Пилот атмосферной авиации
+dh-job-carrier-attack-pilot-desc = Летайте на штурмовике, истребителе или тяжёлом истребителе: выберите машину на компьютере лифта, поднимите её, проследите за заправкой и ЛТЦ, взлетайте с катапульты и поддерживайте десант с воздуха. Над зенитками отстреливайте ЛТЦ.
 
 # Бреющий заход (этап 2)
 dh-aircraft-state-pass = бреющий заход
@@ -219,3 +219,29 @@ dh-aircraft-lift-console-moving = Лифт ещё движется.
 dh-aircraft-boarding = { CAPITALIZE($user) } забирается в кабину.
 dh-aircraft-exiting = Вы открываете фонарь и выбираетесь из кабины…
 dh-aircraft-cockpit-occupied = Кабина занята.
+
+## Парк авиации и новое оружие (2026-12-03)
+dh-aircraft-munition-name-antiradiation = ПРР
+dh-aircraft-munition-name-bunkerbuster = бетонобойная бомба
+dh-aircraft-munition-name-glidecluster = планирующая кассетная
+dh-aircraft-munition-name-reconpod = контейнер разведки
+dh-aircraft-munition-name-jammerpod = контейнер РЭБ
+dh-aircraft-munition-not-allowed = На эту машину { $munition } не вешается.
+dh-aircraft-pass-blocker-type = Эта машина на бреющий не ходит.
+dh-aircraft-recon-pod-passive = Контейнер разведки работает сам, пока самолёт над полем боя.
+dh-aircraft-jam-pod-not-airborne = Помехи ставятся только над полем боя.
+dh-aircraft-jam-pod-empty = Контейнер РЭБ пуст.
+dh-aircraft-jam-pod-on = Помехи поставлены на { $seconds } с: ПВО и рации под нами глохнут. Осталось постановок: { $left }.
+dh-aircraft-fire-arm-no-emitter = У цели нет работающего ЭМ-источника — ПРР навести не на что.
+dh-aircraft-fire-glide-needs-data = Планирующая кассетная — только по метке ЛЦУ или свежей отметке РЭР.
+dh-aircraft-arm-lost = ПРР: источник замолчал, ракета потеряла цель.
+dh-aircraft-missile-incoming = РАКЕТА! Попадание через { $seconds } с — ЛТЦ!
+dh-aircraft-lift-one-out = Сначала опустите в ангар { $aircraft }: в воздухе — одна машина.
+dh-aircraft-lift-ui-hangar = Ангар
+dh-aircraft-lift-ui-raise = Поднять
+dh-aircraft-lift-ui-lower = Опустить машину с лифта
+dh-aircraft-lift-ui-empty = В ангаре пусто.
+dh-aircraft-lift-ui-entry = { $state } · прочность { $integrity }/{ $max } · подвесок { $hardpoints } · { $role }
+dh-aircraft-lift-ui-role-pass = бреющий и атмосфера
+dh-aircraft-lift-ui-role-high = только атмосфера
+dh-aircraft-weapons-pylon-jammer = { $slot } · контейнер РЭБ — { $charges } пост.
