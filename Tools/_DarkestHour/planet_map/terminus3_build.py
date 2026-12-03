@@ -34,6 +34,31 @@ ASPHALT = 'RMCFloorAsphalt'
 DEEP_TILE = 'DHFloorSeaDeep'
 ROCK_TILE = 'DHFloorRockMass'
 
+# Игровые крыши (решение автора 2026-12-03).
+ROOF_TILE = 'FloorGrayConcreteSmooth'
+ROOF_MIN_CELLS = 20         # меньше — будка, крышу не делаем
+ROOF_LADDER_CELLS = 160     # с такой площади — лестница на крышу (не на каждую)
+ROOF_TWO_LADDERS = 1000     # с такой — две
+ROOF_SKIP_SITES = ('место падения',)  # обломки шаттла — без крыши
+
+
+def components(cells):
+    """Связные (по сторонам) группы клеток."""
+    cells = set(cells)
+    out = []
+    while cells:
+        start = cells.pop()
+        comp, stack = {start}, [start]
+        while stack:
+            x, y = stack.pop()
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n in cells:
+                    cells.remove(n)
+                    comp.add(n)
+                    stack.append(n)
+        out.append(comp)
+    return out
+
 # ------------------------------------------------------------------ эскиз (u, v)
 
 # Берег моря: v по u (море севернее).
@@ -1254,6 +1279,78 @@ class Map3(tb.World):
         self.lz((x0 + x1) // 2, (y0 + y1) // 2, 'ЗП-1 Поля', clear=10)
 
 
+    # ================================================================== игровые крыши
+
+    def game_roofs(self):
+        """
+        Игровые крыши (решение автора 2026-12-03): над каждым зданием без этажа выше — плоская крыша на уровне выше
+        (по ней ходят, с неё стреляют), по краю — перила-парапет. На крупные здания — лестница по наружной стене:
+        внизу «наверх» на стене, на крыше над ней — «вниз» (спуск выводит наружу, к подножию стены).
+        """
+        rot = {(0, -1): 0.0, (0, 1): tb.PI, (-1, 0): tb.R270, (1, 0): tb.R90}
+        for z in (0, 1):
+            below = self.roof if z == 0 else self.levels[z].roof
+            up = self.levels[z + 1]
+            cells = {c for c in below if c not in up.tiles}
+            skip = [self.site_xy(name) for name in ROOF_SKIP_SITES]
+            new = set()
+            for comp in components(cells):
+                if len(comp) < ROOF_MIN_CELLS or any(
+                        all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in comp) for x0, y0, x1, y1 in skip):
+                    continue
+                for c in comp:
+                    up.tiles[c] = ROOF_TILE
+                new |= comp
+
+            ladders = set()
+            for comp in sorted(components(new), key=lambda c: (min(c), len(c))):
+                if len(comp) < ROOF_LADDER_CELLS:
+                    continue
+                spots = self.roof_ladder_spots(z, comp, below)
+                if not spots:
+                    continue
+                picks = [spots[len(spots) // 2]]
+                if len(comp) >= ROOF_TWO_LADDERS and len(spots) > 3:
+                    picks = [spots[len(spots) // 4], spots[3 * len(spots) // 4]]
+                for x, y in picks:
+                    if z == 0:
+                        self.ent('DHZUniversalLadderUp', x, y, free=True)
+                    else:
+                        self.lv_ent(z, 'DHZUniversalLadderUp', x, y)
+                    self.lv_ent(z + 1, 'DHZUniversalLadderDown3', x, y)
+                    ladders.add((x, y))
+
+            # Парапет: перила по внешнему краю новых крыш (кроме клеток с лестницей).
+            for (x, y) in sorted(new):
+                if (x, y) in ladders:
+                    continue
+                for d, r in rot.items():
+                    if (x + d[0], y + d[1]) not in up.tiles:
+                        self.lv_ent(z + 1, 'Railing', x, y, r)
+
+    def roof_ladder_spots(self, z, comp, below):
+        """Клетки наружной стены здания, у которых снаружи свободная земля (или пол этажа) — куда приставить лестницу."""
+        ents = self.ents if z == 0 else self.levels[z].ents
+        walls = {(math.floor(e[1]), math.floor(e[2])) for e in ents if e[0].startswith('Wall')}
+        busy = {(math.floor(e[1]), math.floor(e[2])) for e in ents}
+        spots = []
+        for (x, y) in sorted(comp, key=lambda c: (c[1], c[0])):
+            if (x, y) not in walls:
+                continue
+            for d in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                out = (x + d[0], y + d[1])
+                if out in below or out in busy:
+                    continue
+                if z == 0:
+                    ok = out in self.tiles and out not in self.occ and out not in self.water and \
+                        self.tiles[out] not in (ROCK_TILE, DEEP_TILE)
+                else:
+                    ok = out in self.levels[z].tiles
+                if ok:
+                    spots.append((x, y))
+                    break
+        return spots
+
     # ================================================================== привязка систем
 
     def wiring(self):
@@ -1442,7 +1539,7 @@ def build(t, known):
     m = Map3(known)
     m.load_terrain(t)
     for step in ('tanker', 'terminal', 'dam', 'crash_site', 'base3', 'military', 'gorodok', 'npp3', 'village3', 'village_houses',
-                 'spaceport3', 'factory', 'zp1', 'wiring', 'place_water', 'edge'):
+                 'spaceport3', 'factory', 'zp1', 'game_roofs', 'wiring', 'place_water', 'edge'):
         getattr(m, step)()
     return m
 
