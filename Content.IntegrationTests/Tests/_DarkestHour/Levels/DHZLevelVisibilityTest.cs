@@ -229,6 +229,49 @@ public sealed class DHZLevelVisibilityTest : GameTest
     }
 
     [Test]
+    public async Task StairsLeadBeyondTheFlightAndBack()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var lowerMap = mapSystem.CreateMap(out var lowerMapId);
+            var upperMap = mapSystem.CreateMap(out var upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lowerMap);
+            lowerLevel.Stack = 17;
+            lowerLevel.Level = 0;
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upperMap);
+            upperLevel.Stack = 17;
+            upperLevel.Level = 1;
+            server.System<DHZLevelSystem>().RebuildMapLinks(17);
+
+            mapSystem.SetTile(lowerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(upperGrid, new Vector2i(0, 1), new Tile(1));
+
+            var stairsSystem = server.System<DHZStairsSystem>();
+            var up = new Vector2(0f, 1f);
+            var bottomAt = new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId);
+            var bottom = entityManager.SpawnEntity("DHZStairs", bottomAt);
+            var bottomComp = entityManager.GetComponent<DHZStairsComponent>(bottom);
+            var toTop = stairsSystem.Destination((bottom, bottomComp), bottomAt, up);
+            Assert.That(toTop?.MapId, Is.EqualTo(upperMapId));
+            Assert.That(toTop?.Position, Is.EqualTo(new Vector2(0.5f, 1.5f)));
+
+            var topAt = new MapCoordinates(new Vector2(0.5f, 1.5f), upperMapId);
+            var top = entityManager.SpawnEntity("DHZStairsTop", topAt);
+            var topComp = entityManager.GetComponent<DHZStairsComponent>(top);
+            var toBottom = stairsSystem.Destination((top, topComp), topAt, up);
+            Assert.That(toBottom?.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(toBottom?.Position, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+        });
+    }
+
+    [Test]
     public async Task LadderKitDoesNotDigUnderground()
     {
         var server = Pair.Server;

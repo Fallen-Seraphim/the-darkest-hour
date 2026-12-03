@@ -100,6 +100,20 @@ public sealed partial class DHZLadderComponent : Component
 [Serializable, NetSerializable]
 public sealed partial class DHZLadderFoldDoAfterEvent : SimpleDoAfterEvent;
 
+/// <summary>
+/// Лестничный марш между Z-уровнями (порт идеи RuCM CMUMultiZStairs): по нему просто идут. Направление подъёма —
+/// куда повёрнут марш. Низ (<see cref="Down"/> = false) стоит на нижнем уровне: идёшь по нему в сторону подъёма —
+/// выходишь на уровень выше на клетку дальше марша. Верх (<see cref="Down"/> = true) — последняя ступень на верхнем
+/// уровне у проёма: идёшь по ней против подъёма — спускаешься на марш внизу.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DHZStairsComponent : Component
+{
+    /// <summary>Верхняя ступень: ведёт вниз.</summary>
+    [DataField]
+    public bool Down;
+}
+
 /// <summary>Folded ladder kit that creates connected ladder endpoints on the current and adjacent levels.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHZLadderKitComponent : Component
