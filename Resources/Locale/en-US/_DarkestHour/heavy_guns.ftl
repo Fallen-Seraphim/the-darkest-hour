@@ -134,3 +134,30 @@ dh-radar-sender = Radar post
 dh-radar-incoming-dropship = Enemy dropship ({$ship}) inbound to {$zone}!
 
 dh-heavy-gun-site-lost = The anti-orbital battery is lost: the guns are silent until the site is retaken.
+
+## Infantry field guns: rework (2026-12-03)
+dh-warhead-smoke = smoke
+dh-warhead-shaped = HEAT
+dh-field-gun-status-ready-unanchored = Ready, but not wrenched down: the gun will roll back and spread will be wider.
+dh-field-gun-status-barrel-broken = The barrel is wrecked: weld it before firing.
+dh-field-gun-part-sight = sight
+dh-field-gun-part-wheel = wheel
+dh-field-gun-part-barrel = barrel
+dh-field-gun-part-broken = {CAPITALIZE(THE($gun))}: the {$part} is knocked out!
+dh-field-gun-part-repaired = The {$part} is repaired.
+dh-field-gun-repair-nothing = Nothing on the gun needs welding.
+dh-field-gun-examine-intact = All parts are intact.
+dh-field-gun-examine-faults = Damaged: [color=red]{$parts}[/color]. A welder will fix them.
+dh-field-gun-ricochet = Ricochet!
+dh-field-gun-crate-empty = There are no such shells in the crates nearby.
+dh-field-gun-ui-crate = Shell crate nearby
+dh-field-gun-ui-crate-load = Load: {$shell} ({$count})
+dh-field-gun-ui-crate-none = No crate with shells of this calibre next to the gun.
+dh-field-gun-ui-faults = Damage
+dh-field-gun-ui-no-faults = None.
+dh-field-gun-ui-map = Computer map
+dh-field-gun-ui-map-hint = Right-click a point on the map: the computer lays the gun on it for the loaded shell.
+dh-field-gun-ui-map-outside = The point is outside the traverse sector ({$azimuth}°): turn the carriage.
+dh-field-gun-ui-map-load = Load a shell: range depends on it. Only the traverse is set.
+dh-field-gun-ui-map-range = {$distance} m — out of range (up to {$max} m).
+dh-field-gun-ui-map-solution = {$distance} m: traverse {$azimuth}°, elevation {$elevation}°.

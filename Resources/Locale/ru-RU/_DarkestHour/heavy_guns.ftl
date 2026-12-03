@@ -135,3 +135,30 @@ dh-radar-sender = Пост РЛС
 dh-radar-incoming-dropship = Вражеский челнок ({$ship}) заходит на {$zone}!
 
 dh-heavy-gun-site-lost = Батарея ПКО потеряна: орудия молчат, пока точку не отобьют.
+
+## Пехотные пушки: доработка (2026-12-03)
+dh-warhead-smoke = дымовой
+dh-warhead-shaped = кумулятивный
+dh-field-gun-status-ready-unanchored = Готова, но не закреплена: пушку откатит, разброс больше.
+dh-field-gun-status-barrel-broken = Ствол разбит: сначала заварите.
+dh-field-gun-part-sight = прицел
+dh-field-gun-part-wheel = колесо
+dh-field-gun-part-barrel = ствол
+dh-field-gun-part-broken = {CAPITALIZE($gun)}: выведен из строя узел — {$part}!
+dh-field-gun-part-repaired = Отремонтировано: {$part}.
+dh-field-gun-repair-nothing = Заваривать на пушке нечего.
+dh-field-gun-examine-intact = Все узлы целы.
+dh-field-gun-examine-faults = Повреждено: [color=red]{$parts}[/color]. Починить — сваркой.
+dh-field-gun-ricochet = Рикошет!
+dh-field-gun-crate-empty = В ящиках рядом таких снарядов нет.
+dh-field-gun-ui-crate = Ящик со снарядами рядом
+dh-field-gun-ui-crate-load = Зарядить: {$shell} ({$count})
+dh-field-gun-ui-crate-none = Рядом с пушкой нет ящика со снарядами этого калибра.
+dh-field-gun-ui-faults = Повреждения
+dh-field-gun-ui-no-faults = Нет.
+dh-field-gun-ui-map = Карта вычислителя
+dh-field-gun-ui-map-hint = Правый клик по точке на карте — вычислитель наведёт пушку на неё для заряженного снаряда.
+dh-field-gun-ui-map-outside = Точка вне сектора обстрела ({$azimuth}°): разверните лафет.
+dh-field-gun-ui-map-load = Зарядите снаряд: от него зависит дальность. Выставлен только горизонт.
+dh-field-gun-ui-map-range = {$distance} м — не достать (до {$max} м).
+dh-field-gun-ui-map-solution = {$distance} м: горизонт {$azimuth}°, возвышение {$elevation}°.

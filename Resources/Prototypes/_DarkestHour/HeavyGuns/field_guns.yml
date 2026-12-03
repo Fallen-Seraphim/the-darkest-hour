@@ -1,6 +1,8 @@
 # Пехотные пушки (решение автора 2026-10-25). Механика — DHHeavyGunSystem.FieldGun, буксировка — DHFieldGunTowSystem.
 # Чтобы стрелять, пушку ставят на позицию ключом (закрепить); чтобы катить — открепляют и тянут (медленно).
 # Направление лафета меняется поворотом, пока пушка не закреплена; ствол ходит в секторе ±30° от него.
+# Доработка 2026-12-03: ствол отдельным слоем (наводка, откат, вспышка), стрельба без закрепления с откатом,
+# щит (фикстура shield) прикрывает расчёт спереди, поломки узлов с ремонтом сваркой, гильзы, новые снаряды.
 
 - type: entity
   abstract: true
@@ -9,9 +11,17 @@
   components:
   - type: DHHitchable # буксировка грузовиком
   - type: Sprite
-    state: deployed
     noRot: false
     drawdepth: Objects
+    layers:
+    - state: deployed
+      map: [ "enum.DHFieldGunLayers.Carriage" ]
+    - state: barrel
+      map: [ "enum.DHFieldGunLayers.Barrel" ]
+    - state: flash
+      map: [ "enum.DHFieldGunLayers.Flash" ]
+      shader: unshaded
+      visible: false
   - type: InteractionOutline
   - type: Rotatable
   - type: Anchorable
@@ -28,6 +38,14 @@
         layer:
         - MidImpassable
         - LowImpassable
+      shield: # щит перед осью: держит пули и осколки спереди (DHFieldGunShieldSystem)
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.3,0.45,-0.12"
+        density: 1
+        hard: true
+        layer:
+        - BulletImpassable
   - type: Injurable
     damageContainer: Inorganic
   - type: Damageable
@@ -64,6 +82,8 @@
   - type: DHFieldGun
     caliber: 75
     towSpeed: 0.6
+    towAcceleration: 0.45
+    casing: DHFieldGunCasing75
   - type: DHParadroppable
     requiredParachutes: 3
 
@@ -81,6 +101,9 @@
   - type: DHFieldGun
     caliber: 90
     towSpeed: 0.35
+    towAcceleration: 0.3
+    recoilDistance: 2
+    casing: DHFieldGunCasing90
     loadTime: 2.5
     soloLoadTime: 6
     reloadTime: 4
@@ -191,6 +214,150 @@
     maxElevation: 10
     projectile: DHFieldShellFlightAPFSDS
 
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell75Smoke
+  name: 75 mm smoke shell
+  description: A smoke shell for the 75 mm infantry gun. Lays a smoke screen where it lands.
+  components:
+  - type: Sprite
+    state: smoke
+  - type: DHFieldGunShell
+    caliber: 75
+    warhead: Smoke
+    maxRange: 100
+    directSpeed: 30
+    projectile: DHFieldShellFlightSoft
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell75Flare
+  name: 75 mm illumination shell
+  description: An illumination shell for the 75 mm infantry gun. Lights up the area around the burst point.
+  components:
+  - type: Sprite
+    state: flare
+  - type: DHFieldGunShell
+    caliber: 75
+    warhead: Flare
+    maxRange: 120
+    directSpeed: 30
+    projectile: DHFieldShellFlightSoft
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell75Canister
+  name: 75 mm canister shot
+  description: Canister shot for the 75 mm infantry gun. A cone of steel balls at point-blank range — for infantry rushing the gun. Direct fire only.
+  components:
+  - type: Sprite
+    state: canister
+  - type: DHFieldGunShell
+    caliber: 75
+    warhead: HighExplosive
+    maxRange: 15
+    directSpeed: 28
+    maxElevation: 5
+    projectile: DHFieldShellCanisterBall
+    pellets: 14
+    pelletSpread: 12
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell90Smoke
+  name: 90 mm smoke shell
+  description: A smoke shell for the 90 mm infantry gun. Lays a smoke screen where it lands.
+  components:
+  - type: Sprite
+    state: smoke
+  - type: DHFieldGunShell
+    caliber: 90
+    warhead: Smoke
+    maxRange: 120
+    directSpeed: 32
+    projectile: DHFieldShellFlightSoft
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell90Flare
+  name: 90 mm illumination shell
+  description: An illumination shell for the 90 mm infantry gun. Lights up the area around the burst point.
+  components:
+  - type: Sprite
+    state: flare
+  - type: DHFieldGunShell
+    caliber: 90
+    warhead: Flare
+    maxRange: 140
+    directSpeed: 32
+    projectile: DHFieldShellFlightSoft
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell90Canister
+  name: 90 mm canister shot
+  description: Canister shot for the 90 mm infantry gun. A cone of steel balls at point-blank range — for infantry rushing the gun. Direct fire only.
+  components:
+  - type: Sprite
+    state: canister
+  - type: DHFieldGunShell
+    caliber: 90
+    warhead: HighExplosive
+    maxRange: 16
+    directSpeed: 28
+    maxElevation: 5
+    projectile: DHFieldShellCanisterBall
+    pellets: 18
+    pelletSpread: 14
+
+- type: entity
+  parent: DHFieldGunShellBase
+  id: DHFieldShell90HEAT
+  name: 90 mm HEAT shell
+  description: A shaped-charge anti-tank shell for the 90 mm infantry gun. Burns through armour on the first hit, but its blast is weak.
+  components:
+  - type: Sprite
+    state: heat
+  - type: DHFieldGunShell
+    caliber: 90
+    warhead: Shaped
+    maxRange: 140
+    directSpeed: 40
+    maxElevation: 20
+    projectile: DHFieldShellFlightHEAT
+
+# --- Стреляные гильзы ---
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: DHFieldGunCasingBase
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+  - type: Item
+    size: Normal
+  - type: TimedDespawn
+    lifetime: 600
+
+- type: entity
+  parent: DHFieldGunCasingBase
+  id: DHFieldGunCasing75
+  name: spent 75 mm casing
+  description: A spent brass casing from a 75 mm infantry gun.
+  components:
+  - type: Sprite
+    state: casing_75
+
+- type: entity
+  parent: DHFieldGunCasingBase
+  id: DHFieldGunCasing90
+  name: spent 90 mm casing
+  description: A spent brass casing from a 90 mm infantry gun.
+  components:
+  - type: Sprite
+    state: casing_90
+
 # --- Снаряд в полёте (прямая наводка); урон дан для 75 мм, у 90 мм умножается на 1.2 ---
 
 - type: entity
@@ -255,6 +422,54 @@
     # прошивает цели, пока не отдаст столько урона (2–3 препятствия)
     penetrationThreshold: 900
 
+- type: entity
+  parent: DHFieldShellFlightBase
+  id: DHFieldShellFlightSoft # дымовой и осветительный: тонкостенный, рвётся о первое препятствие
+  name: shell
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 25
+        Structural: 20
+
+- type: entity
+  parent: DHFieldShellFlightBase
+  id: DHFieldShellFlightHEAT
+  name: HEAT shell
+  components:
+  - type: DHAntiArmor
+    hitsToKill: # кумулятивная струя: танк — 3 попадания, БТР — 2
+      Tank: 3
+      APC: 2
+      Light: 1
+  - type: DHBallistics
+    penetrationClass: 3
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 80
+        Heat: 20
+        Structural: 250
+
+- type: entity
+  parent: BaseBullet
+  id: DHFieldShellCanisterBall
+  name: canister ball
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+    layers:
+    - state: ball
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 18
+        Blunt: 8
+  - type: TimedDespawn
+    lifetime: 0.6 # ~15–17 м: картечь только в упор
+
 # --- Ящики снарядов ---
 
 - type: entity
@@ -297,3 +512,35 @@
       amount: 3
     - id: DHFieldShell90APFSDS
       amount: 3
+
+- type: entity
+  parent: DHCrateFieldGunBase
+  id: DHCrateFieldGun75Special
+  name: 75 mm special shell crate
+  description: Smoke, illumination and canister rounds for the 75 mm infantry gun. Can be dropped by parachute.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHFieldShell75Smoke
+      amount: 4
+    - id: DHFieldShell75Flare
+      amount: 3
+    - id: DHFieldShell75Canister
+      amount: 4
+
+- type: entity
+  parent: DHCrateFieldGunBase
+  id: DHCrateFieldGun90Special
+  name: 90 mm special shell crate
+  description: Smoke, illumination, canister and HEAT rounds for the 90 mm infantry gun.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHFieldShell90Smoke
+      amount: 3
+    - id: DHFieldShell90Flare
+      amount: 2
+    - id: DHFieldShell90Canister
+      amount: 3
+    - id: DHFieldShell90HEAT
+      amount: 4

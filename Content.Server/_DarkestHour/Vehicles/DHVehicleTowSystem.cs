@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Popups;
@@ -47,6 +48,10 @@ public sealed partial class DHVehicleTowSystem : EntitySystem
             });
             return;
         }
+
+        // Разбитое колесо: пушку не прицепить, пока не заварят.
+        if (TryComp<DHFieldGunComponent>(ent, out var fieldGun) && fieldGun.WheelBroken)
+            return;
 
         var xform = Transform(ent);
         if (xform.Anchored || FindVehicle(ent) is not { } vehicle)

@@ -1177,8 +1177,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         PrepareGround(target, Math.Min(4f + caliber / 40f, 20f));
 
-        // Разрыв глушит всех вокруг (осветительная мина — тихая).
-        if (warhead != DHWarhead.Flare)
+        // Разрыв глушит всех вокруг (осветительная мина и дымовой — тихие).
+        if (warhead is not (DHWarhead.Flare or DHWarhead.Smoke))
             _hearing.Blast(target, caliber * 0.8f * scale, 6f + caliber / 25f, 0.4f + caliber / 500f);
 
         switch (warhead)
@@ -1186,6 +1186,14 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             case DHWarhead.Flare:
                 Flare(target);
                 return;
+            case DHWarhead.Smoke:
+                SmokeScreen(target, caliber);
+                return;
+            case DHWarhead.Shaped:
+                // Кумулятивный: струя пробивает броню, фугасного действия мало.
+                _explosion.QueueExplosion(target, ArtilleryExplosion, intensity * 0.35f, 8f, 30f, null, canCreateVacuum: vacuum);
+                radius *= 0.4f;
+                break;
             case DHWarhead.ArmorPiercing:
                 _explosion.QueueExplosion(target, ArtilleryExplosion, intensity * 0.6f, 10f, 60f, null, canCreateVacuum: vacuum);
                 radius *= 0.6f;
@@ -1213,6 +1221,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         }
 
         ScorchAt(target, radius);
+
+        // Взрывная волна толкает незакреплённые пушки.
+        PushFieldGuns(target, radius + 2f, Math.Min(2f + caliber / 40f, 8f) * scale);
     }
 
     /// <summary>Следы взрыва: подпалины на тайлах вокруг.</summary>
@@ -1248,6 +1259,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             DHWarhead.Incendiary => "dh-warhead-incendiary",
             DHWarhead.Cluster => "dh-warhead-cluster",
             DHWarhead.Flare => "dh-warhead-flare",
+            DHWarhead.Smoke => "dh-warhead-smoke",
+            DHWarhead.Shaped => "dh-warhead-shaped",
             _ => "dh-warhead-high-explosive",
         });
     }

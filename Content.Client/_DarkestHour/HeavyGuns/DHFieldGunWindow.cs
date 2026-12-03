@@ -1,7 +1,9 @@
+using Content.Client._DarkestHour.TacticalMap;
 using Content.Client._DarkestHour.UI;
 using System.Globalization;
 using System.Numerics;
 using Content.Shared._DarkestHour.HeavyGuns;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 
@@ -10,11 +12,15 @@ namespace Content.Client._DarkestHour.HeavyGuns;
 /// <summary>
 /// Место наводчика пехотной пушки: горизонтальный угол и угол возвышения, режим огня, расчётная дальность
 /// заряженного снаряда, таблица стрельб по всем снарядам калибра, метки ЛЦУ с подсказкой углов, выстрел.
+/// Справа — тактическая карта: сектор обстрела, предельная дальность, линия наводки и точка падения; правый клик по
+/// карте — вычислитель сам ставит углы (настильно, если достаёт, иначе навесом). Снизу — неисправности и снаряды
+/// в ящике рядом (зарядить прямо из него).
 /// </summary>
 public sealed class DHFieldGunWindow : DefaultWindow
 {
     public event Action<float, float>? OnAim;
     public event Action? OnFire;
+    public event Action<string>? OnLoadCrate;
 
     private static readonly Color Ok = Color.FromHex("#8FD66B");
     private static readonly Color Warn = Color.FromHex("#E8B04A");
@@ -31,14 +37,23 @@ public sealed class DHFieldGunWindow : DefaultWindow
     private readonly GridContainer _table = new() { HSeparationOverride = 10, VSeparationOverride = 2 };
     private readonly BoxContainer _marks = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
     private readonly Button _fire = new() { HorizontalExpand = true };
+    private readonly Label _faults = new();
+    private readonly BoxContainer _crate = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
+    private readonly DHTacticalMapControl _map = new() { HorizontalExpand = true, VerticalExpand = true, MinWidth = 420, MinHeight = 420 };
+    private readonly Label _computer = new() { FontColorOverride = Dim };
+
+    private static readonly Color SectorColor = Color.FromHex("#E8B04A");
+    private static readonly Color AimColor = Color.FromHex("#FF5A3C");
 
     private bool _filled;
+    private bool _centered;
+    private DHFieldGunState? _state;
 
     public DHFieldGunWindow()
     {
         DHFonts.RegisterTerminal(this); // DarkestHour: терминальный шрифт
         Title = Loc.GetString("dh-field-gun-ui-title");
-        MinSize = new Vector2(520, 560);
+        MinSize = new Vector2(980, 600);
 
         var root = new BoxContainer
         {
@@ -71,9 +86,33 @@ public sealed class DHFieldGunWindow : DefaultWindow
         root.AddChild(Header("dh-field-gun-ui-marks"));
         root.AddChild(_marks);
 
-        var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
+        root.AddChild(Header("dh-field-gun-ui-crate"));
+        root.AddChild(_crate);
+
+        root.AddChild(Header("dh-field-gun-ui-faults"));
+        root.AddChild(_faults);
+
+        var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, MinWidth = 520 };
         scroll.AddChild(root);
-        Contents.AddChild(scroll);
+
+        var mapBox = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Margin = new Thickness(8),
+            HorizontalExpand = true,
+        };
+        mapBox.AddChild(Header("dh-field-gun-ui-map"));
+        mapBox.AddChild(_map);
+        mapBox.AddChild(_computer);
+        _computer.Text = Loc.GetString("dh-field-gun-ui-map-hint");
+        _map.Overlay = DrawComputer;
+        _map.OnWorldClick += SolveFor;
+
+        var split = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+        split.AddChild(scroll);
+        split.AddChild(mapBox);
+        Contents.AddChild(split);
     }
 
     private static Label Header(string loc)
@@ -124,8 +163,38 @@ public sealed class DHFieldGunWindow : DefaultWindow
 
     public void UpdateState(DHFieldGunState state)
     {
+        _state = state;
+        if (state.Map is { } map)
+            _map.SetState(map);
+        if (!_centered)
+        {
+            _map.CenterOn(state.Position, 3f);
+            _centered = true;
+        }
+
+        _faults.Text = state.Faults.Count == 0
+            ? Loc.GetString("dh-field-gun-ui-no-faults")
+            : string.Join(", ", state.Faults);
+        _faults.FontColorOverride = state.Faults.Count == 0 ? Ok : Bad;
+
+        _crate.RemoveAllChildren();
+        foreach (var entry in state.Crate)
+        {
+            var proto = entry.Proto;
+            var button = new Button
+            {
+                Text = Loc.GetString("dh-field-gun-ui-crate-load", ("shell", entry.Name), ("count", entry.Count)),
+                Disabled = state.Loaded != null,
+            };
+            button.OnPressed += _ => OnLoadCrate?.Invoke(proto);
+            _crate.AddChild(button);
+        }
+
+        if (state.Crate.Count == 0)
+            _crate.AddChild(new Label { Text = Loc.GetString("dh-field-gun-ui-crate-none"), FontColorOverride = Dim });
+
         _status.Text = state.Status;
-        _status.FontColorOverride = state.Ready ? Ok : state.Deployed ? Warn : Bad;
+        _status.FontColorOverride = state.Ready ? state.Unanchored ? Warn : Ok : Bad;
         _loaded.Text = state.Loaded == null
             ? Loc.GetString("dh-field-gun-ui-empty")
             : Loc.GetString("dh-field-gun-ui-loaded", ("shell", state.Loaded));
@@ -203,4 +272,114 @@ public sealed class DHFieldGunWindow : DefaultWindow
         button.OnPressed += _ => SetAngles(azimuth, value);
         line.AddChild(button);
     }
+
+    #region Вычислитель на карте
+
+    /// <summary>Направление ствола в мире при горизонтальном угле (как на сервере: лафет минус угол).</summary>
+    private static Vector2 Direction(DHFieldGunState state, float azimuth)
+    {
+        return (new Angle(state.Facing) - Angle.FromDegrees(azimuth)).ToWorldVec();
+    }
+
+    private void DrawComputer(DrawingHandleScreen handle)
+    {
+        if (_state is not { } state || _map.Zoom <= 0f)
+            return;
+
+        var origin = state.Position;
+        var reach = state.LoadedMaxRange ?? 60f;
+        var gun = _map.WorldToPixel(origin);
+
+        // Сектор: края и дуга предельной дальности заряженного снаряда.
+        handle.DrawLine(gun, _map.WorldToPixel(origin + Direction(state, -state.Traverse) * reach), SectorColor.WithAlpha(0.7f));
+        handle.DrawLine(gun, _map.WorldToPixel(origin + Direction(state, state.Traverse) * reach), SectorColor.WithAlpha(0.7f));
+        const int steps = 24;
+        var previous = _map.WorldToPixel(origin + Direction(state, -state.Traverse) * reach);
+        for (var i = 1; i <= steps; i++)
+        {
+            var az = -state.Traverse + 2f * state.Traverse * i / steps;
+            var next = _map.WorldToPixel(origin + Direction(state, az) * reach);
+            handle.DrawLine(previous, next, SectorColor.WithAlpha(0.5f));
+            previous = next;
+        }
+
+        // Линия наводки и расчётная точка падения.
+        var aim = Direction(state, state.Azimuth);
+        if (state.PredictedRange is { } range)
+        {
+            var impact = _map.WorldToPixel(origin + aim * range);
+            DashedLine(handle, gun, impact, AimColor, 4f);
+            handle.DrawCircle(impact, 5f, AimColor, false);
+            handle.DrawLine(impact + new Vector2(-8, 0), impact + new Vector2(8, 0), AimColor);
+            handle.DrawLine(impact + new Vector2(0, -8), impact + new Vector2(0, 8), AimColor);
+        }
+        else
+        {
+            DashedLine(handle, gun, _map.WorldToPixel(origin + aim * 20f), AimColor.WithAlpha(0.5f), 4f);
+        }
+
+        handle.DrawCircle(gun, 4f, Ok);
+    }
+
+    private static void DashedLine(DrawingHandleScreen handle, Vector2 a, Vector2 b, Color color, float dash)
+    {
+        var length = Vector2.Distance(a, b);
+        if (length < 0.5f)
+            return;
+
+        var dir = (b - a) / length;
+        for (var t = 0f; t < length; t += dash * 2f)
+        {
+            handle.DrawLine(a + dir * t, a + dir * MathF.Min(t + dash, length), color);
+        }
+    }
+
+    /// <summary>Правый клик по карте: углы на точку для заряженного снаряда.</summary>
+    private void SolveFor(Vector2 point)
+    {
+        if (_state is not { } state)
+            return;
+
+        var offset = point - state.Position;
+        var distance = offset.Length();
+        if (distance < 0.5f)
+            return;
+
+        var bearing = Angle.FromWorldVec(offset);
+        var azimuth = (float) -(bearing - new Angle(state.Facing)).Degrees;
+        azimuth = ((azimuth + 180f) % 360f + 360f) % 360f - 180f;
+        if (MathF.Abs(azimuth) > state.Traverse)
+        {
+            _computer.Text = Loc.GetString("dh-field-gun-ui-map-outside", ("azimuth", azimuth.ToString("0.#", CultureInfo.InvariantCulture)));
+            _computer.FontColorOverride = Bad;
+            return;
+        }
+
+        if (state.LoadedMaxRange is not { } maxRange)
+        {
+            _computer.Text = Loc.GetString("dh-field-gun-ui-map-load");
+            _computer.FontColorOverride = Warn;
+            SetAngles(azimuth, Parse(_elevation.Text));
+            return;
+        }
+
+        var limit = MathF.Min(state.LoadedMaxElevation, state.MaxElevation);
+        var low = DHFieldGunBallistics.ElevationFor(maxRange, distance, false);
+        var high = DHFieldGunBallistics.ElevationFor(maxRange, distance, true);
+        float? elevation = low is { } l && l <= limit ? l : high is { } h && h <= limit ? h : null;
+        if (elevation is not { } value)
+        {
+            _computer.Text = Loc.GetString("dh-field-gun-ui-map-range", ("distance", (int) distance), ("max", (int) maxRange));
+            _computer.FontColorOverride = Bad;
+            return;
+        }
+
+        _computer.Text = Loc.GetString("dh-field-gun-ui-map-solution", ("distance", (int) distance),
+            ("azimuth", azimuth.ToString("0.#", CultureInfo.InvariantCulture)),
+            ("elevation", value.ToString("0.#", CultureInfo.InvariantCulture)));
+        _computer.FontColorOverride = Ok;
+        SetAngles(azimuth, value);
+    }
+
+    #endregion
 }
