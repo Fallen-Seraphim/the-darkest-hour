@@ -885,9 +885,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         while (interceptors.MoveNext(out var uid, out var comp, out var xform))
         {
             // На крыше дома ПВО бьёт как с земли; под крышей и под землёй — нет.
-            // РЭБ противника (пост РЭР, контейнер РЭБ самолёта) глушит наведение ПВО.
             if (comp.AirRange <= 0f || comp.Ammo <= 0 || now < comp.NextReady || !xform.Anchored || Unpowered(uid) ||
-                _ewRadar.Jammed(uid, FactionOf(uid) ?? DHAssaultFaction.Republic) ||
                 DefenceGround(uid, xform) is not { } defenceGround ||
                 !TryComp<DHPlanetSurfaceMapComponent>(defenceGround, out var surface) ||
                 _landing.GetAtmosphere(surface.System, surface.Body) is not { } sky)
@@ -905,9 +903,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
                 _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                     AudioParams.Default.WithMaxDistance(40f));
-                // Ракета летит 4 с, пилот слышит писк и может уйти ЛТЦ (решение автора 2026-12-03).
-                _aircraft.LaunchAirDefence(pass.Aircraft, comp.AirChance * RadarFactor(uid) * pass.Factor,
-                    comp.AirDamage * AircraftDamageFactor, false);
+                _aircraft.WarnLocked(pass.Aircraft);
+                if (_random.Prob(Math.Min(0.95f, comp.AirChance * RadarFactor(uid) * pass.Factor)))
+                    _aircraft.Hit(pass.Aircraft, comp.AirDamage * AircraftDamageFactor);
                 continue;
             }
 
@@ -953,8 +951,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
                 _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                     AudioParams.Default.WithMaxDistance(40f));
-                _aircraft.LaunchAirDefence(plane, comp.AirChance * RadarFactor(uid), comp.AirDamage * AircraftDamageFactor,
-                    false);
+                _aircraft.WarnLocked(plane);
+                if (_random.Prob(comp.AirChance * RadarFactor(uid)))
+                    _aircraft.Hit(plane, comp.AirDamage * AircraftDamageFactor);
                 continue;
             }
 
