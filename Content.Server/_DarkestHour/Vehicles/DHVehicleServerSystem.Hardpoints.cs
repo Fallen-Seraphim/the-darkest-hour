@@ -132,6 +132,7 @@ public sealed partial class DHVehicleServerSystem
             gun.Disabled = module.Comp.Broken;
             Dirty(weapon, gun);
             _container.Insert(weapon, weaponContainer);
+            _gun.RefreshModifiers(weapon); // модули поддержки (сенсорный блок)
             vehicle.WeaponEntities[slotName] = weapon;
 
             if (module.Comp.StoredAmmo is { } stored && TryComp<BasicEntityAmmoProviderComponent>(weapon, out var ammo))
@@ -536,6 +537,10 @@ public sealed partial class DHVehicleServerSystem
         var canDrive = false;
         var speed = 1f;
         var smoke = false;
+        var driveBoost = 1f;
+        var fireRate = 1f;
+        var spread = 1f;
+        var zoom = 0f;
 
         TryComp<DHVehicleComponent>(ent, out var vehicle);
         foreach (var (slot, layer) in ent.Comp.Slots)
@@ -555,6 +560,15 @@ public sealed partial class DHVehicleServerSystem
 
                 if (m.Comp.Smoke && !m.Comp.Broken)
                     smoke = true;
+
+                // Модули поддержки работают, пока целы.
+                if (!m.Comp.Broken)
+                {
+                    driveBoost *= m.Comp.DriveSpeedMultiplier;
+                    fireRate *= m.Comp.FireRateMultiplier;
+                    spread *= m.Comp.SpreadMultiplier;
+                    zoom += m.Comp.GunnerZoomBonus;
+                }
             }
 
             if (vehicle != null &&
@@ -601,6 +615,24 @@ public sealed partial class DHVehicleServerSystem
 
         if (vehicle != null && ent.Comp.Slots.ContainsKey(DHHardpointSlot.Support))
             vehicle.Smoke = smoke;
+
+        speed *= driveBoost;
+        if (Math.Abs(ent.Comp.GunFireRateMultiplier - fireRate) > 0.001f ||
+            Math.Abs(ent.Comp.GunSpreadMultiplier - spread) > 0.001f ||
+            Math.Abs(ent.Comp.GunnerZoomBonus - zoom) > 0.001f)
+        {
+            ent.Comp.GunFireRateMultiplier = fireRate;
+            ent.Comp.GunSpreadMultiplier = spread;
+            ent.Comp.GunnerZoomBonus = zoom;
+            Dirty(ent);
+            if (vehicle != null)
+            {
+                foreach (var weapon in vehicle.WeaponEntities.Values)
+                {
+                    _gun.RefreshModifiers(weapon);
+                }
+            }
+        }
 
         if (ent.Comp.CanDrive != canDrive || Math.Abs(ent.Comp.SpeedMultiplier - speed) > 0.001f)
         {

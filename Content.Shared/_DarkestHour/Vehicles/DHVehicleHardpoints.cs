@@ -103,6 +103,24 @@ public sealed partial class DHHardpointComponent : Component
     [DataField]
     public bool Smoke;
 
+    // --- модули поддержки (решение автора 2026-12-03, спрайты RMC-14) ---
+
+    /// <summary>Множитель темпа огня всех орудий машины (сенсорный блок).</summary>
+    [DataField]
+    public float FireRateMultiplier = 1f;
+
+    /// <summary>Множитель разброса всех орудий машины (сенсорный блок; меньше — точнее).</summary>
+    [DataField]
+    public float SpreadMultiplier = 1f;
+
+    /// <summary>Множитель скорости хода поверх колёс или гусениц (форсаж двигателя).</summary>
+    [DataField]
+    public float DriveSpeedMultiplier = 1f;
+
+    /// <summary>Прибавка к обзору наводчика (артиллерийский модуль).</summary>
+    [DataField]
+    public float GunnerZoomBonus;
+
     /// <summary>Сварка за один цикл ремонта.</summary>
     [DataField]
     public float RepairPerCycle = 50f;
@@ -156,6 +174,47 @@ public sealed partial class DHVehicleHardpointsComponent : Component
     /// <summary>Множитель скорости от колёс или гусениц.</summary>
     [DataField, AutoNetworkedField]
     public float SpeedMultiplier = 1f;
+
+    /// <summary>Итог модулей поддержки: темп огня орудий.</summary>
+    [DataField, AutoNetworkedField]
+    public float GunFireRateMultiplier = 1f;
+
+    /// <summary>Итог модулей поддержки: разброс орудий.</summary>
+    [DataField, AutoNetworkedField]
+    public float GunSpreadMultiplier = 1f;
+
+    /// <summary>Итог модулей поддержки: прибавка к обзору наводчика.</summary>
+    [DataField, AutoNetworkedField]
+    public float GunnerZoomBonus;
+}
+
+/// <summary>
+/// Снаряд огнемёта техники (решение автора 2026-12-03): летит медленно, поджигает клетки, над которыми пролетает, и
+/// разливает огонь вокруг места, где упал или во что врезался.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DHVehicleFireTrailComponent : Component
+{
+    [DataField]
+    public Robust.Shared.Prototypes.ProtoId<Content.Shared._DarkestHour.Atmos.Fire.DHFlammableReagentPrototype> Fuel = "Napalm";
+
+    /// <summary>Сколько секунд горит клетка.</summary>
+    [DataField]
+    public float Duration = 15f;
+
+    /// <summary>Радиус лужи огня там, где снаряд закончил полёт, клеток.</summary>
+    [DataField]
+    public int BurstRadius = 1;
+
+    /// <summary>Первые клетки от дула не поджигаются (не жечь свою машину).</summary>
+    [DataField]
+    public float SafeDistance = 2.5f;
+
+    [ViewVariables]
+    public Robust.Shared.Maths.Vector2i? LastTile;
+
+    [ViewVariables]
+    public System.Numerics.Vector2? Start;
 }
 
 /// <summary>Состояние слоя модуля на машине: ключ — <see cref="DHHardpointSlot"/>, значение — строка (пусто — скрыт).</summary>

@@ -20,3 +20,6 @@ dh-gear-section-medical = Медикаменты
 dh-gear-section-grenades = Гранаты
 dh-gear-section-food = Консервы
 dh-gear-section-misc = Мелочи
+dh-gear-section-tank-modules = Модули танка
+dh-gear-section-apc-modules = Модули БТР
+dh-gear-section-vehicle-ammo = Боеприпасы техники

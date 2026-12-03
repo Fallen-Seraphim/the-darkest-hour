@@ -20,3 +20,6 @@ dh-gear-section-medical = Medical supplies
 dh-gear-section-grenades = Grenades
 dh-gear-section-food = Tinned food
 dh-gear-section-misc = Odds and ends
+dh-gear-section-tank-modules = Tank modules
+dh-gear-section-apc-modules = APC modules
+dh-gear-section-vehicle-ammo = Vehicle ammunition

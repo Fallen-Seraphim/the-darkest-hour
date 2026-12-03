@@ -1033,6 +1033,9 @@ class World:
         self.ent('DHComputerVehicleLift', a1, y0 + 6, R270)
         self.ent('DHVehicleLiftRepublicLight', (b0 + b1) // 2, y0 + 8, R180, free=True)
         self.ent('DHComputerVehicleLift', b1, y0 + 6, R270)
+        # стеллаж запасных модулей и боеприпасов техники (решение автора 2026-12-03)
+        if not self.ent('DHVehicleModuleRackRepublic', a0 + 1, y0 + 1):
+            print('ВНИМАНИЕ: стеллаж модулей техники не встал')
         self.ent('DHVehicleTruckRepublic', c0 + 2, y0 + 7, R180, free=True)
         self.ent('DHVehicleTruckRepublic', c1 - 2, y0 + 7, R180, free=True)
         # сюда пригоняют заказанную технику (хамви, план осады п. 3) — перед воротами третьего бокса

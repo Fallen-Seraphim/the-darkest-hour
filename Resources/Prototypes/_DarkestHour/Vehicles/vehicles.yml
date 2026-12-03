@@ -158,6 +158,10 @@
     - state: damaged_frame
       map: [ "damagedFrame" ]
       visible: false
+    # Пусковая HJ-35 на корпусе вместо курсового пулемёта (weapon_variants.yml); пулемёт не нарисован.
+    - state: apc_hj35_0
+      map: [ "secondary" ]
+      visible: false
     - state: apc_turret_0
       map: [ "turret" ]
     - state: damaged_turret
@@ -208,7 +212,7 @@
     family: RAM45
     slots:
       Primary: primary
-      Secondary: "" # курсовой пулемёт и мачта на этом спрайте не нарисованы
+      Secondary: secondary # курсовой пулемёт не нарисован, пусковая HJ-35 — да
       Support: ""
       Wheels: wheels
       PortLeft: ""
@@ -269,6 +273,10 @@
     - state: damaged_hdpt_support
       map: [ "damagedSupport" ]
       visible: false
+    # Курсовая пушка или пусковая VLS вместо спаренного пулемёта (weapon_variants.yml); пулемёт не нарисован.
+    - state: frontalcannon_0
+      map: [ "secondary" ]
+      visible: false
     - state: tank_turret_0
       map: [ "turret" ]
     - state: ltb_cannon_0
@@ -312,7 +320,7 @@
     family: IM30
     slots:
       Primary: primary
-      Secondary: ""
+      Secondary: secondary
       Support: support
       Wheels: wheels
       PortLeft: ""

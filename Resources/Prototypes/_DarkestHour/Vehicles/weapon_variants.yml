@@ -1,0 +1,755 @@
+# Варианты орудий и модули поддержки техники (решение автора 2026-12-03). Ставятся и снимаются как обычные модули
+# (hardpoints.yml); берут их со стеллажа модулей в гараже своей стороны — там же ящики боеприпасов к ним.
+# Спрайты модулей, орудий на машинах и ящиков — cmss13 через RMC-14 / RuCM (CC-BY-SA-3.0).
+#  * танк Империи: 30-мм автопушка, огнемёт DRG; ПТУР TOW и гранатомёт вместо пулемёта на башенке;
+#  * танк Республики: рельсотрон; пусковая HJ-35 вместо спаренного пулемёта;
+#  * RAM-45: роторный пулемёт вместо автопушки; пусковая HJ-35 вместо курсового пулемёта;
+#  * IM-30: пусковая VLS или курсовая пушка вместо спаренного пулемёта;
+#  * оба танка: сенсорный блок, форсаж двигателя, артиллерийский модуль — вместо дымовых гранатомётов.
+
+# ------------------------------------------------------------------ снаряды
+
+# Рельсотрон: болванка без взрывчатки, очень быстрая и далёкая; бронебойная.
+- type: entity
+  parent: DHShipShellBulletBase
+  id: DHVehicleSlugRailgun
+  name: railgun slug
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHBallistics
+    penetrationClass: 3
+  - type: Sprite
+    sprite: _Mono/Objects/SpaceArtillery/shells.rsi
+    layers:
+    - state: 90mmAP
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 120
+        Structural: 150
+  - type: DHVehicleShellHit
+  - type: DHAntiArmor
+    hitsToKill: # танк — 4, в лоб — 5; БТР — 2
+      Tank: 4
+      APC: 2
+      Light: 1
+      Truck: 1
+    frontHitsToKill:
+      Tank: 5
+  - type: TimedDespawn
+    lifetime: 3
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#7fd3ff"
+
+# Противотанковая ракета техники (HJ-35, TOW): летит прямо, без провода.
+- type: entity
+  parent: DHMissileATGM
+  id: DHVehicleMissileAT
+  name: vehicle anti-tank missile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHAntiArmor
+    hitsToKill:
+      Tank: 3
+      APC: 2
+      Light: 1
+      Truck: 1
+    frontHitsToKill:
+      Tank: 4
+  - type: TimedDespawn
+    lifetime: 5
+
+# Пусковая VLS: неуправляемая ракета по площади.
+- type: entity
+  parent: BaseBulletTrigger
+  id: DHVehicleRocketVLS
+  name: VLS rocket
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/AntiTank/atgm_missile.rsi
+    layers:
+    - state: projectile
+  - type: Projectile
+    angle: 180
+    damage:
+      types:
+        Blunt: 25
+        Structural: 80
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 20
+    intensitySlope: 5
+    maxIntensity: 6
+    maxTileBreak: 0
+    canCreateVacuum: false
+  - type: DHAntiArmor
+    hitsToKill:
+      Tank: 12
+      APC: 8
+      Light: 3
+      Truck: 2
+  - type: TimedDespawn
+    lifetime: 2.5
+  - type: PointLight
+    radius: 2
+    color: orange
+    energy: 0.6
+
+# Гранатомёт танка: осколочная граната, рвётся о цель или в конце полёта (~14 клеток).
+- type: entity
+  parent: BaseBulletTrigger
+  id: DHVehicleGrenadeHE
+  name: vehicle grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: grenade
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 15
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 18
+    intensitySlope: 6
+    maxIntensity: 5
+    maxTileBreak: 0
+    canCreateVacuum: false
+  # Рвётся и в конце полёта: при появлении взводится таймер.
+  - type: TriggerOnSpawn
+    keyOut: arm
+  - type: TimerTrigger
+    keysIn: [ arm ]
+    delay: 0.7
+  - type: ExplodeOnTrigger
+    keysIn: [ trigger, timer ]
+  - type: TimedDespawn
+    lifetime: 1.5
+
+# Огнемёт DRG: медленный сгусток напалма, поджигает путь и разливается там, где упал.
+- type: entity
+  parent: BaseBullet
+  id: DHVehicleFlameShot
+  name: napalm stream
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/fire.rsi
+    layers:
+    - state: fire
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 20
+  - type: DHVehicleFireTrail
+    fuel: Napalm
+    duration: 15
+    burstRadius: 1
+  - type: TimedDespawn
+    lifetime: 0.9 # ~11 клеток
+  - type: PointLight
+    radius: 3
+    color: orange
+    energy: 1
+
+# ------------------------------------------------------------------ орудия
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunRailgun
+  name: railgun
+  components:
+  - type: Gun
+    fireRate: 0.15
+    projectileSpeed: 60
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_DarkestHour/HeavyGuns/cannon_fire.ogg
+      params:
+        volume: 2
+        pitch: 1.5
+        maxDistance: 50
+  - type: DHVehicleGun
+    muzzleOffset: 2.6
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleSlugRailgun
+    capacity: 3
+    count: 3
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunMissileTurret
+  name: turret missile launcher
+  components:
+  - type: Gun
+    fireRate: 0.25
+    projectileSpeed: 15
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/rocket_launcher.ogg
+  - type: DHVehicleGun
+    muzzleOffset: 2.2
+    turret: false # пусковую ведёт командир, башню не поворачивает
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleMissileAT
+    capacity: 2
+    count: 2
+
+# Пусковая на корпусе БТР: бьёт вперёд, в секторе 90°.
+- type: entity
+  parent: DHVehicleGunMissileTurret
+  id: DHVehicleGunMissileHull
+  name: hull missile launcher
+  components:
+  - type: DHVehicleGun
+    muzzleOffset: 2.4
+    turret: false
+    arc: 90
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunGrenadeLauncher
+  name: tank grenade launcher
+  components:
+  - type: Gun
+    fireRate: 1.2
+    projectileSpeed: 20
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+  - type: DHVehicleGun
+    muzzleOffset: 2.2
+    turret: false
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleGrenadeHE
+    capacity: 12
+    count: 12
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunFlamer
+  name: DRG flamethrower
+  components:
+  - type: Gun
+    fireRate: 0.8
+    projectileSpeed: 12
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      collection: DHFlamerShoot
+  - type: DHVehicleGun
+    muzzleOffset: 2.4
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleFlameShot
+    capacity: 20
+    count: 20
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunMinigun
+  name: rotary machine gun
+  components:
+  - type: Gun
+    fireRate: 12
+    minAngle: 1
+    maxAngle: 6
+    angleIncrease: 1
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/minigun.ogg
+  - type: DHVehicleGun
+    muzzleOffset: 2.2
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleBulletTankMG
+    capacity: 400
+    count: 400
+
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunVLS
+  name: VLS rocket launcher
+  components:
+  - type: Gun
+    fireRate: 0.25
+    projectileSpeed: 18
+    selectedMode: Burst
+    availableModes:
+    - Burst
+    shotsPerBurst: 4
+    burstFireRate: 5
+    minAngle: 6
+    maxAngle: 12
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/rocket1.ogg
+  - type: DHVehicleGun
+    muzzleOffset: 1.8
+    turret: false
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleRocketVLS
+    capacity: 8
+    count: 8
+
+# Курсовая пушка IM-30: короткий ствол в лобовом листе, бьёт вперёд (сектор 60°), снаряды — как у пушки башни.
+- type: entity
+  parent: DHVehicleGunBase
+  id: DHVehicleGunIM30Bow
+  name: IM-30 bow gun
+  components:
+  - type: Gun
+    fireRate: 0.4
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_DarkestHour/HeavyGuns/cannon_fire.ogg
+      params:
+        volume: 0
+        maxDistance: 40
+  - type: DHVehicleGun
+    muzzleOffset: 2.6
+    turret: false
+    arc: 60
+  - type: BasicEntityAmmoProvider
+    proto: DHVehicleShellIM30
+    capacity: 6
+    count: 6
+
+# ------------------------------------------------------------------ модули орудий
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankRepublicRailgun
+  name: Republic tank railgun
+  description: An electromagnetic gun for the Republic tank turret. Rare, slow shots of a very fast armour-piercing slug that reaches far; only three rounds in the breech.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/spptank.rsi
+    state: railgun
+  - type: DHHardpoint
+    slot: Primary
+    families: [ TankRepublic ]
+    maxIntegrity: 450
+    integrity: 450
+    damageShare: 0.1
+    vehicleState: railgun_0
+    damagedVehicleState: railgun_1
+    gun: DHVehicleGunRailgun
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankRepublicHJ35
+  name: Republic tank HJ-35 launcher
+  description: A twin anti-tank missile launcher on the Republic tank turret, in place of the coaxial machine gun. Fired by the commander.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/spptank.rsi
+    state: hj35tlauncher
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ TankRepublic ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: hj35t_0
+    damagedVehicleState: hj35t_1
+    gun: DHVehicleGunMissileTurret
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEmpireAutocannon
+  name: Imperial tank 30 mm autocannon
+  description: A 30 mm autocannon for the Imperial tank turret. Bursts against infantry and light vehicles; it barely scratches a tank.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: ace_autocannon
+  - type: DHHardpoint
+    slot: Primary
+    families: [ TankEmpire ]
+    maxIntegrity: 400
+    integrity: 400
+    damageShare: 0.1
+    vehicleState: ace_autocannon_0
+    damagedVehicleState: ace_autocannon_1
+    gun: DHVehicleGunAutocannon30
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEmpireFlamer
+  name: Imperial tank DRG flamethrower
+  description: A DRG-NF flamethrower for the Imperial tank turret. Throws napalm a dozen metres — it sets the path alight and floods the spot where it lands.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: drgn_flamer
+  - type: DHHardpoint
+    slot: Primary
+    families: [ TankEmpire ]
+    maxIntegrity: 400
+    integrity: 400
+    damageShare: 0.1
+    vehicleState: drgn_flamer_0
+    damagedVehicleState: drgn_flamer_1
+    gun: DHVehicleGunFlamer
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEmpireTOW
+  name: Imperial tank TOW launcher
+  description: A twin anti-tank missile launcher on the Imperial tank turret, in place of the cupola machine gun. Fired by the commander.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: tow_launcher
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ TankEmpire ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: towlauncher_0
+    damagedVehicleState: towlauncher_1
+    gun: DHVehicleGunMissileTurret
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEmpireGrenadeLauncher
+  name: Imperial tank grenade launcher
+  description: An automatic grenade launcher on the Imperial tank turret, in place of the cupola machine gun. Fired by the commander.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: glauncher
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ TankEmpire ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: glauncher_0
+    damagedVehicleState: glauncher_1
+    gun: DHVehicleGunGrenadeLauncher
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointRAM45Minigun
+  name: RAM-45 rotary machine gun
+  description: The RAM-45 turret with a rotary machine gun in place of the twin autocannon. A storm of bullets against infantry; useless against armour.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
+    state: apc_minigun
+  - type: DHHardpoint
+    slot: Primary
+    families: [ RAM45 ]
+    maxIntegrity: 350
+    integrity: 350
+    damageShare: 0.1
+    vehicleState: apc_minigun_0
+    damagedVehicleState: apc_minigun_1
+    gun: DHVehicleGunMinigun
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointRAM45HJ35
+  name: RAM-45 HJ-35 launcher
+  description: A twin anti-tank missile launcher on the RAM-45 hull, in place of the bow machine gun. Fires forward only.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
+    state: hj35launcher
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ RAM45 ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: apc_hj35_0
+    damagedVehicleState: apc_hj35_1
+    gun: DHVehicleGunMissileHull
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointIM30VLS
+  name: IM-30 VLS launcher
+  description: A vertical launcher on the IM-30 hull, in place of the coaxial machine gun. A salvo of four unguided rockets over an area.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
+    state: hj35launcher
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ IM30 ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: vlslauncher_0
+    damagedVehicleState: vlslauncher_1
+    gun: DHVehicleGunVLS
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointIM30BowGun
+  name: IM-30 bow gun
+  description: A short gun in the IM-30 front plate, in place of the coaxial machine gun. Fires the turret gun's shells, forward only.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: front_cannon
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ IM30 ]
+    maxIntegrity: 300
+    integrity: 300
+    damageShare: 0.1
+    vehicleState: frontalcannon_0
+    damagedVehicleState: frontalcannon_1
+    gun: DHVehicleGunIM30Bow
+
+# ------------------------------------------------------------------ модули поддержки (оба танка, вместо дыма)
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankSensorArray
+  name: tank weapons sensor array
+  description: An integrated sensor array. All the tank's guns fire a quarter faster and with half the spread. Takes the place of the smoke dischargers.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: warray
+  - type: DHHardpoint
+    slot: Support
+    families: [ TankRepublic, TankEmpire ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: warray_0
+    damagedVehicleState: warray_1
+    fireRateMultiplier: 1.25
+    spreadMultiplier: 0.5
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankOverdrive
+  name: tank overdrive enhancer
+  description: An engine overdrive. The tank drives a quarter faster — and hits obstacles harder. Takes the place of the smoke dischargers.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: odrive_enhancer
+  - type: DHHardpoint
+    slot: Support
+    families: [ TankRepublic, TankEmpire ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: odrive_enhancer_0
+    damagedVehicleState: odrive_enhancer_1
+    driveSpeedMultiplier: 1.25
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankArtilleryModule
+  name: tank artillery module
+  description: A long-range sight for the gunner. The gunner sees much further from the turret. Takes the place of the smoke dischargers.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: artillery
+  - type: DHHardpoint
+    slot: Support
+    families: [ TankRepublic, TankEmpire ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: artillerymod_0
+    damagedVehicleState: artillerymod_1
+    gunnerZoomBonus: 1
+
+# ------------------------------------------------------------------ ящики боеприпасов
+
+- type: entity
+  parent: DHVehicleAmmoBase
+  id: DHVehicleAmmoRailgun
+  name: railgun slug crate
+  description: Three slugs for the tank railgun. Load it into the vehicle's ammunition loader.
+  components:
+  - type: Sprite
+    state: ltbcannon_1
+  - type: DHVehicleAmmo
+    ammo: DHVehicleSlugRailgun
+    amount: 3
+    loadTime: 4
+
+- type: entity
+  parent: DHVehicleAmmoBase
+  id: DHVehicleAmmoMissileAT
+  name: vehicle missile rack
+  description: Two anti-tank missiles for a vehicle launcher (HJ-35, TOW). Load it into the vehicle's ammunition loader.
+  components:
+  - type: Sprite
+    state: quad_rocket
+  - type: DHVehicleAmmo
+    ammo: DHVehicleMissileAT
+    amount: 2
+    loadTime: 5
+
+- type: entity
+  parent: DHVehicleAmmoBase
+  id: DHVehicleAmmoGrenades
+  name: vehicle grenade box
+  description: Twelve grenades for the tank grenade launcher. Load it into the vehicle's ammunition loader.
+  components:
+  - type: Sprite
+    state: glauncher_2
+  - type: DHVehicleAmmo
+    ammo: DHVehicleGrenadeHE
+    amount: 12
+
+- type: entity
+  parent: DHVehicleAmmoBase
+  id: DHVehicleAmmoFlamerTank
+  name: DRG napalm tank
+  description: A napalm tank for twenty shots of the DRG flamethrower. Load it into the vehicle's ammunition loader.
+  components:
+  - type: Sprite
+    state: drgn_flametank
+  - type: DHVehicleAmmo
+    ammo: DHVehicleFlameShot
+    amount: 20
+    loadTime: 5
+
+- type: entity
+  parent: DHVehicleAmmoBase
+  id: DHVehicleAmmoVLS
+  name: VLS rocket pod
+  description: Eight rockets for the VLS launcher. Load it into the vehicle's ammunition loader.
+  components:
+  - type: Sprite
+    state: quad_rocket_e
+  - type: DHVehicleAmmo
+    ammo: DHVehicleRocketVLS
+    amount: 8
+    loadTime: 5
+
+# ------------------------------------------------------------------ стеллажи модулей в гаражах
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHVehicleModuleRackRepublic
+  name: RAC vehicle module rack
+  description: "Spare vehicle modules of the Republican Army Corps: other guns and support modules for the tank and the RAM-45, and ammunition for them. Take one off, put another on."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHRepublic"]]
+  - type: DHGearVendor
+    group: RepublicVehicles
+    sections:
+    - id: tank-modules
+      name: dh-gear-section-tank-modules
+      choices: 3
+      jobs: [ DHGarrisonTankCommander, DHGarrisonTankCrew ]
+      entries:
+      - proto: DHHardpointTankRepublicRailgun
+        stock: 1
+      - proto: DHHardpointTankRepublicHJ35
+        stock: 1
+      - proto: DHHardpointTankSensorArray
+        stock: 1
+      - proto: DHHardpointTankOverdrive
+        stock: 1
+      - proto: DHHardpointTankArtilleryModule
+        stock: 1
+    - id: apc-modules
+      name: dh-gear-section-apc-modules
+      choices: 2
+      jobs: [ DHGarrisonAPCCommander, DHGarrisonAPCCrew ]
+      entries:
+      - proto: DHHardpointRAM45Minigun
+        stock: 1
+      - proto: DHHardpointRAM45HJ35
+        stock: 1
+    - id: vehicle-ammo
+      name: dh-gear-section-vehicle-ammo
+      choices: 4
+      jobs: [ DHGarrisonTankCommander, DHGarrisonTankCrew, DHGarrisonAPCCommander, DHGarrisonAPCCrew ]
+      entries:
+      - proto: DHVehicleAmmoRailgun
+        stock: 4
+      - proto: DHVehicleAmmoMissileAT
+        stock: 6
+      - proto: DHVehicleAmmoMG
+        stock: 3
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHVehicleModuleRackEmpire
+  name: IMC vehicle module rack
+  description: "Spare vehicle modules of the Imperial Marine Corps: other guns and support modules for the tank and the IM-30, and ammunition for them. Take one off, put another on."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
+    state: base
+  - type: AccessReader
+    access: [["NuclearOperative"]]
+  - type: DHGearVendor
+    group: EmpireVehicles
+    sections:
+    - id: tank-modules
+      name: dh-gear-section-tank-modules
+      choices: 3
+      jobs: [ DHMarineTankCommander, DHMarineTankCrew ]
+      entries:
+      - proto: DHHardpointTankEmpireAutocannon
+        stock: 1
+      - proto: DHHardpointTankEmpireFlamer
+        stock: 1
+      - proto: DHHardpointTankEmpireTOW
+        stock: 1
+      - proto: DHHardpointTankEmpireGrenadeLauncher
+        stock: 1
+      - proto: DHHardpointTankSensorArray
+        stock: 1
+      - proto: DHHardpointTankOverdrive
+        stock: 1
+      - proto: DHHardpointTankArtilleryModule
+        stock: 1
+    - id: apc-modules
+      name: dh-gear-section-apc-modules
+      choices: 2
+      jobs: [ DHMarineAPCCommander, DHMarineAPCCrew ]
+      entries:
+      - proto: DHHardpointIM30VLS
+        stock: 1
+      - proto: DHHardpointIM30BowGun
+        stock: 1
+    - id: vehicle-ammo
+      name: dh-gear-section-vehicle-ammo
+      choices: 4
+      jobs: [ DHMarineTankCommander, DHMarineTankCrew, DHMarineAPCCommander, DHMarineAPCCrew ]
+      entries:
+      - proto: DHVehicleAmmoAutocannon
+        stock: 4
+      - proto: DHVehicleAmmoFlamerTank
+        stock: 3
+      - proto: DHVehicleAmmoMissileAT
+        stock: 6
+      - proto: DHVehicleAmmoGrenades
+        stock: 4
+      - proto: DHVehicleAmmoVLS
+        stock: 4
+      - proto: DHVehicleAmmoIM30Shell
+        stock: 3

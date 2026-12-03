@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 1184
+  entityCount: 1185
 maps: []
 grids:
 - 1
@@ -6307,208 +6307,215 @@ entities:
     - type: Transform
       pos: 25.5,-5.5
       parent: 1
-- proto: DHZLadder
+- proto: DHVehicleModuleRackEmpire
   entities:
   - uid: 1149
     components:
     - type: Transform
-      pos: 1.5,-1.5
+      pos: 38.5,-10.5
       parent: 1
+- proto: DHZLadder
+  entities:
   - uid: 1150
     components:
     - type: Transform
-      pos: 1.5,-23.5
+      pos: 1.5,-1.5
       parent: 1
   - uid: 1151
     components:
     - type: Transform
-      pos: 24.5,-32.5
+      pos: 1.5,-23.5
       parent: 1
   - uid: 1152
     components:
     - type: Transform
-      pos: 24.5,-62.5
+      pos: 24.5,-32.5
       parent: 1
   - uid: 1153
     components:
     - type: Transform
-      pos: 40.5,-59.5
+      pos: 24.5,-62.5
       parent: 1
   - uid: 1154
     components:
     - type: Transform
-      pos: 44.5,-72.5
+      pos: 40.5,-59.5
       parent: 1
   - uid: 1155
+    components:
+    - type: Transform
+      pos: 44.5,-72.5
+      parent: 1
+  - uid: 1156
     components:
     - type: Transform
       pos: 44.5,-66.5
       parent: 1
 - proto: DHZLiftPanel
   entities:
-  - uid: 1156
+  - uid: 1157
     components:
     - type: Transform
       pos: 28.5,-31.5
       parent: 1
 - proto: DHZLiftPlatform
   entities:
-  - uid: 1157
+  - uid: 1158
     components:
     - type: Transform
       pos: 26.5,-32.5
       parent: 1
 - proto: Poweredlight
   entities:
-  - uid: 1158
+  - uid: 1159
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,-24.5
       parent: 1
-  - uid: 1159
+  - uid: 1160
     components:
     - type: Transform
       pos: 3.5,-1.5
       parent: 1
-  - uid: 1160
+  - uid: 1161
     components:
     - type: Transform
       pos: 8.5,-1.5
       parent: 1
-  - uid: 1161
+  - uid: 1162
     components:
     - type: Transform
       pos: 13.5,-1.5
       parent: 1
-  - uid: 1162
+  - uid: 1163
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 18.5,-24.5
       parent: 1
-  - uid: 1163
+  - uid: 1164
     components:
     - type: Transform
       pos: 18.5,-1.5
       parent: 1
-  - uid: 1164
+  - uid: 1165
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 25.5,-62.5
       parent: 1
-  - uid: 1165
+  - uid: 1166
     components:
     - type: Transform
       pos: 25.5,-1.5
       parent: 1
-  - uid: 1166
+  - uid: 1167
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 30.5,-62.5
       parent: 1
-  - uid: 1167
+  - uid: 1168
     components:
     - type: Transform
       pos: 30.5,-1.5
       parent: 1
-  - uid: 1168
+  - uid: 1169
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 35.5,-62.5
       parent: 1
-  - uid: 1169
+  - uid: 1170
     components:
     - type: Transform
       pos: 35.5,-1.5
       parent: 1
-  - uid: 1170
+  - uid: 1171
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 42.5,-61.5
       parent: 1
-  - uid: 1171
+  - uid: 1172
     components:
     - type: Transform
       pos: 42.5,-49.5
       parent: 1
-  - uid: 1172
+  - uid: 1173
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 47.5,-61.5
       parent: 1
-  - uid: 1173
+  - uid: 1174
     components:
     - type: Transform
       pos: 47.5,-56.5
       parent: 1
-  - uid: 1174
+  - uid: 1175
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 43.5,-98.5
       parent: 1
-  - uid: 1175
+  - uid: 1176
     components:
     - type: Transform
       pos: 43.5,-63.5
       parent: 1
-  - uid: 1176
+  - uid: 1177
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 48.5,-98.5
       parent: 1
-  - uid: 1177
+  - uid: 1178
     components:
     - type: Transform
       pos: 48.5,-63.5
       parent: 1
-  - uid: 1178
+  - uid: 1179
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 53.5,-98.5
       parent: 1
-  - uid: 1179
+  - uid: 1180
     components:
     - type: Transform
       pos: 53.5,-63.5
       parent: 1
 - proto: Rack
   entities:
-  - uid: 1180
+  - uid: 1181
     components:
     - type: Transform
       pos: 27.5,-61.5
       parent: 1
-  - uid: 1181
+  - uid: 1182
     components:
     - type: Transform
       pos: 26.5,-61.5
       parent: 1
 - proto: SubstationBasic
   entities:
-  - uid: 1182
+  - uid: 1183
     components:
     - type: Transform
       pos: 42.5,-98.5
       parent: 1
 - proto: Welder
   entities:
-  - uid: 1183
+  - uid: 1184
     components:
     - type: Transform
       pos: 27.5,-61.5
       parent: 1
 - proto: WeldingFuelTankFull
   entities:
-  - uid: 1184
+  - uid: 1185
     components:
     - type: Transform
       pos: 33.5,-59.5
