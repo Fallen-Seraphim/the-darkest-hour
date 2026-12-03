@@ -209,6 +209,7 @@
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade
       - proto: DHSignalFlareKit
+      - proto: DHZLadderKit # Z-уровни: на крышу и с крыши
       - proto: FlashlightLantern
       - proto: Handcuffs
         count: 2
@@ -412,6 +413,7 @@
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade
       - proto: DHSignalFlareKit
+      - proto: DHZRopeLadderKit # штурм этажей и крыш (Z-уровни)
       - proto: FlashlightLantern
       - proto: Handcuffs
         count: 2
