@@ -5,7 +5,7 @@ meta:
   forkId: ''
   forkVersion: ''
   time: 11/19/2026 12:00:00
-  entityCount: 57
+  entityCount: 62
 maps: []
 grids:
   - 1
@@ -377,10 +377,35 @@ entities:
             pos: 1.52465,-2.04057
             parent: 1
             rot: 1.5707963267948966 rad
-  - proto: DHInteriorTacticalMap
+  - proto: DHVehicleInteriorLight
     entities:
       - uid: 57
         components:
           - type: Transform
+            pos: -0.5,-4.5
+            parent: 1
+      - uid: 58
+        components:
+          - type: Transform
+            pos: 2.5,-4.5
+            parent: 1
+      - uid: 59
+        components:
+          - type: Transform
+            pos: 5.5,-4.5
+            parent: 1
+      - uid: 60
+        components:
+          - type: Transform
+            pos: -0.5,-1.5
+            parent: 1
+      - uid: 61
+        components:
+          - type: Transform
             pos: 2.5,-1.5
+            parent: 1
+      - uid: 62
+        components:
+          - type: Transform
+            pos: 5.5,-1.5
             parent: 1

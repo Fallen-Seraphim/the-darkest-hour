@@ -36,6 +36,18 @@ public struct DHProjectileImpactEvent(EntityUid target, DamageSpecifier? damage,
 }
 
 /// <summary>
+/// В цель попал снаряд (поднимается на цели после <see cref="DHProjectileImpactEvent"/>). <see cref="SoundPlayed"/> —
+/// звук попадания уже проигран; <see cref="Handled"/> — цель проиграла свой, стандартный не нужен.
+/// </summary>
+[ByRefEvent]
+public struct DHHitByProjectileEvent(EntityUid projectile, bool soundPlayed)
+{
+    public readonly EntityUid Projectile = projectile;
+    public readonly bool SoundPlayed = soundPlayed;
+    public bool Handled = false;
+}
+
+/// <summary>
 /// Звук и кровь попадания пули (план осады п. 15, решения автора 2026-11-20):
 /// <list type="bullet">
 /// <item>по человеку: броня не пробита — звон пластины, крови нет; пробита (или брони нет) — звук плоти, брызги на
@@ -249,6 +261,10 @@ public sealed partial class DHImpactSystem : EntitySystem
     {
         if (TryComp<DHImpactMaterialComponent>(target, out var explicitMaterial))
             return explicitMaterial.Material;
+
+        // Техника — металл (решение автора 2026-12-03).
+        if (HasComp<Content.Shared._DarkestHour.Vehicles.DHVehicleComponent>(target))
+            return DHImpactMaterial.Metal;
 
         // По названию прототипа: бетон, кирпич, камень, дерево, стекло.
         var id = MetaData(target).EntityPrototype?.ID ?? string.Empty;
