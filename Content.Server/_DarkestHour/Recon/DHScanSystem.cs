@@ -219,13 +219,17 @@ public sealed partial class DHScanSystem : EntitySystem
         // Республика: пост у РЛС, работает, пока работает РЛС; поле — поверхность, где стоит РЛС.
         if (ent.Comp.NeedsRadar)
         {
+            var ground = _ew.Ground(Transform(ent).MapUid);
+            if (ground == null)
+                return new Situation(null, null, side, false, false, Loc.GetString("dh-ew-status-no-radar"));
+
             var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
             while (radars.MoveNext(out var radarUid, out var radar, out var radarXform))
             {
-                if (side != null && radar.Faction != side || !_guns.RadarWorking(radarUid, radar))
+                if (side == null || radar.Faction != side || _ew.Ground(radarXform.MapUid) != ground ||
+                    !_guns.RadarWorking(radarUid, radar))
                     continue;
 
-                var ground = _ew.Ground(radarXform.MapUid);
                 return new Situation(ground, ground, side, false, false, Loc.GetString("dh-ew-status-radar"));
             }
 
@@ -980,7 +984,8 @@ public sealed partial class DHScanSystem : EntitySystem
         {
             if (field.Jammer || field.Breached || field.Ground != where.Ground ||
                 Vector2.Distance(field.Position, point) > field.Radius + ent.Comp.PointRadius ||
-                !TryComp<DHCamoFieldGeneratorComponent>(field.Generator, out var gen))
+                !TryComp<DHCamoFieldGeneratorComponent>(field.Generator, out var gen) ||
+                where.Side is { } fieldFaction && gen.Faction == fieldFaction)
             {
                 continue;
             }
@@ -1128,7 +1133,8 @@ public sealed partial class DHScanSystem : EntitySystem
             {
                 if (field.Jammer || field.Ground != ground ||
                     Vector2.Distance(field.Position, point) > field.Radius + comp.PointRadius ||
-                    !TryComp<DHCamoFieldGeneratorComponent>(field.Generator, out var gen))
+                    !TryComp<DHCamoFieldGeneratorComponent>(field.Generator, out var gen) ||
+                    where.Side is { } fieldFaction && gen.Faction == fieldFaction)
                 {
                     continue;
                 }
