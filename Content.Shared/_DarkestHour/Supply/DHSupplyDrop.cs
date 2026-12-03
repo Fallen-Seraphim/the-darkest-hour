@@ -179,6 +179,37 @@ public sealed class DHVehicleLiftRow
 
     /// <summary>В трюме поддон сброса: поднять его можно машиной (распаковать) или поддоном — одно из двух.</summary>
     public bool Pallet;
+
+    /// <summary>Слоты машины, в которые можно выбрать модуль.</summary>
+    public List<DHVehicleLiftSlotRow> Slots = new();
+}
+
+/// <summary>Слот машины в трюме: что можно поставить и что выбрано.</summary>
+[Serializable, NetSerializable]
+public sealed class DHVehicleLiftSlotRow
+{
+    public Content.Shared._DarkestHour.Vehicles.DHHardpointSlot Slot;
+
+    /// <summary>Прототипы модулей и их названия.</summary>
+    public List<string> Options = new();
+    public List<string> Names = new();
+    public string Selected = string.Empty;
+}
+
+/// <summary>Выбрать модуль в слот машины в трюме.</summary>
+[Serializable, NetSerializable]
+public sealed class DHVehicleLiftModuleMessage : BoundUserInterfaceMessage
+{
+    public NetEntity Cargo;
+    public Content.Shared._DarkestHour.Vehicles.DHHardpointSlot Slot;
+    public string Module;
+
+    public DHVehicleLiftModuleMessage(NetEntity cargo, Content.Shared._DarkestHour.Vehicles.DHHardpointSlot slot, string module)
+    {
+        Cargo = cargo;
+        Slot = slot;
+        Module = module;
+    }
 }
 
 [Serializable, NetSerializable]

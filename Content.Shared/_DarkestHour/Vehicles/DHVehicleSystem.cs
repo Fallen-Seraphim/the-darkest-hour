@@ -56,6 +56,7 @@ public sealed partial class DHVehicleSystem : EntitySystem
         SubscribeLocalEvent<DHVehicleComponent, ExaminedEvent>(OnVehicleExamined);
         SubscribeLocalEvent<DHVehicleGunComponent, DHGunShotOriginEvent>(OnGunShotOrigin);
         SubscribeLocalEvent<DHVehicleGunComponent, AttemptShootEvent>(OnGunAttemptShoot);
+        SubscribeLocalEvent<DHVehicleGunComponent, GunRefreshModifiersEvent>(OnGunRefreshModifiers);
         SubscribeNetworkEvent<DHVehicleTurretAimEvent>(OnTurretAim);
     }
 
@@ -178,11 +179,19 @@ public sealed partial class DHVehicleSystem : EntitySystem
         if (ent.Comp.Role is DHVehicleSeatRole.Driver or DHVehicleSeatRole.Gunner &&
             TryComp<ContentEyeComponent>(user, out var contentEye))
         {
-            var zoom = new Vector2(vehicleComp.CrewZoom);
+            // Артиллерийский модуль: наводчик видит дальше.
+            var crewZoom = vehicleComp.CrewZoom;
+            if (ent.Comp.Role == DHVehicleSeatRole.Gunner &&
+                TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints))
+            {
+                crewZoom += hardpoints.GunnerZoomBonus;
+            }
+
+            var zoom = new Vector2(crewZoom);
             ent.Comp.PreviousMaxZoom = contentEye.MaxZoom;
             _contentEye.SetMaxZoom(user, Vector2.Max(contentEye.MaxZoom, zoom), contentEye);
             _contentEye.SetZoom(user, zoom, eye: contentEye);
-            _eye.SetPvsScale(user, vehicleComp.CrewZoom);
+            _eye.SetPvsScale(user, crewZoom);
         }
 
         if (ent.Comp.SmokeControl && vehicleComp.Smoke)
@@ -392,6 +401,17 @@ public sealed partial class DHVehicleSystem : EntitySystem
     }
 
     /// <summary>Башня доворачивается к прицелу при выстреле.</summary>
+    /// <summary>Модули поддержки машины (сенсорный блок): темп и разброс всех её орудий.</summary>
+    private void OnGunRefreshModifiers(Entity<DHVehicleGunComponent> ent, ref GunRefreshModifiersEvent args)
+    {
+        if (ent.Comp.Vehicle is not { } vehicle || !TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints))
+            return;
+
+        args.FireRate *= hardpoints.GunFireRateMultiplier;
+        args.MinAngle *= hardpoints.GunSpreadMultiplier;
+        args.MaxAngle *= hardpoints.GunSpreadMultiplier;
+    }
+
     private void OnGunAttemptShoot(Entity<DHVehicleGunComponent> ent, ref AttemptShootEvent args)
     {
         if (args.Cancelled)

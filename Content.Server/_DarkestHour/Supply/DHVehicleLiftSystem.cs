@@ -28,6 +28,7 @@ namespace Content.Server._DarkestHour.Supply;
 public sealed partial class DHVehicleLiftSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private FixtureSystem _fixtures = default!;
@@ -35,6 +36,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -51,6 +53,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<DHVehicleLiftRaiseMessage>(OnRaise);
             subs.Event<DHVehicleLiftLowerMessage>(OnLower);
+            subs.Event<DHVehicleLiftModuleMessage>(OnModule);
         });
     }
 
@@ -211,6 +214,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                     Entity = GetNetEntity(uid),
                     Name = StoredName(uid),
                     Pallet = HasComp<DHDropPalletComponent>(uid),
+                    Slots = SlotRows(uid),
                 })
                 .ToList();
 
@@ -229,6 +233,92 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             if (_ui.IsUiOpen(uid, DHVehicleLiftUiKey.Key))
                 UpdateUi((uid, console));
         }
+    }
+
+    /// <summary>Модули машины в трюме: у машины — с неё самой, у поддона — из прототипа машины и выбора на лифте.</summary>
+    private bool TryGetHardpoints(EntityUid cargo, out DHVehicleHardpointsComponent hardpoints, out DHDropPalletComponent? pallet)
+    {
+        pallet = null;
+        if (TryComp<DHVehicleHardpointsComponent>(cargo, out var own))
+        {
+            hardpoints = own;
+            return true;
+        }
+
+        hardpoints = default!;
+        if (!TryComp(cargo, out pallet) || !_prototypes.TryIndex(pallet.Spawn, out var proto) ||
+            !proto.TryGetComponent<DHVehicleHardpointsComponent>(out var fromProto, _componentFactory))
+        {
+            return false;
+        }
+
+        hardpoints = fromProto;
+        return true;
+    }
+
+    private List<DHVehicleLiftSlotRow> SlotRows(EntityUid cargo)
+    {
+        var rows = new List<DHVehicleLiftSlotRow>();
+        if (!TryGetHardpoints(cargo, out var hardpoints, out var pallet))
+            return rows;
+
+        foreach (var (slot, options) in hardpoints.Options)
+        {
+            if (options.Count < 2)
+                continue;
+
+            var row = new DHVehicleLiftSlotRow { Slot = slot };
+            foreach (var option in options)
+            {
+                row.Options.Add(option.Id);
+                row.Names.Add(_prototypes.TryIndex(option, out var proto) ? proto.Name : option.Id);
+            }
+
+            if (pallet != null)
+            {
+                row.Selected = pallet.Loadout.TryGetValue(slot, out var chosen) ? chosen.Id
+                    : hardpoints.Starting.TryGetValue(slot, out var starting) ? starting.Id
+                    : string.Empty;
+            }
+            else
+            {
+                row.Selected = _vehicles.ModuleProto(cargo, slot) ?? string.Empty;
+            }
+
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    /// <summary>Выбор модуля в слот машины в трюме: у поддона — запомнить, у машины — сразу поменять.</summary>
+    private void OnModule(Entity<DHVehicleLiftConsoleComponent> ent, ref DHVehicleLiftModuleMessage args)
+    {
+        if (FindLift(ent) is not { } lift || !TryGetEntity(args.Cargo, out var cargo) ||
+            !lift.Comp.Stored.Contains(cargo.Value) ||
+            !TryGetHardpoints(cargo.Value, out var hardpoints, out var pallet) ||
+            !hardpoints.Options.TryGetValue(args.Slot, out var options))
+        {
+            return;
+        }
+
+        var choice = options.FirstOrDefault(o => o.Id == args.Module);
+        if (choice.Id != args.Module)
+            return;
+
+        if (pallet != null)
+        {
+            if (hardpoints.Starting.TryGetValue(args.Slot, out var starting) && starting == choice)
+                pallet.Loadout.Remove(args.Slot);
+            else
+                pallet.Loadout[args.Slot] = choice;
+        }
+        else if (!_vehicles.SwapModule(cargo.Value, args.Slot, choice))
+        {
+            return;
+        }
+
+        UpdateAllConsoles();
     }
 
     private void OnRaise(Entity<DHVehicleLiftConsoleComponent> ent, ref DHVehicleLiftRaiseMessage args)
@@ -320,9 +410,9 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                 {
                     var xform = Transform(uid);
                     var coordinates = new EntityCoordinates(xform.ParentUid, xform.LocalPosition);
-                    if (lift.UnpackCargo && TryComp<DHDropPalletComponent>(cargo, out var pallet))
+                    if (lift.UnpackCargo && HasComp<DHDropPalletComponent>(cargo))
                     {
-                        var vehicle = Spawn(pallet.Spawn, coordinates);
+                        var vehicle = _vehicles.SpawnFromPallet(cargo, coordinates); // с выбранными модулями
                         _transform.SetLocalRotation(vehicle, xform.LocalRotation);
                         Del(cargo);
                     }

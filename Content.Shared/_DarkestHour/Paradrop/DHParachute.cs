@@ -39,6 +39,10 @@ public sealed partial class DHDropPalletComponent : Component
 {
     [DataField(required: true)]
     public EntProtoId Spawn;
+
+    /// <summary>Модули, выбранные для машины на компьютере лифта (поставятся при распаковке).</summary>
+    [ViewVariables]
+    public Dictionary<Content.Shared._DarkestHour.Vehicles.DHHardpointSlot, EntProtoId> Loadout = new();
 }
 
 [Serializable, NetSerializable]
