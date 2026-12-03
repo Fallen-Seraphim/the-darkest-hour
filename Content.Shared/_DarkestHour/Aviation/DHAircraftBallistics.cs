@@ -74,7 +74,14 @@ public static class DHAircraftBallistics
     /// <summary>Ракета: быстрее бомбы, наводится на цель (а не в точку).</summary>
     public static bool IsMissile(DHAircraftMunition munition)
     {
-        return munition is DHAircraftMunition.MissileAT or DHAircraftMunition.MissileHE or DHAircraftMunition.AntiRadiation;
+        return munition is DHAircraftMunition.MissileAT or DHAircraftMunition.MissileHE or
+            DHAircraftMunition.AntiRadiation or DHAircraftMunition.Thermobaric;
+    }
+
+    /// <summary>Ракетам этого типа нужен захват; ПРР и термобарическая пускаются по точке/излучателю.</summary>
+    public static bool RequiresMissileLock(DHAircraftMunition munition)
+    {
+        return munition is DHAircraftMunition.MissileAT or DHAircraftMunition.MissileHE;
     }
 
     /// <summary>Подвесной контейнер, а не боеприпас: «Огонь» не расходует его (разведка) или тратит заряды (РЭБ).</summary>

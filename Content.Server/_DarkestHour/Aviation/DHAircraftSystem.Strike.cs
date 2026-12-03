@@ -355,7 +355,7 @@ public sealed partial class DHAircraftSystem
             return Loc.GetString("dh-aircraft-fire-glide-needs-data");
         }
 
-        if (IsMissile(kind) && comp.TargetEntity == null && !comp.TargetIsMark)
+        if (RequiresMissileLock(kind) && comp.TargetEntity == null && !comp.TargetIsMark)
             return Loc.GetString(comp.TargetIsInfantry ? "dh-aircraft-fire-infantry-needs-mark" : "dh-aircraft-fire-needs-lock");
 
         return null;
@@ -377,7 +377,8 @@ public sealed partial class DHAircraftSystem
         comp.SelectedHardpoints.Remove(slot);
         Dirty(ent);
 
-        var homing = kind == DHAircraftMunition.AntiRadiation ? ArmTarget(point) : missile ? comp.TargetEntity : null;
+        var homing = kind == DHAircraftMunition.AntiRadiation ? ArmTarget(point) :
+            RequiresMissileLock(kind) ? comp.TargetEntity : null;
         var flight = kind switch
         {
             DHAircraftMunition.GlideCluster => 12f, // планирует дольше бомбы
@@ -553,8 +554,9 @@ public sealed partial class DHAircraftSystem
         var blast = impact;
         if (level > 0)
         {
-            _battlefield.RoofStrike(impact, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light, 2f);
-            if (_map.TryGetMap(impact.MapId, out var roofMap) &&
+            _battlefield.RoofStrike(impact, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light,
+                2f, out var penetrated);
+            if (penetrated && _map.TryGetMap(impact.MapId, out var roofMap) &&
                 _zLevels.TryGetAdjacentMap(roofMap.Value, -1, out var floorBelow))
             {
                 blast = new MapCoordinates(impact.Position, Transform(floorBelow).MapID);

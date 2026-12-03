@@ -330,7 +330,7 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
                     ("distance", (int) distance),
                     ("range", (int) _state.LaunchRange),
                     ("ok", inRange ? "yes" : "no")));
-                if (guided.Exists(s => IsMissile(s.Kind) && s.Kind != DHAircraftMunition.AntiRadiation) && !_state.TargetLocked)
+                if (guided.Exists(s => RequiresMissileLock(s.Kind)) && !_state.TargetLocked)
                     sb.AppendLine(Loc.GetString(_state.TargetInfantry ? "dh-aircraft-fire-infantry-needs-mark" : "dh-aircraft-fire-needs-lock"));
             }
             else
@@ -433,7 +433,7 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
             if (_state.TargetPoint is { } target)
             {
                 var inRange = Vector2.Distance(self, target) <= _state.LaunchRange;
-                var lockOk = !_selected.Exists(s => IsMissile(s.Kind) && s.Kind != DHAircraftMunition.AntiRadiation) || _state.TargetLocked;
+                var lockOk = !_selected.Exists(s => RequiresMissileLock(s.Kind)) || _state.TargetLocked;
                 var color = inRange && lockOk && airborne ? OkColor : BadColor;
                 var tp = _map.WorldToPixel(target);
                 DashedLine(handle, sp, tp, color, 8f);
