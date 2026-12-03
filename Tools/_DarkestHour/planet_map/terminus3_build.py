@@ -753,7 +753,8 @@ class Map3(tb.World):
     def crash_site(self):
         """Место падения (решения автора 2026-11-27): разбитый республиканский транспорт — шаттл «Deadend» разломан на
         две части, борозда с выжженной травой позади, несколько ящиков снабжения. Не точка захвата."""
-        tiles, ents = load_shuttle(os.path.join(tb.ROOT, 'Resources/Maps/_DarkestHour/Shuttles/republic_deadend.yml'))
+        # Шаттл отряда зачистки удалён из игры (2026-12-03) — его карта лежит рядом с генератором как образец обломков.
+        tiles, ents = load_shuttle(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'crash_shuttle.yml'))
         xs = [c[0] for c in tiles]
         ys = [c[1] for c in tiles]
         mx, my = (min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2
@@ -1158,6 +1159,10 @@ class Map3(tb.World):
         for c in w.roof:
             self.roof.add((c[0] + dx, c[1] + dy))
         for e in w.ents:
+            # За краем карты (старые улицы v2 тянулись дальше) — не переносить: там въезд подкреплений Республики
+            # оказывался в космосе за границей карты, с ним — фонари улицы.
+            if not self.inside(math.floor(e[1] + dx), math.floor(e[2] + dy)):
+                continue
             self.ents.append((e[0], e[1] + dx, e[2] + dy) + tuple(e[3:]))
         for did, x, y, col, ang in w.decals:
             self.decals.append((did, x + dx, y + dy, col, ang))
