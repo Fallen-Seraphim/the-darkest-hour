@@ -14,11 +14,11 @@
             "name": "icon-unshaded"
         },
         {
-            "name": "equipped-HELMET",
+            "name": "equipped-head",
             "directions": 4
         },
         {
-            "name": "equipped-HELMET-unshaded",
+            "name": "equipped-head-unshaded",
             "directions": 4
         }
     ]

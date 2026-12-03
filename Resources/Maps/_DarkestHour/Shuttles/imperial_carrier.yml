@@ -13826,11 +13826,6 @@ entities:
     - type: Transform
       pos: 10.5,-52.5
       parent: 1
-  - uid: 2472
-    components:
-    - type: Transform
-      pos: 12.5,-52.5
-      parent: 1
   - uid: 2473
     components:
     - type: Transform
@@ -19082,6 +19077,13 @@ entities:
     components:
     - type: Transform
       pos: 31.5,-104.5
+      parent: 1
+- proto: DHGearVendorEmpireArmor
+  entities:
+  - uid: 2472
+    components:
+    - type: Transform
+      pos: 12.5,-52.5
       parent: 1
 - proto: DHGearVendorEmpireAttachments
   entities:

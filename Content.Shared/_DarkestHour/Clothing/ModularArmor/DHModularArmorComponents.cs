@@ -7,8 +7,8 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Clothing.ModularArmor;
 
-// Модульная броня ИМБ-1 / РМБ-1 (этап 6). Герметичный корпус (outerClothing) с пятью слотами модулей (торс, руки,
-// ноги) и слотом спецсистемы. Модуль защищает только свою часть тела: часть выбирается до брони (травмы бьют туда же),
+// Модульная броня (этап 6; с 2026-12-03 — МБ-4 обеих сторон). Экзоскелет (outerClothing) с пятью слотами модулей
+// (торс, руки, ноги) и слотом спецсистемы. Модуль защищает только свою часть тела: часть выбирается до брони (травмы бьют туда же),
 // модуль теряет прочность на поглощённом уроне и, разбитый, перестаёт защищать. Лёгкие и композитные модули меняются
 // на ходу с задержкой, тяжёлые — только у стойки обслуживания брони. Скорость — произведение штрафов модулей.
 
@@ -35,6 +35,12 @@ public enum DHArmorClass : byte
     /// выше, вес как у композитных.
     /// </summary>
     Experimental,
+
+    /// <summary>Пластины МБ-3Р (разведка, решение автора 2026-12-03): класс брони 1, прочность 140.</summary>
+    Recon,
+
+    /// <summary>Пластины гермокостюма пилота МБ-4КП (решение автора 2026-12-03): класс брони 1.</summary>
+    Pilot,
 }
 
 [Serializable, NetSerializable]
@@ -51,6 +57,12 @@ public enum DHArmorSpecialKind : byte
 
     /// <summary>Ком-модуль связи: приказы своим вокруг (план осады п. 26, <c>DHOrdersModule</c>).</summary>
     Comms,
+
+    /// <summary>
+    /// Жизнеобеспечение МБ-4КП (решение автора 2026-12-03): включается действием, даёт воздух и держит холод, пока не
+    /// кончится запас (~10 мин); выключенный — медленно восполняется. Дальше нужен баллон.
+    /// </summary>
+    LifeSupport,
 }
 
 [Serializable, NetSerializable]
@@ -99,13 +111,20 @@ public sealed partial class DHExoskeletonComponent : Component
     /// <summary>Есть ли слот спецсистемы.</summary>
     [DataField]
     public bool Special = true;
+
+    /// <summary>Множитель урона от падения с высоты и аварии летательного аппарата (у МБ-4КП — вдвое меньше).</summary>
+    [DataField]
+    public float FallDamageMultiplier = 1f;
 }
 
 /// <summary>Корпус модульной брони.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHModularArmorComponent : Component
 {
-    /// <summary>Фракция: модули других фракций не встают (ИМБ-1 и РМБ-1 несовместимы).</summary>
+    /// <summary>
+    /// Совместимость: встают только модули с той же меткой (или без неё). МБ-4 обеих сторон — одна модель («mb4»):
+    /// имперская пластина встаёт на республиканский экзоскелет и наоборот, но остаётся своего цвета.
+    /// </summary>
     [DataField(required: true)]
     public string Faction = string.Empty;
 
@@ -123,6 +142,8 @@ public sealed partial class DHModularArmorComponent : Component
         [DHArmorClass.Composite] = 5f,
         [DHArmorClass.Heavy] = 8f,
         [DHArmorClass.Experimental] = 4f,
+        [DHArmorClass.Recon] = 4f,
+        [DHArmorClass.Pilot] = 4f,
     };
 
     /// <summary>Тяжёлый модуль без стойки обслуживания: можно, но долго, секунды.</summary>
@@ -139,6 +160,17 @@ public sealed partial class DHModularArmorComponent : Component
     /// </summary>
     [DataField]
     public Dictionary<DHArmorSlot, EntProtoId> Covers = new();
+
+    /// <summary>RSI слоёв спецсистем на персонаже (state — <see cref="DHArmorSpecialComponent.Layer"/>).</summary>
+    [DataField]
+    public string? SpecialRsi;
+
+    /// <summary>RSI нашивки отряда на наплечнике (белая, красится в цвет отряда); null — нашивки нет.</summary>
+    [DataField]
+    public string? PatchRsi;
+
+    [DataField]
+    public string PatchState = "patch";
 
     /// <summary>Надетые сейчас части (сервер).</summary>
     [ViewVariables]
@@ -199,6 +231,13 @@ public sealed partial class DHArmorModuleComponent : Component
     [DataField]
     public string? EquippedState;
 
+    /// <summary>
+    /// В RSI есть состояния повреждений: «_damaged» (ниже половины прочности — трещины, нагар) и «_broken» (разбит —
+    /// сколы). Без них разбитый модуль просто затемняется.
+    /// </summary>
+    [DataField]
+    public bool DamageStates;
+
     /// <summary>Сколько прочности восстанавливает одна сварка.</summary>
     [DataField]
     public float RepairAmount = 60f;
@@ -212,6 +251,25 @@ public sealed partial class DHArmorSpecialComponent : Component
 {
     [DataField(required: true)]
     public DHArmorSpecialKind Kind;
+
+    /// <summary>Слой спецсистемы на персонаже — state в <see cref="DHModularArmorComponent.SpecialRsi"/>.</summary>
+    [DataField]
+    public string? Layer;
+
+    // --- жизнеобеспечение
+    /// <summary>Полный запас, секунды.</summary>
+    [DataField]
+    public float MaxReserve = 600f;
+
+    [DataField, AutoNetworkedField]
+    public float Reserve = 600f;
+
+    [DataField, AutoNetworkedField]
+    public bool Active;
+
+    /// <summary>Сколько секунд запаса восполняется за секунду, пока система выключена.</summary>
+    [DataField]
+    public float Recharge = 0.33f;
 
     // --- оружие
     [DataField]
@@ -284,6 +342,16 @@ public sealed partial class DHPartArmorComponent : Component
     }
 }
 
+/// <summary>
+/// Ранец для запасных пластин (решение автора 2026-12-03): пока он на спине, пластины ставятся и снимаются быстрее.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DHArmorModulePackComponent : Component
+{
+    [DataField]
+    public float SwapMultiplier = 0.6f;
+}
+
 /// <summary>Стойка обслуживания брони: рядом с ней ставятся и снимаются тяжёлые модули.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHArmorRackComponent : Component
@@ -353,6 +421,8 @@ public static class DHModularArmor
         return cls switch
         {
             DHArmorClass.Composite => 1,
+            DHArmorClass.Recon => 1,
+            DHArmorClass.Pilot => 1,
             DHArmorClass.Light => 2,
             DHArmorClass.Experimental => 2,
             DHArmorClass.Heavy => 3,

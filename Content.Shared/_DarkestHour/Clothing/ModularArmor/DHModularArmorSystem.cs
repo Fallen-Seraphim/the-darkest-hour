@@ -175,10 +175,18 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     /// </summary>
     private float SwapTime(Entity<DHModularArmorComponent> ent, DHArmorModuleComponent module, EntityUid user)
     {
-        if (module.Class == DHArmorClass.Heavy && !NearRack(ent, user))
-            return ent.Comp.HeavyFieldSwapTime;
+        var time = module.Class == DHArmorClass.Heavy && !NearRack(ent, user)
+            ? ent.Comp.HeavyFieldSwapTime
+            : ent.Comp.SwapTime.TryGetValue(module.Class, out var t) ? t : 4f;
 
-        return ent.Comp.SwapTime.TryGetValue(module.Class, out var time) ? time : 4f;
+        // Ранец пластин на спине (решение автора 2026-12-03): запасные пластины под рукой — меняются быстрее.
+        if (_inventory.TryGetSlotEntity(user, "back", out var back) &&
+            TryComp<DHArmorModulePackComponent>(back, out var pack))
+        {
+            time *= pack.SwapMultiplier;
+        }
+
+        return time;
     }
 
     private void TryStartInsert(Entity<DHModularArmorComponent> ent, Entity<DHArmorModuleComponent> module, EntityUid user)
@@ -343,6 +351,8 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             RefreshCovers(ent, wearer);
 
         _orders.Sync(args.Entity, null);
+        if (TryComp<DHArmorSpecialComponent>(args.Entity, out var special))
+            SetLifeSupport((args.Entity, special), false);
     }
 
     /// <summary>Модули поменялись: скорость и внешний вид носителя.</summary>
@@ -507,6 +517,16 @@ public sealed partial class DHModularArmorSystem : EntitySystem
                     args.PushMarkup(Loc.GetString("dh-armor-storage-examine", ("count", storage.ContainedEntities.Count)));
                 break;
             }
+            case DHArmorSpecialKind.LifeSupport:
+            {
+                var seconds = (int) MathF.Ceiling(ent.Comp.Reserve);
+                args.PushMarkup(Loc.GetString(ent.Comp.Active
+                        ? "dh-armor-lifesupport-examine-on"
+                        : "dh-armor-lifesupport-examine-off",
+                    ("minutes", seconds / 60), ("seconds", seconds % 60),
+                    ("percent", (int) (100f * ent.Comp.Reserve / MathF.Max(1f, ent.Comp.MaxReserve)))));
+                break;
+            }
             case DHArmorSpecialKind.Weapon:
             {
                 if (ent.Comp.WeaponEntity is { } weapon && Exists(weapon))
@@ -602,7 +622,33 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             case DHArmorSpecialKind.Comms:
                 _popup.PopupClient(Loc.GetString("dh-armor-comms-status"), user, user);
                 break;
+            case DHArmorSpecialKind.LifeSupport:
+                ToggleLifeSupport((module, special), user);
+                break;
         }
+    }
+
+    /// <summary>Жизнеобеспечение МБ-4КП: включить (если есть запас) или выключить. Расход и воздух — на сервере.</summary>
+    private void ToggleLifeSupport(Entity<DHArmorSpecialComponent> module, EntityUid user)
+    {
+        if (!module.Comp.Active && module.Comp.Reserve <= 0f)
+        {
+            _popup.PopupClient(Loc.GetString("dh-armor-lifesupport-empty"), user, user);
+            return;
+        }
+
+        SetLifeSupport(module, !module.Comp.Active);
+        _popup.PopupClient(Loc.GetString(module.Comp.Active ? "dh-armor-lifesupport-on" : "dh-armor-lifesupport-off"),
+            user, user);
+    }
+
+    public void SetLifeSupport(Entity<DHArmorSpecialComponent> module, bool active)
+    {
+        if (module.Comp.Active == active)
+            return;
+
+        module.Comp.Active = active;
+        Dirty(module);
     }
 
     private void ToggleWeapon(Entity<DHArmorSpecialComponent> module, EntityUid user)
@@ -727,6 +773,8 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         {
             RetractWeapon(module);
             _orders.Sync(module, null);
+            if (TryComp<DHArmorSpecialComponent>(module, out var special))
+                SetLifeSupport((module, special), false);
         }
 
         _movement.RefreshMovementSpeedModifiers(args.Wearer);

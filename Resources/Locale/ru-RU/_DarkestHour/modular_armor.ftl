@@ -18,6 +18,8 @@ dh-armor-class-light = лёгкий
 dh-armor-class-heavy = тяжёлый
 dh-armor-class-composite = композитный
 dh-armor-class-experimental = экспериментальный
+dh-armor-class-recon = разведывательный
+dh-armor-class-pilot = пилотский
 
 dh-armor-automed-status = Автомедик взведён и следит за вашим состоянием.
 dh-armor-automed-injected = Броня вводит вам омниреазин.
@@ -72,7 +74,7 @@ dh-exo-speed-same = без изменений
 dh-exo-class-light = лёгкий
 dh-exo-class-medium = средний
 dh-exo-class-heavy = тяжёлый
-dh-exo-no-special = На лёгкий экзоскелет спецсистему не поставить.
+dh-exo-no-special = На этот экзоскелет спецсистему не поставить.
 dh-exo-wrong-plate = { CAPITALIZE($exo) } экзоскелет не принимает такие пластины (класс «{ $plate }»).
 dh-exo-examine = [color=lightblue]{ CAPITALIZE($exo) } экзоскелет[/color]: пластины классов { $plates }; скорость { $speed }, берёт на себя { $load }% веса снаряжения, удар в ближнем бою (кулаком и оружием) +{ $melee }% и ещё +{ $blunt } дробящего.
 
@@ -96,3 +98,11 @@ dh-infantry-shield-up = Щит снова поднят.
 dh-infantry-shield-burned = Излучатель щита сгорел!
 dh-infantry-shield-examine = Пехотный щит: [color=#7fdcff]{ $charges }/{ $max }[/color] попаданий, излучатель — { $integrity }%.
 dh-infantry-shield-examine-burned = Излучатель пехотного щита [color=red]сгорел[/color].
+
+# Жизнеобеспечение МБ-4КП
+dh-armor-lifesupport-on = Жизнеобеспечение включено: воздух и обогрев из системы.
+dh-armor-lifesupport-off = Жизнеобеспечение выключено.
+dh-armor-lifesupport-empty = Запас жизнеобеспечения исчерпан — нужен баллон.
+dh-armor-lifesupport-depleted = Жизнеобеспечение выдохлось! Подключите баллон.
+dh-armor-lifesupport-examine-on = Жизнеобеспечение [color=#5fd35f]включено[/color]: запас { $minutes } мин { $seconds } с ({ $percent }%).
+dh-armor-lifesupport-examine-off = Жизнеобеспечение выключено: запас { $minutes } мин { $seconds } с ({ $percent }%), восполняется.

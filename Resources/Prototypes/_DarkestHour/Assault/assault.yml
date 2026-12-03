@@ -66,7 +66,8 @@
   id: DHGarrisonAAGunnerGear
   equipment:
     id: DHDogtagsGarrisonAAGunner
-    outerClothing: DHClothingOuterModularRMB1LightAutoMed
+    outerClothing: DHClothingOuterModularRepLightAutoMed
+    head: DHClothingHeadHelmetMB4Rep
     suitstorage: DHWeaponSMGRAPTORM1216
   storage:
     back:
@@ -167,7 +168,7 @@
     - DHIFAKFilled
     - DHFieldSurgeryKitFilled
 
-# --- Комплекты гарнизона (баланс — по наборам десанта: оружие, патроны, броня РМБ-1, бронеботинки) ---
+# --- Комплекты гарнизона (баланс — по наборам десанта: оружие, патроны, броня МБ-4, бронеботинки) ---
 # Выдаются вендоматом снаряжения (раздел «Основной комплект»); кейсы-выборщики оставлены для маппинга и админов.
 
 - type: entity
@@ -197,7 +198,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1StandardAutoMed
+  - DHClothingOuterModularRepStandardAutoMed
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponRifleRARM111
   - DHMagazine556x45FMG
   - DHMagazine556x45FMG
@@ -214,7 +216,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_2.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1StandardStorage
+  - DHClothingOuterModularRepStandardStorage
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponRifleRARM112
   - DHMagazine762x51FMG
   - DHMagazine762x51FMG
@@ -229,7 +232,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/raptor_m12_16.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1StandardAutoMed
+  - DHClothingOuterModularRepStandardAutoMed
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponSMGRAPTORM1216
   - DHMagazine10x24E
   - DHMagazine10x24E
@@ -263,7 +267,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/ramg_m14_1.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1LightAutoMed
+  - DHClothingOuterModularRepLightAutoMed
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponLMGRAMGM141
   - DHMagazineBox556x45FMG
   - DHMagazineBox556x45FMG
@@ -277,7 +282,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/Emplacements/rspmg_10_54.rsi
     state: folded
   content:
-  - DHClothingOuterModularRMB1HeavyAutoMed
+  - DHClothingOuterModularRepHeavyAutoMed
+  - DHClothingHeadHelmetMB4TRep
   - DHClothingShoesMagArmoredHeavyRepublic
   - DHClothingHandsGlovesHeavyRepublic
   - DHWeaponHMGRSPMG1054
@@ -311,7 +317,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rmar_as_m15_18.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1LightAutoMed
+  - DHClothingOuterModularRepReconAutoMed
+  - DHClothingHeadHelmetMB3RRep
   - DHWeaponSniperRMARASM1518
   - DHMagazine127x105SVP
   - DHMagazine127x105SVP
@@ -327,7 +334,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rmad_as_m15_17.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1LightAutoMed
+  - DHClothingOuterModularRepReconAutoMed
+  - DHClothingHeadHelmetMB3RRep
   - DHWeaponRifleRMADASM1517
   - DHMagazine10x51FMG
   - DHMagazine10x51FMG
@@ -362,7 +370,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/raptor_m12_16.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1LightAutoMed
+  - DHClothingOuterModularRepLightAutoMed
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponSMGRAPTORM1216
   - DHMagazine10x24E
   - DHMagazine10x24E
@@ -377,7 +386,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1LightAutoMed
+  - DHClothingOuterModularRepLightAutoMed
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponRifleRARM111
   - DHMagazine556x45FMG
   - DHMagazine556x45FMG
@@ -410,7 +420,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_2.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1CompositeComms
+  - DHClothingOuterModularRepCompositeComms
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponRifleRARM112
   - DHMagazine762x51FMG
   - DHMagazine762x51FMG
@@ -425,7 +436,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/raptor_m12_16.rsi
     state: base
   content:
-  - DHClothingOuterModularRMB1CompositeComms
+  - DHClothingOuterModularRepCompositeComms
+  - DHClothingHeadHelmetMB4Rep
   - DHWeaponSMGRAPTORM1216
   - DHMagazine10x24E
   - DHMagazine10x24E
@@ -563,12 +575,16 @@
   parent: DHCarrierCrewGearBase
   id: DHCarrierPilotGear
   equipment:
+    outerClothing: DHClothingOuterModularImpPilot
+    head: DHClothingHeadHelmetMB4KPImp
     ears: DHClothingHeadsetAltImperialPilot
 
 - type: startingGear
   parent: DHCarrierCrewGearBase
   id: DHCarrierAttackPilotGear
   equipment:
+    outerClothing: DHClothingOuterModularImpPilot
+    head: DHClothingHeadHelmetMB4KPImp
     ears: DHClothingHeadsetAltImperialPilot
 
 - type: startingGear

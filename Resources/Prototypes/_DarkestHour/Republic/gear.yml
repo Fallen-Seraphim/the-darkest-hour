@@ -26,7 +26,8 @@
   id: DHRepublicRiflemanGear
   equipment:
     id: DHDogtagsDHRepublicRifleman
-    outerClothing: DHClothingOuterModularRMB1StandardAutoMed
+    outerClothing: DHClothingOuterModularRepStandardAutoMed
+    head: DHClothingHeadHelmetMB4Rep
     suitstorage: DHWeaponRifleRARM111
   storage:
     back:
@@ -47,7 +48,8 @@
     gloves: DHClothingHandsGlovesHeavyRepublic
     shoes: DHClothingShoesMagArmoredHeavyRepublic
     id: DHDogtagsDHRepublicFlamer
-    outerClothing: DHClothingOuterModularRMB1HeavyTanks
+    outerClothing: DHClothingOuterModularRepHeavyTanks
+    head: DHClothingHeadHelmetMB4TRep
   inhand:
   - DHWeaponFlamerRepublic
   storage:

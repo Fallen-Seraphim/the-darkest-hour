@@ -1,20 +1,24 @@
 using Content.Client.Clothing;
 using Content.Shared._DarkestHour.Clothing.ModularArmor;
+using Content.Shared._DarkestHour.Squads;
 using Content.Shared.Clothing;
 using Content.Shared.Item;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._DarkestHour.Clothing;
 
 /// <summary>
-/// Модули брони рисуются отдельными слоями поверх корпуса на персонаже: видно, что надето.
-/// Разбитый модуль затемнён. Смену модулей (вставка/извлечение) отслеживает общая система брони — повторная
+/// Модули брони рисуются отдельными слоями поверх корпуса на персонаже: видно, что надето. У МБ-4 — свои состояния
+/// повреждённой и разбитой пластины, слой спецсистемы и нашивка отряда цвета отряда; у остальных разбитый модуль
+/// затемнён. Смену модулей (вставка/извлечение) отслеживает общая система брони — повторная
 /// подписка на те же события здесь уронила бы клиент.
 /// </summary>
 public sealed partial class DHModularArmorVisualsSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private static readonly Color BrokenTint = Color.FromHex("#7a6f66");
 
@@ -42,21 +46,51 @@ public sealed partial class DHModularArmorVisualsSystem : EntitySystem
         {
             if (!_container.TryGetContainer(ent, DHModularArmor.ContainerId(slot), out var container) ||
                 container.ContainedEntities.Count == 0 ||
-                !TryComp<DHArmorModuleComponent>(container.ContainedEntities[0], out var module) ||
-                module.EquippedRsi == null || module.EquippedState == null)
+                !TryComp<DHArmorModuleComponent>(container.ContainedEntities[0], out var module))
             {
                 continue;
             }
 
-            var layer = new PrototypeLayerData
+            var item = container.ContainedEntities[0];
+            PrototypeLayerData? layer = null;
+            if (module.EquippedRsi != null && module.EquippedState != null)
             {
-                RsiPath = module.EquippedRsi,
-                State = module.EquippedState,
-            };
-            if (module.Broken)
-                layer.Color = BrokenTint;
+                layer = new PrototypeLayerData { RsiPath = module.EquippedRsi, State = module.EquippedState };
+                if (module.DamageStates)
+                {
+                    // МБ-4 (решение автора 2026-12-03): трещины и нагар ниже половины прочности, сколы — у разбитой.
+                    if (module.Broken)
+                        layer.State += "_broken";
+                    else if (module.Integrity < module.MaxIntegrity * 0.5f)
+                        layer.State += "_damaged";
+                }
+                else if (module.Broken)
+                {
+                    layer.Color = BrokenTint;
+                }
+            }
+            // Спецсистема своим слоем — из RSI экзоскелета (цвет стороны).
+            else if (slot == DHArmorSlot.Special && ent.Comp.SpecialRsi != null &&
+                     TryComp<DHArmorSpecialComponent>(item, out var special) && special.Layer != null)
+            {
+                layer = new PrototypeLayerData { RsiPath = ent.Comp.SpecialRsi, State = special.Layer };
+            }
 
-            args.Layers.Add(($"{args.Slot}-dh-armor-{slot}", layer));
+            if (layer != null)
+                args.Layers.Add(($"{args.Slot}-dh-armor-{slot}", layer));
+        }
+
+        // Нашивка отряда на наплечнике — цвета отряда носителя.
+        if (ent.Comp.PatchRsi != null &&
+            TryComp<DHSquadMemberComponent>(args.Equipee, out var member) &&
+            _proto.TryIndex(member.Squad, out var squad))
+        {
+            args.Layers.Add(($"{args.Slot}-dh-armor-patch", new PrototypeLayerData
+            {
+                RsiPath = ent.Comp.PatchRsi,
+                State = ent.Comp.PatchState,
+                Color = squad.Color,
+            }));
         }
     }
 }

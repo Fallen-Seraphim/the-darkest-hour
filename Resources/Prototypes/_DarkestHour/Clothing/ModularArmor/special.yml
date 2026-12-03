@@ -1,5 +1,5 @@
 # DarkestHour: спецсистемы модульной брони (слот на спине корпуса), встроенное оружие, стойка обслуживания.
-# Спецсистемы подходят к любому корпусу (ИМБ-1 и РМБ-1).
+# Спецсистемы подходят к любому экзоскелету со слотом спецсистемы; на МБ-4 у каждой свой слой (layer) на спине.
 
 - type: entity
   parent: BaseAction
@@ -39,6 +39,7 @@
     state: blackkit
   - type: DHArmorSpecial
     kind: AutoMed
+    layer: special_automed
     threshold: 50
     dose: 10
   - type: Solution
@@ -68,6 +69,7 @@
   # Без этого действие спецсистемы не открывало хранилище, а окно сразу закрывалось (проверка 2026-11-19).
   - type: DHArmorSpecial
     kind: Storage
+    layer: special_storage
   - type: Storage
     maxItemSize: Normal
     grid:
@@ -94,6 +96,7 @@
     size: Large
   - type: DHArmorSpecial
     kind: Storage
+    layer: special_tanks
   - type: Storage
     maxItemSize: Normal
     grid:
@@ -121,6 +124,7 @@
     state: base
   - type: DHArmorSpecial
     kind: Weapon
+    layer: special_shotgun
     weapon: DHWeaponShotgunArmorBuiltin
   - type: ContainerContainer
     containers:
@@ -137,10 +141,25 @@
     state: base
   - type: DHArmorSpecial
     kind: Weapon
+    layer: special_flamer
     weapon: DHWeaponFlamerArmorBuiltin
   - type: ContainerContainer
     containers:
       dh_armor_weapon: !type:ContainerSlot {}
+
+# Жизнеобеспечение МБ-4КП (решение автора 2026-12-03): воздух и защита от холода ~10 минут, потом нужен баллон.
+- type: entity
+  parent: DHArmorSpecialBase
+  id: DHArmorSpecialLifeSupport
+  name: armour life support unit
+  description: "A special system of the MB-4KP pilot suit: an air regenerator and a heater. Switch it on with the special system action: the wearer breathes from it in a sealed helmet and barely feels the cold for about ten minutes, then it needs a tank. Switched off, it slowly recovers."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_specials.rsi
+    state: icon_lifesupport
+  - type: DHArmorSpecial
+    kind: LifeSupport
+    layer: special_lifesupport
 
 - type: entity
   parent: DHWeaponShotgunIMPSH17P

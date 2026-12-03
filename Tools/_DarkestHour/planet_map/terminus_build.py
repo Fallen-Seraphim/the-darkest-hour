@@ -1144,7 +1144,7 @@ class World:
                       lights='Poweredlight', light_step=5)
         # раздатчики снаряжения у северной стены
         for i, v in enumerate(['DHGearVendorRepublicWeapons', 'DHGearVendorRepublicEquipment',
-                               'DHGearVendorRepublicAttachments']):
+                               'DHGearVendorRepublicAttachments', 'DHGearVendorRepublicArmor']):
             self.ent(v, x0 + 3 + i * 2, y1 - 1)
         # оружие и магазины на столах
         for x in range(x0 + 11, x0 + 16):

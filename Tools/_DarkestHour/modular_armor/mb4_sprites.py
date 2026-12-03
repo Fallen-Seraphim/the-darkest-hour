@@ -10,7 +10,7 @@
   * пластины торса, рук и ног (`torso`, `arm_left`, ... ) и их состояния `_damaged` / `_broken`;
   * нашивка отряда (`patch`, белая — красится в цвет отряда кодом);
   * спецсистемы (`special_*`, свой RSI на фракцию);
-  * шлем — отдельный предмет головы (`equipped-HELMET` + светящиеся линзы `equipped-HELMET-unshaded`).
+  * шлем — отдельный предмет головы (`equipped-head` + светящиеся линзы `equipped-head-unshaded`).
 
 Классы: МБ-4, МБ-4Т, МБ-4Л, МБ-3Р, МБ-4КП (все утверждены автором 2026-12-03).
 
@@ -642,6 +642,12 @@ def special_grids(name):
                          15: (12, 'KCvGvCK'), 16: (12, 'KKKKKKK'), 9: (13, 'D...D'), 10: (13, 'D...D')},
                         {11: (8, 'KvK'), 12: (8, 'KCK'), 13: (8, 'KvK'), 14: (8, 'KvK'), 15: (8, 'KCK'),
                          16: (8, 'KKK'), 9: (10, 'D'), 10: (10, 'D')}, {}),
+        'comms': ({12: (12, 'KDDDDDK'), 13: (12, 'KdGdYdK'), 14: (12, 'KdddddK'), 15: (12, 'KDDDDDK'),
+                   16: (12, 'KKKKKKK'), 6: (17, 'K'), 7: (17, 'K'), 8: (17, 'K'), 9: (17, 'K'), 10: (17, 'K'),
+                   11: (17, 'K')},
+                  {12: (8, 'KDK'), 13: (8, 'KYK'), 14: (8, 'KdK'), 15: (8, 'KKK'), 6: (8, 'K'), 7: (8, 'K'),
+                   8: (8, 'K'), 9: (8, 'K'), 10: (8, 'K'), 11: (8, 'K')}, {5: (11, 'K'), 6: (11, 'K'), 7: (11, 'K'),
+                                                                          8: (11, 'K')}),
         'cloak': ({12: (12, 'KDDDDDK'), 13: (12, 'KDCDCDK'), 14: (12, 'KDDGDDK'), 15: (12, 'KKKKKKK'),
                    8: (15, 'G'), 9: (15, 'G'), 10: (15, 'K'), 11: (15, 'K')},
                   {12: (8, 'KDK'), 13: (8, 'KCK'), 14: (8, 'KDK'), 15: (8, 'KKK'), 9: (9, 'G'), 10: (9, 'G'),
@@ -692,7 +698,7 @@ def classes():
     }
 
 
-SPECIALS = ['automed', 'storage', 'tanks', 'shotgun', 'flamer', 'lifesupport', 'cloak']
+SPECIALS = ['automed', 'storage', 'tanks', 'shotgun', 'flamer', 'lifesupport', 'comms', 'cloak']
 
 
 def render(g, pal, only=None):
@@ -766,8 +772,8 @@ def build():
             write_rsi(os.path.join(OUT_HEAD, f'{fac}_{cls}_helmet.rsi'), [
                 ('icon', centered(hframes[S]), 1),
                 ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
-                ('equipped-HELMET', sheet(hframes), 4),
-                ('equipped-HELMET-unshaded', sheet(glow), 4),
+                ('equipped-head', sheet(hframes), 4),
+                ('equipped-head-unshaded', sheet(glow), 4),
             ])
             preview[(fac, cls)] = (exo, layers, hg)
 

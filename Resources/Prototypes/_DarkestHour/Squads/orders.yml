@@ -11,6 +11,7 @@
     state: old-radio
   - type: DHArmorSpecial
     kind: Comms
+    layer: special_comms
   - type: DHOrdersModule
 
 - type: entity

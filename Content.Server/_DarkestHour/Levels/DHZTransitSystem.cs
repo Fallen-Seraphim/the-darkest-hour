@@ -40,6 +40,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private Content.Shared._DarkestHour.Clothing.ModularArmor.DHExoskeletonSystem _exo = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -194,14 +195,16 @@ public sealed partial class DHZTransitSystem : EntitySystem
         if (!HasComp<MobStateComponent>(uid))
             return;
 
-        var perPart = new DamageSpecifier(_proto.Index(Blunt), FallDamagePerLevel * levels / FallParts.Length);
+        // Гермокостюм пилота МБ-4КП гасит удар (решение автора 2026-12-03).
+        var multiplier = _exo.FallDamageMultiplier(uid);
+        var perPart = new DamageSpecifier(_proto.Index(Blunt), FallDamagePerLevel * levels * multiplier / FallParts.Length);
         foreach (var part in FallParts)
         {
             _trauma.SetPendingHitPart(uid, part);
             _damageable.TryChangeDamage(uid, perPart, true);
         }
 
-        if (levels >= 2)
+        if (levels * multiplier >= 2f)
             _trauma.BreakBone(uid, "LegLeft");
         if (levels >= 4)
             _trauma.BreakBone(uid, "LegRight");

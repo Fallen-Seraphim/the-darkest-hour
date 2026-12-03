@@ -48,6 +48,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private Content.Shared._DarkestHour.Clothing.ModularArmor.DHExoskeletonSystem _exo = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private AudioSystem _audio = default!;
@@ -1548,7 +1549,9 @@ public sealed partial class DHAircraftSystem : EntitySystem
                 _transform.AttachToGridOrMap(p);
             }
 
-            var damage = new DamageSpecifier(_proto.Index(BluntType), FixedPoint2.New(ejected ? 15 : 45));
+            // Гермокостюм пилота МБ-4КП: урон от аварии вдвое меньше (решение автора 2026-12-03).
+            var damage = new DamageSpecifier(_proto.Index(BluntType),
+                FixedPoint2.New((ejected ? 15 : 45) * _exo.FallDamageMultiplier(p)));
             _damage.TryChangeDamage(p, damage);
             _popup.PopupEntity(Loc.GetString(ejected ? "dh-aircraft-ejected" : "dh-aircraft-crashed"), p, p, PopupType.LargeCaution);
             if (ejected)

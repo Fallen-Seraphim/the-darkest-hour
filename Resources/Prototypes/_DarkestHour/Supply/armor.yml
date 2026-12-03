@@ -1,0 +1,56 @@
+# DarkestHour: комплекты брони МБ-4 в каталоге снабжения (решение автора 2026-12-03). Лимит — запасом каталога
+# (catalogs.yml: initial = max, refill 0): МБ-3Р — 2 за раунд, «Молотобоец» — 1.
+
+- type: entity
+  abstract: true
+  parent: CrateGenericSteel
+  id: DHSupplyCrateArmorBase
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+
+- type: entity
+  parent: DHSupplyCrateArmorBase
+  id: DHSupplyCrateMB3RImp
+  name: MB-3R reconnaissance armour crate
+  description: A complete MB-3R reconnaissance exoskeleton with its plates and helmet.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularImpRecon
+    - id: DHClothingHeadHelmetMB3RImp
+
+- type: entity
+  parent: DHSupplyCrateArmorBase
+  id: DHSupplyCrateMB3RRep
+  name: MB-3R reconnaissance armour crate
+  description: A complete MB-3R reconnaissance exoskeleton with its plates and helmet.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularRepRecon
+    - id: DHClothingHeadHelmetMB3RRep
+
+- type: entity
+  parent: DHSupplyCrateArmorBase
+  id: DHSupplyCrateMolotoboetsImp
+  name: "\"Sledgehammer\" assault kit crate"
+  description: The "Sledgehammer" kit for breaching assaults — a heavy MB-4T exoskeleton with its plates and helmet, and an assault hammer.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularImpHeavy
+    - id: DHClothingHeadHelmetMB4TImp
+    - id: DHAssaultHammer
+
+- type: entity
+  parent: DHSupplyCrateArmorBase
+  id: DHSupplyCrateMolotoboetsRep
+  name: "\"Sledgehammer\" assault kit crate"
+  description: The "Sledgehammer" kit for breaching assaults — a heavy MB-4T exoskeleton with its plates and helmet, and an assault hammer.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularRepHeavy
+    - id: DHClothingHeadHelmetMB4TRep
+    - id: DHAssaultHammer

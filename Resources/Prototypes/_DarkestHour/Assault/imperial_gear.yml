@@ -30,7 +30,8 @@
     ears: DHClothingHeadsetAltImperialCommand
     id: DHDogtagsImperialCommander
     neck: SyndicateWhistle
-    outerClothing: DHClothingOuterModularIMB1CompositeComms # ком-модуль сразу в броне (план осады п. 26)
+    outerClothing: DHClothingOuterModularImpCompositeComms # ком-модуль сразу в броне (план осады п. 26)
+    head: DHClothingHeadHelmetMB4Imp
     suitstorage: DHWeaponPistolIMP17
   storage:
     back:
@@ -132,7 +133,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/imsh17.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardAutoMed
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponShotgunIMSH17
   - DHMagazineDrum14gShot
   - DHMagazineDrum14gShot
@@ -147,7 +149,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardStorage
+  - DHClothingOuterModularImpStandardStorage
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponRifleIR17
   - DHMagazine842x54ImpS
   - DHMagazine842x54ImpS
@@ -163,7 +166,8 @@
     sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardTanks
+  - DHClothingOuterModularImpStandardTanks
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponFlamerImperial
   - DHFlamerTankNapalm
   - DHFlamerTankNapalm
@@ -196,7 +200,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1LightFlamer
+  - DHClothingOuterModularImpLightFlamer
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponSMGIMG17L
   - DHMagazine104x16ImpB
   - DHMagazine104x16ImpB
@@ -211,7 +216,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1LightShotgun
+  - DHClothingOuterModularImpLightShotgun
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponRifleIR17
   - DHMagazine842x54ImpS
   - DHMagazine842x54ImpS
@@ -244,7 +250,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/img17t.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1LightAutoMed
+  - DHClothingOuterModularImpLightAutoMed
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponLMGIMG17T
   - DHMagazineDrum842x54ImpS
   - DHMagazineDrum842x54ImpS
@@ -258,7 +265,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/Emplacements/ihmg_17.rsi
     state: folded
   content:
-  - DHClothingOuterModularIMB1HeavyAutoMed
+  - DHClothingOuterModularImpHeavyAutoMed
+  - DHClothingHeadHelmetMB4TImp
   - DHClothingShoesMagArmoredHeavyImperial
   - DHClothingHandsGlovesHeavyImperial
   - DHWeaponHMGIHMG17
@@ -293,7 +301,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardAutoMed
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponRifleIR17
   - DHMagazine842x54ImpS
   - DHMagazine842x54ImpS
@@ -308,7 +317,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardAutoMed
+  - DHClothingOuterModularImpStandardAutoMed
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponSMGIMG17L
   - DHMagazine104x16ImpB
   - DHMagazine104x16ImpB
@@ -324,7 +334,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/impsh17p.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardStorage
+  - DHClothingOuterModularImpStandardStorage
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponShotgunIMPSH17P
   - DHAmmoBox14gShot
   - DHAmmoBox14gShot
@@ -458,7 +469,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/ir17.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardComms
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponRifleIR17
   - DHMagazine842x54ImpS
   - DHMagazine842x54ImpS
@@ -473,7 +485,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/img17l.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardComms
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponSMGIMG17L
   - DHMagazine104x16ImpB
   - DHMagazine104x16ImpB
@@ -489,7 +502,8 @@
     sprite: _DarkestHour/Objects/Weapons/Guns/impsh17p.rsi
     state: base
   content:
-  - DHClothingOuterModularIMB1StandardComms
+  - DHClothingOuterModularImpStandardComms
+  - DHClothingHeadHelmetMB4Imp
   - DHWeaponShotgunIMPSH17P
   - DHAmmoBox14gShot
   - DHAmmoBox14gShot

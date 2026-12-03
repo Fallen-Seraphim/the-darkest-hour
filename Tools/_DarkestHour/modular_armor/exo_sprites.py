@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
-"""Спрайты экзоскелетов и пластин модульной брони (решение автора 2026-11-11).
+"""Спрайты ЭМБ-5 ассоциативного десантника (план осады п. 28): экзоскелет, экспериментальные пластины, шлем.
 
-Экзоскелет — силовая рама в духе «Грани будущего»: стойки вдоль рук и ног, приводы в суставах, хребет и силовой
-блок на спине; у среднего и тяжёлого под рамой герметичный комбинезон, лёгкий надевается поверх формы.
-Пластины (правка автора 2026-11-11) — гладкие формованные, как у штурмовиков и клонов «Звёздных войн»: тонкие,
-атлетичные, с округлыми наплечниками; между пластинами виден комбинезон. Тяжёлые — выше и массивнее, в духе силовой
-брони Fallout и Комбайна HL2: цельный корпус с высоким воротом, большие наплечники, силовой блок в спине. Империя —
-белые пластины, Республика — зелёные. Шлемы — со встроенным противогазом: у тяжёлого две линзы (у Империи жёлтые,
-у Республики зелёные) и два фильтра по бокам, шлем выше; у среднего и лёгкого — каска поверх противогаза в духе ПМК-4
-(панорамное стекло, круглое переговорное устройство, фильтр на щеке).
-
-Всё рисуется попиксельно (32x32, четыре направления: юг, север, восток, запад). Лицензия — CC-BY-SA-3.0, свои
-рисунки. Запуск из корня репозитория:
+Раньше здесь же рисовались ИМБ-1 / РМБ-1; их заменила МБ-4 (рисунок автора, mb4_sprites.py, 2026-12-03). Общие
+помощники (рама, пластины, шлемы) остались — ЭМБ-5 собирается из них. Лицензия — CC-BY-SA-3.0, свои рисунки.
+Запуск из корня репозитория:
     python3 Tools/_DarkestHour/modular_armor/exo_sprites.py
-Пишет Resources/Textures/_DarkestHour/Clothing/{OuterClothing,Head}/ModularArmor/*.rsi и превью рядом со скриптом.
+Пишет Resources/Textures/_DarkestHour/Clothing/{OuterClothing,Head}/ModularArmor/emb5_*.rsi.
 """
 import json
 import os
@@ -663,75 +655,6 @@ def write_rsi(path, states):
 EXO_PLATES = {'light': 'composite', 'medium': 'light', 'heavy': 'heavy'}
 
 
-def main():
-    preview = []
-    for fid, f in FACTIONS.items():
-        plates = {}
-        for cls in ('composite', 'light', 'heavy'):
-            layers = part_layers(cls, f)
-            plates[cls] = layers
-            states = {}
-            for part in PARTS:
-                states[part] = (layers[part], 4)
-                states['icon_' + part] = (icon_from(layers[part], only=None if part != 'torso' else 0,
-                                                    prefer_side=part.startswith('arm')), 1)
-            write_rsi(os.path.join(OUT_OUTER, '%s_%s.rsi' % (fid, cls)), states)
-
-        for cls in ('light', 'medium', 'heavy'):
-            frame = four(exo_frame(cls, f, 'south'), exo_frame(cls, f, 'north'), exo_frame(cls, f, 'east'),
-                         mirror(exo_frame(cls, f, 'east')))
-            write_rsi(os.path.join(OUT_OUTER, '%s_exo_%s.rsi' % (fid, cls)),
-                      {'icon': (icon_from(frame, only=0), 1), 'equipped-OUTERCLOTHING': (frame, 4)})
-            helm = helmet_layers(cls, f)
-            empty4 = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-            write_rsi(os.path.join(OUT_HEAD, '%s_helmet_%s.rsi' % (fid, cls)),
-                      {'icon': (icon_from(helm, only=2), 1), 'icon-unshaded': (EMPTY, 1),
-                       'equipped-head': (helm, 4), 'equipped-head-unshaded': (empty4, 4)})
-            full = frame.copy()
-            for part in PARTS:
-                full.alpha_composite(plates[EXO_PLATES[cls]][part])
-            full.alpha_composite(helm)
-            preview.append(('%s %s' % (f['name'], cls), frame, full))
-
-    # превью: на фигуре человека (по маскам частей тела), голая рама и полный комплект
-    base = os.path.join(TEX, 'Mobs/Species/Human/parts.rsi')
-    body = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    for st in ('torso_m', 'head_m', 'l_arm', 'r_arm', 'l_hand', 'r_hand', 'l_leg', 'r_leg', 'l_foot', 'r_foot'):
-        im = Image.open(os.path.join(base, st + '.png')).convert('RGBA').crop((0, 0, 64, 64))
-        tint = Image.new('RGBA', im.size, (196, 160, 130, 255))
-        tint.putalpha(im.split()[3])
-        body.alpha_composite(tint)
-    uniform = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    uni_px = body.load()
-    for y in range(64):
-        for x in range(64):
-            if uni_px[x, y][3] and y % 32 >= 10:
-                uniform.putpixel((x, y), (92, 98, 70, 255))
-    Z = 4
-    rows = []
-    for name, frame, full in preview:
-        a = body.copy()
-        a.alpha_composite(uniform)
-        a.alpha_composite(frame)
-        b = body.copy()
-        b.alpha_composite(uniform)
-        b.alpha_composite(full)
-        rows.append((name, a, b))
-    W = 4 * 32 * Z
-    sheet = Image.new('RGBA', (W * 2 + 12, len(rows) * (32 * Z + 16)), (52, 54, 60, 255))
-    d = ImageDraw.Draw(sheet)
-    for r, (name, a, b) in enumerate(rows):
-        y = r * (32 * Z + 16)
-        d.text((4, y + 2), name + ' — frame / full', fill=(235, 235, 235))
-        for c, img in enumerate((a, b)):
-            frs = [img.crop((x, yy, x + 32, yy + 32)) for (x, yy) in ((0, 0), (32, 0), (0, 32), (32, 32))]
-            for i, fr in enumerate(frs):
-                sheet.alpha_composite(fr.resize((32 * Z, 32 * Z), Image.NEAREST),
-                                      (c * (W + 12) + i * 32 * Z, y + 14))
-    sheet.save(os.path.join(HERE, 'preview.png'))
-
-
-
 # ----------------------------------------------------------------------------------------------------------------
 # ЭМБ-5 ассоциативного десантника (план осады п. 28, указание автора 2026-11-20): по образцу текущей модульной брони
 # и Max Tac из «Киберпанка» — пластины в основном белые, с голубыми вставками; комбинезон тёмно-синий; шлем — гладкий
@@ -886,8 +809,4 @@ def main_emb5():
 
 
 if __name__ == '__main__':
-    import sys
-    if '--emb5' in sys.argv:
-        main_emb5()
-    else:
-        main()
+    main_emb5()

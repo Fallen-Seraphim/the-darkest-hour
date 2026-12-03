@@ -50,6 +50,13 @@
             "name": "icon_lifesupport"
         },
         {
+            "name": "special_comms",
+            "directions": 4
+        },
+        {
+            "name": "icon_comms"
+        },
+        {
             "name": "special_cloak",
             "directions": 4
         },
