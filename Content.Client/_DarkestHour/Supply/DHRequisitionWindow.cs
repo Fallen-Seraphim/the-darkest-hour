@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client._DarkestHour.UI;
 using Content.Shared._DarkestHour.Supply;
 using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
@@ -150,7 +151,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         FillCart();
     }
 
-    private string Name(DHRequisitionRow row)
+    private string GetRowName(DHRequisitionRow row)
     {
         return _proto.TryIndex<EntityPrototype>(row.Proto, out var proto) ? proto.Name : row.Proto;
     }
@@ -197,7 +198,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
             if (row.Item != _items || category != null && row.Category != category)
                 continue;
 
-            var name = Name(row);
+            var name = GetRowName(row);
             if (search.Length > 0 && !name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                 continue;
 
@@ -282,7 +283,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
                 continue;
 
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
-            line.AddChild(new Label { Text = Name(row), HorizontalExpand = true, ClipText = true });
+            line.AddChild(new Label { Text = GetRowName(row), HorizontalExpand = true, ClipText = true });
             line.AddChild(new Label { Text = $"×{count}", FontColorOverride = Warn });
             var minus = new Button { Text = "−", MinWidth = 28 };
             minus.OnPressed += _ => Change(id, -1);
