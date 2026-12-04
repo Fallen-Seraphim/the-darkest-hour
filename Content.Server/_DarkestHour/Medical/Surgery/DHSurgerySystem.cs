@@ -78,7 +78,7 @@ public sealed partial class DHSurgerySystem : EntitySystem
     [Dependency] private EntityQuery<ChildOrganComponent> _childQuery = default!;
     [Dependency] private EntityQuery<ParentOrganComponent> _parentQuery = default!;
 
-    private const string ScreamEmote = "Scream";
+    private const string ScreamEmote = "DHPainScream";
 
     /// <summary>Болезнь от нестерильной операции.</summary>
     private static readonly ProtoId<DHDiseasePrototype> WoundInfection = "DHDiseaseWoundInfection";

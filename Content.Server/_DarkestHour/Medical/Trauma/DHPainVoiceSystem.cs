@@ -1,0 +1,81 @@
+using Content.Server.Chat.Systems;
+using Content.Shared._DarkestHour.Medical.Trauma;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs.Systems;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server._DarkestHour.Medical.Trauma;
+
+/// <summary>
+/// Вскрики при попадании (решение автора 2026-12-04, референс — runechat боли RuCM): получил заметный урон телом —
+/// с шансом вскрикивает («АЙ!!», «Я РАНЕН!!»), от тяжёлого попадания — кричит («АРГХ!!!», «МЕДИК!!!»). Только живые
+/// и в сознании, не чаще раза в несколько секунд; обезболенный вскрикивает реже. Считается только урон, который
+/// бьёт сразу (удары, пули, осколки, ожоги, током), а не кровопотеря, удушье и яды.
+/// </summary>
+public sealed class DHPainVoiceSystem : EntitySystem
+{
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    private const string ScreamEmote = "DHPainScream";
+    private const string CryEmote = "DHPainCry";
+
+    /// <summary>Типы урона, от которых вскрикивают.</summary>
+    private static readonly string[] HurtTypes = ["Blunt", "Slash", "Piercing", "Heat", "Cold", "Shock", "Caustic"];
+
+    /// <summary>Меньше этого урона за раз — не вскрикивает; от этого — кричит.</summary>
+    private const float CryThreshold = 6f;
+    private const float ScreamThreshold = 25f;
+
+    private const float CryChance = 0.4f;
+    private const float ScreamChance = 0.7f;
+
+    /// <summary>Обезболенный (омниреазин, «Тишина» и т. п.) вскрикивает реже.</summary>
+    private const float SuppressedFactor = 0.4f;
+
+    private static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(3.5);
+
+    private readonly Dictionary<EntityUid, TimeSpan> _next = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<DHTraumaComponent, DamageChangedEvent>(OnDamage);
+        SubscribeLocalEvent<DHTraumaComponent, ComponentShutdown>((uid, _, _) => _next.Remove(uid));
+    }
+
+    private void OnDamage(Entity<DHTraumaComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased || args.DamageDelta is not { } delta)
+            return;
+
+        var hurt = 0f;
+        foreach (var type in HurtTypes)
+        {
+            if (delta.DamageDict.TryGetValue(type, out var amount) && amount > 0)
+                hurt += amount.Float();
+        }
+
+        if (hurt < CryThreshold || _mobState.IsIncapacitated(ent))
+            return;
+
+        var now = _timing.CurTime;
+        if (_next.TryGetValue(ent, out var next) && now < next)
+            return;
+
+        var scream = hurt >= ScreamThreshold;
+        var chance = scream ? ScreamChance : CryChance;
+        if (now < ent.Comp.PainSuppressionUntil && ent.Comp.PainSuppression > 0f)
+            chance *= SuppressedFactor;
+
+        if (!_random.Prob(chance))
+            return;
+
+        _next[ent] = now + Cooldown;
+        _chat.TryEmoteWithChat(ent, scream ? ScreamEmote : CryEmote);
+    }
+}

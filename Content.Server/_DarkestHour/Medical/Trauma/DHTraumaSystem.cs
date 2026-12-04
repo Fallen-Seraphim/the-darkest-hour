@@ -862,7 +862,7 @@ public sealed partial class DHTraumaSystem : EntitySystem
             }
 
             if (_random.Prob(0.05f))
-                _chat.TryEmoteWithChat(ent, "Scream");
+                _chat.TryEmoteWithChat(ent, "DHPainScream");
             return;
         }
 

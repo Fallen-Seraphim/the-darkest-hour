@@ -1,0 +1,58 @@
+# Крики боли с разными репликами (решение автора 2026-12-04, референс — RuCM: rmc-runechat-pain/scream).
+# Над персонажем терминальная строка показывает реплику из «…» красным (DHTerminalSpeechBubble).
+# Когда звучат — DHPainVoiceSystem (попадания), DHTraumaSystem (болевой шок), DHSurgerySystem (операция без наркоза),
+# кислоты на коже (chemistry.yml).
+
+- type: emote
+  id: DHPainScream
+  name: dh-emote-name-pain-scream
+  category: Vocal
+  available: false
+  icon: Interface/Emotes/scream.png
+  whitelist:
+    components:
+    - Vocal
+  chatMessages:
+  - dh-emote-pain-scream-1
+  - dh-emote-pain-scream-2
+  - dh-emote-pain-scream-3
+  - dh-emote-pain-scream-4
+  - dh-emote-pain-scream-5
+  - dh-emote-pain-scream-6
+  - dh-emote-pain-scream-7
+  - dh-emote-pain-scream-8
+  - dh-emote-pain-scream-9
+  - dh-emote-pain-scream-10
+  - dh-emote-pain-scream-11
+  - dh-emote-pain-scream-12
+  - dh-emote-pain-scream-13
+  - dh-emote-pain-scream-14
+  - dh-emote-pain-scream-15
+  - dh-emote-pain-scream-16
+
+- type: emote
+  id: DHPainCry
+  name: dh-emote-name-pain-cry
+  category: Vocal
+  available: false
+  icon: Interface/Emotes/scream.png
+  whitelist:
+    components:
+    - Vocal
+  chatMessages:
+  - dh-emote-pain-cry-1
+  - dh-emote-pain-cry-2
+  - dh-emote-pain-cry-3
+  - dh-emote-pain-cry-4
+  - dh-emote-pain-cry-5
+  - dh-emote-pain-cry-6
+  - dh-emote-pain-cry-7
+  - dh-emote-pain-cry-8
+  - dh-emote-pain-cry-9
+  - dh-emote-pain-cry-10
+  - dh-emote-pain-cry-11
+  - dh-emote-pain-cry-12
+  - dh-emote-pain-cry-13
+  - dh-emote-pain-cry-14
+  - dh-emote-pain-cry-15
+  - dh-emote-pain-cry-16

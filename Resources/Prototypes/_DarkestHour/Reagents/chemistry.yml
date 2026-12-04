@@ -46,7 +46,8 @@
           types:
             Caustic: 0.15
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
@@ -148,7 +149,8 @@
           types:
             Caustic: 0.1
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
@@ -179,7 +181,8 @@
           types:
             Caustic: 0.15
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
@@ -216,7 +219,8 @@
           types:
             Caustic: 0.1
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
@@ -252,7 +256,8 @@
           types:
             Caustic: 0.03
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
@@ -304,7 +309,8 @@
           types:
             Caustic: 0.1
       - !type:Emote
-        emote: Scream
+        emote: DHPainScream
+        showInChat: true
         probability: 0.1
   metabolisms:
     Bloodstream:
