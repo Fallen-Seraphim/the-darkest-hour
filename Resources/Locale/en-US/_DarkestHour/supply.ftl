@@ -168,3 +168,7 @@ dh-requisition-ui-summary = Cost: {$cost} pts · weight {$weight} · crates: {$c
 dh-underbarrel-slot = Underbarrel launcher
 dh-underbarrel-empty = The underbarrel launcher is empty: put a hand grenade into the weapon.
 dh-supply-category-launchers = Grenade launchers
+dh-supply-category-special-ammo = Special ammunition
+dh-supply-category-weapons = Weapons
+dh-supply-category-explosives = Explosives
+dh-supply-category-gear = Field gear

@@ -168,3 +168,7 @@ dh-requisition-ui-summary = Стоимость: {$cost} оч. · вес {$weight
 dh-underbarrel-slot = Подствольник
 dh-underbarrel-empty = Подствольник пуст: вставьте в оружие ручную гранату.
 dh-supply-category-launchers = Гранатомёты
+dh-supply-category-special-ammo = Спецпатроны
+dh-supply-category-weapons = Оружие
+dh-supply-category-explosives = Взрывчатка
+dh-supply-category-gear = Снаряжение

@@ -1,0 +1,92 @@
+# DarkestHour: полевое снаряжение (решение автора 2026-12-04, по образцу RuCM/RMC-14): направленная мина и подсумки.
+# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там.
+
+- type: entity
+  parent: BaseLandMine
+  id: DHClaymoreUnarmed
+  name: directional mine
+  description: "A directional fragmentation mine. Set it down, arm it, and whoever steps on it is cut down by a fan of fragments."
+  components:
+  - type: Sprite
+    drawdepth: Items
+    sprite: _DarkestHour/Objects/Misc/field_gear.rsi
+    layers:
+    - state: claymore
+    - state: claymore-unshaded
+      shader: unshaded
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 30
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 4
+    intensitySlope: 3
+    totalIntensity: 20
+    canCreateVacuum: false
+  - type: DeleteOnTrigger
+
+- type: entity
+  suffix: armed
+  parent: DHClaymoreUnarmed
+  id: DHClaymore
+  components:
+  - type: ItemToggle
+    activated: true
+    onActivate: false
+  - type: Armable
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHPouchMagazine
+  name: magazine pouch
+  description: "A belt pouch. Holds four magazines."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Misc/field_gear.rsi
+    state: pouch_magazine
+  - type: Item
+    size: Small
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Small
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHPouchGrenade
+  name: grenade pouch
+  description: "A belt pouch. Holds four hand grenades."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Misc/field_gear.rsi
+    state: pouch_grenade
+  - type: Item
+    size: Small
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - HandGrenade
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHPouchMedical
+  name: medical pouch
+  description: "A belt pouch. Holds bandages, injectors and splints."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Misc/field_gear.rsi
+    state: pouch_medical
+  - type: Item
+    size: Small
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Small
