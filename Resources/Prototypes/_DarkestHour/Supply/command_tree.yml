@@ -1,198 +1,709 @@
-# DarkestHour: древо командования «Осады» (план осады п. 3, решения автора 2026-11-19). Узлы открывает командование
-# за очки командования на компьютере штаба (DHComputerCommandTree*); открытый узел даёт позиции каталога снабжения
-# (со стартовым запасом) или улучшает снабжение. Пока здесь только то, что уже есть в игре; новые вещи (хамви, дроны,
-# ПТУР, импланты…) добавляются узлами по мере появления. Хамви — ветка «Техника» (план осады п. 5). Код — DHCommandPointsSystem.
+# DarkestHour: древо командования «Осады» (план осады п. 3, решения автора 2026-11-19, 2026-12-03). Узлы открывает
+# командование за очки командования на компьютере штаба (DHComputerCommandTree*). У стороны 4–5 веток по ступеням:
+# 1–2 — базовые узлы, 3 — доктрина (exclusive: из пары открывается один), 4 — вершина (requires из другой ветки и
+# requiresAny — любая доктрина ветки). Узел даёт позиции каталога (unlocks), машины (equipment: самолёты авиалифта,
+# поддоны техники в трюме), пассивные бонусы (incomeBonus, maxBonus, elevatorTime, discount). Со старта открыто только
+# базовое снабжение: всё, что указано в unlocks, закрыто до узла. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
+# Код — DHCommandPointsSystem.
 
 # --- Империя ---
-
-- type: dhSupplyNode
-  id: DHNodeEmpireHumvee
-  faction: Empire
-  branch: dh-command-branch-vehicles
-  name: dh-command-node-humvee
-  description: dh-command-node-humvee-desc
-  tier: 1
-  cost: 150
-  unlocks: [ humvee ]
-
+# Логистика
 - type: dhSupplyNode
   id: DHNodeEmpireDepots
   faction: Empire
-  branch: dh-command-branch-supply
-  name: dh-command-node-depots
-  description: dh-command-node-depots-desc
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-depots
+  description: dh-command-node-empire-depots-desc
   tier: 1
-  cost: 120
+  cost: 80
   maxBonus: 0.5
 
 - type: dhSupplyNode
   id: DHNodeEmpireFastLift
   faction: Empire
-  branch: dh-command-branch-supply
-  name: dh-command-node-fast-lift
-  description: dh-command-node-fast-lift-desc
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-fast-lift
+  description: dh-command-node-empire-fast-lift-desc
   tier: 1
-  cost: 100
+  slot: 1
+  cost: 60
   elevatorTime: 0.5
 
 - type: dhSupplyNode
   id: DHNodeEmpireRepairKits
   faction: Empire
-  branch: dh-command-branch-supply
-  name: dh-command-node-repair-kits
-  description: dh-command-node-repair-kits-desc
-  tier: 1
-  cost: 80
-  unlocks: [ carrier-repair ]
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-repair-kits
+  description: dh-command-node-empire-repair-kits-desc
+  tier: 2
+  cost: 100
+  requires: [ DHNodeEmpireDepots ]
+  unlocks: [ carrier-repair, plasteel, fusion-fuel ]
 
+- type: dhSupplyNode
+  id: DHNodeEmpireEconomy
+  faction: Empire
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-economy
+  description: dh-command-node-empire-economy-desc
+  tier: 2
+  slot: 1
+  cost: 110
+  requires: [ DHNodeEmpireFastLift ]
+  incomeBonus: 0.15
+
+- type: dhSupplyNode
+  id: DHNodeEmpireQuartermaster
+  faction: Empire
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-quartermaster
+  description: dh-command-node-empire-quartermaster-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeEmpireEconomy ]
+  exclusive: empire-logistics
+  discount: 0.3
+
+- type: dhSupplyNode
+  id: DHNodeEmpireTrophies
+  faction: Empire
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-trophies
+  description: dh-command-node-empire-trophies-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeEmpireEconomy ]
+  exclusive: empire-logistics
+  incomeBonus: 0.25
+
+- type: dhSupplyNode
+  id: DHNodeEmpireReserve
+  faction: Empire
+  branch: dh-command-branch-logistics
+  name: dh-command-node-empire-reserve
+  description: dh-command-node-empire-reserve-desc
+  tier: 4
+  cost: 220
+  requires: [ DHNodeEmpireRiver ]
+  requiresAny: [ DHNodeEmpireQuartermaster, DHNodeEmpireTrophies ]
+  maxBonus: 0.5
+  elevatorTime: 0.7
+
+# Огневая поддержка
 - type: dhSupplyNode
   id: DHNodeEmpireMortarSpecial
   faction: Empire
   branch: dh-command-branch-fire
-  name: dh-command-node-mortar-special
+  name: dh-command-node-empire-mortar-special
+  description: dh-command-node-empire-mortar-special-desc
   tier: 1
-  cost: 80
+  cost: 60
   unlocks: [ mortar-special ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireATGM
+  faction: Empire
+  branch: dh-command-branch-fire
+  name: dh-command-node-empire-atgm
+  description: dh-command-node-empire-atgm-desc
+  tier: 1
+  slot: 1
+  cost: 120
+  unlocks: [ atgm, atgm-missiles ]
 
 - type: dhSupplyNode
   id: DHNodeEmpireFieldGuns
   faction: Empire
   branch: dh-command-branch-fire
-  name: dh-command-node-field-guns
+  name: dh-command-node-empire-field-guns
+  description: dh-command-node-empire-field-guns-desc
   tier: 2
-  cost: 150
+  cost: 110
   requires: [ DHNodeEmpireMortarSpecial ]
   unlocks: [ field-gun-75 ]
 
 - type: dhSupplyNode
-  id: DHNodeEmpireHeavyShells
+  id: DHNodeEmpireBarrage
   faction: Empire
   branch: dh-command-branch-fire
-  name: dh-command-node-heavy-ob-shells
+  name: dh-command-node-empire-barrage
+  description: dh-command-node-empire-barrage-desc
   tier: 3
-  cost: 250
+  cost: 150
   requires: [ DHNodeEmpireFieldGuns ]
+  exclusive: empire-fire
+  discountCategory: dh-supply-category-artillery
+  discount: 0.4
+
+- type: dhSupplyNode
+  id: DHNodeEmpirePrecisionFire
+  faction: Empire
+  branch: dh-command-branch-fire
+  name: dh-command-node-empire-precision-fire
+  description: dh-command-node-empire-precision-fire-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeEmpireFieldGuns ]
+  unlocks: [ field-gun-75-special ]
+  exclusive: empire-fire
+
+- type: dhSupplyNode
+  id: DHNodeEmpireMainBattery
+  faction: Empire
+  branch: dh-command-branch-fire
+  name: dh-command-node-empire-main-battery
+  description: dh-command-node-empire-main-battery-desc
+  tier: 4
+  cost: 240
+  requires: [ DHNodeEmpireRepairKits ]
+  requiresAny: [ DHNodeEmpireBarrage, DHNodeEmpirePrecisionFire ]
   unlocks: [ shells-570 ]
 
+# Авиация
 - type: dhSupplyNode
   id: DHNodeEmpireAircraftMissiles
   faction: Empire
-  branch: dh-command-branch-fire
-  name: dh-command-node-aircraft-missiles
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-aircraft-missiles
+  description: dh-command-node-empire-aircraft-missiles-desc
   tier: 1
-  cost: 120
+  cost: 80
   unlocks: [ aircraft-missiles-at, aircraft-missiles-he ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireDropTanks
+  faction: Empire
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-drop-tanks
+  description: dh-command-node-empire-drop-tanks-desc
+  tier: 1
+  slot: 1
+  cost: 50
+  unlocks: [ aircraft-drop-tanks ]
 
 - type: dhSupplyNode
   id: DHNodeEmpireAircraftBombs
   faction: Empire
-  branch: dh-command-branch-fire
-  name: dh-command-node-aircraft-bombs
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-aircraft-bombs
+  description: dh-command-node-empire-aircraft-bombs-desc
   tier: 2
-  cost: 150
+  cost: 110
   requires: [ DHNodeEmpireAircraftMissiles ]
   unlocks: [ aircraft-bombs-area, aircraft-bombs-magnesium ]
 
 - type: dhSupplyNode
-  id: DHNodeEmpireAircraftPrecision
+  id: DHNodeEmpireFighter
   faction: Empire
-  branch: dh-command-branch-fire
-  name: dh-command-node-aircraft-precision
-  tier: 3
-  cost: 250
-  requires: [ DHNodeEmpireAircraftBombs ]
-  unlocks: [ aircraft-guided-bombs, aircraft-cannon-pod ]
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-fighter
+  description: dh-command-node-empire-fighter-desc
+  tier: 2
+  slot: 1
+  cost: 130
+  requires: [ DHNodeEmpireAircraftMissiles ]
+  unlocks: [ aircraft-pods ]
+  equipment: [ DHFighterAircraft ]
 
-# ПТУР (план осады п. 13): тренога и ракеты в карго.
 - type: dhSupplyNode
-  id: DHNodeEmpireATGM
+  id: DHNodeEmpireAirAssault
   faction: Empire
-  branch: dh-command-branch-fire
-  name: dh-command-node-atgm
-  description: dh-command-node-atgm-desc
-  tier: 1
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-air-assault
+  description: dh-command-node-empire-air-assault-desc
+  tier: 3
   cost: 150
-  unlocks: [ atgm, atgm-missiles ]
+  requires: [ DHNodeEmpireAircraftBombs ]
+  unlocks: [ aircraft-cannon-pod, aircraft-thermobaric, aircraft-bunker-busters ]
+  exclusive: empire-aviation
+
+- type: dhSupplyNode
+  id: DHNodeEmpireAirPrecision
+  faction: Empire
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-air-precision
+  description: dh-command-node-empire-air-precision-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeEmpireAircraftBombs ]
+  unlocks: [ aircraft-guided-bombs, aircraft-arm, aircraft-glide-cluster ]
+  exclusive: empire-aviation
+
+- type: dhSupplyNode
+  id: DHNodeEmpireHeavyFighter
+  faction: Empire
+  branch: dh-command-branch-aviation
+  name: dh-command-node-empire-heavy-fighter
+  description: dh-command-node-empire-heavy-fighter-desc
+  tier: 4
+  slot: 1
+  cost: 250
+  requires: [ DHNodeEmpireFighter, DHNodeEmpireScanners ]
+  requiresAny: [ DHNodeEmpireAirAssault, DHNodeEmpireAirPrecision ]
+  equipment: [ DHHeavyFighterAircraft ]
+
+# Десант и техника
+- type: dhSupplyNode
+  id: DHNodeEmpireHumvee
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-humvee
+  description: dh-command-node-empire-humvee-desc
+  tier: 1
+  cost: 100
+  unlocks: [ humvee ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireArmor
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-armor
+  description: dh-command-node-empire-armor-desc
+  tier: 1
+  slot: 1
+  cost: 70
+  unlocks: [ armor-mb3r ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireTank
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-tank
+  description: dh-command-node-empire-tank-desc
+  tier: 2
+  cost: 160
+  requires: [ DHNodeEmpireHumvee ]
+  equipment: [ DHVehicleDropPalletTankEmpire ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireRiver
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-river
+  description: dh-command-node-empire-river-desc
+  tier: 2
+  slot: 1
+  cost: 60
+  requires: [ DHNodeEmpireArmor ]
+  unlocks: [ pontoons, boats, folding-barricades ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireHeavyInfantry
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-heavy-infantry
+  description: dh-command-node-empire-heavy-infantry-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeEmpireRiver ]
+  unlocks: [ armor-molotoboets, implants, prosthetics ]
+  exclusive: empire-landing
+
+- type: dhSupplyNode
+  id: DHNodeEmpireAirmobile
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-airmobile
+  description: dh-command-node-empire-airmobile-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeEmpireRiver ]
+  exclusive: empire-landing
+  discountCategory: dh-supply-category-vehicles
+  elevatorTime: 0.7
+  discount: 0.5
+
+# Разведка и РЭБ
+- type: dhSupplyNode
+  id: DHNodeEmpireScanners
+  faction: Empire
+  branch: dh-command-branch-recon
+  name: dh-command-node-empire-scanners
+  description: dh-command-node-empire-scanners-desc
+  tier: 1
+  cost: 60
+  unlocks: [ pocket-scanners ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireCamoField
+  faction: Empire
+  branch: dh-command-branch-recon
+  name: dh-command-node-empire-camo-field
+  description: dh-command-node-empire-camo-field-desc
+  tier: 2
+  cost: 110
+  requires: [ DHNodeEmpireScanners ]
+  unlocks: [ camo-generator ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireCamo
+  faction: Empire
+  branch: dh-command-branch-recon
+  name: dh-command-node-empire-camo
+  description: dh-command-node-empire-camo-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeEmpireCamoField ]
+  unlocks: [ camo-modules ]
+  exclusive: empire-recon
+
+- type: dhSupplyNode
+  id: DHNodeEmpireJamming
+  faction: Empire
+  branch: dh-command-branch-recon
+  name: dh-command-node-empire-jamming
+  description: dh-command-node-empire-jamming-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeEmpireCamoField ]
+  unlocks: [ em-jammers ]
+  exclusive: empire-recon
 
 # --- Республика ---
-
+# Инженерия
 - type: dhSupplyNode
-  id: DHNodeRepublicHumvee
+  id: DHNodeRepublicFolding
   faction: Republic
-  branch: dh-command-branch-vehicles
-  name: dh-command-node-humvee
-  description: dh-command-node-humvee-desc-republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-folding
+  description: dh-command-node-republic-folding-desc
   tier: 1
-  cost: 150
-  unlocks: [ humvee ]
+  cost: 60
+  unlocks: [ folding-barricades ]
 
 - type: dhSupplyNode
   id: DHNodeRepublicDepots
   faction: Republic
-  branch: dh-command-branch-supply
-  name: dh-command-node-depots
-  description: dh-command-node-depots-desc
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-depots
+  description: dh-command-node-republic-depots-desc
   tier: 1
-  cost: 120
+  slot: 1
+  cost: 80
   maxBonus: 0.5
 
 - type: dhSupplyNode
-  id: DHNodeRepublicFastLift
+  id: DHNodeRepublicRiver
   faction: Republic
-  branch: dh-command-branch-supply
-  name: dh-command-node-fast-lift
-  description: dh-command-node-fast-lift-desc
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-river
+  description: dh-command-node-republic-river-desc
+  tier: 2
+  cost: 60
+  requires: [ DHNodeRepublicFolding ]
+  unlocks: [ pontoons, boats ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicMaterials
+  faction: Republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-materials
+  description: dh-command-node-republic-materials-desc
+  tier: 2
+  slot: 1
+  cost: 100
+  requires: [ DHNodeRepublicDepots ]
+  unlocks: [ plasteel, fusion-fuel ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicEconomy
+  faction: Republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-economy
+  description: dh-command-node-republic-economy-desc
+  tier: 2
+  slot: 2
+  cost: 110
+  requires: [ DHNodeRepublicDepots ]
+  incomeBonus: 0.15
+
+- type: dhSupplyNode
+  id: DHNodeRepublicDeepDefence
+  faction: Republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-deep-defence
+  description: dh-command-node-republic-deep-defence-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeRepublicMaterials ]
+  exclusive: republic-defence
+  discountCategory: dh-supply-category-engineering
+  maxBonus: 0.5
+  discount: 0.5
+
+- type: dhSupplyNode
+  id: DHNodeRepublicMobileDefence
+  faction: Republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-mobile-defence
+  description: dh-command-node-republic-mobile-defence-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeRepublicMaterials ]
+  exclusive: republic-defence
+  discountCategory: dh-supply-category-vehicles
+  elevatorTime: 0.5
+  discount: 0.3
+
+- type: dhSupplyNode
+  id: DHNodeRepublicWarEconomy
+  faction: Republic
+  branch: dh-command-branch-engineering
+  name: dh-command-node-republic-war-economy
+  description: dh-command-node-republic-war-economy-desc
+  tier: 4
+  slot: 1
+  cost: 220
+  requires: [ DHNodeRepublicEconomy ]
+  requiresAny: [ DHNodeRepublicDeepDefence, DHNodeRepublicMobileDefence ]
+  incomeBonus: 0.2
+
+# ПВО и ПКО
+- type: dhSupplyNode
+  id: DHNodeRepublicManpads
+  faction: Republic
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-manpads
+  description: dh-command-node-republic-manpads-desc
   tier: 1
   cost: 100
-  elevatorTime: 0.5
+  unlocks: [ manpads, manpads-missiles ]
 
 - type: dhSupplyNode
-  id: DHNodeRepublicMortarSpecial
+  id: DHNodeRepublicFlakDepots
   faction: Republic
-  branch: dh-command-branch-fire
-  name: dh-command-node-mortar-special
-  tier: 1
-  cost: 80
-  unlocks: [ mortar-special ]
-
-- type: dhSupplyNode
-  id: DHNodeRepublicFieldGuns
-  faction: Republic
-  branch: dh-command-branch-fire
-  name: dh-command-node-field-guns
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-flak-depots
+  description: dh-command-node-republic-flak-depots-desc
   tier: 2
+  cost: 90
+  requires: [ DHNodeRepublicManpads ]
+  discountCategory: dh-supply-category-air-defence
+  discount: 0.25
+
+- type: dhSupplyNode
+  id: DHNodeRepublicLayeredAD
+  faction: Republic
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-layered-ad
+  description: dh-command-node-republic-layered-ad-desc
+  tier: 3
   cost: 150
-  requires: [ DHNodeRepublicMortarSpecial ]
-  unlocks: [ field-gun-90 ]
+  requires: [ DHNodeRepublicFlakDepots ]
+  exclusive: republic-ad
+  discountCategory: dh-supply-category-air-defence
+  discount: 0.4
+
+- type: dhSupplyNode
+  id: DHNodeRepublicOrbitalShield
+  faction: Republic
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-orbital-shield
+  description: dh-command-node-republic-orbital-shield-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeRepublicFlakDepots ]
+  exclusive: republic-ad
+  discountCategory: dh-supply-category-anti-orbital
+  discount: 0.4
 
 - type: dhSupplyNode
   id: DHNodeRepublicHeavyShells
   faction: Republic
-  branch: dh-command-branch-fire
-  name: dh-command-node-heavy-ao-shells
-  tier: 3
-  cost: 250
-  requires: [ DHNodeRepublicFieldGuns ]
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-heavy-ao-shells
+  description: dh-command-node-republic-heavy-ao-shells-desc
+  tier: 4
+  slot: 1
+  cost: 240
+  requires: [ DHNodeRepublicMaterials ]
+  requiresAny: [ DHNodeRepublicLayeredAD, DHNodeRepublicOrbitalShield ]
   unlocks: [ shells-700 ]
 
+# Огневая поддержка
 - type: dhSupplyNode
-  id: DHNodeRepublicManpads
+  id: DHNodeRepublicMortarSpecial
   faction: Republic
   branch: dh-command-branch-fire
-  name: dh-command-node-manpads
+  name: dh-command-node-republic-mortar-special
+  description: dh-command-node-republic-mortar-special-desc
   tier: 1
-  cost: 120
-  unlocks: [ manpads, manpads-missiles ]
+  cost: 60
+  unlocks: [ mortar-special ]
 
 - type: dhSupplyNode
   id: DHNodeRepublicATGM
   faction: Republic
   branch: dh-command-branch-fire
-  name: dh-command-node-atgm
-  description: dh-command-node-atgm-desc
+  name: dh-command-node-republic-atgm
+  description: dh-command-node-republic-atgm-desc
   tier: 1
-  cost: 150
+  slot: 1
+  cost: 120
   unlocks: [ atgm, atgm-missiles ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicFieldGuns
+  faction: Republic
+  branch: dh-command-branch-fire
+  name: dh-command-node-republic-field-guns
+  description: dh-command-node-republic-field-guns-desc
+  tier: 2
+  cost: 110
+  requires: [ DHNodeRepublicMortarSpecial ]
+  unlocks: [ field-gun-90 ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicBarrage
+  faction: Republic
+  branch: dh-command-branch-fire
+  name: dh-command-node-republic-barrage
+  description: dh-command-node-republic-barrage-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeRepublicFieldGuns ]
+  exclusive: republic-fire
+  discountCategory: dh-supply-category-artillery
+  discount: 0.4
+
+- type: dhSupplyNode
+  id: DHNodeRepublicAntiTank
+  faction: Republic
+  branch: dh-command-branch-fire
+  name: dh-command-node-republic-anti-tank
+  description: dh-command-node-republic-anti-tank-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeRepublicFieldGuns ]
+  unlocks: [ field-gun-90-special ]
+  exclusive: republic-fire
+
+# Десант и техника
+- type: dhSupplyNode
+  id: DHNodeRepublicHumvee
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-humvee
+  description: dh-command-node-republic-humvee-desc
+  tier: 1
+  cost: 100
+  unlocks: [ humvee ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicArmor
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-armor
+  description: dh-command-node-republic-armor-desc
+  tier: 1
+  slot: 1
+  cost: 70
+  unlocks: [ armor-mb3r ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicTank
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-tank
+  description: dh-command-node-republic-tank-desc
+  tier: 2
+  cost: 160
+  requires: [ DHNodeRepublicHumvee ]
+  equipment: [ DHVehicleDropPalletTankRepublic ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicMedicine
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-medicine
+  description: dh-command-node-republic-medicine-desc
+  tier: 2
+  slot: 1
+  cost: 80
+  requires: [ DHNodeRepublicArmor ]
+  unlocks: [ prosthetics ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicHeavyInfantry
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-heavy-infantry
+  description: dh-command-node-republic-heavy-infantry-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeRepublicMedicine ]
+  unlocks: [ armor-molotoboets, implants ]
+  exclusive: republic-garrison
+
+- type: dhSupplyNode
+  id: DHNodeRepublicFieldHospital
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-field-hospital
+  description: dh-command-node-republic-field-hospital-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeRepublicMedicine ]
+  exclusive: republic-garrison
+  discountCategory: dh-supply-category-medical
+  incomeBonus: 0.1
+  discount: 0.5
+
+# Разведка и РЭБ
+- type: dhSupplyNode
+  id: DHNodeRepublicScanners
+  faction: Republic
+  branch: dh-command-branch-recon
+  name: dh-command-node-republic-scanners
+  description: dh-command-node-republic-scanners-desc
+  tier: 1
+  cost: 60
+  unlocks: [ pocket-scanners ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicCamoField
+  faction: Republic
+  branch: dh-command-branch-recon
+  name: dh-command-node-republic-camo-field
+  description: dh-command-node-republic-camo-field-desc
+  tier: 2
+  cost: 110
+  requires: [ DHNodeRepublicScanners ]
+  unlocks: [ camo-generator ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicCamo
+  faction: Republic
+  branch: dh-command-branch-recon
+  name: dh-command-node-republic-camo
+  description: dh-command-node-republic-camo-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeRepublicCamoField ]
+  unlocks: [ camo-modules ]
+  exclusive: republic-recon
+
+- type: dhSupplyNode
+  id: DHNodeRepublicJamming
+  faction: Republic
+  branch: dh-command-branch-recon
+  name: dh-command-node-republic-jamming
+  description: dh-command-node-republic-jamming-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeRepublicCamoField ]
+  unlocks: [ em-jammers ]
+  exclusive: republic-recon
 
 # --- Компьютеры штаба ---
 

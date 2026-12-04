@@ -9,6 +9,12 @@ namespace Content.Shared._DarkestHour.Supply;
 // каждой точки своя ценность) и за первый захват точки стороной. Снабжение тратит их на пополнение карго по
 // разделам, командование — на узлы древа: узел открывает позиции каталога (со стартовым запасом) или улучшает
 // снабжение. Код — DHCommandPointsSystem и DHSupplySystem.
+//
+// Древо по веткам и доктринам (решение автора 2026-12-03): у стороны 4–5 веток по 3–4 ступени. На 3-й ступени —
+// доктрина: два узла одной группы (Exclusive), открыть можно только один. На 4-й — вершины, которым нужны узлы
+// двух веток (Requires) и любая доктрина ветки (RequiresAny). Со старта открыто только базовое снабжение; узлы дают
+// позиции каталога, пассивные бонусы (доход, скидка на пополнение, склады, лифт) и машины (самолёты на авиалифте,
+// поддоны техники в трюме — Equipment). Окно — графическое древо.
 
 /// <summary>Узел древа командования стороны.</summary>
 [Prototype("dhSupplyNode")]
@@ -37,9 +43,36 @@ public sealed partial class DHSupplyNodePrototype : IPrototype
     [DataField]
     public int Cost = 100;
 
-    /// <summary>Какие узлы должны быть открыты раньше.</summary>
+    /// <summary>Какие узлы должны быть открыты раньше (все).</summary>
     [DataField]
     public List<ProtoId<DHSupplyNodePrototype>> Requires = new();
+
+    /// <summary>Хотя бы один из этих узлов (обычно — любая доктрина ветки).</summary>
+    [DataField]
+    public List<ProtoId<DHSupplyNodePrototype>> RequiresAny = new();
+
+    /// <summary>Группа доктрины: из узлов стороны с одной группой открывается только один.</summary>
+    [DataField]
+    public string? Exclusive;
+
+    /// <summary>Строка внутри ветки в окне древа (узлы одной ступени — друг под другом).</summary>
+    [DataField]
+    public int Slot;
+
+    /// <summary>Доход очков за точки растёт на эту долю (0.15 — на 15%).</summary>
+    [DataField]
+    public float IncomeBonus;
+
+    /// <summary>Скидка на пополнение раздела (<see cref="DiscountCategory"/>, без него — всех), доля.</summary>
+    [DataField]
+    public float Discount;
+
+    [DataField]
+    public LocId? DiscountCategory;
+
+    /// <summary>Машины, закрытые до открытия узла: самолёты авиалифта, поддоны техники в трюме лифта.</summary>
+    [DataField]
+    public List<EntProtoId> Equipment = new();
 
     /// <summary>Позиции каталога стороны (<see cref="DHSupplyEntry.Id"/>), закрытые до открытия узла.</summary>
     [DataField]
@@ -88,6 +121,9 @@ public enum DHCommandTreeNodeState : byte
 
     /// <summary>Сначала нужны другие узлы.</summary>
     Locked,
+
+    /// <summary>Выбрана другая доктрина этой группы.</summary>
+    Blocked,
 }
 
 [Serializable, NetSerializable]
@@ -115,6 +151,25 @@ public sealed class DHCommandTreeNodeRow(
 
     /// <summary>Прототипы того, что откроется в каталоге.</summary>
     public readonly List<string> Unlocks = unlocks;
+
+    /// <summary>Для линий древа: id узлов, которые нужны (все и хотя бы один).</summary>
+    public List<string> RequiresIds = new();
+
+    public List<string> RequiresAnyIds = new();
+
+    /// <summary>Названия узлов «хотя бы один из» (ключи локализации).</summary>
+    public List<string> RequiresAny = new();
+
+    public bool Doctrine;
+    public int Slot;
+    public float IncomeBonus;
+    public float MaxBonus;
+    public float ElevatorTime = 1f;
+    public float Discount;
+    public string? DiscountCategory;
+
+    /// <summary>Прототипы машин, которые откроет узел.</summary>
+    public List<string> Equipment = new();
 }
 
 [Serializable, NetSerializable]

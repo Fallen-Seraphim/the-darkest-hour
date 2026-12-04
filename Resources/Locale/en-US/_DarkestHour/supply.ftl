@@ -51,22 +51,6 @@ dh-command-tree-ui-requires = Requires: { $nodes }.
 dh-command-tree-requires = Open the previous nodes first.
 dh-command-tree-opened = Opened: { $node }.
 
-dh-command-branch-supply = Supply
-dh-command-branch-fire = Fire support
-dh-command-node-depots = Expanded depots
-dh-command-node-depots-desc = The stock cap of every supply item is one and a half times higher.
-dh-command-node-fast-lift = Fast elevator
-dh-command-node-fast-lift-desc = The cargo elevator rises and lowers twice as fast.
-dh-command-node-mortar-special = Special mortar rounds
-dh-command-node-field-guns = Field guns
-dh-command-node-heavy-ob-shells = Heavy orbital bombardment shells
-dh-command-node-heavy-ao-shells = Heavy anti-orbital shells
-dh-command-node-aircraft-missiles = Attack aircraft missiles
-dh-command-node-aircraft-bombs = Area and magnesium bombs
-dh-command-node-aircraft-precision = Guided bombs and cannon pod
-dh-command-node-manpads = MANPADS
-dh-command-node-atgm = ATGM
-dh-command-node-atgm-desc = A wire-guided anti-tank missile launcher: an ATGM crate with two missiles (up to 2) and missile crates appear in cargo.
 
 ## Supply drops to a beacon and the vehicle elevator
 dh-supply-drop-beacon-name = Beacon { $number }
@@ -112,7 +96,25 @@ dh-vehicle-lift-ui-mode-raised = The elevator is up.
 dh-vehicle-lift-ui-mode-lowering = The elevator is going down…
 
 dh-supply-category-vehicles = Vehicles
-dh-command-branch-vehicles = Vehicles
-dh-command-node-humvee = Humvee
-dh-command-node-humvee-desc = A light vehicle with a machine gun turret: driver, gunner and two seats. A humvee drop pallet appears in cargo (up to 2) — then by the vehicle elevator or a drop to a beacon.
-dh-command-node-humvee-desc-republic = A light vehicle with a machine gun turret: driver, gunner and two seats. Order it in cargo (up to 2) — it is driven to the base garage.
+
+## Command tree window (2026-12-03)
+dh-command-tree-ui-legend-opened = open
+dh-command-tree-ui-legend-available = available
+dh-command-tree-ui-legend-locked = needs other nodes
+dh-command-tree-ui-legend-blocked = other doctrine chosen
+dh-command-tree-ui-select = Select a node in the tree.
+dh-command-tree-ui-where = {$branch}, tier {$tier}
+dh-command-tree-ui-where-doctrine = {$branch}, tier {$tier} — doctrine
+dh-command-tree-ui-effects = Gives:
+dh-command-tree-ui-requires-any = Requires any of: {$nodes}.
+dh-command-tree-ui-doctrine-note = Doctrine: only one of the pair can be chosen for the whole round.
+dh-command-tree-ui-blocked = Closed: the other doctrine of this branch is chosen.
+dh-command-tree-ui-cost = {$cost} pts
+dh-command-tree-ui-equipment = Vehicles and aircraft: {$items}.
+dh-command-tree-ui-income = Command point income +{$percent}%.
+dh-command-tree-ui-max = Depot ceiling +{$percent}%.
+dh-command-tree-ui-elevator = Lifts {$percent}% faster.
+dh-command-tree-ui-discount = Restocking "{$category}" {$percent}% cheaper.
+dh-command-tree-ui-discount-all = Restocking every section {$percent}% cheaper.
+dh-command-tree-doctrine-taken = The other doctrine of this branch is already chosen.
+dh-equipment-locked = Locked: command tree node "{$node}".

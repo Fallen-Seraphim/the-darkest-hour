@@ -102,7 +102,32 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
                 income += point.PointsPerMinute;
         }
 
-        return income;
+        return (int) MathF.Round(income * IncomeFactor(faction));
+    }
+
+    /// <summary>Множитель дохода от узлов древа (штабная экономия, трофейные команды…).</summary>
+    public float IncomeFactor(DHAssaultFaction faction)
+    {
+        var bonus = 0f;
+        foreach (var node in OpenedNodes(faction))
+        {
+            bonus += node.IncomeBonus;
+        }
+
+        return 1f + bonus;
+    }
+
+    /// <summary>Цена пополнения раздела со скидками из древа (не дешевле трети).</summary>
+    public int RestockPrice(DHAssaultFaction faction, string category, int price)
+    {
+        var factor = 1f;
+        foreach (var node in OpenedNodes(faction))
+        {
+            if (node.Discount > 0f && (node.DiscountCategory == null || node.DiscountCategory.Value.Id == category))
+                factor *= 1f - node.Discount;
+        }
+
+        return (int) MathF.Ceiling(price * MathF.Max(factor, 0.33f));
     }
 
     /// <summary>Точка перешла к стороне (захват). Первый раз — бонус.</summary>
@@ -139,7 +164,7 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
             if (point.Holder is not { } holder || point.PointsPerMinute <= 0 || point.Paused)
                 continue;
 
-            Add(holder, point.PointsPerMinute * minutes);
+            Add(holder, point.PointsPerMinute * minutes * IncomeFactor(holder));
             any = true;
         }
 
@@ -189,6 +214,66 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Машина (самолёт, поддон техники) закрыта узлом стороны, который ещё не открыт.</summary>
+    public bool EquipmentLocked(DHAssaultFaction faction, string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Equipment.Any(e => e.Id == proto) && !_opened.Contains(node.ID))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Машина закрыта узлом любой стороны (для авиалифта без стороны).</summary>
+    public bool EquipmentLocked(string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Equipment.Any(e => e.Id == proto) && !_opened.Contains(node.ID))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Узел, который закрывает машину (для подсказки), или null.</summary>
+    public DHSupplyNodePrototype? EquipmentNode(string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Equipment.Any(e => e.Id == proto) && !_opened.Contains(node.ID))
+                return node;
+        }
+
+        return null;
+    }
+
+    /// <summary>Другая доктрина группы уже выбрана.</summary>
+    private bool DoctrineTaken(DHSupplyNodePrototype node)
+    {
+        if (node.Exclusive is not { } group)
+            return false;
+
+        foreach (var other in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (other.ID != node.ID && other.Faction == node.Faction && other.Exclusive == group &&
+                _opened.Contains(other.ID))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool RequirementsMet(DHSupplyNodePrototype node)
+    {
+        return node.Requires.All(r => _opened.Contains(r)) &&
+               (node.RequiresAny.Count == 0 || node.RequiresAny.Any(r => _opened.Contains(r)));
+    }
+
     private void OnTreeOpened(Entity<DHCommandTreeConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
         UpdateTree(ent);
@@ -202,7 +287,13 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
             return;
         }
 
-        if (node.Requires.Any(r => !_opened.Contains(r)))
+        if (DoctrineTaken(node))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-command-tree-doctrine-taken"), ent, args.Actor);
+            return;
+        }
+
+        if (!RequirementsMet(node))
         {
             _popup.PopupEntity(Loc.GetString("dh-command-tree-requires"), ent, args.Actor);
             return;
@@ -232,10 +323,12 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
                      .Where(n => n.Faction == faction)
                      .OrderBy(n => n.Branch.Id)
                      .ThenBy(n => n.Tier)
+                     .ThenBy(n => n.Slot)
                      .ThenBy(n => n.ID))
         {
             var state = _opened.Contains(node.ID) ? DHCommandTreeNodeState.Opened
-                : node.Requires.All(r => _opened.Contains(r)) ? DHCommandTreeNodeState.Available
+                : DoctrineTaken(node) ? DHCommandTreeNodeState.Blocked
+                : RequirementsMet(node) ? DHCommandTreeNodeState.Available
                 : DHCommandTreeNodeState.Locked;
 
             var requires = new List<string>();
@@ -243,6 +336,13 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
             {
                 if (_proto.TryIndex(required, out var requiredNode))
                     requires.Add(requiredNode.Name);
+            }
+
+            var requiresAny = new List<string>();
+            foreach (var required in node.RequiresAny)
+            {
+                if (_proto.TryIndex(required, out var requiredNode))
+                    requiresAny.Add(requiredNode.Name);
             }
 
             var unlocks = new List<string>();
@@ -256,7 +356,20 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
             }
 
             rows.Add(new DHCommandTreeNodeRow(node.ID, node.Branch, node.Name, node.Description?.Id, node.Tier, node.Cost,
-                state, requires, unlocks));
+                state, requires, unlocks)
+            {
+                RequiresIds = node.Requires.Select(r => r.Id).ToList(),
+                RequiresAnyIds = node.RequiresAny.Select(r => r.Id).ToList(),
+                RequiresAny = requiresAny,
+                Doctrine = node.Exclusive != null,
+                Slot = node.Slot,
+                IncomeBonus = node.IncomeBonus,
+                MaxBonus = node.MaxBonus,
+                ElevatorTime = node.ElevatorTime,
+                Discount = node.Discount,
+                DiscountCategory = node.DiscountCategory?.Id,
+                Equipment = node.Equipment.Select(e => e.Id).ToList(),
+            });
         }
 
         _ui.SetUiState(ent.Owner, DHCommandTreeUiKey.Key,

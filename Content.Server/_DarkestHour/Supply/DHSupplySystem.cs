@@ -161,9 +161,10 @@ public sealed partial class DHSupplySystem : EntitySystem
             return;
         }
 
-        if (!_points.TrySpend(catalog.Faction, restock.Price))
+        var price = _points.RestockPrice(catalog.Faction, category, restock.Price);
+        if (!_points.TrySpend(catalog.Faction, price))
         {
-            _popup.PopupEntity(Loc.GetString("dh-command-points-not-enough", ("cost", restock.Price)), ent,
+            _popup.PopupEntity(Loc.GetString("dh-command-points-not-enough", ("cost", price)), ent,
                 args.Actor);
             return;
         }
@@ -336,7 +337,8 @@ public sealed partial class DHSupplySystem : EntitySystem
             catalog.Bank == DHBankOrg.None ? _points.Points(catalog.Faction) : 0);
         foreach (var restock in catalog.Restocks)
         {
-            state.Restocks.Add(new DHSupplyRestockRow(restock.Category, restock.Price));
+            state.Restocks.Add(new DHSupplyRestockRow(restock.Category,
+                _points.RestockPrice(catalog.Faction, restock.Category.Id, restock.Price)));
         }
         if (catalog.Bank != DHBankOrg.None)
         {

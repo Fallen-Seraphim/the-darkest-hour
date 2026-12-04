@@ -861,6 +861,9 @@ public sealed class DHAircraftHangarEntry
     public float MaxIntegrity;
     public int Hardpoints;
     public bool CanPass;
+
+    /// <summary>Закрыт древом командования: какой узел нужен (ключ локализации) или null.</summary>
+    public string? LockedBy;
 }
 
 [Serializable, NetSerializable]

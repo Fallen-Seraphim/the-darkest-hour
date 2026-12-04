@@ -51,22 +51,6 @@ dh-command-tree-ui-requires = Сначала нужно: { $nodes }.
 dh-command-tree-requires = Сначала откройте предыдущие узлы.
 dh-command-tree-opened = Открыто: { $node }.
 
-dh-command-branch-supply = Снабжение
-dh-command-branch-fire = Огонь
-dh-command-node-depots = Расширенные склады
-dh-command-node-depots-desc = Потолок запаса всех позиций снабжения — в полтора раза выше.
-dh-command-node-fast-lift = Скоростной лифт
-dh-command-node-fast-lift-desc = Грузовой лифт поднимается и опускается вдвое быстрее.
-dh-command-node-mortar-special = Специальные мины
-dh-command-node-field-guns = Полевые орудия
-dh-command-node-heavy-ob-shells = Тяжёлые снаряды ОБ
-dh-command-node-heavy-ao-shells = Тяжёлые снаряды ПКО
-dh-command-node-aircraft-missiles = Ракеты штурмовика
-dh-command-node-aircraft-bombs = Площадные и магниевые бомбы
-dh-command-node-aircraft-precision = Управляемые бомбы и пушечный контейнер
-dh-command-node-manpads = ПЗРК
-dh-command-node-atgm = ПТУР
-dh-command-node-atgm-desc = Противотанковый ракетный комплекс с управлением по проводу: в карго — ящик ПТУР с двумя ракетами (до 2) и ящики ракет.
 
 ## Сброс грузов на маяк и лифт техники (план осады п. 4)
 dh-supply-drop-beacon-name = Маяк { $number }
@@ -112,7 +96,25 @@ dh-vehicle-lift-ui-mode-raised = Лифт поднят.
 dh-vehicle-lift-ui-mode-lowering = Лифт опускается…
 
 dh-supply-category-vehicles = Техника
-dh-command-branch-vehicles = Техника
-dh-command-node-humvee = Хамви
-dh-command-node-humvee-desc = Лёгкая машина с пулемётом в турели: водитель, пулемётчик и два места. Поддон с хамви появляется в карго (до 2) — дальше лифтом техники или сбросом на маяк.
-dh-command-node-humvee-desc-republic = Лёгкая машина с пулемётом в турели: водитель, пулемётчик и два места. Заказ в карго (до 2) — машину пригоняют в гараж базы.
+
+## Окно древа командования (2026-12-03)
+dh-command-tree-ui-legend-opened = открыт
+dh-command-tree-ui-legend-available = доступен
+dh-command-tree-ui-legend-locked = нужны другие узлы
+dh-command-tree-ui-legend-blocked = выбрана другая доктрина
+dh-command-tree-ui-select = Выберите узел на древе.
+dh-command-tree-ui-where = {$branch}, ступень {$tier}
+dh-command-tree-ui-where-doctrine = {$branch}, ступень {$tier} — доктрина
+dh-command-tree-ui-effects = Даёт:
+dh-command-tree-ui-requires-any = Нужен хотя бы один из: {$nodes}.
+dh-command-tree-ui-doctrine-note = Доктрина: из пары можно выбрать только одну — на весь раунд.
+dh-command-tree-ui-blocked = Закрыто: выбрана другая доктрина этой ветки.
+dh-command-tree-ui-cost = {$cost} оч.
+dh-command-tree-ui-equipment = Техника и авиация: {$items}.
+dh-command-tree-ui-income = Доход очков командования +{$percent}%.
+dh-command-tree-ui-max = Потолок складов +{$percent}%.
+dh-command-tree-ui-elevator = Лифты быстрее на {$percent}%.
+dh-command-tree-ui-discount = Пополнение «{$category}» дешевле на {$percent}%.
+dh-command-tree-ui-discount-all = Пополнение всех разделов дешевле на {$percent}%.
+dh-command-tree-doctrine-taken = Другая доктрина этой ветки уже выбрана.
+dh-equipment-locked = Закрыто: узел древа командования «{$node}».

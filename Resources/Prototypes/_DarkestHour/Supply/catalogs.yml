@@ -1,7 +1,9 @@
 # DarkestHour: каталоги снабжения сторон (решение автора 2026-11-11). Не за деньги: в начале раунда лежит initial.
 # Само не пополняется (решение автора 2026-11-19): пополнение раздела покупается за очки командования (restocks) —
 # каждой позиции раздела добавляется refill, не выше max. Позиции, закрытые узлами древа (command_tree.yml),
-# появляются со стартовым запасом, когда командование откроет узел. Код — DHSupplySystem, DHCommandPointsSystem.
+# появляются со стартовым запасом, когда командование откроет узел. С 2026-12-03 со старта открыто только базовое
+# (патроны, медицина, мешки, колючка, сталь, миномёт и основные мины, трубы РПГ, основные снаряды ОБ/ПКО, базовое
+# вооружение штурмовика, перехватчики и Flak), остальное — через древо. Код — DHSupplySystem, DHCommandPointsSystem.
 
 - type: dhSupplyCatalog
   id: DHSupplyEmpire
@@ -73,6 +75,11 @@
   # Комплекты брони (решение автора 2026-12-03): МБ-3Р — 2 за раунд, «Молотобоец» (МБ-4Т + штурмовой молот) — 1.
   - { id: armor-mb3r, proto: DHSupplyCrateMB3RImp, category: dh-supply-category-misc, initial: 2, refill: 0, max: 2 }
   - { id: armor-molotoboets, proto: DHSupplyCrateMolotoboetsImp, category: dh-supply-category-misc, initial: 1, refill: 0, max: 1 }
+  # Разведка и РЭБ — ветка древа «Разведка и РЭБ» (решение автора 2026-12-03).
+  - { id: pocket-scanners, proto: DHSupplyCratePocketScanners, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
 
 - type: dhSupplyCatalog
   id: DHSupplyRepublic
@@ -86,6 +93,7 @@
   - { category: dh-supply-category-artillery, price: 100 }
   - { category: dh-supply-category-anti-orbital, price: 100 }
   - { category: dh-supply-category-vehicles, price: 150 }
+  - { category: dh-supply-category-misc, price: 20 }
   entries:
   # Хамви — после узла «Хамви»: в трюм лёгкого лифта техники гаража базы.
   - { id: humvee, proto: DHVehicleDeliveryHumveeRepublic, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
@@ -125,3 +133,8 @@
   # Комплекты брони (решение автора 2026-12-03): МБ-3Р — 2 за раунд, «Молотобоец» (МБ-4Т + штурмовой молот) — 1.
   - { id: armor-mb3r, proto: DHSupplyCrateMB3RRep, category: dh-supply-category-misc, initial: 2, refill: 0, max: 2 }
   - { id: armor-molotoboets, proto: DHSupplyCrateMolotoboetsRep, category: dh-supply-category-misc, initial: 1, refill: 0, max: 1 }
+  # Разведка и РЭБ — ветка древа «Разведка и РЭБ» (решение автора 2026-12-03).
+  - { id: pocket-scanners, proto: DHSupplyCratePocketScanners, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }

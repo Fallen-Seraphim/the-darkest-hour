@@ -65,6 +65,15 @@ public sealed class DHAircraftLiftConsoleWindow : DefaultWindow
                     ("role", Loc.GetString(entry.CanPass ? "dh-aircraft-lift-ui-role-pass" : "dh-aircraft-lift-ui-role-high"))),
                 FontColorOverride = Color.Gray,
             });
+            if (entry.LockedBy is { } lockedBy)
+            {
+                info.AddChild(new Label
+                {
+                    Text = Loc.GetString("dh-equipment-locked", ("node", Loc.GetString(lockedBy))),
+                    FontColorOverride = Color.FromHex("#E8B04A"),
+                });
+            }
+
             row.AddChild(info);
 
             var aircraft = entry.Aircraft;
@@ -72,7 +81,7 @@ public sealed class DHAircraftLiftConsoleWindow : DefaultWindow
             var raise = new Button
             {
                 Text = Loc.GetString("dh-aircraft-lift-ui-raise"),
-                Disabled = !ready || blocked || entry.State != DHAircraftState.Stowed,
+                Disabled = !ready || blocked || entry.State != DHAircraftState.Stowed || entry.LockedBy != null,
                 MinWidth = 110,
             };
             raise.OnPressed += _ => OnRaise?.Invoke(aircraft);
