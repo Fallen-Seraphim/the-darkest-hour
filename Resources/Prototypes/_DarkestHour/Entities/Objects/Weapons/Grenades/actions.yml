@@ -1,0 +1,19 @@
+# Выстрел из подствольника (решение автора 2026-12-04): действие выдаётся, пока оружие с подствольником в руке.
+- type: entity
+  id: DHActionUnderbarrelFire
+  name: Fire underbarrel launcher
+  description: Fire the grenade loaded into the underbarrel launcher. It lands at the aim point.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1.5
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    layers:
+    - state: imp
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 20
+  - type: WorldTargetAction
+    event: !type:DHUnderbarrelFireEvent

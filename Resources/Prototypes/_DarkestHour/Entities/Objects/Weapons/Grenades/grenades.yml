@@ -1,0 +1,2357 @@
+# DarkestHour: гранаты сторон (решение автора 2026-12-04, по образцу RuCM/RMC-14). Сгенерировано
+# Tools/_DarkestHour/grenades/build.py — правьте там. Ручная 30-мм граната универсальная: бросить рукой или зарядить в
+# подствольник (CartridgeAmmo с deleteOnSpawn → снаряд DHGrenadeShot30*, те же эффекты с ключом timer). 40-мм
+# выстрелы — для гранатомётов ИГМ-40/РГМ-40, рвутся над точкой прицеливания. Код — DHGrenadeShellSystem.
+
+- type: Tag
+  id: DHGrenade30
+
+- type: Tag
+  id: DHGrenade40
+
+- type: entity
+  abstract: true
+  parent: TimerGrenadeBase
+  id: DHGrenade30Base
+  components:
+  - type: Item
+    size: Small
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+  - type: Clothing
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+    quickEquip: false
+    slots:
+    - Belt
+  - type: Tag
+    tags:
+    - HandGrenade
+    - DHGrenade30
+  - type: TimerTrigger
+    delay: 3
+    beepSound:
+      path: /Audio/Effects/beep1.ogg
+      params:
+        volume: 5
+    initialBeepDelay: 0
+    beepInterval: 2
+  - type: TimerTriggerVisuals
+    primingSound:
+      path: /Audio/Effects/countdown.ogg
+  - type: DeleteOnTrigger
+    keysIn: [ timer ]
+
+# снаряд гранаты в полёте (подствольник, гранатомёт)
+- type: entity
+  abstract: true
+  parent: BaseBullet
+  id: DHGrenadeShotBase
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot30
+    noRot: false
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 12
+  - type: DHGrenadeShell
+  - type: TimedDespawn
+    lifetime: 4
+  - type: DeleteOnTrigger
+    keysIn: [ timer ]
+
+- type: entity
+  parent: BaseBullet
+  id: DHFlechette
+  name: flechette
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 14
+  - type: TimedDespawn
+    lifetime: 0.35
+
+- type: entity
+  id: DHSignalBeacon
+  name: signal light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 7
+    energy: 4
+    color: "#ff4fb0"
+  - type: TimedDespawn
+    lifetime: 60
+
+- type: entity
+  parent: BaseBullet
+  id: DHGrenadeATJet
+  name: shaped-charge jet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot30
+    visible: false
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 40
+        Structural: 60
+  - type: DHAntiArmor
+    hitsToKill: # ручная кумулятивная: лёгкую — с одной, БТР — с трёх, танк — с пяти и не в лоб
+      Light: 1
+      APC: 3
+      Tank: 5
+    frontHitsToKill:
+      Tank: 0
+  - type: TimedDespawn
+    lifetime: 0.1
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Frag
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 24
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 3
+    intensitySlope: 3
+    totalIntensity: 12
+    canCreateVacuum: false
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30He
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 12
+    intensitySlope: 3
+    totalIntensity: 150
+    canCreateVacuum: false
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Incendiary
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 12
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Smoke
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 30
+    spreadAmount: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Wp
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 20
+    spreadAmount: 35
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 16
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+    radius: 2
+    duration: 10
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Flash
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FlashOnTrigger
+    keysIn: [ timer ]
+    range: 7
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: GrenadeFlashEffect
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Effects/flash_bang.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Gas
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 25
+    spreadAmount: 40
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Foam
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 10
+    spreadAmount: 20
+    smokePrototype: AluminiumMetalFoam
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot30Signal
+  name: 30 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 15
+    spreadAmount: 10
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: DHSignalBeacon
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot40Frag
+  name: 40 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot40
+    noRot: false
+  - type: DHGrenadeShell
+    armDistance: 3
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 24
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 3
+    intensitySlope: 3
+    totalIntensity: 12
+    canCreateVacuum: false
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot40Incendiary
+  name: 40 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot40
+    noRot: false
+  - type: DHGrenadeShell
+    armDistance: 3
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 12
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot40Smoke
+  name: 40 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot40
+    noRot: false
+  - type: DHGrenadeShell
+    armDistance: 3
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 30
+    spreadAmount: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot40Flechette
+  name: 40 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot40
+    noRot: false
+  - type: DHGrenadeShell
+    armDistance: 3
+  - type: ProjectileGrenade
+    fillPrototype: DHFlechette
+    capacity: 28
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenadeShotBase
+  id: DHGrenadeShot40Starshell
+  name: 40 mm grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: shot40
+    noRot: false
+  - type: DHGrenadeShell
+    armDistance: 3
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: DHMortarFlare
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpFrag
+  name: IG-7O fragmentation grenade
+  description: "Imperial 30 mm hand grenade. Fragments out to five or six metres. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: frag
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: frag_primed }
+          Unprimed: { state: frag }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Frag
+    deleteOnSpawn: true
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 24
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 3
+    intensitySlope: 3
+    totalIntensity: 12
+    canCreateVacuum: false
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpHe
+  name: IG-7F high-explosive grenade
+  description: "Imperial 30 mm hand grenade. A strong blast with few fragments: for rooms and fortifications. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: he
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: he_primed }
+          Unprimed: { state: he }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30He
+    deleteOnSpawn: true
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 12
+    intensitySlope: 3
+    totalIntensity: 150
+    canCreateVacuum: false
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpIncendiary
+  name: IG-7Z incendiary grenade
+  description: "Imperial 30 mm hand grenade. Sets the floor around it on fire for a dozen seconds. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: incendiary
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: incendiary_primed }
+          Unprimed: { state: incendiary }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Incendiary
+    deleteOnSpawn: true
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 12
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpSmoke
+  name: IG-7D smoke grenade
+  description: "Imperial 30 mm hand grenade. A thick smoke screen for half a minute. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: smoke
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: smoke_primed }
+          Unprimed: { state: smoke }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Smoke
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 30
+    spreadAmount: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpWp
+  name: IG-7B white phosphorus grenade
+  description: "Imperial 30 mm hand grenade. White phosphorus: smoke and burning spatter. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: wp
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: wp_primed }
+          Unprimed: { state: wp }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Wp
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 20
+    spreadAmount: 35
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 16
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+    radius: 2
+    duration: 10
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpFlash
+  name: IG-7S flashbang
+  description: "Imperial 30 mm hand grenade. Blinds and stuns everyone nearby. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: flash
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: flash_primed }
+          Unprimed: { state: flash }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Flash
+    deleteOnSpawn: true
+  - type: FlashOnTrigger
+    keysIn: [ timer ]
+    range: 7
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: GrenadeFlashEffect
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Effects/flash_bang.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpGas
+  name: IG-7G tear gas grenade
+  description: "Imperial 30 mm hand grenade. A cloud of tear gas: no fighting in it without a gas mask. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: gas
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: gas_primed }
+          Unprimed: { state: gas }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Gas
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 25
+    spreadAmount: 40
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpFoam
+  name: IG-7P metal foam grenade
+  description: "Imperial 30 mm hand grenade. Metal foam that sets into a temporary wall within seconds. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: foam
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: foam_primed }
+          Unprimed: { state: foam }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Foam
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 10
+    spreadAmount: 20
+    smokePrototype: AluminiumMetalFoam
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeImpSignal
+  name: IG-7SG signal grenade
+  description: "Imperial 30 mm hand grenade. A bright light and smoke: a marker for friends and for aircraft. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: signal
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: signal_primed }
+          Unprimed: { state: signal }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Signal
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 15
+    spreadAmount: 10
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: DHSignalBeacon
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: ImpactGrenadeBase
+  id: DHGrenadeImpAT
+  name: IPG-3 anti-tank grenade
+  description: "Imperial hand anti-tank grenade. Bursts on impact; its shaped-charge jet goes through the side and rear armour of vehicles, not the front of a tank."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    layers:
+    - state: at
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: Item
+    size: Normal
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+  - type: ExplodeOnTrigger
+    keysIn: [ trigger, timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 6
+    intensitySlope: 4
+    totalIntensity: 20
+    canCreateVacuum: false
+  - type: DHAntiArmorJetOnTrigger
+    keysIn: [ trigger, timer ]
+    jet: DHGrenadeATJet
+  - type: DeleteOnTrigger
+    keysIn: [ trigger, timer ]
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40ImpFrag
+  name: IV-40O fragmentation round
+  description: "Imperial 40 mm grenade launcher round. Bursts over the aim point and showers it with fragments."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: r40_frag
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Frag
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40ImpIncendiary
+  name: IV-40Z incendiary round
+  description: "Imperial 40 mm grenade launcher round. Bursts over the aim point and sets it on fire."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: r40_incendiary
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Incendiary
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40ImpSmoke
+  name: IV-40D smoke round
+  description: "Imperial 40 mm grenade launcher round. Lays a smoke screen at the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: r40_smoke
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Smoke
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40ImpFlechette
+  name: IV-40S flechette round
+  description: "Imperial 40 mm grenade launcher round. A swarm of flechettes over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: r40_flechette
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Flechette
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40ImpStarshell
+  name: IV-40Osv star shell
+  description: "Imperial 40 mm grenade launcher round. Hangs an illumination flare over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: r40_starshell
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Starshell
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpFrag
+  name: IG-7O grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_frag
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpFrag
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpHe
+  name: IG-7F grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_he
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpHe
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpIncendiary
+  name: IG-7Z grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_incendiary
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpIncendiary
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpSmoke
+  name: IG-7D grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_smoke
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpSmoke
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpWp
+  name: IG-7B grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_wp
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpWp
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpFlash
+  name: IG-7S grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_flash
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpFlash
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpGas
+  name: IG-7G grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_gas
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpGas
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpFoam
+  name: IG-7P grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_foam
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpFoam
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketImpSignal
+  name: IG-7SG grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet_signal
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpSignal
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40ImpFrag
+  name: IV-40O round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet40_frag
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpFrag
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40ImpIncendiary
+  name: IV-40Z round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet40_incendiary
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpIncendiary
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40ImpSmoke
+  name: IV-40D round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet40_smoke
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpSmoke
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40ImpFlechette
+  name: IV-40S round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet40_flechette
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpFlechette
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40ImpStarshell
+  name: IV-40Osv round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: packet40_starshell
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpStarshell
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxImpFrag
+  name: IG-7O grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box_frag
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpFrag
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxImpHe
+  name: IG-7F grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box_he
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpHe
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxImpIncendiary
+  name: IG-7Z grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box_incendiary
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpIncendiary
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxImpSmoke
+  name: IG-7D grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box_smoke
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpSmoke
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxImpWp
+  name: IG-7B grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box_wp
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeImpWp
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBox40ImpFrag
+  name: IV-40O round box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box40_frag
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpFrag
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBox40ImpIncendiary
+  name: IV-40Z round box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    state: box40_incendiary
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40ImpIncendiary
+      amount: 25
+
+- type: entity
+  parent: [ DHBaseWeaponShotgun, BaseGunWieldable ]
+  id: DHWeaponGrenadeLauncherImp
+  name: IGM-40
+  description: "Imperial revolver 40 mm grenade launcher, 6 rounds. The round bursts over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_imp.rsi
+    layers:
+    - state: icon
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Item
+    size: Large
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_imp_inhands.rsi
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_imp_inhands.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Gun
+    fireRate: 1.2
+    projectileSpeed: 16
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - DHGrenade40
+    capacity: 6
+    cycleable: false
+  - type: DHGrenadeLauncher
+  - type: GunRequiresWield
+
+- type: entity
+  parent: BaseItem
+  id: DHAttachmentUnderbarrelImp
+  name: PGI-30 underbarrel grenade launcher
+  description: "Imperial 30 mm underbarrel launcher for the grip slot. Load a hand grenade into the rifle and fire it with the action; the grenade lands at the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    state: imp
+  - type: Item
+    size: Small
+  - type: ESGunAttachment
+  - type: Tag
+    tags:
+    - DHAttachmentGrip
+  - type: ESGunTemporaryItemSlotAttachment
+    slotName: dh_underbarrel
+    itemSlot:
+      name: dh-underbarrel-slot
+      insertSound: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
+      ejectSound: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
+      priority: 0
+      whitelist:
+        tags:
+        - DHGrenade30
+  - type: DHUnderbarrel
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepFrag
+  name: RG-30O fragmentation grenade
+  description: "Republican 30 mm hand grenade. Fragments out to five or six metres. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: frag
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: frag_primed }
+          Unprimed: { state: frag }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Frag
+    deleteOnSpawn: true
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 24
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 3
+    intensitySlope: 3
+    totalIntensity: 12
+    canCreateVacuum: false
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepHe
+  name: RG-30F high-explosive grenade
+  description: "Republican 30 mm hand grenade. A strong blast with few fragments: for rooms and fortifications. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: he
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: he_primed }
+          Unprimed: { state: he }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30He
+    deleteOnSpawn: true
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 12
+    intensitySlope: 3
+    totalIntensity: 150
+    canCreateVacuum: false
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepIncendiary
+  name: RG-30Z incendiary grenade
+  description: "Republican 30 mm hand grenade. Sets the floor around it on fire for a dozen seconds. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: incendiary
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: incendiary_primed }
+          Unprimed: { state: incendiary }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Incendiary
+    deleteOnSpawn: true
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 12
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepSmoke
+  name: RG-30D smoke grenade
+  description: "Republican 30 mm hand grenade. A thick smoke screen for half a minute. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: smoke
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: smoke_primed }
+          Unprimed: { state: smoke }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Smoke
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 30
+    spreadAmount: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepWp
+  name: RG-30B white phosphorus grenade
+  description: "Republican 30 mm hand grenade. White phosphorus: smoke and burning spatter. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: wp
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: wp_primed }
+          Unprimed: { state: wp }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Wp
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 20
+    spreadAmount: 35
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterIncendiary
+    capacity: 16
+  - type: DHFireOnTrigger
+    keysIn: [ timer ]
+    radius: 2
+    duration: 10
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepFlash
+  name: RG-30S flashbang
+  description: "Republican 30 mm hand grenade. Blinds and stuns everyone nearby. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: flash
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: flash_primed }
+          Unprimed: { state: flash }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Flash
+    deleteOnSpawn: true
+  - type: FlashOnTrigger
+    keysIn: [ timer ]
+    range: 7
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: GrenadeFlashEffect
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Effects/flash_bang.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepGas
+  name: RG-30G tear gas grenade
+  description: "Republican 30 mm hand grenade. A cloud of tear gas: no fighting in it without a gas mask. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: gas
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: gas_primed }
+          Unprimed: { state: gas }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Gas
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 25
+    spreadAmount: 40
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 50
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepFoam
+  name: RG-30P metal foam grenade
+  description: "Republican 30 mm hand grenade. Metal foam that sets into a temporary wall within seconds. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: foam
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: foam_primed }
+          Unprimed: { state: foam }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Foam
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 10
+    spreadAmount: 20
+    smokePrototype: AluminiumMetalFoam
+
+- type: entity
+  parent: DHGrenade30Base
+  id: DHGrenadeRepSignal
+  name: RG-30SG signal grenade
+  description: "Republican 30 mm hand grenade. A bright light and smoke: a marker for friends and for aircraft. Can also be loaded into an underbarrel launcher."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: signal
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: signal_primed }
+          Unprimed: { state: signal }
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot30Signal
+    deleteOnSpawn: true
+  - type: SmokeOnTrigger
+    keysIn: [ timer ]
+    duration: 15
+    spreadAmount: 10
+  - type: SpawnOnTrigger
+    keysIn: [ timer ]
+    proto: DHSignalBeacon
+  - type: EmitSoundOnTrigger
+    keysIn: [ timer ]
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+
+- type: entity
+  parent: ImpactGrenadeBase
+  id: DHGrenadeRepAT
+  name: RKG-9 anti-tank grenade
+  description: "Republican hand anti-tank grenade. Bursts on impact; its shaped-charge jet goes through the side and rear armour of vehicles, not the front of a tank."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    layers:
+    - state: at
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: Item
+    size: Normal
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+  - type: ExplodeOnTrigger
+    keysIn: [ trigger, timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 6
+    intensitySlope: 4
+    totalIntensity: 20
+    canCreateVacuum: false
+  - type: DHAntiArmorJetOnTrigger
+    keysIn: [ trigger, timer ]
+    jet: DHGrenadeATJet
+  - type: DeleteOnTrigger
+    keysIn: [ trigger, timer ]
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40RepFrag
+  name: RV-40O fragmentation round
+  description: "Republican 40 mm grenade launcher round. Bursts over the aim point and showers it with fragments."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: r40_frag
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Frag
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40RepIncendiary
+  name: RV-40Z incendiary round
+  description: "Republican 40 mm grenade launcher round. Bursts over the aim point and sets it on fire."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: r40_incendiary
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Incendiary
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40RepSmoke
+  name: RV-40D smoke round
+  description: "Republican 40 mm grenade launcher round. Lays a smoke screen at the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: r40_smoke
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Smoke
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40RepFlechette
+  name: RV-40S flechette round
+  description: "Republican 40 mm grenade launcher round. A swarm of flechettes over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: r40_flechette
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Flechette
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseItem
+  id: DHGrenade40RepStarshell
+  name: RV-40Osv star shell
+  description: "Republican 40 mm grenade launcher round. Hangs an illumination flare over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: r40_starshell
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - DHGrenade40
+  - type: CartridgeAmmo
+    proto: DHGrenadeShot40Starshell
+    deleteOnSpawn: true
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepFrag
+  name: RG-30O grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_frag
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepFrag
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepHe
+  name: RG-30F grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_he
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepHe
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepIncendiary
+  name: RG-30Z grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_incendiary
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepIncendiary
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepSmoke
+  name: RG-30D grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_smoke
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepSmoke
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepWp
+  name: RG-30B grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_wp
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepWp
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepFlash
+  name: RG-30S grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_flash
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepFlash
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepGas
+  name: RG-30G grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_gas
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepGas
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepFoam
+  name: RG-30P grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_foam
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepFoam
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacketRepSignal
+  name: RG-30SG grenade packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet_signal
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepSignal
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40RepFrag
+  name: RV-40O round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet40_frag
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepFrag
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40RepIncendiary
+  name: RV-40Z round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet40_incendiary
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepIncendiary
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40RepSmoke
+  name: RV-40D round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet40_smoke
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepSmoke
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40RepFlechette
+  name: RV-40S round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet40_flechette
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepFlechette
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadePacket40RepStarshell
+  name: RV-40Osv round packet
+  description: "A cardboard packet of 3."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: packet40_starshell
+  - type: Item
+    size: Normal
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepStarshell
+      amount: 3
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxRepFrag
+  name: RG-30O grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box_frag
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepFrag
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxRepHe
+  name: RG-30F grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box_he
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepHe
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxRepIncendiary
+  name: RG-30Z grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box_incendiary
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepIncendiary
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxRepSmoke
+  name: RG-30D grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box_smoke
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepSmoke
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBoxRepWp
+  name: RG-30B grenade box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box_wp
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade30
+  - type: StorageFill
+    contents:
+    - id: DHGrenadeRepWp
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBox40RepFrag
+  name: RV-40O round box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box40_frag
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepFrag
+      amount: 25
+
+- type: entity
+  parent: BaseStorageItem
+  id: DHGrenadeBox40RepIncendiary
+  name: RV-40Z round box
+  description: "A secure box of 25."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
+    state: box40_incendiary
+  - type: Item
+    size: Huge
+  - type: Storage
+    grid:
+    - 0,0,9,4
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - DHGrenade40
+  - type: StorageFill
+    contents:
+    - id: DHGrenade40RepIncendiary
+      amount: 25
+
+- type: entity
+  parent: [ DHBaseWeaponShotgun, BaseGunWieldable ]
+  id: DHWeaponGrenadeLauncherRep
+  name: RGM-40
+  description: "Republican pump-action 40 mm grenade launcher, 4 rounds. The round bursts over the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi
+    layers:
+    - state: icon
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Item
+    size: Large
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Gun
+    fireRate: 0.8
+    projectileSpeed: 16
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - DHGrenade40
+    capacity: 4
+    cycleable: true
+  - type: DHGrenadeLauncher
+  - type: GunRequiresWield
+
+- type: entity
+  parent: BaseItem
+  id: DHAttachmentUnderbarrelRep
+  name: PGR-30 underbarrel grenade launcher
+  description: "Republican 30 mm underbarrel launcher for the grip slot. Load a hand grenade into the rifle and fire it with the action; the grenade lands at the aim point."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    state: rep
+  - type: Item
+    size: Small
+  - type: ESGunAttachment
+  - type: Tag
+    tags:
+    - DHAttachmentGrip
+  - type: ESGunTemporaryItemSlotAttachment
+    slotName: dh_underbarrel
+    itemSlot:
+      name: dh-underbarrel-slot
+      insertSound: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
+      ejectSound: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
+      priority: 0
+      whitelist:
+        tags:
+        - DHGrenade30
+  - type: DHUnderbarrel
+
+- type: entity
+  parent: ImpactGrenadeBase
+  id: DHGrenadeMolotov
+  name: Molotov cocktail
+  description: "A bottle of fuel with a burning rag. Breaks on impact and sets the floor on fire."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: molotov
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: Item
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+  - type: DHFireOnTrigger
+    keysIn: [ trigger, timer ]
+    radius: 2.5
+  - type: EmitSoundOnTrigger
+    keysIn: [ trigger, timer ]
+    sound:
+      collection: GlassBreak
+    positional: true
+  - type: DeleteOnTrigger
+    keysIn: [ trigger, timer ]
+
+- type: entity
+  parent: TimerGrenadeBase
+  id: DHGrenadeIED
+  name: improvised explosive device
+  description: "A can of explosive and scrap with a crude fuse. Throw it and take cover."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Grenades/common.rsi
+    layers:
+    - state: ied
+      map: [ "enum.TriggerVisualLayers.Base" ]
+  - type: Item
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.TriggerVisualLayers.Base:
+          Primed: { state: ied_primed }
+          Unprimed: { state: ied }
+  - type: ProjectileGrenade
+    fillPrototype: PelletClusterLethal
+    capacity: 16
+  - type: ExplodeOnTrigger
+    keysIn: [ timer ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 3
+    intensitySlope: 3
+    totalIntensity: 30
+    canCreateVacuum: false
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+  - type: TimerTrigger
+    delay: 4
+  - type: DeleteOnTrigger
+    keysIn: [ timer ]

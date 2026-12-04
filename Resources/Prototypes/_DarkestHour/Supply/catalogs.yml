@@ -33,9 +33,40 @@
   - { id: medkit-combat, proto: MedkitCombatFilled, category: dh-supply-category-medical, cost: 6, weight: 4, maxPerOrder: 4 }
   - { id: painkiller, proto: DHPainkillerAutoinjector, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
   - { id: splint, proto: DHSplint, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
-  - { id: grenade-frag, proto: ExGrenade, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
-  - { id: grenade-smoke, proto: SmokeGrenade, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
-  - { id: grenade-incendiary, proto: GrenadeIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 8 }
+  # гранаты сторон (2026-12-04): поштучно, пачки по 3, ящики по 25; гранатомёты и подствольники
+  - { id: grenade-frag, proto: DHGrenadeImpFrag, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-frag, proto: DHGrenadePacketImpFrag, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-he, proto: DHGrenadeImpHe, category: dh-supply-category-grenades, cost: 5, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-he, proto: DHGrenadePacketImpHe, category: dh-supply-category-grenades, cost: 14, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-incendiary, proto: DHGrenadeImpIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-incendiary, proto: DHGrenadePacketImpIncendiary, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-smoke, proto: DHGrenadeImpSmoke, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-smoke, proto: DHGrenadePacketImpSmoke, category: dh-supply-category-grenades, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-wp, proto: DHGrenadeImpWp, category: dh-supply-category-grenades, cost: 5, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-wp, proto: DHGrenadePacketImpWp, category: dh-supply-category-grenades, cost: 14, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-flash, proto: DHGrenadeImpFlash, category: dh-supply-category-grenades, cost: 3, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-flash, proto: DHGrenadePacketImpFlash, category: dh-supply-category-grenades, cost: 8, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-gas, proto: DHGrenadeImpGas, category: dh-supply-category-grenades, cost: 3, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-gas, proto: DHGrenadePacketImpGas, category: dh-supply-category-grenades, cost: 8, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-foam, proto: DHGrenadeImpFoam, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-foam, proto: DHGrenadePacketImpFoam, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-signal, proto: DHGrenadeImpSignal, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-signal, proto: DHGrenadePacketImpSignal, category: dh-supply-category-grenades, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-box-frag, proto: DHGrenadeBoxImpFrag, category: dh-supply-category-grenades, cost: 88, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-he, proto: DHGrenadeBoxImpHe, category: dh-supply-category-grenades, cost: 110, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-incendiary, proto: DHGrenadeBoxImpIncendiary, category: dh-supply-category-grenades, cost: 88, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-smoke, proto: DHGrenadeBoxImpSmoke, category: dh-supply-category-grenades, cost: 44, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-wp, proto: DHGrenadeBoxImpWp, category: dh-supply-category-grenades, cost: 110, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-at, proto: DHGrenadeImpAT, category: dh-supply-category-grenades, cost: 8, weight: 2, maxPerOrder: 6 }
+  - { id: launcher-40, proto: DHWeaponGrenadeLauncherImp, category: dh-supply-category-launchers, cost: 30, weight: 8, maxPerOrder: 2 }
+  - { id: underbarrel-30, proto: DHAttachmentUnderbarrelImp, category: dh-supply-category-launchers, cost: 12, weight: 2, maxPerOrder: 4 }
+  - { id: round40-packet-frag, proto: DHGrenadePacket40ImpFrag, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-incendiary, proto: DHGrenadePacket40ImpIncendiary, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-smoke, proto: DHGrenadePacket40ImpSmoke, category: dh-supply-category-launchers, cost: 6, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-flechette, proto: DHGrenadePacket40ImpFlechette, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-starshell, proto: DHGrenadePacket40ImpStarshell, category: dh-supply-category-launchers, cost: 6, weight: 3, maxPerOrder: 6 }
+  - { id: round40-box-frag, proto: DHGrenadeBox40ImpFrag, category: dh-supply-category-launchers, cost: 84, weight: 20, maxPerOrder: 2 }
+  - { id: round40-box-incendiary, proto: DHGrenadeBox40ImpIncendiary, category: dh-supply-category-launchers, cost: 84, weight: 20, maxPerOrder: 2 }
   - { id: flare, proto: Flare, category: dh-supply-category-misc, cost: 1, weight: 1, maxPerOrder: 20 }
   - { id: att-suppressor, proto: DHAttachmentSuppressor, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
   - { id: att-flash-hider, proto: DHAttachmentFlashHider, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
@@ -137,9 +168,40 @@
   - { id: medkit-combat, proto: MedkitCombatFilled, category: dh-supply-category-medical, cost: 6, weight: 4, maxPerOrder: 4 }
   - { id: painkiller, proto: DHPainkillerAutoinjector, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
   - { id: splint, proto: DHSplint, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
-  - { id: grenade-frag, proto: ExGrenade, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
-  - { id: grenade-smoke, proto: SmokeGrenade, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
-  - { id: grenade-incendiary, proto: GrenadeIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 8 }
+  # гранаты сторон (2026-12-04): поштучно, пачки по 3, ящики по 25; гранатомёты и подствольники
+  - { id: grenade-frag, proto: DHGrenadeRepFrag, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-frag, proto: DHGrenadePacketRepFrag, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-he, proto: DHGrenadeRepHe, category: dh-supply-category-grenades, cost: 5, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-he, proto: DHGrenadePacketRepHe, category: dh-supply-category-grenades, cost: 14, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-incendiary, proto: DHGrenadeRepIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-incendiary, proto: DHGrenadePacketRepIncendiary, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-smoke, proto: DHGrenadeRepSmoke, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-smoke, proto: DHGrenadePacketRepSmoke, category: dh-supply-category-grenades, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-wp, proto: DHGrenadeRepWp, category: dh-supply-category-grenades, cost: 5, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-wp, proto: DHGrenadePacketRepWp, category: dh-supply-category-grenades, cost: 14, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-flash, proto: DHGrenadeRepFlash, category: dh-supply-category-grenades, cost: 3, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-flash, proto: DHGrenadePacketRepFlash, category: dh-supply-category-grenades, cost: 8, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-gas, proto: DHGrenadeRepGas, category: dh-supply-category-grenades, cost: 3, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-gas, proto: DHGrenadePacketRepGas, category: dh-supply-category-grenades, cost: 8, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-foam, proto: DHGrenadeRepFoam, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-foam, proto: DHGrenadePacketRepFoam, category: dh-supply-category-grenades, cost: 11, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-signal, proto: DHGrenadeRepSignal, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-packet-signal, proto: DHGrenadePacketRepSignal, category: dh-supply-category-grenades, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: grenade-box-frag, proto: DHGrenadeBoxRepFrag, category: dh-supply-category-grenades, cost: 88, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-he, proto: DHGrenadeBoxRepHe, category: dh-supply-category-grenades, cost: 110, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-incendiary, proto: DHGrenadeBoxRepIncendiary, category: dh-supply-category-grenades, cost: 88, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-smoke, proto: DHGrenadeBoxRepSmoke, category: dh-supply-category-grenades, cost: 44, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-box-wp, proto: DHGrenadeBoxRepWp, category: dh-supply-category-grenades, cost: 110, weight: 20, maxPerOrder: 2 }
+  - { id: grenade-at, proto: DHGrenadeRepAT, category: dh-supply-category-grenades, cost: 8, weight: 2, maxPerOrder: 6 }
+  - { id: launcher-40, proto: DHWeaponGrenadeLauncherRep, category: dh-supply-category-launchers, cost: 30, weight: 8, maxPerOrder: 2 }
+  - { id: underbarrel-30, proto: DHAttachmentUnderbarrelRep, category: dh-supply-category-launchers, cost: 12, weight: 2, maxPerOrder: 4 }
+  - { id: round40-packet-frag, proto: DHGrenadePacket40RepFrag, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-incendiary, proto: DHGrenadePacket40RepIncendiary, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-smoke, proto: DHGrenadePacket40RepSmoke, category: dh-supply-category-launchers, cost: 6, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-flechette, proto: DHGrenadePacket40RepFlechette, category: dh-supply-category-launchers, cost: 12, weight: 3, maxPerOrder: 6 }
+  - { id: round40-packet-starshell, proto: DHGrenadePacket40RepStarshell, category: dh-supply-category-launchers, cost: 6, weight: 3, maxPerOrder: 6 }
+  - { id: round40-box-frag, proto: DHGrenadeBox40RepFrag, category: dh-supply-category-launchers, cost: 84, weight: 20, maxPerOrder: 2 }
+  - { id: round40-box-incendiary, proto: DHGrenadeBox40RepIncendiary, category: dh-supply-category-launchers, cost: 84, weight: 20, maxPerOrder: 2 }
   - { id: flare, proto: Flare, category: dh-supply-category-misc, cost: 1, weight: 1, maxPerOrder: 20 }
   - { id: att-suppressor, proto: DHAttachmentSuppressor, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
   - { id: att-flash-hider, proto: DHAttachmentFlashHider, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
