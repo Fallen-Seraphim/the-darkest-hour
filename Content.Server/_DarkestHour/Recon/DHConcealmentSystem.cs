@@ -63,6 +63,7 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     [Dependency] private DHElectronicWarfareSystem _ew = default!;
     [Dependency] private DHHeavyGunSystem _guns = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private Content.Shared.Hands.EntitySystems.SharedHandsSystem _hands = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -89,6 +90,9 @@ public sealed partial class DHConcealmentSystem : EntitySystem
     private readonly Dictionary<EntityUid, TimeSpan> _revealedUntil = new();
     private readonly List<CounterBatteryMark> _marks = new();
     private readonly HashSet<EntityUid> _hidden = new();
+
+    /// <summary>С какого момента боец с пассивом снайпера стоит неподвижно и не стреляет.</summary>
+    private readonly Dictionary<EntityUid, TimeSpan> _stillSince = new();
     private readonly List<EntityUid> _toRemove = new();
 
     public sealed class CounterBatteryMark
@@ -199,6 +203,43 @@ public sealed partial class DHConcealmentSystem : EntitySystem
 
             if (!Revealed(uid, now) && InField(xform))
                 _hidden.Add(uid);
+        }
+
+        // Пассив снайпера (решение автора 2026-12-04): замер на несколько секунд и не стреляет — скрыт, как под
+        // маскировкой. Шаг или выстрел — отсчёт заново; после выстрела ещё и раскрыт (HandleGunShot).
+        var snipers = EntityQueryEnumerator<Content.Shared._DarkestHour.Roles.DHFieldRoleComponent>();
+        while (snipers.MoveNext(out var uid, out var role))
+        {
+            if (role.StillConcealDelay <= 0f)
+                continue;
+
+            var fired = false;
+            foreach (var held in _hands.EnumerateHeld(uid))
+            {
+                if (TryComp<GunComponent>(held, out var heldGun) && heldGun.NextFire > now - RevealTime)
+                    fired = true;
+            }
+
+            if (fired || Moving(uid) || !_mobState.IsAlive(uid) || !_stillSince.TryGetValue(uid, out var since))
+            {
+                _stillSince[uid] = now;
+                continue;
+            }
+
+            if (now - since >= TimeSpan.FromSeconds(role.StillConcealDelay) && !Revealed(uid, now))
+                _hidden.Add(uid);
+        }
+
+        _toRemove.Clear();
+        foreach (var uid in _stillSince.Keys)
+        {
+            if (TerminatingOrDeleted(uid))
+                _toRemove.Add(uid);
+        }
+
+        foreach (var uid in _toRemove)
+        {
+            _stillSince.Remove(uid);
         }
 
         var cloaked = EntityQueryEnumerator<DHCamoCloakedComponent>();

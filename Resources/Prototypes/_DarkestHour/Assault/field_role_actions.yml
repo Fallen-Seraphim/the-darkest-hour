@@ -1,0 +1,136 @@
+# Способности боевых ролей (решение автора 2026-12-04, DHFieldRoleSystem / DHFieldRoleAbilitySystem).
+# Специалист по вооружению Империи получает их по выбранному комплекту, остальные роли — должностью.
+
+- type: entity
+  parent: BaseAction
+  id: DHActionAssaultDash
+  name: Assault dash
+  description: "Four seconds of a fast push: run 35% faster and nothing knocks you off your feet."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHCombatStanceActionEvent
+      duration: 4
+      speedMultiplier: 1.35
+      knockdownImmune: true
+      popup: dh-field-role-dash
+
+- type: entity
+  parent: BaseAction
+  id: DHActionAimedFire
+  name: Aimed fire
+  description: "Eight seconds of careful shooting: spread drops by 60% and bullets hit 15% harder, but you move slower."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 45
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/eyeopen.png
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHCombatStanceActionEvent
+      duration: 8
+      speedMultiplier: 0.7
+      spreadMultiplier: 0.4
+      damageMultiplier: 1.15
+      popup: dh-field-role-aimed
+
+- type: entity
+  parent: BaseAction
+  id: DHActionFireWall
+  name: Wall of fire
+  description: "Lay a five-tile strip of burning fuel across your front, two tiles ahead."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 90
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/firestarter.png
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHFireWallActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionSuppressiveFire
+  name: Suppressive fire
+  description: "For ten seconds your hits and near misses pin enemies down: they move 25% slower and shoot worse."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/harm.png
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHCombatStanceActionEvent
+      duration: 10
+      suppressive: true
+      popup: dh-field-role-suppressive
+
+- type: entity
+  parent: BaseAction
+  id: DHActionHoldBreath
+  name: Hold breath
+  description: "Five seconds without any spread."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/eyeclose.png
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHCombatStanceActionEvent
+      duration: 5
+      spreadMultiplier: 0
+      popup: dh-field-role-breath
+
+- type: entity
+  parent: BaseAction
+  id: DHActionMarkTarget
+  name: Mark target
+  description: "Mark an enemy fighter or vehicle: your side sees it on the tactical map for twenty seconds."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: Interface/Actions/actions_borg.rsi
+    layers:
+    - state: xenoborg-eye-module
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 40
+  - type: EntityTargetAction
+    canTargetSelf: false
+    event: !type:DHMarkTargetActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionAirAlert
+  name: Air raid alert
+  description: "Scan the sky: for thirty seconds your side sees enemy aircraft and dropships on the tactical map, and everyone nearby gets a warning."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 90
+  - type: Sprite
+    sprite: Interface/Actions/actions_ai.rsi
+    layers:
+    - state: mass_scanner
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHAirAlertActionEvent

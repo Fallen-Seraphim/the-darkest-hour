@@ -1,3 +1,4 @@
+using Robust.Shared.Prototypes;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
@@ -8,6 +9,12 @@ namespace Content.Server._DarkestHour.Vendors;
 [RegisterComponent]
 public sealed partial class DHKitAutoEquipComponent : Component
 {
+    /// <summary>
+    /// Компоненты, которые получает выбравший комплект (по id набора): способности роли по выбору — у специалиста
+    /// по вооружению (решение автора 2026-12-04).
+    /// </summary>
+    [DataField]
+    public Dictionary<string, ComponentRegistry> SetComponents = new();
 }
 
 /// <summary>

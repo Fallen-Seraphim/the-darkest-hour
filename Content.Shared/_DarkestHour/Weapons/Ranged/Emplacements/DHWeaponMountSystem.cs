@@ -40,6 +40,7 @@ public sealed partial class DHWeaponMountSystem : EntitySystem
 {
     [Dependency] private Content.Shared._DarkestHour.Skills.DHSkillsSystem _skills = default!; // навык «Тяжёлое оружие» (план осады п. 12)
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private Content.Shared._DarkestHour.Roles.DHFieldRoleSystem _fieldRole = default!; // пассив пулемётчика
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
@@ -140,7 +141,7 @@ public sealed partial class DHWeaponMountSystem : EntitySystem
         if (!CanDeploy(ent, args.User, out _, out _, popup: true))
             return;
 
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, _skills.ScaleDelay(args.User, "DHSkillHeavyWeapons", ent.Comp.DeployDelay),
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, _skills.ScaleDelay(args.User, "DHSkillHeavyWeapons", ent.Comp.DeployDelay) * _fieldRole.MountDelayMultiplier(args.User),
             new DHMountDeployDoAfterEvent(), ent, ent, ent)
         {
             NeedHand = true,
@@ -218,7 +219,7 @@ public sealed partial class DHWeaponMountSystem : EntitySystem
             return;
         }
 
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, _skills.ScaleDelay(user, "DHSkillHeavyWeapons", ent.Comp.NestDeployDelay),
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, _skills.ScaleDelay(user, "DHSkillHeavyWeapons", ent.Comp.NestDeployDelay) * _fieldRole.MountDelayMultiplier(user),
             new DHMountNestDoAfterEvent(), ent, ent, ent)
         {
             NeedHand = true,

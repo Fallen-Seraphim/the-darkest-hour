@@ -21,6 +21,7 @@ public sealed partial class DHAircraftSystem
     private static readonly ProtoId<DHSkillPrototype> PilotingSkill = "DHSkillPiloting";
 
     [Dependency] private DHSkillsSystem _skills = default!;
+    [Dependency] private Content.Shared._DarkestHour.Roles.DHFieldRoleSystem _fieldRole = default!; // пассив зенитчика
 
     private void InitializeCockpit()
     {

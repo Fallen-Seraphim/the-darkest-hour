@@ -1,0 +1,11 @@
+dh-field-role-dash = Вы бросаетесь вперёд!
+dh-field-role-aimed = Вы выравниваете прицел.
+dh-field-role-suppressive = Вы ведёте подавляющий огонь!
+dh-field-role-breath = Вы задерживаете дыхание.
+dh-field-role-firewall = Вспыхивает стена огня!
+dh-field-role-firewall-no-ground = Здесь нечего поджечь.
+dh-field-role-mark = { CAPITALIZE($target) } отмечен для вашей стороны.
+dh-field-role-mark-not-enemy = Это не цель противника.
+dh-field-role-air-alert = ВОЗДУШНАЯ ТРЕВОГА! Воздушных целей противника: { $count }.
+dh-field-role-air-alert-clear = Воздушная тревога: небо чистое.
+dh-field-role-suppressed = Вас прижимает огнём!

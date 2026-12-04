@@ -116,6 +116,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionSuppressiveFire ]
+      mountDelayMultiplier: 0.5
   startingGear: DHGarrisonMachinegunnerGear
   icon: JobIconDHGarrisonMachinegunner
   supervisors: dh-job-garrison-supervisors
@@ -148,6 +151,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 1
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionHoldBreath, DHActionMarkTarget ]
+      stillConcealDelay: 5
   startingGear: DHGarrisonSniperGear
   icon: JobIconDHGarrisonSniper
   supervisors: dh-job-garrison-supervisors
@@ -180,6 +186,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionFireWall ]
+      heatDamageMultiplier: 0.5
   startingGear: DHGarrisonFlamerGear
   icon: JobIconDHGarrisonFlamer
   supervisors: dh-job-garrison-supervisors
@@ -212,6 +221,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionAirAlert ]
+      manpadsLockMultiplier: 0.6
   startingGear: DHGarrisonAAGunnerGear
   icon: JobIconDHRepublicAAGunner
   supervisors: dh-job-garrison-supervisors
@@ -573,6 +585,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionSuppressiveFire ]
+      mountDelayMultiplier: 0.5
   startingGear: DHImperialMachinegunnerGear
   icon: JobIconDHMarineMachinegunner
   supervisors: dh-job-empire-supervisors

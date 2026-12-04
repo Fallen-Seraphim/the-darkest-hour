@@ -120,7 +120,7 @@ public sealed partial class DHAircraftSystem
             return;
         }
 
-        var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, _skills.ScaleDelay(user, "DHSkillHeavyWeapons", ent.Comp.LockTime),
+        var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, _skills.ScaleDelay(user, "DHSkillHeavyWeapons", ent.Comp.LockTime) * _fieldRole.ManpadsLockMultiplier(user),
             new DHManpadsLockDoAfterEvent(), ent.Owner, used: ent.Owner)
         {
             BreakOnMove = true,
