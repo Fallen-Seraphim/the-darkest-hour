@@ -144,6 +144,47 @@
   - type: AccessReader
     access: [ [ "DHExpeditionCorps" ] ]
 
+# Модульная броня ОНК (решение автора 2026-12-04): у окраинного ЭК своей почти нет — в карго за раунд две МБ-4,
+# одна МБ-4Л и одна МБ-4Т (DHCargoRoundLimit). Пластины белые и серые вперемешку.
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateMB4
+  name: MB-4 armour crate
+  description: One ONK MB-4 modular armour set with its sealed helmet.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularOnkLight
+    - id: DHClothingHeadHelmetMB4Onk
+  - type: DHCargoRoundLimit
+    limit: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateMB4L
+  name: MB-4L armour crate
+  description: One ONK MB-4L light modular armour set with its helmet.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularOnkComposite
+    - id: DHClothingHeadHelmetMB4LOnk
+  - type: DHCargoRoundLimit
+    limit: 1
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateMB4T
+  name: MB-4T armour crate
+  description: One ONK MB-4T heavy modular armour set with its sealed helmet.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHClothingOuterModularOnkHeavy
+    - id: DHClothingHeadHelmetMB4TOnk
+  - type: DHCargoRoundLimit
+    limit: 1
+
 # ---------------------------------------------------------------- каталог
 
 - type: cargoProduct
@@ -216,4 +257,28 @@
   product: DHEKCrateRifles
   cost: 1200
   category: dh-cargo-category-ek-gear
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKMB4
+  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi, state: icon }
+  product: DHEKCrateMB4
+  cost: 3000
+  category: dh-cargo-category-ek-armor
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKMB4L
+  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi, state: icon }
+  product: DHEKCrateMB4L
+  cost: 2000
+  category: dh-cargo-category-ek-armor
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKMB4T
+  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi, state: icon }
+  product: DHEKCrateMB4T
+  cost: 4500
+  category: dh-cargo-category-ek-armor
   group: DHExpeditionCorps

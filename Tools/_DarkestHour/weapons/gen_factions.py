@@ -80,6 +80,11 @@ SND_RAIL = ('/Audio/Weapons/Guns/Gunshots/laser_cannon.ogg',) + SND_SNIPER[1:]
 SND_PISTOL = ('/Audio/Weapons/Guns/Gunshots/pistol.ogg', '/Audio/Weapons/Guns/MagIn/pistol_magin.ogg',
               '/Audio/Weapons/Guns/MagOut/pistol_magout.ogg', '/Audio/Weapons/Guns/Cock/pistol_cock.ogg')
 
+# Выстрелы оружия ОНК (решение автора 2026-12-04): RMC-14 / cmss13, магазины и затворы — прежние.
+def onk_snd(base, shot):
+    return ('/Audio/_RMC14/Weapons/Guns/Gunshots/%s.ogg' % shot,) + base[1:]
+
+
 # battery id, name, shots, description
 BATTERIES = [
     ('DHBatteryFS2R', 'Firestarter-2R coil battery', 15,
@@ -94,37 +99,37 @@ WEAPONS = [
     W(id='DHWeaponRifleFS2A', sprite='fs2a', name='Firestarter-2A', faction='onk', kind='rifle',
       desc='The main assault rifle of the Independent Colonies: simple, rugged and cheap, built to fight the Rastar. Integral flash hider and a fixed bayonet. Takes 30-, 20- and 10-round 5.58x63mm magazines: CLN, CLB, CLE and RAS.',
       mags=['DHMagazineFS2'], start='DHMagazineFS2CLN', cal='558x63', rate=6.5, modes=['FullAuto', 'SemiAuto'],
-      spread=(3, 36), wield=(-3, -26), snd=SND_RIFLE, slots=[GRIP, OPTIC], size='Huge', bayonet=True),
+      spread=(3, 36), wield=(-3, -26), snd=onk_snd(SND_RIFLE, 'gun_type71'), slots=[GRIP, OPTIC], size='Huge', bayonet=True),
     W(id='DHWeaponRifleFS2S', sprite='fs2s', name='Firestarter-2S', faction='onk', kind='rifle',
       desc='The shortened Firestarter-2: a folding stock and a short barrel for crews, scouts and street fighting. Takes the same 5.58x63mm magazines, CLN and CLB.',
       mags=['DHMagazineFS2'], start='DHMagazineFS2MediumCLN', cal='558x63', rate=7.5, modes=['FullAuto', 'SemiAuto'],
-      spread=(4, 42), wield=(-3, -28), snd=SND_RIFLE, slots=[BARREL, GRIP, OPTIC], size='Large'),
+      spread=(4, 42), wield=(-3, -28), snd=onk_snd(SND_RIFLE, 'gun_mar40'), slots=[BARREL, GRIP, OPTIC], size='Large'),
     W(id='DHWeaponRifleFS2R', sprite='fs2r', name='Firestarter-2R', faction='onk', kind='rifle',
       desc='The rail Firestarter: coils throw a 5.58x63mm-R slug through armour. A coil battery holds exactly one magazine — fifteen shots — then it has to be swapped or recharged.',
       mags=['DHMagazineFS2R'], start='DHMagazineFS2RR', cal='558x63R', rate=2, modes=['SemiAuto'],
-      spread=(1, 24), wield=(-1, -20), snd=SND_RAIL, slots=[GRIP, OPTIC], size='Huge', zoom=True,
+      spread=(1, 24), wield=(-1, -20), snd=onk_snd(SND_RAIL, 'gun_sniper'), slots=[GRIP, OPTIC], size='Huge', zoom=True,
       charge=('DHBatteryFS2R', SHOT_COST)),
     W(id='DHWeaponLMGFS2T', sprite='fs2t', name='Firestarter-2T', faction='onk', kind='lmg',
       desc='The squad machine gun of the Firestarter family: a heavy finned barrel, a bipod and a 50-round pan on top. Its pans and belts do not fit the rifles. Uses 5.58x63mm CLN.',
       mags=['DHMagazineFS2T'], start='DHMagazineFS2TCLN', cal='558x63', rate=8, modes=['FullAuto'],
-      spread=(6, 44), wield=(-5, -34), snd=SND_LMG, slots=[OPTIC], size='Huge', wieldreq=True),
+      spread=(6, 44), wield=(-5, -34), snd=onk_snd(SND_LMG, 'gun_m60'), slots=[OPTIC], size='Huge', wieldreq=True),
     W(id='DHWeaponRifleFS2E', sprite='fs2e', name='Firestarter-2E Expedition', faction='onk', kind='rifle',
       desc='The expedition carbine of the colonial survey teams: light, with a short 17-round magazine of its own. Uses 5.58x63mm CLN and RAS.',
       mags=['DHMagazineFS2E'], start='DHMagazineFS2ECLN', cal='558x63', rate=6, modes=['FullAuto', 'SemiAuto'],
-      spread=(4, 40), wield=(-3, -26), snd=SND_RIFLE, slots=[BARREL, OPTIC], size='Large'),
+      spread=(4, 40), wield=(-3, -26), snd=onk_snd(SND_RIFLE, 'gun_ar10'), slots=[BARREL, OPTIC], size='Large'),
     W(id='DHWeaponRifleDS3A', sprite='ds3a', name='Destroyer-3A', faction='onk', kind='sniper',
       desc='The marksman rifle of the Independent Colonies: a heavy 10x44mm round, a long free-floated barrel and a 15-round magazine.',
       mags=['DHMagazineDS3'], start='DHMagazineDS3CLN', cal='10x44', rate=2.5, modes=['SemiAuto'],
-      spread=(1, 26), wield=(-1, -22), snd=SND_BATTLE, slots=[BARREL, OPTIC], size='Huge', zoom=True),
+      spread=(1, 26), wield=(-1, -22), snd=onk_snd(SND_BATTLE, 'gun_m4spr'), slots=[BARREL, OPTIC], size='Huge', zoom=True),
     W(id='DHWeaponRifleDS3R', sprite='ds3r', name='Destroyer-3R', faction='onk', kind='sniper',
       desc='The rail Destroyer: a 10x44mm-R slug through armour and cover. A coil battery holds exactly one magazine — ten shots — then it has to be swapped or recharged.',
       mags=['DHMagazineDS3R'], start='DHMagazineDS3RR', cal='10x44R', rate=1, modes=['SemiAuto'],
-      spread=(1, 20), wield=(-1, -18), snd=SND_RAIL, slots=[OPTIC], size='Huge', wieldreq=True, zoom=True,
+      spread=(1, 20), wield=(-1, -18), snd=onk_snd(SND_RAIL, 'gun_vulture_fire'), slots=[OPTIC], size='Huge', wieldreq=True, zoom=True,
       charge=('DHBatteryDS3R', SHOT_COST)),
     W(id='DHWeaponPistolABZ9', sprite='abz9', name='Abuzforse-9', faction='onk', kind='pistol',
       desc='The personal weapon of the Independent Colonies: compact, with a fast 4.76 magnum round and a 20-round magazine.',
       mags=['DHMagazineABZ9'], start='DHMagazineABZ9CLN', cal='476m', rate=5, modes=['SemiAuto'],
-      spread=(2, 18), wield=None, snd=SND_PISTOL, slots=[], size='Small'),
+      spread=(2, 18), wield=None, snd=onk_snd(SND_PISTOL, 'gun_88m4_v7'), slots=[], size='Small'),
     # ------------------------------------------------ Republic Military Police
     W(id='DHWeaponSMGRMPR0919', sprite='rmpr0919', name='RMPR-09-19', faction='rmp', kind='smg',
       desc='The submachine gun of the Republic Military Police. A cheap 9x19mm round: full metal jacket for trouble, rubber for crowds. 30-round magazine.',

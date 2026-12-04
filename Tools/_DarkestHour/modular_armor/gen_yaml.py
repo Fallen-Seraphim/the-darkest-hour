@@ -23,6 +23,9 @@ FACTIONS = {
                 plates='white', ru_plates='белые', suit='black', ru_suit='чёрного'),
     'rep': dict(Id='Rep', en='Republican', ru='Республики', contra='BaseTaskForceContraband',
                 plates='green', ru_plates='зелёные', suit='khaki', ru_suit='цвета хаки'),
+    # ОНК (решение автора 2026-12-04): пластины белые и серые вперемешку. Пока — карго ЭК в «Сигнале бедствия».
+    'onk': dict(Id='Onk', en='ONK', ru='ОНК', contra='BaseSyndicateContraband',
+                plates='white and grey', ru_plates='бело-серые', suit='dark olive', ru_suit='тёмно-оливкового'),
 }
 
 # Модели (решения автора 2026-11-11 и 2026-12-03). module — класс своих пластин; plates — какие встают; fall — урон от
@@ -488,7 +491,7 @@ def gen(f):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(OUT_FTL, exist_ok=True)
-    yml = ['# DarkestHour: модульная броня МБ-4 обеих сторон (переработка 2026-12-03) — экзоскелеты, шлемы, пластины,\n'
+    yml = ['# DarkestHour: модульная броня МБ-4 сторон (Империя, Республика, ОНК) (переработка 2026-12-03) — экзоскелеты, шлемы, пластины,\n'
            '# сборки для наборов, ранец пластин. Сгенерировано Tools/_DarkestHour/modular_armor/gen_yaml.py — правьте\n'
            '# генератор. Спрайты — mb4_sprites.py (рисунок автора, made by Fallen Seraphim).\n']
     ftl = []

@@ -97,3 +97,13 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/44751f0cc11332a5ba4f05ef91b2d72a0b08082b/sound/weapons/gun_m10_auto_pistol2.ogg"
+
+- files: ["gun_88m4_v7.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 (via RuCM / RMC-14)"
+  source: "https://github.com/cmss13-devs/cmss13/blob/6e21e9e5b88b44c7402c2f984f16cc36116b07b0/sound/weapons/gun_88m4_v7.ogg"
+
+- files: ["gun_type71.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Taken and modified from Pixabay (via RuCM / RMC-14), Pixabay usage terms at https://pixabay.com/service/terms/"
+  source: "https://pixabay.com/sound-effects/single-gunshot-43-79835"
