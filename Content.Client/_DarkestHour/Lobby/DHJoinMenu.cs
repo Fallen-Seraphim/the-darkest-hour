@@ -40,6 +40,7 @@ public sealed partial class DHJoinMenu : DefaultWindow
 
     private const string EmpireSide = "dh-jobs-side-empire";
     private const string RepublicSide = "dh-jobs-side-republic";
+    private const string OnkSide = "dh-jobs-side-expedition-corps";
 
     /// <summary>Категории в меню: сторона (вкладка отдела <c>dhSide</c>) или заготовка.</summary>
     private sealed record Category(string Key, string Name, Color Color, bool Placeholder, string? Hint);
@@ -50,7 +51,8 @@ public sealed partial class DHJoinMenu : DefaultWindow
         new(RepublicSide, "dh-join-category-republic", Color.FromHex("#7FAE46"), false, "dh-join-hint-republic"),
         new("dh-join-category-zga", "dh-join-category-zga", Color.FromHex("#8FCBE6"), true, null),
         new("dh-join-category-solar", "dh-join-category-solar", Color.FromHex("#4F7FD6"), true, null),
-        new("dh-join-category-onk", "dh-join-category-onk", Color.FromHex("#A8A8A8"), true, null),
+        // ОНК: Экспедиционный Корпус («Сигнал бедствия», решение автора 2026-12-04).
+        new(OnkSide, "dh-join-category-onk", Color.FromHex("#A8A8A8"), false, "dh-join-hint-onk"),
     ];
 
     private static readonly Color OthersColor = Color.FromHex("#F0F0F0");

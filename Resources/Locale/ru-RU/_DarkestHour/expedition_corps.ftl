@@ -59,3 +59,4 @@ dh-ek-set-engineer-carbine-name = Карабин: Firestarter-2S
 dh-ek-set-engineer-carbine-description = Укороченный Firestarter с четырьмя магазинами RAS.
 dh-ek-set-engineer-expedition-name = Карабин: Firestarter-2E
 dh-ek-set-engineer-expedition-description = Лёгкий экспедиционный карабин с четырьмя магазинами RAS.
+dh-loadout-group-ek-webbing = Разгрузка

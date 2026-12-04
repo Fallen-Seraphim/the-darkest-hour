@@ -1,0 +1,130 @@
+# Лоадауты ЭК ОНК (решение автора 2026-12-04): разгрузка в слот пояса — у должностей, у которых пояса в снаряжении
+# нет (у медика — медицинский, у инженера — инструментальный). Плюс общие личные мелочи, как у сторон «Осады».
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: DHEKClothingBeltWebbing
+  name: EC load-bearing webbing
+  description: Standard webbing of the Expeditionary Corps — magazines, grenades and small kit at hand.
+
+- type: entity
+  parent: ClothingBeltMercWebbing
+  id: DHEKClothingBeltWebbingAssault
+  name: EC assault webbing
+  description: A heavier rig of the Expeditionary Corps assault teams with extra pouches.
+
+- type: loadout
+  id: DHLoadoutEKWebbing
+  equipment:
+    belt: DHEKClothingBeltWebbing
+
+- type: loadout
+  id: DHLoadoutEKWebbingAssault
+  equipment:
+    belt: DHEKClothingBeltWebbingAssault
+
+- type: loadoutGroup
+  id: DHLoadoutEKWebbingGroup
+  name: dh-loadout-group-ek-webbing
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - DHLoadoutEKWebbing
+  - DHLoadoutEKWebbingAssault
+
+- type: roleLoadout
+  id: JobDHEKPlatoonCommander
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKSergeant
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKRifleman
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKMachinegunner
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKMedic
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKFlamer
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKEngineer
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKQuartermaster
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKPilot
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
