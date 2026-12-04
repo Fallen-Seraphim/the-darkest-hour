@@ -22,7 +22,7 @@ public sealed partial class DHExoskeletonSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MeleeWeaponComponent, GetMeleeDamageEvent>(OnGetMeleeDamage);
+        SubscribeLocalEvent<GetMeleeDamageEvent>(OnGetMeleeDamage);
     }
 
     /// <summary>Надетый экзоскелет существа.</summary>
@@ -40,7 +40,7 @@ public sealed partial class DHExoskeletonSystem : EntitySystem
         return GetWorn(wearer)?.FallDamageMultiplier ?? 1f;
     }
 
-    private void OnGetMeleeDamage(Entity<MeleeWeaponComponent> ent, ref GetMeleeDamageEvent args)
+    private void OnGetMeleeDamage(ref GetMeleeDamageEvent args)
     {
         // Кибер-рука «Тиски» (план осады п. 29).
         if (TryComp<Content.Shared._DarkestHour.Medical.Trauma.DHTraumaComponent>(args.User, out var trauma) &&
