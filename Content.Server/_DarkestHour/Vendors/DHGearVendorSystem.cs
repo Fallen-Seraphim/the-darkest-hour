@@ -128,6 +128,10 @@ public sealed partial class DHGearVendorSystem : SharedDHGearVendorSystem
 
         AddTaken(user, comp, section);
 
+        // Способности роли по выбранному комплекту (огнемёт спеца — «Огненная стена» и т. п.).
+        if (entry.Components != null)
+            EntityManager.AddComponents(user, entry.Components);
+
         // Комплект надевается сразу (план осады п. 13): броня — на себя, оружие — в слот, остальное — в руки.
         var coords = Transform(user).Coordinates;
         var spawned = new List<EntityUid>();
