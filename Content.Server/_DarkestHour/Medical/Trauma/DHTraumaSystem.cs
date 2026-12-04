@@ -62,6 +62,7 @@ public sealed partial class DHTraumaSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private DHPainVoiceSystem _painVoice = default!;
     [Dependency] private Content.Server._DarkestHour.Medical.Stims.DHCombatStimSystem _stims = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -132,6 +133,10 @@ public sealed partial class DHTraumaSystem : EntitySystem
 
     private void OnDamageChanged(Entity<DHTraumaComponent> ent, ref DamageChangedEvent args)
     {
+        // Вскрики при попадании. Отдельная подписка на (DHTrauma, DamageChanged) в другой системе запрещена движком,
+        // а широковещательную DamageChangedEvent не получает (событие направленное) — поэтому вызов отсюда.
+        _painVoice.OnDamaged(ent, args);
+
         if (args.DamageDelta is not { } delta)
             return;
 

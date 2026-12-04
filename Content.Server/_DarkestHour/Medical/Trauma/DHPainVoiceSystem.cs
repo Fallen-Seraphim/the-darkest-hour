@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Chat.Systems;
 using Content.Shared._DarkestHour.Medical.Trauma;
 using Content.Shared.Damage;
@@ -54,18 +55,19 @@ public sealed partial class DHPainVoiceSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<DamageChangedEvent>(OnDamage);
-        SubscribeLocalEvent<DHTraumaComponent, ComponentShutdown>((uid, _, _) => _next.Remove(uid));
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _next.Clear());
     }
 
-    private void OnDamage(DamageChangedEvent args)
+    /// <summary>
+    /// Вызывается из <see cref="DHTraumaSystem"/> на каждое изменение урона: DamageChangedEvent направленное,
+    /// широковещательная подписка его не получает, а вторая подписка на DHTraumaComponent запрещена.
+    /// </summary>
+    public void OnDamaged(Entity<DHTraumaComponent> ent, DamageChangedEvent args)
     {
         if (!args.DamageIncreased || args.DamageDelta is not { } delta)
             return;
 
-        var ent = args.Damageable.Owner;
-        if (!TryComp<DHTraumaComponent>(ent, out var trauma))
-            return;
+        var trauma = ent.Comp;
 
         var hurt = 0f;
         foreach (var type in HurtTypes)
@@ -80,6 +82,14 @@ public sealed partial class DHPainVoiceSystem : EntitySystem
         var now = _timing.CurTime;
         if (_next.TryGetValue(ent, out var next) && now < next)
             return;
+
+        // Чистим устаревшие записи, чтобы словарь не рос за раунд (отдельная подписка на снятие компонента
+        // для DHTraumaComponent невозможна — он уже занят DHTraumaSystem).
+        if (_next.Count > 256)
+        {
+            foreach (var key in _next.Where(p => p.Value < now).Select(p => p.Key).ToList())
+                _next.Remove(key);
+        }
 
         var scream = hurt >= ScreamThreshold;
         var chance = scream ? ScreamChance : CryChance;
