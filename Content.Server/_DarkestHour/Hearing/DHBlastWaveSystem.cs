@@ -16,7 +16,7 @@ namespace Content.Server._DarkestHour.Hearing;
 /// чем ближе и мощнее, тем дальше. Совсем рядом с разрывом сбивает с ног на несколько секунд (муть в глазах и звон —
 /// <see cref="DHConcussionSystem"/>). Пристёгнутых не отбрасывает, тяжёлых — меньше.
 /// </summary>
-public sealed class DHBlastWaveSystem : EntitySystem
+public sealed partial class DHBlastWaveSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
