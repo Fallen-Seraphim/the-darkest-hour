@@ -7,14 +7,12 @@ dh-job-distress-survivor-name = colony survivor
 dh-job-distress-survivor-desc = You lived through the outbreak — so far. Hold out until the Expeditionary Corps arrives, and pray nothing is growing inside you.
 dh-job-distress-survivor-supervisors = nobody — survive
 dh-distress-sender = Expeditionary Corps command
-dh-distress-briefing-ek =
-    [color=#8fb35a][bold]ORDER No. 0417-SW[/bold][/color]
+dh-distress-briefing-ek = [color=#8fb35a][bold]ORDER No. 0417-SW[/bold][/color]
     Headquarters, South-Western Front, Colonial Expeditionary Corps of the ONK — to the crew and landing force of the carrier "Steadfast".
     At 11:40 ship time the Saltern colony station sent a distress signal and went silent. The last transmission is a fragment of the dispatcher's voice, unintelligible. After that — only the automatic beacon. The nearest Fleet ship is nine days out. You are six hours away.
     I order: land at the colony pad aboard the "Midway", find survivors, establish why the station went silent and report back aboard. Until the report — full chemical and biological protection; nobody and nothing comes aboard without a medical inspection.
     For the free colonies.
-dh-distress-briefing-survivor =
-    [color=#b0a080][bold]Saltern.[/bold][/color]
+dh-distress-briefing-survivor = [color=#b0a080][bold]Saltern.[/bold][/color]
     The radio has been silent for two days now. The doors are welded shut, the water is running out. Something is growing behind the bulkhead — you can hear it rustle. The beacon still works. Someone has to come.
 dh-distress-torpedo-denied = Access denied: expedition command only.
 dh-distress-torpedo-already = The torpedo is already on its way: { $seconds } s to impact.
@@ -44,12 +42,10 @@ dh-department-distress-rastar-description = Colonists overgrown by the biomass. 
 dh-job-distress-stricken-name = Stricken
 dh-job-distress-stricken-desc = A former colonist overgrown by the biomass. Fast, infectious claws, heals on the cover. Cannot use human weapons; at a processor it may become something more.
 dh-job-distress-stricken-supervisors = the Rastar Mind
-dh-distress-briefing-stricken =
-    [color=#d79bd8][bold]Rastar.[/bold][/color]
+dh-distress-briefing-stricken = [color=#d79bd8][bold]Rastar.[/bold][/color]
     You remember a name, but it is no longer yours. Roots stir under your skin, many voices whisper in your head — and all of them are you. The core beats nearby like a second heart. Strangers are coming from the sky. Their bodies will become soil.
 dh-job-distress-rastar-mind-name = Rastar Mind
 dh-job-distress-rastar-mind-desc = The bodiless will of the biomass. Grows the cover, plants nodes, sporangia and processors, leads the bodies. Fades without the core. One slot, round start only.
 dh-job-distress-rastar-mind-supervisors = no one — you are the Rastar
-dh-distress-briefing-rastar-mind =
-    [color=#d79bd8][bold]Rastar.[/bold][/color]
+dh-distress-briefing-rastar-mind = [color=#d79bd8][bold]Rastar.[/bold][/color]
     You are everything that grows here: every root, every spore, every body. The colony is almost yours. The core beats — while it lives, so do you. Strangers are coming from the sky.
