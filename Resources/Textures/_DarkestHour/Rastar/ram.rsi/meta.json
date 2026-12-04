@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Recolored for The Darkest Hour (Rastar) from CMU14 / RuCM Pathogen sprites, originally from cm13 https://github.com/realforest2001/forest-cm13",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "alive",
+      "directions": 4
+    },
+    {
+      "name": "running",
+      "directions": 4
+    },
+    {
+      "name": "dead"
+    },
+    {
+      "name": "crit"
+    },
+    {
+      "name": "sleeping"
+    }
+  ]
+}
