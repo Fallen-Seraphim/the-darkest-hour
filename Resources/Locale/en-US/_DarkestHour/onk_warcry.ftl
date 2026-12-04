@@ -1,0 +1,15 @@
+dh-emote-name-onk-warcry = Colonial warcry
+dh-chat-emote-msg-onk-warcry-1 = bellows: «FOR THE FREE COLONIES!»
+dh-chat-emote-msg-onk-warcry-2 = bellows: «FREEDOM FOR THE COLONIES!»
+dh-chat-emote-msg-onk-warcry-3 = bellows: «NO ONE IS OUR MASTER!»
+dh-chat-emote-msg-onk-warcry-4 = bellows: «NEITHER EMPIRE NOR REPUBLIC!»
+dh-chat-emote-msg-onk-warcry-5 = bellows: «THE COLONIES ARE NOT FOR SALE!»
+dh-chat-emote-msg-onk-warcry-6 = bellows: «FOR OUR WORLDS!»
+dh-chat-emote-msg-onk-warcry-7 = bellows: «FOR EVERY COLONY!»
+dh-chat-emote-msg-onk-warcry-8 = bellows: «FREEDOM OR DEATH!»
+dh-chat-emote-msg-onk-warcry-9 = bellows: «WE ARE NOBODY'S FRONTIER!»
+dh-chat-emote-msg-onk-warcry-10 = bellows: «WE WON'T GIVE UP OUR INDEPENDENCE!»
+dh-chat-emote-msg-onk-warcry-11 = bellows: «CORPS, FORWARD!»
+dh-chat-emote-msg-onk-warcry-12 = bellows: «THE EXPEDITIONARY CORPS DOES NOT RETREAT!»
+dh-chat-emote-msg-onk-warcry-13 = bellows: «BURN IT OUT!»
+dh-chat-emote-msg-onk-warcry-14 = bellows: «FOR THE UNITED COLONIES!»
