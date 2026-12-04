@@ -686,7 +686,9 @@ public sealed partial class DHDropshipSystem : EntitySystem
             return false;
         }
 
-        if (!_rift.ExitFree(ship, zoneXform.Coordinates))
+        // DH: площадка под крышей (мини-ЗП станции) — свой грид не мешает.
+        var indoorGrid = Comp<DHLandingZoneComponent>(zone).Indoor ? zoneXform.GridUid : null;
+        if (!_rift.ExitFree(ship, zoneXform.Coordinates, indoorGrid))
         {
             reason = Loc.GetString("dh-dropship-note-blocked");
             return false;

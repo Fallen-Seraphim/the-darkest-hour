@@ -1,0 +1,460 @@
+# Стойки снаряжения ЭК ОНК (решение автора 2026-12-04): как у Империи и Республики — оружие с боекомплектом по
+# должности, патроны, модули, снаряжение, медицина и пластины МБ-4 ОНК. Лимит выборов — на бойца (группа Onk).
+# Механика — DHGearVendorSystem; спрайты стоек — ColMarTech RMC-14.
+
+- type: thiefBackpackSet
+  id: DHEKSetRiflemanRifle
+  name: dh-ek-set-rifleman-rifle-name
+  description: dh-ek-set-rifleman-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2a.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2A
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetRiflemanCarbine
+  name: dh-ek-set-rifleman-carbine-name
+  description: dh-ek-set-rifleman-carbine-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2s.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2S
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetRiflemanMarksman
+  name: dh-ek-set-rifleman-marksman-name
+  description: dh-ek-set-rifleman-marksman-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ds3a.rsi
+    state: base
+  content:
+  - DHWeaponRifleDS3A
+  - DHMagazineDS3CLN
+  - DHMagazineDS3CLN
+  - DHMagazineDS3CLN
+  - DHMagazineDS3CLN
+
+- type: thiefBackpackSet
+  id: DHEKSetSergeantRifle
+  name: dh-ek-set-sergeant-rifle-name
+  description: dh-ek-set-sergeant-rifle-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2a.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2A
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetSergeantCarbine
+  name: dh-ek-set-sergeant-carbine-name
+  description: dh-ek-set-sergeant-carbine-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2s.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2S
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetCommanderCarbine
+  name: dh-ek-set-commander-carbine-name
+  description: dh-ek-set-commander-carbine-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2s.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2S
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetCommanderRailgun
+  name: dh-ek-set-commander-railgun-name
+  description: dh-ek-set-commander-railgun-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2r.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2R
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHBatteryFS2R
+
+- type: thiefBackpackSet
+  id: DHEKSetMachinegunnerLight
+  name: dh-ek-set-machinegunner-light-name
+  description: dh-ek-set-machinegunner-light-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2t.rsi
+    state: base
+  content:
+  - DHWeaponLMGFS2T
+  - DHMagazineFS2TRAS
+  - DHMagazineFS2TRAS
+  - DHMagazineFS2TCLN
+
+- type: thiefBackpackSet
+  id: DHEKSetMachinegunnerRail
+  name: dh-ek-set-machinegunner-rail-name
+  description: dh-ek-set-machinegunner-rail-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ds3r.rsi
+    state: base
+  content:
+  - DHWeaponRifleDS3R
+  - DHMagazineDS3RR
+  - DHMagazineDS3RR
+  - DHMagazineDS3RR
+  - DHBatteryDS3R
+
+- type: thiefBackpackSet
+  id: DHEKSetMedicCarbine
+  name: dh-ek-set-medic-carbine-name
+  description: dh-ek-set-medic-carbine-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2e.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2E
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+
+- type: thiefBackpackSet
+  id: DHEKSetMedicCompact
+  name: dh-ek-set-medic-compact-name
+  description: dh-ek-set-medic-compact-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2s.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2S
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetFlamerNapalm
+  name: dh-ek-set-flamer-napalm-name
+  description: dh-ek-set-flamer-napalm-description
+  sprite:
+    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    state: icon
+  content:
+  - DHWeaponFlamer
+  - DHFlamerTankNapalm
+  - DHFlamerTankNapalm
+
+- type: thiefBackpackSet
+  id: DHEKSetFlamerFuel
+  name: dh-ek-set-flamer-fuel-name
+  description: dh-ek-set-flamer-fuel-description
+  sprite:
+    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    state: icon
+  content:
+  - DHWeaponFlamer
+  - DHFlamerTankWeldingFuel
+  - DHFlamerTankWeldingFuel
+  - DHFlamerTankWeldingFuel
+
+- type: thiefBackpackSet
+  id: DHEKSetEngineerCarbine
+  name: dh-ek-set-engineer-carbine-name
+  description: dh-ek-set-engineer-carbine-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2s.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2S
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+  - DHMagazineFS2RAS
+
+- type: thiefBackpackSet
+  id: DHEKSetEngineerExpedition
+  name: dh-ek-set-engineer-expedition-name
+  description: dh-ek-set-engineer-expedition-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2e.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2E
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+  - DHMagazineFS2ERAS
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorOnkWeapons
+  name: EC weapons rack
+  description: "Expeditionary Corps arsenal: primary kit and spare ammunition."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/guns.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+  - type: DHGearVendor
+    group: Onk
+    sections:
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKRifleman ]
+      entries:
+      - set: DHEKSetRiflemanRifle
+      - set: DHEKSetRiflemanCarbine
+      - set: DHEKSetRiflemanMarksman
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKSergeant ]
+      entries:
+      - set: DHEKSetSergeantRifle
+      - set: DHEKSetSergeantCarbine
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKPlatoonCommander ]
+      entries:
+      - set: DHEKSetCommanderCarbine
+      - set: DHEKSetCommanderRailgun
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKMachinegunner ]
+      entries:
+      - set: DHEKSetMachinegunnerLight
+      - set: DHEKSetMachinegunnerRail
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKMedic ]
+      entries:
+      - set: DHEKSetMedicCarbine
+      - set: DHEKSetMedicCompact
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKFlamer ]
+      entries:
+      - set: DHEKSetFlamerNapalm
+      - set: DHEKSetFlamerFuel
+    - id: primary
+      name: dh-gear-section-primary
+      jobs: [ DHEKEngineer ]
+      entries:
+      - set: DHEKSetEngineerCarbine
+      - set: DHEKSetEngineerExpedition
+    - id: ammo
+      name: dh-gear-section-ammo
+      choices: 2
+      entries:
+      - proto: DHMagazineFS2RAS
+        count: 2
+        jobs: [ DHEKRifleman, DHEKSergeant, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
+      - proto: DHMagazineFS2CLN
+        count: 2
+        jobs: [ DHEKRifleman, DHEKSergeant, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
+      - proto: DHMagazineFS2ERAS
+        count: 2
+        jobs: [ DHEKMedic, DHEKEngineer ]
+      - proto: DHMagazineDS3CLN
+        count: 2
+        jobs: [ DHEKRifleman ]
+      - proto: DHMagazineFS2RR
+        count: 2
+        jobs: [ DHEKPlatoonCommander ]
+      - proto: DHMagazineFS2TRAS
+        jobs: [ DHEKMachinegunner ]
+      - proto: DHMagazineFS2TCLN
+        jobs: [ DHEKMachinegunner ]
+      - proto: DHMagazineDS3RR
+        count: 2
+        jobs: [ DHEKMachinegunner ]
+      - proto: DHFlamerTankNapalm
+        jobs: [ DHEKFlamer ]
+      - proto: DHFlamerTankWeldingFuel
+        jobs: [ DHEKFlamer ]
+      - proto: DHMagazineABZ9CLN
+        count: 2
+        jobs: [ DHEKPlatoonCommander, DHEKMachinegunner, DHEKFlamer, DHEKQuartermaster, DHEKPilot ]
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorOnkAttachments
+  name: EC attachments rack
+  description: "Weapon attachments of the Expeditionary Corps."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/attachments.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+  - type: DHGearVendor
+    group: Onk
+    sections:
+    - id: attachments
+      name: dh-gear-section-attachments
+      choices: 3
+      entries:
+      - proto: DHAttachmentSuppressor
+      - proto: DHAttachmentFlashHider
+      - proto: DHAttachmentCompensator
+      - proto: DHAttachmentMuzzleBrake
+      - proto: DHAttachmentVerticalGrip
+      - proto: DHAttachmentAngledGrip
+      - proto: DHAttachmentBipod
+      - proto: DHAttachmentHandstop
+      - proto: DHAttachmentLongBarrel
+      - proto: DHAttachmentOpticHolo
+      - proto: DHAttachmentOptic2x
+      - proto: DHAttachmentOptic3x
+      - proto: DHAttachmentOptic4x
+      - proto: DHAttachmentLaser
+      - proto: DHAttachmentLight
+      - proto: DHAttachmentOptic8x
+        jobs: [ DHEKRifleman, DHEKPlatoonCommander, DHEKMachinegunner ]
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorOnkEquipment
+  name: EC equipment rack
+  description: "Field equipment of the Expeditionary Corps."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/prep.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+  - type: DHGearVendor
+    group: Onk
+    sections:
+    - id: equipment
+      name: dh-gear-section-equipment
+      choices: 3
+      entries:
+      - proto: ExGrenade
+        count: 2
+      - proto: SmokeGrenade
+        count: 2
+      - proto: GrenadeIncendiary # огонь снимает покров Растара
+        count: 2
+      - proto: Binoculars
+      - proto: Shovel
+      - proto: DHFoldingBarricade
+      - proto: DHSignalFlareKit
+      - proto: FlashlightLantern
+      - proto: Handcuffs
+        count: 2
+      - proto: DHIFAKFilled
+      - proto: DHEKClothingOuterCBRN # ОЗК — вместо бронежилета
+      - proto: DHEKClothingMaskGas
+      - proto: C4
+        count: 2
+        jobs: [ DHEKEngineer, DHEKSergeant ]
+      - proto: PowerCellHigh
+        stock: 6
+
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorOnkMedic
+  name: EC medical rack
+  description: "Medical supplies for Expeditionary Corps corpsmen only."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/medical_gear.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+  - type: DHGearVendor
+    group: Onk
+    jobs: [ DHEKMedic ]
+    sections:
+    - id: medical
+      name: dh-gear-section-medical
+      choices: 4
+      entries:
+      - proto: MedkitCombatFilled
+      - proto: DHBloodPackFull
+        count: 2
+      - proto: DHPainBlockerAutoinjector
+        count: 2
+      - proto: DHPainkillerAutoinjector
+        count: 3
+      - proto: DHMedipenOmnireazin
+        count: 2
+      - proto: DHIFAKFilled
+        count: 2
+      - proto: DHSplint
+        count: 3
+      - proto: DHDecompressionNeedle
+        count: 3
+      - proto: DHFieldSurgeryKitFilled
+
+# Пластины МБ-4 ОНК — к модульной броне из карго (2× МБ-4, МБ-4Л, МБ-4Т за раунд).
+- type: entity
+  parent: DHGearVendorBase
+  id: DHGearVendorOnkArmor
+  name: EC armour rack
+  description: "Spare MB-4 plates for the corps' modular armour, special systems and plate packs. Each soldier gets a limited number of choices."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/gear.rsi
+    state: base
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+  - type: DHGearVendor
+    group: Onk
+    sections:
+    - id: armor
+      name: dh-gear-section-armor
+      entries:
+      - proto: DHArmorSpecialAutoMed
+      - proto: DHArmorSpecialStorage
+      - proto: DHArmorSpecialTankStorage
+      - proto: DHArmorSpecialShotgun
+      - proto: DHArmorSpecialFlamer
+    - id: plates
+      name: dh-gear-section-plates
+      choices: 3
+      entries:
+      - proto: DHArmorModuleMB4OnkTorso
+      - proto: DHArmorModuleMB4OnkArmLeft
+      - proto: DHArmorModuleMB4OnkArmRight
+      - proto: DHArmorModuleMB4OnkLegLeft
+      - proto: DHArmorModuleMB4OnkLegRight
+      - proto: DHArmorModuleMB4TOnkTorso
+      - proto: DHArmorModuleMB4TOnkArmLeft
+      - proto: DHArmorModuleMB4TOnkArmRight
+      - proto: DHArmorModuleMB4TOnkLegLeft
+      - proto: DHArmorModuleMB4TOnkLegRight
+      - proto: DHArmorModuleMB4LOnkTorso
+      - proto: DHArmorModuleMB4LOnkArmLeft
+      - proto: DHArmorModuleMB4LOnkArmRight
+      - proto: DHArmorModuleMB4LOnkLegLeft
+      - proto: DHArmorModuleMB4LOnkLegRight
+    - id: platepack
+      name: dh-gear-section-platepack
+      entries:
+      - proto: DHClothingBackpackArmorPlatesOnk

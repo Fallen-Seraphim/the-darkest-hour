@@ -161,7 +161,7 @@ public sealed partial class DHRiftSystem : EntitySystem
     /// <c>FTLFree</c> не ограничивает дальность прыжка 256 м — консоли разрыва и посадки прыгают через всю
     /// систему и на поверхность.
     /// </summary>
-    public bool ExitFree(EntityUid shuttle, EntityCoordinates coordinates)
+    public bool ExitFree(EntityUid shuttle, EntityCoordinates coordinates, EntityUid? ignore = null)
     {
         var target = _transform.ToMapCoordinates(coordinates);
         if (target.MapId == MapId.Nullspace)
@@ -176,7 +176,7 @@ public sealed partial class DHRiftSystem : EntitySystem
 
         foreach (var grid in _exitGrids)
         {
-            if (grid.Owner != shuttle)
+            if (grid.Owner != shuttle && grid.Owner != ignore)
                 return false;
         }
 

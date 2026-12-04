@@ -1,0 +1,196 @@
+# «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): лоу-поп режим. Экспедиционный Корпус ОНК
+# на авианосце отвечает на сигнал бедствия с колонии Saltern, захваченной Растаром. Код — DHDistressRuleSystem,
+# карты — Tools/_DarkestHour/distress/build_maps.py.
+
+# ---------------------------------------------------------------- выжившие колонии
+
+- type: department
+  id: DHDistressSurvivors
+  name: dh-department-distress-survivors
+  description: dh-department-distress-survivors-description
+  color: "#b0a080"
+  weight: 70
+  dhMode: dh-jobs-mode-distress
+  dhModeOrder: 3
+  dhSide: dh-jobs-side-survivors
+  dhSideOrder: 2
+  editorHidden: true
+  roles:
+  - DHDistressSurvivor
+
+- type: job
+  id: DHDistressSurvivor
+  name: dh-job-distress-survivor-name
+  description: dh-job-distress-survivor-desc
+  playTimeTracker: JobDHDistressSurvivor
+  startingGear: DHDistressSurvivorGear
+  icon: JobIconDHDistressSurvivor
+  supervisors: dh-job-distress-survivor-supervisors
+
+- type: playTimeTracker
+  id: JobDHDistressSurvivor
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHDistressSurvivor
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: survivor
+  jobName: dh-job-distress-survivor-name
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHDistressSurvivor
+  name: colony survivor
+  components:
+  - type: SpawnPoint
+    job_id: DHDistressSurvivor
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: survivor
+
+- type: startingGear
+  id: DHDistressSurvivorGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    shoes: ClothingShoesColorBlack
+    back: ClothingBackpack
+    pocket1: FlashlightLantern
+  storage:
+    back:
+    - Crowbar
+    - MedkitFilled
+    - ClothingMaskGas
+
+# ---------------------------------------------------------------- станции
+
+- type: entity
+  id: DHStationDistressColony
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: StationJobs
+    availableJobs:
+      DHDistressSurvivor: [ 3, 3 ]
+
+- type: entity
+  id: DHStationEKCarrier
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  - BaseStationCargo
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: StationJobs
+    availableJobs:
+      DHEKPlatoonCommander: [ 1, 1 ]
+      DHEKSergeant: [ 2, 2 ]
+      DHEKRifleman: [ 6, -1 ]
+      DHEKMachinegunner: [ 2, 2 ]
+      DHEKMedic: [ 2, 2 ]
+      DHEKFlamer: [ 2, 2 ]
+      DHEKEngineer: [ 2, 2 ]
+      DHEKQuartermaster: [ 1, 1 ]
+      DHEKPilot: [ 1, 1 ]
+  # Счёт корабля для мини-карго ЭК.
+  - type: StationBankAccount
+    accounts:
+      Cargo: 8000
+    increasePerSecond: 3
+
+# ---------------------------------------------------------------- звёздная система режима
+# Скрытая (нет в навигации разрыва): карту создаёт DHDistressRuleSystem, на ней стоит авианосец; колония — «поверхность»
+# тела Saltern, на неё заходит и садится «Мидуэй» (мини-ЗП — ангар у западных шлюзов станции). Без атмосферы — космос.
+- type: dhStarSystem
+  id: DHSystemDistress
+  name: dh-star-system-distress
+  hidden: true
+  bodies:
+  - id: Star
+    name: dh-celestial-distress-star
+    kind: Star
+    position: 400000, 0
+    radius: 50000
+    color: "#FFD9A0"
+  - id: Saltern
+    name: dh-celestial-distress-saltern
+    description: dh-celestial-distress-saltern-desc
+    kind: Moon
+    position: 60000, 0
+    radius: 2000
+    color: "#8a8f96"
+    orbitParent: Star
+    landable: true
+    surfaceTemperature: 2.7
+    surfaceLight: "#1a1a22"
+
+# ---------------------------------------------------------------- кобальтовая торпеда
+
+- type: entity
+  parent: BaseComputer
+  id: DHCobaltTorpedoConsole
+  name: cobalt torpedo console
+  description: The launch console of the carrier's cobalt-60 torpedo. The command of the expedition calls it in when the outbreak can no longer be contained; whatever is left on the colony dies with it. Press twice to confirm.
+  components:
+  - type: ComputerVisuals
+    stateFrame: frame
+    stateKeyboard: generic_keyboard
+    stateScreen: explosive
+    stateKeys: generic_keys
+    statePanel: panel
+  - type: DHCobaltTorpedoConsole
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorpsCommand" ] ]
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#e04040"
+
+# ---------------------------------------------------------------- режим
+
+- type: entity
+  id: DHDistressRule
+  parent: BaseGameRule
+  components:
+  - type: DHDistressRule
+
+- type: gamePreset
+  id: DHDistressSignal
+  alias:
+  - distress
+  - signal
+  - rastar
+  name: dh-distress-title
+  description: dh-distress-description
+  showInVote: true
+  minPlayers: 0
+  supportedMaps: DHDistressMapPool
+  rules:
+  - DHDistressRule
+
+- type: gameMapPool
+  id: DHDistressMapPool
+  maps:
+  - DHDistressSaltern
+
+- type: gameMap
+  id: DHDistressSaltern
+  mapName: Saltern Colony
+  mapPath: /Maps/_DarkestHour/Distress/saltern_outbreak.yml
+  minPlayers: 0
+  stations:
+    Saltern:
+      stationProto: DHStationDistressColony
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Saltern Colony"
