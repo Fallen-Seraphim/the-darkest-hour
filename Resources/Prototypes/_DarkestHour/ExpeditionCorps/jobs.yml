@@ -49,8 +49,8 @@
   parent: JobIcon
   id: JobIconDHEKPlatoonCommander
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: ERTLeader
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_platoon_commander
   jobName: dh-job-ek-platoon-commander-name
 
 - type: entity
@@ -71,8 +71,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: ERTLeader
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_platoon_commander
 
 - type: job
   id: DHEKSergeant
@@ -93,8 +93,8 @@
   parent: JobIcon
   id: JobIconDHEKSergeant
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: SeniorOfficer
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_sergeant
   jobName: dh-job-ek-sergeant-name
 
 - type: entity
@@ -115,8 +115,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: SeniorOfficer
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_sergeant
 
 - type: job
   id: DHEKRifleman
@@ -136,8 +136,8 @@
   parent: JobIcon
   id: JobIconDHEKRifleman
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: ERTSecurity
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_rifleman
   jobName: dh-job-ek-rifleman-name
 
 - type: entity
@@ -158,8 +158,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: ERTSecurity
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_rifleman
 
 - type: job
   id: DHEKMachinegunner
@@ -179,8 +179,8 @@
   parent: JobIcon
   id: JobIconDHEKMachinegunner
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: SecurityOfficer
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_machinegunner
   jobName: dh-job-ek-machinegunner-name
 
 - type: entity
@@ -201,8 +201,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: SecurityOfficer
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_machinegunner
 
 - type: job
   id: DHEKMedic
@@ -222,8 +222,8 @@
   parent: JobIcon
   id: JobIconDHEKMedic
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: ERTMedical
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_medic
   jobName: dh-job-ek-medic-name
 
 - type: entity
@@ -244,8 +244,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: ERTMedical
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_medic
 
 - type: job
   id: DHEKFlamer
@@ -265,8 +265,8 @@
   parent: JobIcon
   id: JobIconDHEKFlamer
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: CBURN
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_flamer
   jobName: dh-job-ek-flamer-name
 
 - type: entity
@@ -287,8 +287,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: CBURN
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_flamer
 
 - type: job
   id: DHEKEngineer
@@ -308,8 +308,8 @@
   parent: JobIcon
   id: JobIconDHEKEngineer
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: ERTEngineer
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_engineer
   jobName: dh-job-ek-engineer-name
 
 - type: entity
@@ -330,8 +330,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: ERTEngineer
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_engineer
 
 - type: job
   id: DHEKQuartermaster
@@ -352,8 +352,8 @@
   parent: JobIcon
   id: JobIconDHEKQuartermaster
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: QuarterMaster
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_quartermaster
   jobName: dh-job-ek-quartermaster-name
 
 - type: entity
@@ -374,8 +374,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: QuarterMaster
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_quartermaster
 
 - type: job
   id: DHEKPilot
@@ -395,8 +395,8 @@
   parent: JobIcon
   id: JobIconDHEKPilot
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: CargoTechnician
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: ek_pilot
   jobName: dh-job-ek-pilot-name
 
 - type: entity
@@ -417,5 +417,5 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: CargoTechnician
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_pilot
