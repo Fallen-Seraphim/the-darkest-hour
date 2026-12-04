@@ -46,6 +46,8 @@
       collection: DHRepublicMaleWarcry
     DHImperialWarcry:
       collection: DHImperialMaleWarcry
+    DHOnkWarcry:
+      collection: DHRepublicMaleWarcry
 
 - type: emoteSounds
   id: FemaleHuman
@@ -94,6 +96,8 @@
       collection: DHRepublicFemaleWarcry
     DHImperialWarcry:
       collection: DHImperialFemaleWarcry
+    DHOnkWarcry:
+      collection: DHRepublicFemaleWarcry
 
 - type: emoteSounds
   id: MaleReptilian

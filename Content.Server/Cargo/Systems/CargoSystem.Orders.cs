@@ -212,6 +212,15 @@ public sealed partial class CargoSystem
             return;
         }
 
+        // DH-start: лимит заказов за раунд (DHCargoRoundLimit на ящике товара).
+        var dhLimits = EntityManager.System<Content.Server._DarkestHour.Cargo.DHCargoRoundLimitSystem>();
+        if (!dhLimits.TryReserve(station.Value, product, order.OrderQuantity, args.Actor))
+        {
+            PlayDenySound(ent);
+            return;
+        }
+        // DH-end
+
         var emagged = _emag.CheckFlag(ent.Owner, EmagType.Interaction);
         if (!emagged)
             order.SetApproverData(_identity.GetIdentityShortInfo(player, ent.Owner));
@@ -230,6 +239,7 @@ public sealed partial class CargoSystem
             if (ev.FulfillmentEntity == null)
             {
                 _popup.PopupCursor(Loc.GetString("cargo-console-unfulfilled"), args.Actor);
+                dhLimits.Release(station.Value, product, order.OrderQuantity); // DH
                 PlayDenySound(ent);
                 order.Approver = null;
                 order.ApprovingConsole = null;

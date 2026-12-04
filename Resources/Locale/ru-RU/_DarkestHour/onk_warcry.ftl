@@ -1,0 +1,15 @@
+dh-emote-name-onk-warcry = Клич колоний
+dh-chat-emote-msg-onk-warcry-1 = выкрикивает: «ЗА СВОБОДНЫЕ КОЛОНИИ!»
+dh-chat-emote-msg-onk-warcry-2 = выкрикивает: «СВОБОДА КОЛОНИЯМ!»
+dh-chat-emote-msg-onk-warcry-3 = выкрикивает: «НИКТО НАМ НЕ ХОЗЯИН!»
+dh-chat-emote-msg-onk-warcry-4 = выкрикивает: «НИ ИМПЕРИИ, НИ РЕСПУБЛИКЕ!»
+dh-chat-emote-msg-onk-warcry-5 = выкрикивает: «КОЛОНИИ НЕ ПРОДАЮТСЯ!»
+dh-chat-emote-msg-onk-warcry-6 = выкрикивает: «ЗА НАШИ МИРЫ!»
+dh-chat-emote-msg-onk-warcry-7 = выкрикивает: «ЗА КАЖДУЮ КОЛОНИЮ!»
+dh-chat-emote-msg-onk-warcry-8 = выкрикивает: «СВОБОДА ИЛИ СМЕРТЬ!»
+dh-chat-emote-msg-onk-warcry-9 = выкрикивает: «МЫ НЕ ЧЬЯ-ТО ОКРАИНА!»
+dh-chat-emote-msg-onk-warcry-10 = выкрикивает: «НЕЗАВИСИМОСТЬ НЕ ОТДАДИМ!»
+dh-chat-emote-msg-onk-warcry-11 = выкрикивает: «КОРПУС, ВПЕРЁД!»
+dh-chat-emote-msg-onk-warcry-12 = выкрикивает: «ЭКСПЕДИЦИОННЫЙ КОРПУС НЕ ОТСТУПАЕТ!»
+dh-chat-emote-msg-onk-warcry-13 = выкрикивает: «ВЫЖЖЕМ ЭТУ ЗАРАЗУ!»
+dh-chat-emote-msg-onk-warcry-14 = выкрикивает: «ЗА ОБЪЕДИНЁННЫЕ КОЛОНИИ!»

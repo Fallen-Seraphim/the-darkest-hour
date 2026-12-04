@@ -1,0 +1,227 @@
+# Экспедиционный Корпус ОНК (решение автора 2026-12-04, claude/distress-signal.md): снаряжение для «Сигнала бедствия».
+# Референс — КОФ-коммандос, но «цивилизованнее»: форма, бронежилеты и шлем CCAF, противогазы, ОЗК и ботинки HAZOPS
+# (CMU14 / RuCM, CC-BY-SA-3.0). Модульной брони нет — ЭК не элита. Бронежилеты закрывают несколько частей тела
+# (DHPartArmor.classes), противогаз и ОЗК — биозащита (DHBioProtection) и защита от спор Растара.
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHEKClothingUniform
+  name: Expeditionary Corps fatigues
+  description: Olive field fatigues of the Colonial Expeditionary Corps of the Independent Colonies, with the corps patch on the shoulder.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/ccafuniform.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/ccafuniform.rsi
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: DHEKClothingBoots
+  name: Expeditionary Corps boots
+  description: Sealed high boots with rubberised uppers — mud, chemicals and spores do not get in.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/HAZOPS/hazjacks.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/HAZOPS/hazjacks.rsi
+  - type: DHBioProtection
+    contact: 0.3
+
+# ---------------------------------------------------------------- бронежилеты
+
+- type: entity
+  parent: DHClothingOuterVestBase
+  id: DHEKClothingOuterVestLight
+  name: EC light vest
+  description: "A light vest of the Expeditionary Corps with soft panels over the chest and shoulders. Class 1 for the torso and arms."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/armorstripped.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/armorstripped.rsi
+  - type: DHPartArmor
+    classes:
+      Torso: 1
+      ArmLeft: 1
+      ArmRight: 1
+
+- type: entity
+  parent: DHClothingOuterVestBase
+  id: DHEKClothingOuterVest
+  name: EC plate vest
+  description: "The standard vest of the Expeditionary Corps: steel plates on the chest and back, soft shoulder guards. Class 2 for the torso, class 1 for the arms."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/armornopadss.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/armornopadss.rsi
+  - type: DHPartArmor
+    classes:
+      Torso: 2
+      ArmLeft: 1
+      ArmRight: 1
+
+- type: entity
+  parent: DHClothingOuterVestBase
+  id: DHEKClothingOuterVestPadded
+  name: EC padded vest
+  description: "A plate vest with shoulder and thigh guards for squad leaders. Class 2 for the torso, class 1 for the arms and legs."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/armor.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/armor.rsi
+  - type: DHPartArmor
+    classes:
+      Torso: 2
+      ArmLeft: 1
+      ArmRight: 1
+      LegLeft: 1
+      LegRight: 1
+
+- type: entity
+  parent: DHClothingOuterVestBase
+  id: DHEKClothingOuterVestHeavy
+  name: EC heavy vest
+  description: "A machine gunner's vest with thick ceramic plates and hard guards. Class 3 for the torso, class 2 for the arms, class 1 for the legs. Heavy."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/armor.rsi
+    color: "#a8a090"
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/armor.rsi
+  - type: DHPartArmor
+    classes:
+      Torso: 3
+      ArmLeft: 2
+      ArmRight: 2
+      LegLeft: 1
+      LegRight: 1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHEKClothingHeadHelmet
+  name: EC helmet
+  description: "An Expeditionary Corps helmet with a visor mount and a headlamp rail. Class 2 for the head."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/CCAF/ivashelmet.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/CCAF/ivashelmet.rsi
+  - type: DHPartArmor
+    parts: [ Head ]
+    armorClass: 2
+
+# ---------------------------------------------------------------- противогазы и ОЗК
+
+- type: entity
+  parent: ClothingMaskGas
+  id: DHEKClothingMaskGas
+  name: EC gas mask
+  description: The M17 gas mask of the Expeditionary Corps with a double filter. Spores of the Rastar get through far less often.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/HAZOPS/M17gasmask.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/HAZOPS/M17gasmask.rsi
+  - type: DHBioProtection
+    airborne: 0.75
+
+- type: entity
+  parent: DHEKClothingMaskGas
+  id: DHEKClothingMaskGasFlamer
+  name: EC flamer gas mask
+  description: An M17 gas mask with a heat-proof visor for incinerator crews.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/HAZOPS/M17gasmaskflamer.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/HAZOPS/M17gasmaskflamer.rsi
+  - type: FlashImmunity
+
+- type: entity
+  parent: DHEKClothingMaskGas
+  id: DHEKClothingMaskGasOfficer
+  name: EC officer gas mask
+  description: A lighter M40 gas mask for officers; the same filters.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/HAZOPS/M40gasmask.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/HAZOPS/M40gasmask.rsi
+
+# ОЗК — общевойсковой защитный комплект: надевается вместо бронежилета; с противогазом почти не пропускает споры.
+- type: entity
+  parent: DHClothingOuterVestBase
+  id: DHEKClothingOuterCBRN
+  name: EC protective suit
+  description: "A rubberised protective suit against chemicals, radiation and spores. Worn instead of a vest; with a gas mask almost nothing gets through. A thin plate on the chest — class 1 for the torso."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/HAZOPS/cbrnarmor.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/HAZOPS/cbrnarmor.rsi
+  - type: DHPartArmor
+    parts: [ Torso ]
+    armorClass: 1
+  - type: DHBioProtection
+    airborne: 0.8
+    contact: 0.8
+  - type: Armor
+    modifiers:
+      coefficients:
+        Caustic: 0.6
+        Poison: 0.6
+        Radiation: 0.5
+        Heat: 0.8
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+
+# ---------------------------------------------------------------- связь и жетоны
+
+- type: radioChannel
+  id: DHExpeditionCorps
+  name: dh-chat-radio-expedition-corps
+  keycode: 'э'
+  frequency: 149.5
+  color: "#8fb35a"
+  longRange: true
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeyExpeditionCorps
+  name: EC encryption key
+  description: An encryption key of the Colonial Expeditionary Corps.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHExpeditionCorps
+    defaultChannel: DHExpeditionCorps
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: nano_label
+
+- type: entity
+  parent: ClothingHeadset
+  id: DHEKClothingHeadset
+  name: EC headset
+  description: A rugged headset of the Expeditionary Corps.
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/base.rsi
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyExpeditionCorps
+
+- type: entity
+  parent: DHDogtags
+  id: DHEKDogtags
+  name: EC dog tags
+  description: Dog tags of the Colonial Expeditionary Corps of the Independent Colonies.
+  suffix: EC

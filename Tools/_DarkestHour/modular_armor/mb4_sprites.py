@@ -56,7 +56,22 @@ PALETTES = {
         'd': '#7a6c48', 'D': '#5c5036', 'k': '#433a26', 'K': '#221e12',
         'Y': '#6ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
+    # ОНК (решение автора 2026-12-04): пластины белые и серые вперемешку, тёмный оливковый комбинезон, зелёные линзы.
+    'onk': {
+        'W': '#f2f4f2', 'w': '#dcdfdc', 'v': '#c2c6c2', 'g': '#a0a5a0', 'G': '#787d78',
+        'd': '#4a4f44', 'D': '#363a31', 'k': '#24271f', 'K': '#111310',
+        'Y': '#9ff07a', 'Q': '#7ac85a', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+    },
 }
+# Серые пластины ОНК — та же палитра с серыми тонами вместо белых.
+ONK_GREY = dict(PALETTES['onk'], W='#a9aeb3', w='#959a9f', v='#80858b', g='#6b7076', G='#565b61')
+# Какие пластины у стороны другого цвета (по умолчанию — палитра стороны), и цвет шлема.
+PART_PALETTES = {'onk': {'arm_left': ONK_GREY, 'leg_right': ONK_GREY}}
+HELMET_PALETTES = {'onk': ONK_GREY}
+
+
+def part_pal(fac, part, pal):
+    return PART_PALETTES.get(fac, {}).get(part, pal)
 GLOW = set('YQC')  # светятся (unshaded)
 
 
@@ -847,8 +862,8 @@ def build():
             for p in PARTS:
                 for lvl in ('', '_damaged', '_broken'):
                     lay = layers[p] if not lvl else damage(layers[p], p, lvl[1:])
-                    states.append((p + lvl, sheet([render(lay[d], pal) for d in range(4)]), 4))
-                states.append(('icon_' + p, centered(render(layers[p][S], pal)), 1))
+                    states.append((p + lvl, sheet([render(lay[d], part_pal(fac, p, pal)) for d in range(4)]), 4))
+                states.append(('icon_' + p, centered(render(layers[p][S], part_pal(fac, p, pal))), 1))
             for lvl in ('', '_damaged', '_broken'):
                 arm = layers['arm_right'] if not lvl else damage(layers['arm_right'], 'arm_right', lvl[1:])
                 pg = patch_grids(arm)
@@ -856,8 +871,9 @@ def build():
             write_rsi(os.path.join(OUT_OUTER, f'{fac}_{cls}.rsi'), states)
 
             hg = helmet_grids(helm)
-            hframes = [render(hg[d], pal) for d in range(4)]
-            glow = [render(hg[d], pal, GLOW) for d in range(4)]
+            hpal = HELMET_PALETTES.get(fac, pal)
+            hframes = [render(hg[d], hpal) for d in range(4)]
+            glow = [render(hg[d], hpal, GLOW) for d in range(4)]
             write_rsi(os.path.join(OUT_HEAD, f'{fac}_{cls}_helmet.rsi'), [
                 ('icon', centered(hframes[S]), 1),
                 ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
@@ -899,7 +915,7 @@ def compose(fac, cls, preview, d, damaged=None, special=None, patch=True, specia
     im = render(exo[d], pal)
     for p in PARTS:
         lay = layers[p] if not damaged else damage(layers[p], p, damaged)
-        im.alpha_composite(render(lay[d], pal))
+        im.alpha_composite(render(lay[d], part_pal(fac, p, pal)))
     if patch:
         arm = layers['arm_right'] if not damaged else damage(layers['arm_right'], 'arm_right', damaged)
         pt = render(patch_grids(arm)[d], GRAY)
@@ -914,7 +930,7 @@ def compose(fac, cls, preview, d, damaged=None, special=None, patch=True, specia
     for sp in (special, special2):
         if sp:
             im.alpha_composite(render(special_grids(sp)[d], pal))
-    im.alpha_composite(render(hg[d], pal))
+    im.alpha_composite(render(hg[d], HELMET_PALETTES.get(fac, pal)))
     return im
 
 

@@ -1,0 +1,37 @@
+# Клич колоний ОНК (решение автора 2026-12-04): свобода колоний. Над персонажем — реплика из «…» как крик
+# (DHTerminalSpeechBubble, ветка кличей). Звук пока — общие атакующие кличи CMU, как у Республики.
+- type: emote
+  id: DHOnkWarcry
+  name: dh-emote-name-onk-warcry
+  category: Vocal
+  icon: _DarkestHour/Interface/Emotes/warcry.png
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    - DHOnkWarcry
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages:
+  - dh-chat-emote-msg-onk-warcry-1
+  - dh-chat-emote-msg-onk-warcry-2
+  - dh-chat-emote-msg-onk-warcry-3
+  - dh-chat-emote-msg-onk-warcry-4
+  - dh-chat-emote-msg-onk-warcry-5
+  - dh-chat-emote-msg-onk-warcry-6
+  - dh-chat-emote-msg-onk-warcry-7
+  - dh-chat-emote-msg-onk-warcry-8
+  - dh-chat-emote-msg-onk-warcry-9
+  - dh-chat-emote-msg-onk-warcry-10
+  - dh-chat-emote-msg-onk-warcry-11
+  - dh-chat-emote-msg-onk-warcry-12
+  - dh-chat-emote-msg-onk-warcry-13
+  - dh-chat-emote-msg-onk-warcry-14
+  chatTriggers:
+  - клич колоний
+  - за свободные колонии
+  - за свободные колонии!
+  - colonial warcry
+  - for the free colonies
+  - for the free colonies!
