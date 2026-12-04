@@ -34,8 +34,8 @@
   parent: JobIcon
   id: JobIconDHDistressSurvivor
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Passenger
+    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
+    state: survivor
   jobName: dh-job-distress-survivor-name
 
 - type: entity
@@ -48,8 +48,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Passenger
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: survivor
 
 - type: startingGear
   id: DHDistressSurvivorGear
