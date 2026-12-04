@@ -54,13 +54,17 @@ public sealed partial class DHPainVoiceSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<DHTraumaComponent, DamageChangedEvent>(OnDamage);
+        SubscribeLocalEvent<DamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<DHTraumaComponent, ComponentShutdown>((uid, _, _) => _next.Remove(uid));
     }
 
-    private void OnDamage(Entity<DHTraumaComponent> ent, ref DamageChangedEvent args)
+    private void OnDamage(DamageChangedEvent args)
     {
         if (!args.DamageIncreased || args.DamageDelta is not { } delta)
+            return;
+
+        var ent = args.Damageable.Owner;
+        if (!TryComp<DHTraumaComponent>(ent, out var trauma))
             return;
 
         var hurt = 0f;
@@ -81,7 +85,7 @@ public sealed partial class DHPainVoiceSystem : EntitySystem
         var chance = scream ? ScreamChance : CryChance;
         if (_stims.IsStimmed(ent))
             chance = StimmedChance;
-        else if (now < ent.Comp.PainSuppressionUntil && ent.Comp.PainSuppression > 0f)
+        else if (now < trauma.PainSuppressionUntil && trauma.PainSuppression > 0f)
             chance *= SuppressedFactor;
 
         if (!_random.Prob(chance))
