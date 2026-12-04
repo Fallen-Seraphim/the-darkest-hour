@@ -292,8 +292,20 @@
       jobs: [ DHMarineWeaponsSpecialist ]
       entries:
       - set: DHImperialSetWeaponsSpecialistAssault
+        components: # способности по комплекту — как у кейса (DHImperialKitWeaponsSpecialist)
+        - type: DHFieldRole
+          actions: [ DHActionAssaultDash ]
+          doorDamageMultiplier: 3
       - set: DHImperialSetWeaponsSpecialistRifle
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionAimedFire ]
+          spreadMultiplier: 0.85
       - set: DHImperialSetWeaponsSpecialistFlamer
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionFireWall ]
+          heatDamageMultiplier: 0.5
     - id: ammo
       name: dh-gear-section-ammo
       choices: 2

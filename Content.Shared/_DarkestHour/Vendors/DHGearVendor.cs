@@ -69,6 +69,13 @@ public sealed partial class DHGearVendorEntry
     [DataField]
     public ProtoId<ThiefBackpackSetPrototype>? Set;
 
+    /// <summary>
+    /// Компоненты бойцу, взявшему эту позицию (способности роли по комплекту, как <c>DHKitAutoEquip.setComponents</c>
+    /// у кейса). Решение автора 2026-12-04.
+    /// </summary>
+    [DataField]
+    public ComponentRegistry? Components;
+
     /// <summary>Одиночный предмет (если не задан Set).</summary>
     [DataField]
     public EntProtoId? Proto;
