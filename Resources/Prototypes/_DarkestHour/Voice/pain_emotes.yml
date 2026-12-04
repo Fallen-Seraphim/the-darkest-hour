@@ -56,3 +56,23 @@
   - dh-emote-pain-cry-14
   - dh-emote-pain-cry-15
   - dh-emote-pain-cry-16
+
+# Клич под боевым стимулятором, если у бойца нет клича своей стороны (DHPainVoiceSystem, 2026-12-04).
+- type: emote
+  id: DHStimWarcry
+  name: dh-emote-name-stim-warcry
+  category: Vocal
+  available: false
+  icon: _DarkestHour/Interface/Emotes/warcry.png
+  whitelist:
+    components:
+    - Vocal
+  chatMessages:
+  - dh-emote-stim-warcry-1
+  - dh-emote-stim-warcry-2
+  - dh-emote-stim-warcry-3
+  - dh-emote-stim-warcry-4
+  - dh-emote-stim-warcry-5
+  - dh-emote-stim-warcry-6
+  - dh-emote-stim-warcry-7
+  - dh-emote-stim-warcry-8

@@ -58,3 +58,13 @@
 #    - !type:WaterVaporReaction
 #      gas: 5
 #      reagent: Water
+
+# DarkestHour: O⁴ вне баллона или канистры сразу распадается на кислород (O⁴ → 2 O₂).
+- type: gasReaction
+  id: DHTetraoxygenDecay
+  priority: 0
+  minimumTemperature: 0
+  minimumRequirements:
+    Tetraoxygen: 0.00001
+  effects:
+  - !type:DHTetraoxygenDecayReaction {}

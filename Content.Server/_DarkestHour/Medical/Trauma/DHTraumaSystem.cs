@@ -62,6 +62,7 @@ public sealed partial class DHTraumaSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private Content.Server._DarkestHour.Medical.Stims.DHCombatStimSystem _stims = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -697,6 +698,7 @@ public sealed partial class DHTraumaSystem : EntitySystem
 
         AddReviveSummary(ent, lines);
         _implants.AddSummary(ent, lines);
+        _stims.AddSummary(ent, lines);
 
         if (lines.SequenceEqual(comp.Summary))
             return;
@@ -880,6 +882,24 @@ public sealed partial class DHTraumaSystem : EntitySystem
     #endregion
 
     #region API
+
+    /// <summary>Повредить внутренний орган (боевые стимуляторы: сердце, лёгкие, мозг).</summary>
+    public void InjureOrgan(EntityUid uid, string organ, float amount)
+    {
+        if (amount > 0f && TryComp<DHTraumaComponent>(uid, out var comp))
+            DamageOrgan((uid, comp), organ, amount);
+    }
+
+    /// <summary>Открыть пневмоторакс, если его ещё нет (передозировка O⁴ обжигает лёгкие).</summary>
+    public void CausePneumothorax(EntityUid uid)
+    {
+        if (!TryComp<DHTraumaComponent>(uid, out var comp) || comp.Pneumothorax > 0f)
+            return;
+
+        comp.Pneumothorax = 0.1f;
+        comp.ChestSealed = false;
+        _popup.PopupEntity(Loc.GetString("dh-trauma-pneumothorax-self"), uid, uid, PopupType.MediumCaution);
+    }
 
     /// <summary>Кратковременная боль (операция без наркоза и т.п.).</summary>
     public void AddPain(EntityUid uid, float amount)
