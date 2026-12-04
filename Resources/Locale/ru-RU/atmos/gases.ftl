@@ -33,3 +33,7 @@ gas-tritium-abbreviation = T
 gas-water-vapor = Водяной пар
 
 gas-water-vapor-abbreviation = H₂O
+
+# DarkestHour: боевой стимулятор
+gas-dh-tetraoxygen = Тетракислород (O⁴)
+gas-dh-tetraoxygen-abbreviation = O⁴

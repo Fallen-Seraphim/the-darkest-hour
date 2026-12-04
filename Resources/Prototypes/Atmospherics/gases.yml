@@ -118,3 +118,17 @@
   color: '#3a758c'
   reagent: Frezon
   pricePerMole: 1
+
+# DarkestHour: тетракислород O⁴ — боевой стимулятор (2026-12-04). Живёт только в баллонах и канистрах; вне их
+# распадается на O₂ (реакция DHTetraoxygenDecay). Вдыхается через маску — реагент DHTetraoxygen.
+- type: gas
+  id: Tetraoxygen
+  name: gas-dh-tetraoxygen
+  abbreviation: gas-dh-tetraoxygen-abbreviation
+  molarHeatCapacity: 58
+  heatCapacityRatio: 1.3
+  molarMass: 64
+  color: '#7ad8ff'
+  reagent: DHTetraoxygen
+  pricePerMole: 5
+  isOxidizer: true

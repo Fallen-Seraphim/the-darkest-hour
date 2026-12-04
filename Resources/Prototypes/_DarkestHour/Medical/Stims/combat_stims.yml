@@ -1,0 +1,107 @@
+# Боевые стимуляторы (решения автора 2026-12-04): автоинъекторы (15 ед. — обычная доза), баллон O⁴, ящик в карго
+# обеих сторон (раздел «Медицина»). Синтез — Recipes/Reactions/combat_stims.yml.
+
+- type: entity
+  parent: ChemicalMedipen
+  id: DHTetraoxygenAutoinjector
+  name: O⁴ auto-injector
+  description: "Tetraoxygen in a single combat dose: lungs and legs work as if on pure oxygen for a couple of minutes. Afterwards — an oxygen pit: you will be gasping. Do not double the dose."
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medipen.rsi
+    layers:
+    - state: salpen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    changeColor: false
+    emptySpriteName: salpen_empty
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: DHTetraoxygen
+        Quantity: 15
+
+- type: entity
+  parent: ChemicalMedipen
+  id: DHFuryAutoinjector
+  name: "\"Fury\" auto-injector"
+  description: "A combat adrenaline cocktail in a single dose: pain fades, blows hit harder. When it wears off your heart pays for it — a faint, arrhythmia, weakness. Do not double the dose."
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medipen.rsi
+    layers:
+    - state: pyrapen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    changeColor: false
+    emptySpriteName: pyrapen_empty
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: DHFury
+        Quantity: 15
+
+- type: entity
+  parent: ChemicalMedipen
+  id: DHFocusAutoinjector
+  name: "\"Focus\" auto-injector"
+  description: "A neurostimulant in a single dose: steady hands, sharp eyes, blasts barely stun. Afterwards — tremor, migraine and slurred speech; a large dose brings seizures. Do not double the dose."
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medipen.rsi
+    layers:
+    - state: arithpen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    changeColor: false
+    emptySpriteName: arithpen_empty
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: DHFocus
+        Quantity: 15
+
+# Баллон O⁴: дышать через маску (внутреннее дыхание). Три-четыре вдоха — обычная доза, весь баллон — смертельная.
+# Вне баллона газ сразу распадается на кислород (реакция DHTetraoxygenDecay).
+- type: entity
+  parent: EmergencyOxygenTank
+  id: DHTetraoxygenTank
+  name: O⁴ tank
+  description: "A small pressurised tank of tetraoxygen. Breathe it through a mask: three or four breaths is a combat dose, the whole tank will kill you. Out of the tank it instantly breaks down into ordinary oxygen."
+  components:
+  - type: Sprite
+    sprite: Objects/Tanks/emergency_yellow.rsi
+  - type: Item
+    sprite: Objects/Tanks/emergency_yellow.rsi
+    storedSprite:
+      state: storage
+      sprite: Objects/Tanks/emergency_yellow.rsi
+  - type: Clothing
+    sprite: Objects/Tanks/emergency_yellow.rsi
+  - type: GasTank
+    releasePressure: 21.3
+    air:
+      volume: 0.66
+      moles:
+        Tetraoxygen: 0.03
+      temperature: 293.15
+
+- type: entity
+  parent: CrateMedical
+  id: DHCrateCombatStims
+  name: combat stimulants crate
+  description: "Combat stimulants: O⁴ (injectors and tanks), \"Fury\", \"Focus\". Each gives an edge and takes it back with interest."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHTetraoxygenAutoinjector
+      amount: 2
+    - id: DHTetraoxygenTank
+      amount: 2
+    - id: DHFuryAutoinjector
+      amount: 3
+    - id: DHFocusAutoinjector
+      amount: 3

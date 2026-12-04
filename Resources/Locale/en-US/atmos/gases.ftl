@@ -16,3 +16,7 @@ gas-nitrous-oxide = Nitrous Oxide
 gas-nitrous-oxide-abbreviation = N₂O
 gas-frezon = Frezon
 gas-frezon-abbreviation = F
+
+# DarkestHour: combat stimulant
+gas-dh-tetraoxygen = Tetraoxygen (O⁴)
+gas-dh-tetraoxygen-abbreviation = O⁴

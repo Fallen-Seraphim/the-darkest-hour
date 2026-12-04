@@ -22,6 +22,7 @@ public sealed partial class DHConcussionSystem : EntitySystem
 {
     [Dependency] private Content.Server._DarkestHour.Medical.Implants.DHImplantSystem _implants = default!;
     [Dependency] private DHHearingSystem _hearing = default!;
+    [Dependency] private Content.Server._DarkestHour.Medical.Stims.DHCombatStimSystem _stims = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -75,6 +76,10 @@ public sealed partial class DHConcussionSystem : EntitySystem
 
             var strength = power * MathF.Pow(k, 1.5f);
             var (hearing, vision) = Protection(mob);
+            // «Фокус»: звон и муть от разрывов слабее (боевые стимуляторы, 2026-12-04).
+            var focus = _stims.ConcussionFactor(mob);
+            hearing *= focus;
+            vision *= focus;
             Deafen(mob, strength * hearing);
             Blind(mob, strength * vision);
         }
@@ -91,8 +96,8 @@ public sealed partial class DHConcussionSystem : EntitySystem
         _hearing.Ring(uid, TimeSpan.FromSeconds(Math.Clamp(2f + strength * 14f, 2f, 20f)));
     }
 
-    /// <summary>Вспышка и муть в глазах: 1–8 с.</summary>
-    private void Blind(EntityUid uid, float strength)
+    /// <summary>Вспышка и муть в глазах: 1–8 с (и откат «Фокуса»).</summary>
+    public void Blind(EntityUid uid, float strength)
     {
         if (strength < MinEffect)
             return;

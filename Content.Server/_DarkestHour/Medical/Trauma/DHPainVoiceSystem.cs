@@ -3,6 +3,8 @@ using Content.Shared._DarkestHour.Medical.Trauma;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Chat.Prototypes;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -18,7 +20,9 @@ public sealed class DHPainVoiceSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Server._DarkestHour.Medical.Stims.DHCombatStimSystem _stims = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private const string ScreamEmote = "DHPainScream";
@@ -36,6 +40,12 @@ public sealed class DHPainVoiceSystem : EntitySystem
 
     /// <summary>Обезболенный (омниреазин, «Тишина» и т. п.) вскрикивает реже.</summary>
     private const float SuppressedFactor = 0.4f;
+
+    /// <summary>Под стимулятором клич звучит почти на каждое заметное попадание.</summary>
+    private const float StimmedChance = 0.8f;
+
+    /// <summary>Кличи по порядку: свой стороны (белый список эмоции), иначе общий клич стимулятора.</summary>
+    private static readonly string[] Warcries = ["DHImperialWarcry", "DHWarcry", "DHOnkWarcry", "DHStimWarcry"];
 
     private static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(3.5);
 
@@ -69,13 +79,26 @@ public sealed class DHPainVoiceSystem : EntitySystem
 
         var scream = hurt >= ScreamThreshold;
         var chance = scream ? ScreamChance : CryChance;
-        if (now < ent.Comp.PainSuppressionUntil && ent.Comp.PainSuppression > 0f)
+        if (_stims.IsStimmed(ent))
+            chance = StimmedChance;
+        else if (now < ent.Comp.PainSuppressionUntil && ent.Comp.PainSuppression > 0f)
             chance *= SuppressedFactor;
 
         if (!_random.Prob(chance))
             return;
 
         _next[ent] = now + Cooldown;
+
+        // Под боевым стимулятором — боевой клич своей стороны вместо крика боли (решение автора 2026-12-04).
+        if (_stims.IsStimmed(ent))
+        {
+            foreach (var warcry in Warcries)
+            {
+                if (_proto.HasIndex<EmotePrototype>(warcry) && _chat.TryEmoteWithChat(ent, warcry))
+                    return;
+            }
+        }
+
         _chat.TryEmoteWithChat(ent, scream ? ScreamEmote : CryEmote);
     }
 }

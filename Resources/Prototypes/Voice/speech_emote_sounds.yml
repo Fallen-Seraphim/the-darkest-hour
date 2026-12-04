@@ -50,6 +50,8 @@
       collection: DHImperialMaleWarcry
     DHOnkWarcry:
       collection: DHRepublicMaleWarcry
+    DHStimWarcry:
+      collection: DHRepublicMaleWarcry
 
 - type: emoteSounds
   id: FemaleHuman
@@ -101,6 +103,8 @@
     DHImperialWarcry:
       collection: DHImperialFemaleWarcry
     DHOnkWarcry:
+      collection: DHRepublicFemaleWarcry
+    DHStimWarcry:
       collection: DHRepublicFemaleWarcry
 
 - type: emoteSounds

@@ -1,0 +1,73 @@
+# Боевые стимуляторы (решения автора 2026-12-04): O⁴, «Ярость», «Фокус». Обычная доза — 15 ед. (автоинъектор),
+# действует ~2,5 минуты; откат — по суммарной дозе, тяжёлый убивает. Код — DHCombatStimSystem.
+
+# O⁴, тетракислород: вдыхается из баллона (газ Tetraoxygen → этот реагент) или колется. Снабжает кислородом,
+# бег быстрее, снимает удушье. Откат — «кислородная яма».
+- type: reagent
+  id: DHTetraoxygen
+  name: reagent-name-dh-tetraoxygen
+  group: Medicine
+  desc: reagent-desc-dh-tetraoxygen
+  physicalDesc: reagent-physical-desc-gaseous
+  flavor: metallic
+  color: "#7ad8ff"
+  boilingPoint: -170
+  meltingPoint: -220
+  dhOverdose: 30
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 0.1
+      effects:
+      - !type:Oxygenate
+        factor: 2
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Human, Animal, Rat, Arachnid ]
+      - !type:DHCombatStim
+        kind: Oxygen4
+        dose: 0.1
+      - !type:DHDrug
+        class: Stimulant
+
+# «Ярость»: адреналиновый боевой коктейль. Боль притуплена, ближний бой сильнее. Откат — сердце.
+- type: reagent
+  id: DHFury
+  name: reagent-name-dh-fury
+  group: Medicine
+  desc: reagent-desc-dh-fury
+  physicalDesc: reagent-physical-desc-opaque
+  flavor: bitter
+  color: "#d8342a"
+  dhOverdose: 30
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 0.1
+      effects:
+      - !type:DHCombatStim
+        kind: Fury
+        dose: 0.1
+      - !type:DHSuppressPain
+        amount: 80
+        duration: 3
+      - !type:DHDrug
+        class: Stimulant
+
+# «Фокус»: нейростимулятор. Стрельба точнее, разрывы глушат слабее. Откат — тремор, мигрень, судороги.
+- type: reagent
+  id: DHFocus
+  name: reagent-name-dh-focus
+  group: Medicine
+  desc: reagent-desc-dh-focus
+  physicalDesc: reagent-physical-desc-translucent
+  flavor: medicine
+  color: "#e8d24a"
+  dhOverdose: 30
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 0.1
+      effects:
+      - !type:DHCombatStim
+        kind: Focus
+        dose: 0.1
+      - !type:DHDrug
+        class: Stimulant

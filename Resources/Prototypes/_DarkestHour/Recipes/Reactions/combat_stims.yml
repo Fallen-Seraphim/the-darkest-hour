@@ -1,0 +1,41 @@
+# Синтез боевых стимуляторов (2026-12-04).
+
+# O⁴: жидкий кислород на серебре, только на сильном холоде.
+- type: reaction
+  id: DHTetraoxygen
+  reactants:
+    Oxygen:
+      amount: 4
+    Silver:
+      amount: 1
+      catalyst: true
+  maxTemp: 90
+  products:
+    DHTetraoxygen: 1
+
+# «Ярость»: адреналин + норадреналин + фосфор при нагреве.
+- type: reaction
+  id: DHFury
+  reactants:
+    Epinephrine:
+      amount: 2
+    DHNorepinephrine:
+      amount: 1
+    Phosphorus:
+      amount: 1
+  minTemp: 330
+  products:
+    DHFury: 3
+
+# «Фокус»: никотин + атропин в спирте.
+- type: reaction
+  id: DHFocus
+  reactants:
+    Nicotine:
+      amount: 1
+    DHAtropine:
+      amount: 1
+    Ethanol:
+      amount: 1
+  products:
+    DHFocus: 2
