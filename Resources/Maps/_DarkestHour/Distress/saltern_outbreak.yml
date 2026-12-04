@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/22/2026 18:21:07
-  entityCount: 12351
+  entityCount: 12352
 maps:
 - 658
 grids:
@@ -75109,19 +75109,26 @@ entities:
     - type: Transform
       parent: 31
       pos: -36.5,9.5
-- proto: SpawnPointDHDistressSurvivor
+- proto: SpawnPointDHDistressRastarMind
   entities:
   - uid: 12382
     components:
     - type: Transform
       parent: 31
-      pos: 5.5,19.5
+      pos: -35.5,7.5
+- proto: SpawnPointDHDistressSurvivor
+  entities:
   - uid: 12383
     components:
     - type: Transform
       parent: 31
-      pos: 4.5,19.5
+      pos: 5.5,19.5
   - uid: 12384
+    components:
+    - type: Transform
+      parent: 31
+      pos: 4.5,19.5
+  - uid: 12385
     components:
     - type: Transform
       parent: 31

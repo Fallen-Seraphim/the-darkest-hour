@@ -361,9 +361,11 @@
 
 # ---------------------------------------------------------------- Сознание
 
+# Сознание игрока, выбравшего роль в персонализации («Сигнал бедствия» → Растар → Сознание; решение автора
+# 2026-12-04). Если на старте его никто не взял — режим ставит DHRastarMind ролью призрака.
 - type: entity
   parent: [ Incorporeal, BaseMob ]
-  id: DHRastarMind
+  id: DHRastarMindPlayer
   name: Rastar mind
   description: The will of the biomass. You feel watched.
   components:
@@ -401,6 +403,11 @@
     channels:
     - DHRastarMind
   - type: MindContainer
+
+- type: entity
+  parent: DHRastarMindPlayer
+  id: DHRastarMind
+  components:
   - type: GhostRole
     name: dh-rastar-role-mind
     description: dh-rastar-role-mind-desc

@@ -79,7 +79,43 @@
   dhSideOrder: 3
   editorHidden: true
   roles:
+  - DHDistressRastarMind
   - DHDistressStricken
+
+# Сознание Растара — роль из персонализации, одно место только на старте раунда. Никто не взял — роль призрака.
+- type: job
+  id: DHDistressRastarMind
+  name: dh-job-distress-rastar-mind-name
+  description: dh-job-distress-rastar-mind-desc
+  playTimeTracker: JobDHDistressRastarMind
+  jobEntity: DHRastarMindPlayer
+  icon: JobIconDHDistressRastarMind
+  supervisors: dh-job-distress-rastar-mind-supervisors
+  weight: 10
+
+- type: playTimeTracker
+  id: JobDHDistressRastarMind
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHDistressRastarMind
+  icon:
+    sprite: /Textures/_DarkestHour/Rastar/mind.rsi
+    state: eye
+  jobName: dh-job-distress-rastar-mind-name
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHDistressRastarMind
+  name: rastar mind
+  components:
+  - type: SpawnPoint
+    job_id: DHDistressRastarMind
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Rastar/mind.rsi
+      state: eye
 
 - type: job
   id: DHDistressStricken
@@ -135,6 +171,7 @@
   - type: StationJobs
     availableJobs:
       DHDistressSurvivor: [ 3, 3 ]
+      DHDistressRastarMind: [ 1, 0 ] # только на старте; иначе — роль призрака
       DHDistressStricken: [ -1, -1 ] # без ограничения мест
 
 - type: entity

@@ -283,6 +283,9 @@ namespace Content.Client.Lobby.UI
             #endregion Jobs
 
             TabContainer.SetTabTitle(2, Loc.GetString("humanoid-profile-editor-antags-tab"));
+            // DarkestHour: вкладки антагонистов нет (решение автора 2026-12-04) — роли вроде Сознания Растара
+            // выбираются во вкладке должностей своего режима.
+            TabContainer.SetTabVisible(2, false);
 
             RefreshTraits();
 

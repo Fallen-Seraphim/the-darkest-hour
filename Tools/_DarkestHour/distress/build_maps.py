@@ -191,6 +191,7 @@ def saltern():
     # Поражённые из лобби (решение автора 2026-12-04) — у ядра в часовне.
     for x, y in [(-34, 8), (-35, 9), (-38, 7), (-37, 9)]:
         pl.put('SpawnPointDHDistressStricken', x, y)
+    pl.put('SpawnPointDHDistressRastarMind', -36, 7)
 
     # Выжившие забаррикадировались у мостика.
     for _ in range(3):
