@@ -341,7 +341,7 @@ public sealed class DHCommandTreeCanvas : LayoutContainer
                 var card = Card(node, node.Id == selected);
                 AddChild(card);
                 SetPosition(card, box.TopLeft);
-                SetSize(card, box.Size);
+                card.SetSize = box.Size;
             }
 
             y += height + BranchGap;
