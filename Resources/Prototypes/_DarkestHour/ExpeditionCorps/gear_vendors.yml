@@ -162,7 +162,7 @@
   description: dh-ek-set-flamer-napalm-description
   sprite:
     sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
-    state: icon
+    state: base
   content:
   - DHWeaponFlamer
   - DHFlamerTankNapalm
@@ -174,7 +174,7 @@
   description: dh-ek-set-flamer-fuel-description
   sprite:
     sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
-    state: icon
+    state: base
   content:
   - DHWeaponFlamer
   - DHFlamerTankWeldingFuel

@@ -303,3 +303,251 @@
   cost: 4500
   category: dh-cargo-category-ek-armor
   group: DHExpeditionCorps
+
+# ---------------------------------------------------------------- каталог 2 (решение автора 2026-12-04: «сделай нормальное»)
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCrateHeavyAmmo
+  name: heavy ammunition crate
+  description: "Destroyer-3 magazines, coil-rifle magazines and spare rail batteries."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHMagazineDS3CLN
+      amount: 4
+    - id: DHMagazineDS3RR
+      amount: 2
+    - id: DHMagazineFS2RR
+      amount: 2
+    - id: DHBatteryDS3R
+    - id: DHBatteryFS2R
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCrateMGAmmo
+  name: machine gun ammunition crate
+  description: "Firestarter-2T pans: two RAS, two CLN."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHMagazineFS2TRAS
+      amount: 2
+    - id: DHMagazineFS2TCLN
+      amount: 2
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCratePistolAmmo
+  name: sidearm ammunition crate
+  description: "Abuzforse-9 magazines."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHMagazineABZ9CLN
+      amount: 8
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCrateGrenades
+  name: grenade crate
+  description: "Fragmentation, smoke and incendiary grenades. Fire takes the cover off the biomass."
+  components:
+  - type: StorageFill
+    contents:
+    - id: ExGrenade
+      amount: 4
+    - id: SmokeGrenade
+      amount: 3
+    - id: GrenadeIncendiary
+      amount: 4
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCrateFuel
+  name: incinerator fuel crate
+  description: "Welding fuel tanks for the FL-9 — more sprays, less heat than napalm."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHFlamerTankWeldingFuel
+      amount: 4
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: DHEKCrateAttachments
+  name: weapon attachments crate
+  description: "Optics, grips and muzzle devices for the corps rifles."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHAttachmentOpticHolo
+      amount: 2
+    - id: DHAttachmentOptic4x
+      amount: 2
+    - id: DHAttachmentVerticalGrip
+      amount: 2
+    - id: DHAttachmentSuppressor
+      amount: 2
+  - type: AccessReader
+    access: [ [ "DHExpeditionCorps" ] ]
+
+- type: entity
+  parent: CrateMedicalSecure
+  id: DHEKCrateSurgery
+  name: field surgery crate
+  description: "Field surgery kits and blood packs."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHFieldSurgeryKitFilled
+      amount: 2
+    - id: DHBloodPackFull
+      amount: 4
+
+- type: entity
+  parent: CrateEngineering
+  id: DHEKCrateFortification
+  name: fortification crate
+  description: "Sandbags, barbed wire and folding barricades."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHSandbagsEmpty
+      amount: 2
+    - id: DHBarbedWire10
+      amount: 2
+    - id: DHFoldingBarricade
+      amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateField
+  name: field supplies crate
+  description: "Flashlights, signal flares and spare power cells."
+  components:
+  - type: StorageFill
+    contents:
+    - id: FlashlightLantern
+      amount: 4
+    - id: DHSignalFlareKit
+      amount: 2
+    - id: PowerCellHigh
+      amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateRations
+  name: rations crate
+  description: "Meals ready to eat for the landing party."
+  components:
+  - type: StorageFill
+    contents:
+    - id: BoxMRE
+      amount: 4
+
+- type: cargoProduct
+  id: DHEKHeavyAmmo
+  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: base }
+  product: DHEKCrateHeavyAmmo
+  cost: 700
+  category: dh-cargo-category-ek-ammo
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKMGAmmo
+  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: uranium }
+  product: DHEKCrateMGAmmo
+  cost: 600
+  category: dh-cargo-category-ek-ammo
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKPistolAmmo
+  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: base }
+  product: DHEKCratePistolAmmo
+  cost: 250
+  category: dh-cargo-category-ek-ammo
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKGrenades
+  icon: { sprite: Objects/Weapons/Grenades/grenade.rsi, state: icon }
+  product: DHEKCrateGrenades
+  cost: 600
+  category: dh-cargo-category-ek-ammo
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKFuel
+  icon: { sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi, state: base }
+  product: DHEKCrateFuel
+  cost: 400
+  category: dh-cargo-category-ek-ammo
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKAttachments
+  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
+  product: DHEKCrateAttachments
+  cost: 600
+  category: dh-cargo-category-ek-gear
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKSurgery
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
+  product: DHEKCrateSurgery
+  cost: 600
+  category: dh-cargo-category-ek-medical
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKCombatStims
+  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: pyrapen }
+  product: DHCrateCombatStims
+  cost: 900
+  category: dh-cargo-category-ek-medical
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKFortification
+  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
+  product: DHEKCrateFortification
+  cost: 400
+  category: dh-cargo-category-ek-engineering
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKSteel
+  icon: { sprite: Objects/Materials/Sheets/metal.rsi, state: steel }
+  product: CrateMaterialSteel
+  cost: 400
+  category: dh-cargo-category-ek-engineering
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKField
+  icon: { sprite: Objects/Misc/flare.rsi, state: icon }
+  product: DHEKCrateField
+  cost: 250
+  category: dh-cargo-category-ek-gear
+  group: DHExpeditionCorps
+
+- type: cargoProduct
+  id: DHEKRations
+  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
+  product: DHEKCrateRations
+  cost: 150
+  category: dh-cargo-category-ek-gear
+  group: DHExpeditionCorps

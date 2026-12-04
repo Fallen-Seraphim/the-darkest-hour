@@ -27,6 +27,7 @@ dh-job-ek-pilot-desc = Flies the dropship between the corvette and the station â
 dh-cargo-category-ek-ammo = Ammunition and explosives
 dh-cargo-category-ek-medical = Medicine
 dh-cargo-category-ek-gear = Gear and weapons
+dh-cargo-category-ek-engineering = Engineering and fortification
 dh-cargo-category-ek-armor = Modular armour (limited)
 dh-cargo-round-limit = This item is limited this round: { $left } left.
 dh-ek-set-rifleman-rifle-name = Rifle: Firestarter-2A

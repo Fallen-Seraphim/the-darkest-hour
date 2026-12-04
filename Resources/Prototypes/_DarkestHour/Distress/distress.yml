@@ -194,6 +194,9 @@
       DHEKEngineer: [ 2, 2 ]
       DHEKQuartermaster: [ 1, 1 ]
       DHEKPilot: [ 1, 1 ]
+  # Каталог корпуса: консоль показывает только рынки, которые есть и у станции, и у консоли (без этого карго пустое).
+  - type: StationCargoOrderDatabase
+    markets: [ DHExpeditionCorps ]
   # Счёт корабля для мини-карго ЭК.
   - type: StationBankAccount
     accounts:
