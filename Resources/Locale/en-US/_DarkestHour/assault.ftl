@@ -465,3 +465,5 @@ dh-dropship-ui-land-here = ▼ LAND HERE (F)
 dh-dropship-ui-manual-hint = Level {$level}. WASD — fly, Q/E — turn the hull, R/F — up/down.
 dh-dropship-ui-ramp-lower = LOWER THE RAMP
 dh-dropship-ui-ramp-raise = RAISE THE RAMP
+id-card-access-level-dh-imperial-supply = Imperial Depot
+id-card-access-level-dh-republic-supply = Republican Depot

@@ -214,6 +214,18 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Узел стороны, который закрывает позицию каталога, или null.</summary>
+    public DHSupplyNodePrototype? EntryNode(DHAssaultFaction faction, string entry)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Unlocks.Contains(entry) && !_opened.Contains(node.ID))
+                return node;
+        }
+
+        return null;
+    }
+
     /// <summary>Машина (самолёт, поддон техники) закрыта узлом стороны, который ещё не открыт.</summary>
     public bool EquipmentLocked(DHAssaultFaction faction, string proto)
     {

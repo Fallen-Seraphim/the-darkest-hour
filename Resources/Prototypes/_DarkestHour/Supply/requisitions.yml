@@ -1,0 +1,57 @@
+# DarkestHour: карго по бланкам (решение автора 2026-12-04, по образцу RuCM/RMC-14 ASRS). Терминал заявок печатает
+# бланк; офицер с доступом (командование, интендант) вкладывает бланк в компьютер склада у стойки — ящики уходят на
+# грузовой лифт. Поштучное (items в каталоге) стоит очки командования и раскладывается по ящикам упаковки по весу.
+# Код — DHSupplySystem.Requisitions.cs.
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerRequisitions
+  name: requisition terminal
+  description: Put together an order from the supply catalogue — ready crates from the depot or individual items for command points — and print a requisition form. An officer with access takes the form to the depot console.
+  components:
+  - type: ComputerVisuals
+    stateFrame: frame
+    stateKeyboard: generic_keyboard
+    stateScreen: request-sec
+    stateKeys: generic_keys
+    statePanel: panel
+  - type: DHRequisitionTerminal
+    catalog: DHSupplyEmpire
+  - type: ActivatableUI
+    key: enum.DHRequisitionUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHRequisitionUiKey.Key:
+        type: DHRequisitionBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#c0a040"
+
+- type: entity
+  parent: DHComputerRequisitions
+  id: DHComputerRequisitionsRepublic
+  suffix: Republic
+  components:
+  - type: DHRequisitionTerminal
+    catalog: DHSupplyRepublic
+  # На Терминусе нет электросети — как пульт снабжения гарнизона.
+  - type: ApcPowerReceiver
+    needsPower: false
+
+- type: entity
+  parent: Paper
+  id: DHRequisitionForm
+  name: requisition form
+  description: A printed requisition form. An officer with access puts it into the depot console; a DENIED stamp voids it.
+  components:
+  - type: DHRequisitionForm
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHRequisitionCrate
+  name: requisition crate
+  description: A depot crate packed to a requisition form.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1

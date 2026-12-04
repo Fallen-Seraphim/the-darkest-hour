@@ -19,6 +19,35 @@
   - { category: dh-supply-category-naval, price: 100 }
   - { category: dh-supply-category-misc, price: 20 }
   - { category: dh-supply-category-vehicles, price: 150 }
+  # Поштучно по бланку (решение автора 2026-12-04): цена в очках командования, вес — для раскладки по ящикам.
+  items:
+  - { id: box-842s, proto: DHAmmoBox842x54ImpS, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 10 }
+  - { id: box-842r, proto: DHAmmoBox842x54ImpR, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 10 }
+  - { id: box-842z, proto: DHAmmoBox842x54ImpZ, category: dh-supply-category-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: box-104b, proto: DHAmmoBox104x16ImpB, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 8 }
+  - { id: box-14g-shot, proto: DHAmmoBox14gShot, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 8 }
+  - { id: box-14g-slug, proto: DHAmmoBox14gSlug, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 8 }
+  - { id: box-14g-flech, proto: DHAmmoBox14gFlech, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 6 }
+  - { id: box-145, proto: DHAmmoBox145x114Std, category: dh-supply-category-ammo, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: ifak, proto: DHIFAKFilled, category: dh-supply-category-medical, cost: 3, weight: 2, maxPerOrder: 10 }
+  - { id: medkit-combat, proto: MedkitCombatFilled, category: dh-supply-category-medical, cost: 6, weight: 4, maxPerOrder: 4 }
+  - { id: painkiller, proto: DHPainkillerAutoinjector, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: splint, proto: DHSplint, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: grenade-frag, proto: ExGrenade, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-smoke, proto: SmokeGrenade, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-incendiary, proto: GrenadeIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 8 }
+  - { id: flare, proto: Flare, category: dh-supply-category-misc, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: att-suppressor, proto: DHAttachmentSuppressor, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
+  - { id: att-flash-hider, proto: DHAttachmentFlashHider, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-compensator, proto: DHAttachmentCompensator, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 6 }
+  - { id: att-vgrip, proto: DHAttachmentVerticalGrip, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-agrip, proto: DHAttachmentAngledGrip, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-bipod, proto: DHAttachmentBipod, category: dh-supply-category-attachments, cost: 4, weight: 2, maxPerOrder: 4 }
+  - { id: att-holo, proto: DHAttachmentOpticHolo, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 6 }
+  - { id: att-2x, proto: DHAttachmentOptic2x, category: dh-supply-category-attachments, cost: 5, weight: 1, maxPerOrder: 6 }
+  - { id: att-4x, proto: DHAttachmentOptic4x, category: dh-supply-category-attachments, cost: 8, weight: 1, maxPerOrder: 4 }
+  - { id: att-laser, proto: DHAttachmentLaser, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-light, proto: DHAttachmentLight, category: dh-supply-category-attachments, cost: 2, weight: 1, maxPerOrder: 6 }
   entries:
   # Хамви — после узла «Хамви» (план осады п. 3): в трюм лёгкого лифта техники (машиной или поддоном для сброса).
   - { id: humvee, proto: DHVehicleDeliveryHumveeEmpire, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
@@ -94,6 +123,35 @@
   - { category: dh-supply-category-anti-orbital, price: 100 }
   - { category: dh-supply-category-vehicles, price: 150 }
   - { category: dh-supply-category-misc, price: 20 }
+  # Поштучно по бланку (решение автора 2026-12-04): цена в очках командования, вес — для раскладки по ящикам.
+  items:
+  - { id: box-10x24e, proto: DHAmmoBox10x24E, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 10 }
+  - { id: box-10x24svp, proto: DHAmmoBox10x24SVP, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 10 }
+  - { id: box-10x51fmg, proto: DHAmmoBox10x51FMG, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 10 }
+  - { id: box-10x51svp, proto: DHAmmoBox10x51SVP, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 8 }
+  - { id: box-127fmg, proto: DHAmmoBox127x105FMG, category: dh-supply-category-ammo, cost: 4, weight: 3, maxPerOrder: 8 }
+  - { id: box-127a, proto: DHAmmoBox127x105A, category: dh-supply-category-ammo, cost: 5, weight: 3, maxPerOrder: 6 }
+  - { id: box-9x51fmg, proto: DHAmmoBox9x51FMG, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 8 }
+  - { id: box-9x51dz, proto: DHAmmoBox9x51DZ, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 6 }
+  - { id: ifak, proto: DHIFAKFilled, category: dh-supply-category-medical, cost: 3, weight: 2, maxPerOrder: 10 }
+  - { id: medkit-combat, proto: MedkitCombatFilled, category: dh-supply-category-medical, cost: 6, weight: 4, maxPerOrder: 4 }
+  - { id: painkiller, proto: DHPainkillerAutoinjector, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: splint, proto: DHSplint, category: dh-supply-category-medical, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: grenade-frag, proto: ExGrenade, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-smoke, proto: SmokeGrenade, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
+  - { id: grenade-incendiary, proto: GrenadeIncendiary, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 8 }
+  - { id: flare, proto: Flare, category: dh-supply-category-misc, cost: 1, weight: 1, maxPerOrder: 20 }
+  - { id: att-suppressor, proto: DHAttachmentSuppressor, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
+  - { id: att-flash-hider, proto: DHAttachmentFlashHider, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-compensator, proto: DHAttachmentCompensator, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 6 }
+  - { id: att-vgrip, proto: DHAttachmentVerticalGrip, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-agrip, proto: DHAttachmentAngledGrip, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-bipod, proto: DHAttachmentBipod, category: dh-supply-category-attachments, cost: 4, weight: 2, maxPerOrder: 4 }
+  - { id: att-holo, proto: DHAttachmentOpticHolo, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 6 }
+  - { id: att-2x, proto: DHAttachmentOptic2x, category: dh-supply-category-attachments, cost: 5, weight: 1, maxPerOrder: 6 }
+  - { id: att-4x, proto: DHAttachmentOptic4x, category: dh-supply-category-attachments, cost: 8, weight: 1, maxPerOrder: 4 }
+  - { id: att-laser, proto: DHAttachmentLaser, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: att-light, proto: DHAttachmentLight, category: dh-supply-category-attachments, cost: 2, weight: 1, maxPerOrder: 6 }
   entries:
   # Хамви — после узла «Хамви»: в трюм лёгкого лифта техники гаража базы.
   - { id: humvee, proto: DHVehicleDeliveryHumveeRepublic, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }

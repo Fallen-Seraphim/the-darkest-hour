@@ -258,6 +258,7 @@
   components:
   - type: DHSupplyConsole
     catalog: DHSupplyLAV
+    approveAccess: [] # доступ к консоли — по AccessReader, бланки LA-V не нужны
   - type: AccessReader
     access: [["DHLAVanguard"]]
   - type: ApcPowerReceiver

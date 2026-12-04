@@ -47,7 +47,7 @@
   parent: BaseComputer
   id: DHComputerSupply
   name: supply console
-  description: Orders crates from the side's supply stock and drives the cargo elevator. Nothing costs money; what is in stock is what you get. Sections are restocked for command points.
+  description: The depot console. Officers with access put requisition forms into it or order crates directly; it drives the cargo elevator. Sections are restocked for command points.
   components:
   - type: ComputerVisuals
     stateFrame: frame
@@ -57,6 +57,7 @@
     statePanel: panel
   - type: DHSupplyConsole
     catalog: DHSupplyEmpire
+    approveAccess: [ DHImperialCommand, DHImperialSupply ] # бланки одобряют командование и интендант (2026-12-04)
   - type: ActivatableUI
     key: enum.DHSupplyUiKey.Key
   - type: UserInterface
@@ -75,6 +76,7 @@
   components:
   - type: DHSupplyConsole
     catalog: DHSupplyRepublic
+    approveAccess: [ DHRepublicCommand, DHRepublicSupply ]
   # На Терминусе нет электросети — пульт гарнизона работает без питания.
   - type: ApcPowerReceiver
     needsPower: false

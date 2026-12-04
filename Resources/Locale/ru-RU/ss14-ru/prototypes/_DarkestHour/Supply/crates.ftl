@@ -44,3 +44,15 @@ ent-DHSupplyCrateCamoModules = ящик модулей маскировки
 
 ent-DHSupplyCrateEMJammers = ящик полевых глушилок
     .desc = Две полевые глушилки связи и сканеров.
+
+ent-DHComputerRequisitions = терминал заявок
+    .desc = Соберите заказ из каталога снабжения — готовые ящики со склада или отдельные предметы за очки командования — и напечатайте бланк заявки. Офицер с доступом отнесёт бланк в компьютер склада.
+ent-DHComputerRequisitionsRepublic = { ent-DHComputerRequisitions }
+    .desc = { ent-DHComputerRequisitions.desc }
+    .suffix = Республика
+
+ent-DHRequisitionForm = бланк заявки
+    .desc = Отпечатанный бланк заявки. Офицер с доступом вкладывает его в компьютер склада; печать «Отказано» его аннулирует.
+
+ent-DHRequisitionCrate = ящик по заявке
+    .desc = Складской ящик, упакованный по бланку заявки.

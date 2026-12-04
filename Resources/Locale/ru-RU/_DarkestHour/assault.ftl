@@ -468,3 +468,5 @@ dh-dropship-ui-land-here = ▼ СЕСТЬ ЗДЕСЬ (F)
 dh-dropship-ui-manual-hint = Уровень {$level}. WASD — полёт, Q/E — поворот корпуса, R/F — выше/ниже.
 dh-dropship-ui-ramp-lower = ОПУСТИТЬ РАМПУ
 dh-dropship-ui-ramp-raise = ПОДНЯТЬ РАМПУ
+id-card-access-level-dh-imperial-supply = Склад имперской операции
+id-card-access-level-dh-republic-supply = Склад гарнизона Республики

@@ -1,5 +1,6 @@
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.City;
+using Content.Shared.Access;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -39,6 +40,47 @@ public sealed partial class DHSupplyCatalogPrototype : IPrototype
     /// <summary>Что можно пополнить за очки командования: раздел и цена.</summary>
     [DataField]
     public List<DHSupplyRestock> Restocks = new();
+
+    /// <summary>Поштучный заказ по бланку (решение автора 2026-12-04): предметы за очки командования.</summary>
+    [DataField]
+    public List<DHSupplyItemEntry> Items = new();
+
+    /// <summary>Ящик, в который склад упаковывает поштучный заказ.</summary>
+    [DataField]
+    public EntProtoId PackCrate = "DHRequisitionCrate";
+
+    /// <summary>Сколько веса помещается в ящик упаковки.</summary>
+    [DataField]
+    public int CrateCapacity = 30;
+}
+
+/// <summary>
+/// Позиция поштучного заказа: предмет, цена в очках командования и вес (для раскладки по ящикам). Закрывается
+/// узлами древа так же, как ящики (по <see cref="Id"/> в unlocks узла).
+/// </summary>
+[DataDefinition]
+public sealed partial class DHSupplyItemEntry
+{
+    [DataField(required: true)]
+    public string Id = string.Empty;
+
+    [DataField(required: true)]
+    public EntProtoId Proto;
+
+    [DataField]
+    public LocId Category = "dh-supply-category-misc";
+
+    /// <summary>Цена одной штуки в очках командования.</summary>
+    [DataField]
+    public int Cost = 1;
+
+    /// <summary>Вес одной штуки (ящик упаковки — <see cref="DHSupplyCatalogPrototype.CrateCapacity"/>).</summary>
+    [DataField]
+    public int Weight = 1;
+
+    /// <summary>Больше этого в одном бланке не заказать.</summary>
+    [DataField]
+    public int MaxPerOrder = 20;
 }
 
 [DataDefinition]
@@ -82,6 +124,12 @@ public sealed partial class DHSupplyConsoleComponent : Component
     /// <summary>Как далеко на том же гриде искать лифт.</summary>
     [DataField]
     public float ElevatorRange = 30f;
+
+    /// <summary>
+    /// Кто может заказывать и одобрять бланки (решение автора 2026-12-04: командование и интендант). Пусто — все.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<AccessLevelPrototype>> ApproveAccess = new();
 }
 
 [Serializable, NetSerializable]
@@ -107,6 +155,10 @@ public sealed partial class DHSupplyElevatorComponent : Component
     /// <summary>Заказанное, что поднимется с лифтом.</summary>
     [DataField]
     public List<EntProtoId> Orders = new();
+
+    /// <summary>Заказы по бланкам: ящик, его содержимое и надпись (только сервер).</summary>
+    [ViewVariables]
+    public List<DHRequisitionShipment> Shipments = new();
 
     [DataField]
     public TimeSpan RaiseTime = TimeSpan.FromSeconds(12.5);

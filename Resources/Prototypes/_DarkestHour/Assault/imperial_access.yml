@@ -21,3 +21,8 @@
   - type: ContainerFill
     containers:
       board: [ DHDoorElectronicsImperialCommand ]
+
+# Склад (решение автора 2026-12-04): кто вкладывает бланки заявок в компьютер склада — командование и интендант.
+- type: accessLevel
+  id: DHImperialSupply
+  name: id-card-access-level-dh-imperial-supply
