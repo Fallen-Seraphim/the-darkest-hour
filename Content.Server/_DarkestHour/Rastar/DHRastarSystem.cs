@@ -1,0 +1,142 @@
+using System.Numerics;
+using Content.Server.Actions;
+using Content.Server.Chat.Managers;
+using Content.Server.Mind;
+using Content.Shared._DarkestHour.Rastar;
+using Content.Shared.Body;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Systems;
+using Content.Shared.Popups;
+using Robust.Server.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server._DarkestHour.Rastar;
+
+/// <summary>
+/// Растар (решение автора 2026-12-04, claude/distress-signal.md). Покров растёт от ядра и узлов
+/// (<see cref="DHRastarSystem.Cover"/>), Сознание строит за очки биомассы (<c>.Mind</c>), споры заражают и превращают
+/// людей в Поражённых (<c>.Infection</c>), переработчик поднимает трупы и даёт эволюцию (<c>.Processor</c>).
+/// </summary>
+public sealed partial class DHRastarSystem : EntitySystem
+{
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MapSystem _map = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private Content.Shared.Maps.TurfSystem _turf = default!;
+
+    /// <summary>Такт роста покрова и лечения на нём.</summary>
+    private static readonly TimeSpan GrowthTick = TimeSpan.FromSeconds(2);
+
+    private TimeSpan _nextGrowth;
+    private TimeSpan _nextSecond;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeMind();
+        InitializeInfection();
+        InitializeProcessor();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        UpdateMind(frameTime, now);
+
+        if (now >= _nextSecond)
+        {
+            _nextSecond = now + TimeSpan.FromSeconds(1);
+            UpdateInfection(now);
+            UpdateSporangia(now);
+            UpdateProcessors(now);
+        }
+
+        if (now >= _nextGrowth)
+        {
+            _nextGrowth = now + GrowthTick;
+            UpdateCover();
+        }
+    }
+
+    /// <summary>Сообщение всем телам Растара и Сознанию (общий разум).</summary>
+    public void Broadcast(string message, PopupType type = PopupType.Medium)
+    {
+        var query = EntityQueryEnumerator<DHRastarComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            if (!HasComp<ActorComponent>(uid))
+                continue;
+
+            _popup.PopupEntity(message, uid, uid, type);
+        }
+    }
+
+    /// <summary>Единственное Сознание раунда (если есть).</summary>
+    public Entity<DHRastarMindComponent>? GetMind()
+    {
+        var query = EntityQueryEnumerator<DHRastarMindComponent>();
+        while (query.MoveNext(out var uid, out var mind))
+        {
+            return (uid, mind);
+        }
+
+        return null;
+    }
+
+    /// <summary>Клетка сетки под точкой.</summary>
+    private bool TryTile(EntityCoordinates coords, out Entity<MapGridComponent> grid, out Vector2i tile)
+    {
+        grid = default;
+        tile = default;
+        if (_transform.GetGrid(coords) is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var gridComp))
+            return false;
+
+        grid = (gridUid, gridComp);
+        tile = _map.TileIndicesFor(gridUid, gridComp, coords);
+        return true;
+    }
+
+    private bool HasCover(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid, tile);
+        while (anchored.MoveNext(out var ent))
+        {
+            if (HasComp<DHRastarCoverComponent>(ent.Value))
+                return true;
+        }
+
+        return false;
+    }
+
+    public bool OnCover(EntityUid uid)
+    {
+        return TryTile(Transform(uid).Coordinates, out var grid, out var tile) && HasCover(grid, tile);
+    }
+}

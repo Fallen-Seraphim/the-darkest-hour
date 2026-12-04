@@ -1,0 +1,593 @@
+# Растар (решение автора 2026-12-04, claude/distress-signal.md): биомасса с коллективным сознанием.
+# Спрайты — Pathogen CMU14 (RuCM, cm13, CC-BY-SA-3.0), перекрашенные Tools/_DarkestHour/rastar/build.py.
+# Код — DHRastarSystem (сервер) и DHRastarSharedSystem.
+
+- type: npcFaction
+  id: DHRastar
+  hostile:
+  - NanoTrasen
+  - SimpleNeutral
+  - SimpleHostile
+  - Syndicate
+  - Passive
+  - PetsNT
+  - Revolutionary
+  - AllHostile
+  - Xeno
+  - Zombie
+
+- type: radioChannel
+  id: DHRastarMind
+  name: dh-chat-radio-rastar
+  keycode: 'ю'
+  frequency: 1313
+  color: "#d79bd8"
+  longRange: true
+
+# ---------------------------------------------------------------- устойчивость
+
+# Поражённый: RAS (Caustic) и огонь — главное оружие против Растара.
+- type: damageModifierSet
+  id: DHRastarStricken
+  coefficients:
+    Blunt: 0.9
+    Slash: 0.9
+    Piercing: 0.8
+    Caustic: 2.0
+    Heat: 1.4
+    Cold: 0.5
+    Poison: 0.0
+    Radiation: 0.0
+    Asphyxiation: 0.0
+    Bloodloss: 0.0
+    Cellular: 0.5
+
+# Переработанные: плотная биомасса держит пули, но не RAS.
+- type: damageModifierSet
+  id: DHRastarFlesh
+  coefficients:
+    Blunt: 0.8
+    Slash: 0.85
+    Piercing: 0.7
+    Caustic: 2.2
+    Heat: 1.5
+    Cold: 0.5
+    Poison: 0.0
+    Radiation: 0.0
+    Asphyxiation: 0.0
+    Bloodloss: 0.0
+    Cellular: 0.5
+
+# Структуры: пули почти не берут — только RAS, огонь и взрывчатка.
+- type: damageModifierSet
+  id: DHRastarStructure
+  coefficients:
+    Blunt: 0.6
+    Slash: 0.7
+    Piercing: 0.25
+    Caustic: 3.0
+    Heat: 1.5
+    Cold: 0.5
+    Poison: 0.0
+    Radiation: 0.0
+
+# Покров: сгорает и растворяется RAS, ножом срезается, пули не берут.
+- type: damageModifierSet
+  id: DHRastarCover
+  coefficients:
+    Blunt: 0.3
+    Slash: 1.5
+    Piercing: 0.1
+    Caustic: 3.0
+    Heat: 3.0
+    Poison: 0.0
+    Radiation: 0.0
+
+# ---------------------------------------------------------------- покров
+
+- type: entity
+  id: DHRastarCover
+  name: biomass
+  description: A living carpet of moss, mycelium and tiny flowers. It squelches underfoot and clings to boots.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: DHRastar
+  - type: DHRastarCover
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 7
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        layer:
+        - MidImpassable
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.65
+    sprintSpeedModifier: 0.65
+    ignoreWhitelist:
+      components:
+      - DHRastar
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/cover.rsi
+    drawdepth: FloorObjects
+    state: cover0
+  - type: Icon
+    sprite: _DarkestHour/Rastar/cover.rsi
+    state: cover15
+  - type: IconSmooth
+    key: rastarcover
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ rastarcover ]
+      base: cover
+  - type: Clickable
+  - type: Damageable
+    damageModifierSet: DHRastarCover
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+
+# ---------------------------------------------------------------- структуры
+
+- type: entity
+  abstract: true
+  id: DHRastarStructureBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DHRastar
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/structures.rsi
+    drawdepth: Mobs
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageModifierSet: DHRastarStructure
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/gib1.ogg
+
+- type: entity
+  parent: DHRastarStructureBase
+  id: DHRastarCore
+  name: Rastar core
+  description: A pulsing knot of roots and blossoms the size of a car. Every strand of the biomass leads back here.
+  components:
+  - type: DHRastarSource
+    core: true
+    radius: 6
+    growthPerTick: 4
+  - type: Sprite
+    state: core
+  - type: PointLight
+    radius: 3
+    energy: 1.2
+    color: "#d79bd8"
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 800
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/gib3.ogg
+
+- type: entity
+  parent: DHRastarStructureBase
+  id: DHRastarNode
+  name: Rastar node
+  description: A thick stalk crowned with a bud. Biomass spreads outward from it.
+  components:
+  - type: DHRastarSource
+    radius: 5
+  - type: Sprite
+    state: node
+
+- type: entity
+  parent: DHRastarStructureBase
+  id: DHRastarSporangium
+  name: sporangium
+  description: A swollen spore head. Every so often it bursts, filling the air with pale dust.
+  components:
+  - type: DHRastarSporangium
+  - type: Sprite
+    layers:
+    - state: sporangium_underlay
+    - state: sporangium
+
+- type: entity
+  parent: DHRastarStructureBase
+  id: DHRastarProcessor
+  name: processor
+  description: A gaping bloom that swallows the dead and returns them changed.
+  components:
+  - type: DHRastarProcessor
+  - type: Sprite
+    layers:
+    - state: processor
+      map: [ "enum.DHRastarProcessorVisuals.Active" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHRastarProcessorVisuals.Active:
+        enum.DHRastarProcessorVisuals.Active:
+          True: { state: processor_active }
+          False: { state: processor }
+
+- type: entity
+  id: DHRastarMembrane
+  name: membrane
+  description: A wall of woven mycelium, tough and faintly warm.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: DHRastar
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Airtight
+  - type: Occluder
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/membrane.rsi
+    drawdepth: Walls
+    state: mycelium0
+  - type: Icon
+    sprite: _DarkestHour/Rastar/membrane.rsi
+    state: mycelium
+  - type: IconSmooth
+    key: rastarwalls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ rastarwalls ]
+      base: mycelium
+  - type: Clickable
+  - type: Damageable
+    damageModifierSet: DHRastarStructure
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# ---------------------------------------------------------------- споры
+
+- type: entity
+  id: DHRastarSporeCloud
+  name: spore cloud
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/spore_cloud.rsi
+    state: smoke
+    scale: 3,3
+    color: "#e8d8a0cc"
+    drawdepth: Effects
+  - type: TimedDespawn
+    lifetime: 4
+
+- type: entity
+  parent: BulletAcid
+  id: DHRastarSpit
+  name: spore spit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Poison: 10
+        Caustic: 4
+  - type: DHRastarSporeProjectile
+
+# Цветок, проросший из головы Поражённого.
+- type: entity
+  parent: ClothingHeadBase
+  id: DHRastarBloom
+  name: bloom
+  description: A fleshy flower growing straight out of the skull.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/bloom.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Rastar/bloom.rsi
+  - type: Unremoveable
+
+# ---------------------------------------------------------------- Сознание
+
+- type: entity
+  parent: [ Incorporeal, BaseMob ]
+  id: DHRastarMind
+  name: Rastar mind
+  description: The will of the biomass. You feel watched.
+  components:
+  - type: DHRastar
+  - type: DHRastarMind
+    actions:
+    - DHActionRastarBuildNode
+    - DHActionRastarBuildSporangium
+    - DHActionRastarBuildProcessor
+    - DHActionRastarBuildMembrane
+    - DHActionRastarBuildCore
+    - DHActionRastarToCore
+    - DHActionRastarStatus
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/mind.rsi
+    state: eye
+    shader: unshaded
+  - type: Visibility
+    layer: 2 # видят только призраки и админы
+  - type: ContentEye
+    maxZoom: 1.44,1.44
+  - type: Eye
+    drawFov: false
+  - type: Input
+    context: "ghost"
+  - type: Examiner
+  - type: Speech
+  - type: TypingIndicator
+    proto: alien
+  - type: IntrinsicRadioReceiver
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - DHRastarMind
+  - type: ActiveRadio
+    channels:
+    - DHRastarMind
+  - type: MindContainer
+  - type: GhostRole
+    name: dh-rastar-role-mind
+    description: dh-rastar-role-mind-desc
+    rules: dh-rastar-role-rules
+    allowMovement: true
+    allowSpeech: true
+  - type: GhostTakeoverAvailable
+
+# ---------------------------------------------------------------- Переработанные
+
+- type: entity
+  abstract: true
+  parent: MobXeno
+  id: DHRastarMobBase
+  components:
+  - type: DHRastar
+  - type: DHRastarStricken
+  - type: DHRastarInfectiveMelee
+    chance: 0.2
+  - type: NpcFactionMember
+    factions:
+    - DHRastar
+  - type: Damageable
+    damageContainer: Biological
+    damageModifierSet: DHRastarFlesh
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Sap
+        Quantity: 300
+  - type: Butcherable
+    spawned: []
+  - type: IntrinsicRadioReceiver
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - DHRastarMind
+  - type: ActiveRadio
+    channels:
+    - DHRastarMind
+  - type: GhostRole
+    name: dh-rastar-role-processed
+    description: dh-rastar-role-processed-desc
+    rules: dh-rastar-role-rules
+    allowMovement: true
+    allowSpeech: true
+    makeSentient: true
+  - type: TemperatureDamage
+    heatDamageThreshold: 330
+    coldDamageThreshold: 0
+  - type: Sprite
+    drawdepth: Mobs
+    offset: 0,0.4
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: running
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: running
+      Critical:
+        Base: crit
+      Dead:
+        Base: dead
+
+- type: entity
+  parent: DHRastarMobBase
+  id: DHRastarRam
+  name: ram
+  description: A hulking mass of root and bark that walks. Doors and walls do not stop it for long.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/ram.rsi
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      450: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.6
+    baseSprintSpeed: 3.4
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 30
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Blunt: 22
+        Structural: 60
+  - type: Prying
+    pryPowered: true
+    force: true
+    speedModifier: 3
+  - type: Stamina
+    baseCritThreshold: 600
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      300: 0.8
+
+- type: entity
+  parent: DHRastarMobBase
+  id: DHRastarHunter
+  name: hunter
+  description: A lean, fast shape of vine and thorn. It moves like a cat.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/hunter.rsi
+    offset: 0,0.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.5
+    baseSprintSpeed: 6.5
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 17
+        Piercing: 5
+  - type: DHRastarInfectiveMelee
+    chance: 0.3
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      140: 0.8
+
+- type: entity
+  parent: DHRastarMobBase
+  id: DHRastarSprayer
+  name: sprayer
+  description: A spindly growth with a sac of spores in its throat. It spits from range.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/sprayer.rsi
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      220: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 4.4
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 9
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1.2
+  - type: BasicEntityAmmoProvider
+    proto: DHRastarSpit
+    capacity: 3
+    count: 3
+  - type: Gun
+    fireRate: 1
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Weapons/Xeno/alien_spitacid.ogg
+
+- type: entity
+  parent: DHRastarMobBase
+  id: DHRastarSporebearer
+  name: sporebearer
+  description: A drooping, flowering thing that trails pollen. Wounded biomass knits shut around it.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/sporebearer.rsi
+    offset: 0,0.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      240: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 4.2
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 8
+  - type: ActionGrant
+    actions:
+    - DHActionRastarSporeBurst
+    - DHActionRastarMend

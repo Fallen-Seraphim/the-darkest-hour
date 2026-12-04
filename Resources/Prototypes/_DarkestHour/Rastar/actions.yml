@@ -1,0 +1,236 @@
+# Действия Растара (решение автора 2026-12-04). Иконки — actions_pathogen CMU14, перекрашенные.
+
+# ---------------------------------------------------------------- Сознание: рост структур
+
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: DHActionRastarBuildBase
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 3
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+  - type: TargetAction
+    checkCanAccess: false
+    range: 12
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildNode
+  name: Grow node (60)
+  description: Grow a node on the biomass. Biomass spreads around it, and each node quickens the flow of biomass. Not closer than 6 tiles to another node.
+  components:
+  - type: Sprite
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarNode
+      cost: 60
+      spacing: 6
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildSporangium
+  name: Grow sporangium (80)
+  description: Grow a spore head. Every twenty seconds it bursts and infects the unprotected nearby.
+  components:
+  - type: Sprite
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarSporangium
+      cost: 80
+      spacing: 4
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildProcessor
+  name: Grow processor (100)
+  description: Grow a processor. It swallows corpses dragged next to it, gives biomass and raises them as stricken. Bodies evolve beside it.
+  components:
+  - type: Sprite
+    layers:
+    - state: processor
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarProcessor
+      cost: 100
+      spacing: 5
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildMembrane
+  name: Grow membrane (15)
+  description: Grow a wall of woven mycelium.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    layers:
+    - state: membrane
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarMembrane
+      cost: 15
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildCore
+  name: Regrow core (300)
+  description: If the core has fallen, grow a new one before the mind fades. Only one core can exist.
+  components:
+  - type: Sprite
+    layers:
+    - state: core
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarCore
+      cost: 300
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarToCore
+  name: Return to core
+  description: Return the mind to the core.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: core
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarToCoreActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarStatus
+  name: Sense the biomass
+  description: How much biomass you hold, how many nodes stand and how many bodies walk.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarStatusActionEvent
+
+# ---------------------------------------------------------------- эволюция (у переработчика, за биомассу Сознания)
+
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: DHActionRastarEvolveBase
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 5
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: evolve
+      map: [ "enum.ActionVisuals.Icon" ]
+
+- type: entity
+  parent: DHActionRastarEvolveBase
+  id: DHActionRastarEvolveRam
+  name: Become a ram (150)
+  description: Beside a processor, become a ram — a slow, heavy body that tears through doors and walls.
+  components:
+  - type: InstantAction
+    event: !type:DHRastarEvolveActionEvent
+      into: DHRastarRam
+      cost: 150
+
+- type: entity
+  parent: DHActionRastarEvolveBase
+  id: DHActionRastarEvolveHunter
+  name: Become a hunter (100)
+  description: Beside a processor, become a hunter — fast, with infecting claws.
+  components:
+  - type: InstantAction
+    event: !type:DHRastarEvolveActionEvent
+      into: DHRastarHunter
+      cost: 100
+
+- type: entity
+  parent: DHActionRastarEvolveBase
+  id: DHActionRastarEvolveSprayer
+  name: Become a sprayer (120)
+  description: Beside a processor, become a sprayer — it spits spores from range.
+  components:
+  - type: InstantAction
+    event: !type:DHRastarEvolveActionEvent
+      into: DHRastarSprayer
+      cost: 120
+
+- type: entity
+  parent: DHActionRastarEvolveBase
+  id: DHActionRastarEvolveSporebearer
+  name: Become a sporebearer (120)
+  description: Beside a processor, become a sporebearer — spore clouds and mending of the biomass.
+  components:
+  - type: InstantAction
+    event: !type:DHRastarEvolveActionEvent
+      into: DHRastarSporebearer
+      cost: 120
+
+# ---------------------------------------------------------------- Спороносец
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarSporeBurst
+  name: Spore burst
+  description: Release a cloud of spores around you. Gas masks and hazmat suits protect against it.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarSporeBurstActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarMend
+  name: Mend
+  description: Knit the wounds of nearby biomass.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 20
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: heal
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarMendActionEvent
