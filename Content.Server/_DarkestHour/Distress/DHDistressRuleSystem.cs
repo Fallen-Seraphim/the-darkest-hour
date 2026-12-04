@@ -14,11 +14,13 @@ using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking.Events;
 using Content.Shared.GameTicking.Rules;
 using Content.Shared.Interaction;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Station;
+using Content.Shared.Station.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.EntitySerialization.Systems;
@@ -169,6 +171,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     [Dependency] private Content.Server._DarkestHour.Assault.DHDropshipSystem _dropships = default!;
     [Dependency] private Content.Server._DarkestHour.Shuttles.Rift.DHLandingSystem _landing = default!;
     [Dependency] private ServerStationSystem _station = default!;
+    [Dependency] private Content.Server.Station.Systems.ServerStationJobsSystem _stationJobs = default!;
+    [Dependency] private Content.Shared.Mind.SharedMindSystem _mind = default!;
 
     private static readonly SoundSpecifier AlarmSound = new SoundPathSpecifier("/Audio/Announcements/war.ogg");
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
@@ -191,6 +195,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         base.Initialize();
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
+        SubscribeLocalEvent<DHRastarMindComponent, MindAddedMessage>(OnRastarMindTaken);
         SubscribeLocalEvent<DHCobaltTorpedoConsoleComponent, ActivateInWorldEvent>(OnTorpedoActivate);
     }
 
@@ -259,6 +264,24 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         rule.Comp.MindCheckAt = Timing.CurTime + MindGrace;
     }
 
+    /// <summary>
+    /// Сознание кто-то занял (игрок из персонализации или призрак) — место «Сознание Растара» закрывается, чтобы не
+    /// было второго.
+    /// </summary>
+    private void OnRastarMindTaken(Entity<DHRastarMindComponent> ent, ref MindAddedMessage args)
+    {
+        var rules = QueryActiveRules();
+        if (!rules.MoveNext(out _, out _, out _, out _))
+            return;
+
+        var stations = EntityQueryEnumerator<StationJobsComponent>();
+        while (stations.MoveNext(out var station, out var jobs))
+        {
+            if (_stationJobs.GetJobs(station, jobs).ContainsKey(MindJob))
+                _stationJobs.TrySetJobSlot(station, MindJob, 0, stationJobs: jobs);
+        }
+    }
+
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent ev)
     {
         var rules = QueryActiveRules();
@@ -272,7 +295,18 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             }
             else if (ev.JobId == MindJob)
             {
-                // Сознание из персонализации — к ядру.
+                // Сознание из персонализации — к ядру. Ничьё Сознание-роль призрака (если уже стояло) уступает место.
+                var stale = new List<EntityUid>();
+                var minds = EntityQueryEnumerator<DHRastarMindComponent>();
+                while (minds.MoveNext(out var other, out _))
+                {
+                    if (other != ev.Mob && !_mind.TryGetMind(other, out _, out _))
+                        stale.Add(other);
+                }
+
+                foreach (var other in stale)
+                    QueueDel(other);
+
                 if (_rastar.FindCore() is { } mindCore)
                     _transform.SetCoordinates(ev.Mob, Transform(mindCore).Coordinates);
 
