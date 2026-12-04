@@ -51,6 +51,7 @@ public sealed partial class DHSupplySystem : EntitySystem
         SubscribeLocalEvent<DHSupplyConsoleComponent, DHSupplyToggleElevatorMessage>(OnToggleElevator);
         SubscribeLocalEvent<DHSupplyConsoleComponent, DHSupplyRestockMessage>(OnRestock);
         SubscribeLocalEvent<DHSupplyElevatorComponent, MapInitEvent>(OnElevatorMapInit);
+        InitializeRequisitions();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -204,6 +205,13 @@ public sealed partial class DHSupplySystem : EntitySystem
         if (entry == null)
             return;
 
+        // Заказ напрямую — только тем, кто может одобрять бланки (командование, интендант).
+        if (!CanApprove(ent, args.Actor))
+        {
+            Deny(ent, args.Actor, Loc.GetString("dh-requisition-no-access-order"));
+            return;
+        }
+
         if (FindElevator(ent) is not { } elevator)
         {
             _popup.PopupEntity(Loc.GetString("dh-supply-no-elevator"), ent, args.Actor);
@@ -312,6 +320,8 @@ public sealed partial class DHSupplySystem : EntitySystem
             if (console.Catalog == catalogId)
                 UpdateUi((uid, console));
         }
+
+        UpdateTerminals(catalogId);
     }
 
     private void UpdateUi(Entity<DHSupplyConsoleComponent> ent)
@@ -333,7 +343,8 @@ public sealed partial class DHSupplySystem : EntitySystem
 
         var elevator = FindElevator(ent);
         var state = new DHSupplyBuiState(rows, elevator != null,
-            elevator?.Comp.Mode ?? DHSupplyElevatorMode.Lowered, elevator?.Comp.Orders.Count ?? 0,
+            elevator?.Comp.Mode ?? DHSupplyElevatorMode.Lowered,
+            (elevator?.Comp.Orders.Count ?? 0) + (elevator?.Comp.Shipments.Count ?? 0),
             catalog.Bank == DHBankOrg.None ? _points.Points(catalog.Faction) : 0);
         foreach (var restock in catalog.Restocks)
         {
@@ -452,7 +463,17 @@ public sealed partial class DHSupplySystem : EntitySystem
             i++;
         }
 
+        // Ящики по бланкам — следом, с надписью заявки.
+        foreach (var shipment in ent.Comp.Shipments)
+        {
+            var cell = i % (size * size);
+            var offset = new Vector2(cell % size - ent.Comp.Radius, ent.Comp.Radius - cell / size);
+            SpawnShipment(shipment, xform.Coordinates.Offset(offset));
+            i++;
+        }
+
         ent.Comp.Orders.Clear();
+        ent.Comp.Shipments.Clear();
     }
 
     public void UpdateAllConsoles()
@@ -461,6 +482,11 @@ public sealed partial class DHSupplySystem : EntitySystem
         while (query.MoveNext(out var uid, out var console))
         {
             UpdateUi((uid, console));
+        }
+
+        foreach (var catalog in _proto.EnumeratePrototypes<DHSupplyCatalogPrototype>())
+        {
+            UpdateTerminals(catalog.ID);
         }
     }
 

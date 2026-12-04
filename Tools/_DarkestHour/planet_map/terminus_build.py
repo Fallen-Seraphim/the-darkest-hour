@@ -1052,6 +1052,7 @@ class World:
         ex, ey = x0 + 5, y0 + 6
         self.ent('DHSupplyElevator', ex, ey, foot=[(ex + i, ey + j) for i in range(-2, 3) for j in range(-2, 3)])
         self.ent('DHComputerSupplyRepublic', ex + 4, ey + 3, R180)
+        self.ent('DHComputerRequisitionsRepublic', ex + 6, ey + 3, R180)  # терминал заявок (бланки, 2026-12-04)
         self.ent('ChairOfficeDark', ex + 4, ey + 2)
         self.ent('DHPowerLoader', x1 - 3, y0 + 3)
         for x in range(x0 + 1, x1 - 4, 2):
@@ -1320,6 +1321,7 @@ class World:
         b.ent('DHComputerSquadsRepublic', rx0 + 6, ry1 - 1)
         b.ent('DHComputerEWRepublic', rx0 + 8, ry1 - 1)  # пост радиотехника (РЭР, решение автора 2026-12-03)
         b.ent('DHComputerCommandTreeRepublic', rx0 + 10, ry1 - 1)  # штаб: древо командования
+        b.ent('DHComputerRequisitionsRepublic', rx0 + 12, ry1 - 1)  # штаб: терминал заявок (2026-12-04)
         b.ent('ChairOfficeDark', rx0 + 8, ry1 - 2)
         b.ent('ChairOfficeDark', rx0 + 10, ry1 - 2)
         b.ent('ChairOfficeDark', rx0 + 2, ry1 - 2)

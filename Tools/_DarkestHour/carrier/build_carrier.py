@@ -403,6 +403,8 @@ put('DHComputerSupply', ex + 5, ey + 3, FACE['S'])
 put('DHSupplyDropPad', x0 + 3, y0 + 3)
 assert put('DHComputerSupplyDrop', x0 + 6, y0 + 3, FACE['W']), 'консоль сброса грузов'
 put('ChairOfficeDark', ex + 5, ey + 2, FACE['N'])
+# терминал заявок рядом с компьютером склада (карго по бланкам, решение автора 2026-12-04)
+assert any(put('DHComputerRequisitions', ex + dx, ey + 3, FACE['S']) for dx in (6, 7, 3, 2)), 'терминал заявок'
 for i in range(4):
     put('CrateFilledSpawner', x1 - 1 - i, y1)
 put('Rack', x1, y0)

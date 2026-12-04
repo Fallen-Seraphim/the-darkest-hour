@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 12:00:00
-  entityCount: 61215
+  entityCount: 61216
 maps:
 - 1
 grids:
@@ -15896,6 +15896,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 218.5,131.5
+- proto: DHComputerRequisitionsRepublic
+  entities:
+  - uid: 61216
+    components:
+    - type: Transform
+      pos: 212.5,138.5
+      parent: 1
+      rot: 3.141592653589793 rad
 - proto: DHComputerSupplyRepublic
   entities:
   - uid: 1291

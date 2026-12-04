@@ -75,3 +75,8 @@
   - type: ContainerFill
     containers:
       board: [ DHDoorElectronicsRepublic ]
+
+# Склад (решение автора 2026-12-04): кто вкладывает бланки заявок в компьютер склада — командование и интендант.
+- type: accessLevel
+  id: DHRepublicSupply
+  name: id-card-access-level-dh-republic-supply
