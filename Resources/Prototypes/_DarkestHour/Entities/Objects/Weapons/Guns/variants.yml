@@ -1,0 +1,64 @@
+# DarkestHour: версии оружия сторон (решение автора 2026-12-04, по образцу RuCM/RMC-14): марксманская и карабин.
+# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там. Спрайт — от основной винтовки.
+
+- type: entity
+  parent: DHWeaponRifleRARM111
+  id: DHWeaponRifleRARM111D
+  name: "RAR-M-11-1D"
+  description: "Marksman version of the RAR-M-11-1: free-floating barrel and match trigger. Semi-automatic only, hits harder and groups tighter. Uses 5.56x45mm."
+  components:
+  - type: Gun
+    fireRate: 4
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 2
+    maxAngle: 24
+  - type: DHGunDamageMultiplier
+    multiplier: 1.2
+
+- type: entity
+  parent: DHWeaponRifleRARM111
+  id: DHWeaponRifleRARM111K
+  name: "RAR-M-11-1K"
+  description: "Carbine version of the RAR-M-11-1: short barrel and folding stock for vehicle crews and close quarters. Fires faster, a little weaker and less accurate. Uses 5.56x45mm."
+  components:
+  - type: Gun
+    fireRate: 9
+    minAngle: 6
+    maxAngle: 46
+  - type: DHGunDamageMultiplier
+    multiplier: 0.9
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: DHWeaponRifleIR17
+  id: DHWeaponRifleIR17D
+  name: "IR-17D"
+  description: "Marksman version of the IR-17: long barrel and match trigger. Semi-automatic only, hits harder and groups tighter. Uses 8.42x54mm."
+  components:
+  - type: Gun
+    fireRate: 3
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 2
+    maxAngle: 22
+  - type: DHGunDamageMultiplier
+    multiplier: 1.2
+
+- type: entity
+  parent: DHWeaponRifleIR17
+  id: DHWeaponRifleIR17K
+  name: "IR-17K"
+  description: "Carbine version of the IR-17: short barrel for boarding and assault teams. Fires faster, a little weaker and less accurate. Uses 8.42x54mm."
+  components:
+  - type: Gun
+    fireRate: 6.5
+    minAngle: 5
+    maxAngle: 42
+  - type: DHGunDamageMultiplier
+    multiplier: 0.9
+  - type: Item
+    size: Large

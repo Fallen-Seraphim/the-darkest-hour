@@ -1,0 +1,587 @@
+# DarkestHour: спецпатроны и увеличенные магазины (решение автора 2026-12-04, по образцу RuCM/RMC-14).
+# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там.
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet556x45INC
+  name: "bullet (5.56x45mm INC)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 18.1
+        Heat: 7.8
+  - type: IgniteOnCollide
+    fireStacks: 0.3
+  - type: PointLight
+    enabled: true
+    color: "#ff6a2a"
+    radius: 1.5
+    energy: 4.0
+
+- type: entity
+  parent: DHBaseCartridge556x45
+  id: DHCartridge556x45INC
+  name: "cartridge (5.56x45mm INC)"
+  description: "Incendiary: sets the target alight."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet556x45INC
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: [ BaseItem, BaseSecurityContraband ]
+  id: DHAmmoBox556x45INC
+  name: "ammunition box (5.56x45mm INC)"
+  description: "60 rounds. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge556x45
+    proto: DHCartridge556x45INC
+    capacity: 60
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine556x45Base
+  id: DHMagazine556x45INC
+  name: "RAR-M-11 magazine (5.56x45mm INC)"
+  description: "30-round magazine. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge556x45INC
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet556x45TR
+  name: "bullet (5.56x45mm TR)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 23.8
+  - type: PointLight
+    enabled: true
+    color: "#9dff7a"
+    radius: 2.0
+    energy: 8.0
+
+- type: entity
+  parent: DHBaseCartridge556x45
+  id: DHCartridge556x45TR
+  name: "cartridge (5.56x45mm TR)"
+  description: "Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet556x45TR
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#9dff7a"
+
+- type: entity
+  parent: [ BaseItem, BaseSecurityContraband ]
+  id: DHAmmoBox556x45TR
+  name: "ammunition box (5.56x45mm TR)"
+  description: "60 rounds. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge556x45
+    proto: DHCartridge556x45TR
+    capacity: 60
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine556x45Base
+  id: DHMagazine556x45TR
+  name: "RAR-M-11 magazine (5.56x45mm TR)"
+  description: "30-round magazine. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge556x45TR
+
+- type: entity
+  parent: DHMagazine556x45Base
+  id: DHMagazine556x45Extended
+  name: "RAR-M-11 extended magazine (5.56x45mm FMG)"
+  description: "45-round extended magazine. Heavier and slower to change, but lasts half as long again."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge556x45FMG
+    capacity: 45
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet762x51INC
+  name: "bullet (7.62x51mm INC)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 28.3
+        Heat: 12.2
+  - type: IgniteOnCollide
+    fireStacks: 0.3
+  - type: PointLight
+    enabled: true
+    color: "#ff6a2a"
+    radius: 1.5
+    energy: 4.0
+
+- type: entity
+  parent: DHBaseCartridge762x51
+  id: DHCartridge762x51INC
+  name: "cartridge (7.62x51mm INC)"
+  description: "Incendiary: sets the target alight."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet762x51INC
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: [ BaseItem, BaseSecurityContraband ]
+  id: DHAmmoBox762x51INC
+  name: "ammunition box (7.62x51mm INC)"
+  description: "40 rounds. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge762x51
+    proto: DHCartridge762x51INC
+    capacity: 40
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine762x51Base
+  id: DHMagazine762x51INC
+  name: "RAR-M-11-2 magazine (7.62x51mm INC)"
+  description: "20-round magazine. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge762x51INC
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet762x51TR
+  name: "bullet (7.62x51mm TR)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 37.3
+  - type: PointLight
+    enabled: true
+    color: "#9dff7a"
+    radius: 2.0
+    energy: 8.0
+
+- type: entity
+  parent: DHBaseCartridge762x51
+  id: DHCartridge762x51TR
+  name: "cartridge (7.62x51mm TR)"
+  description: "Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet762x51TR
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#9dff7a"
+
+- type: entity
+  parent: [ BaseItem, BaseSecurityContraband ]
+  id: DHAmmoBox762x51TR
+  name: "ammunition box (7.62x51mm TR)"
+  description: "40 rounds. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge762x51
+    proto: DHCartridge762x51TR
+    capacity: 40
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine762x51Base
+  id: DHMagazine762x51TR
+  name: "RAR-M-11-2 magazine (7.62x51mm TR)"
+  description: "20-round magazine. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge762x51TR
+
+- type: entity
+  parent: DHMagazine762x51Base
+  id: DHMagazine762x51Extended
+  name: "RAR-M-11-2 extended magazine (7.62x51mm FMG)"
+  description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge762x51FMG
+    capacity: 30
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet842x54TR
+  name: "bullet (8.42x54mm Imp TR)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 46.6
+  - type: PointLight
+    enabled: true
+    color: "#ff4a4a"
+    radius: 2.0
+    energy: 8.0
+
+- type: entity
+  parent: DHBaseCartridge842x54
+  id: DHCartridge842x54TR
+  name: "cartridge (8.42x54mm Imp TR)"
+  description: "Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet842x54TR
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#9dff7a"
+
+- type: entity
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHAmmoBox842x54TR
+  name: "ammunition box (8.42x54mm Imp TR)"
+  description: "40 rounds. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge842x54
+    proto: DHCartridge842x54TR
+    capacity: 40
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine842x54Base
+  id: DHMagazine842x54TR
+  name: "IR-17 magazine (8.42x54mm Imp TR)"
+  description: "20-round magazine. Tracer: a bright streak shows where the burst goes; a little weaker."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge842x54TR
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet842x54EXP
+  name: "bullet (8.42x54mm Imp EXP)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 63.2
+  - type: DHBallistics
+    penetrationClass: 0
+    armorPenetration: 0
+    unarmoredMultiplier: 1.3
+    armoredMultiplier: 0.55
+
+- type: entity
+  parent: DHBaseCartridge842x54
+  id: DHCartridge842x54EXP
+  name: "cartridge (8.42x54mm Imp EXP)"
+  description: "Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet842x54EXP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d8d8d8"
+
+- type: entity
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHAmmoBox842x54EXP
+  name: "ammunition box (8.42x54mm Imp EXP)"
+  description: "40 rounds. Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge842x54
+    proto: DHCartridge842x54EXP
+    capacity: 40
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine842x54Base
+  id: DHMagazine842x54EXP
+  name: "IR-17 magazine (8.42x54mm Imp EXP)"
+  description: "20-round magazine. Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge842x54EXP
+
+- type: entity
+  parent: DHMagazine842x54Base
+  id: DHMagazine842x54Extended
+  name: "IR-17 extended magazine (8.42x54mm Imp ImpS)"
+  description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge842x54ImpS
+    capacity: 30
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet104x16INC
+  name: "bullet (10.4x16mm Imp INC)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 22.0
+        Heat: 9.4
+  - type: IgniteOnCollide
+    fireStacks: 0.3
+  - type: PointLight
+    enabled: true
+    color: "#ff6a2a"
+    radius: 1.5
+    energy: 4.0
+
+- type: entity
+  parent: DHBaseCartridge104x16
+  id: DHCartridge104x16INC
+  name: "cartridge (10.4x16mm Imp INC)"
+  description: "Incendiary: sets the target alight."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet104x16INC
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHAmmoBox104x16INC
+  name: "ammunition box (10.4x16mm Imp INC)"
+  description: "60 rounds. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge104x16
+    proto: DHCartridge104x16INC
+    capacity: 60
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4.6x30mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine104x16Base
+  id: DHMagazine104x16INC
+  name: "IMG-17L magazine (10.4x16mm Imp INC)"
+  description: "20-round magazine. Incendiary: sets the target alight."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge104x16INC
+
+- type: entity
+  parent: BaseBullet
+  id: DHBullet104x16EXP
+  name: "bullet (10.4x16mm Imp EXP)"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 39.4
+  - type: DHBallistics
+    penetrationClass: 0
+    armorPenetration: 0
+    unarmoredMultiplier: 1.3
+    armoredMultiplier: 0.55
+
+- type: entity
+  parent: DHBaseCartridge104x16
+  id: DHCartridge104x16EXP
+  name: "cartridge (10.4x16mm Imp EXP)"
+  description: "Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: CartridgeAmmo
+    proto: DHBullet104x16EXP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d8d8d8"
+
+- type: entity
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHAmmoBox104x16EXP
+  name: "ammunition box (10.4x16mm Imp EXP)"
+  description: "60 rounds. Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridge104x16
+    proto: DHCartridge104x16EXP
+    capacity: 60
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4.6x30mm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazine104x16Base
+  id: DHMagazine104x16EXP
+  name: "IMG-17L magazine (10.4x16mm Imp EXP)"
+  description: "20-round magazine. Expanding: devastating against unarmoured targets, poor against armour."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge104x16EXP
+
+- type: entity
+  parent: DHMagazine104x16Base
+  id: DHMagazine104x16Extended
+  name: "IMG-17L extended magazine (10.4x16mm Imp ImpB)"
+  description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridge104x16ImpB
+    capacity: 30
+  - type: Item
+    size: Normal

@@ -79,6 +79,27 @@
   - { id: att-4x, proto: DHAttachmentOptic4x, category: dh-supply-category-attachments, cost: 8, weight: 1, maxPerOrder: 4 }
   - { id: att-laser, proto: DHAttachmentLaser, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
   - { id: att-light, proto: DHAttachmentLight, category: dh-supply-category-attachments, cost: 2, weight: 1, maxPerOrder: 6 }
+  # спецпатроны, увеличенные магазины, версии оружия, обвес, взрывчатка, снаряжение (2026-12-04)
+  - { id: box-842-tr, proto: DHAmmoBox842x54TR, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: box-842-exp, proto: DHAmmoBox842x54EXP, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 6 }
+  - { id: box-104-inc, proto: DHAmmoBox104x16INC, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 6 }
+  - { id: box-104-exp, proto: DHAmmoBox104x16EXP, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: mag-842-ext, proto: DHMagazine842x54Extended, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: mag-104-ext, proto: DHMagazine104x16Extended, category: dh-supply-category-special-ammo, cost: 4, weight: 2, maxPerOrder: 8 }
+  - { id: rifle-ir17d, proto: DHWeaponRifleIR17D, category: dh-supply-category-weapons, cost: 30, weight: 6, maxPerOrder: 2 }
+  - { id: rifle-ir17k, proto: DHWeaponRifleIR17K, category: dh-supply-category-weapons, cost: 22, weight: 5, maxPerOrder: 3 }
+  - { id: att-3x, proto: DHAttachmentOptic3x, category: dh-supply-category-attachments, cost: 6, weight: 1, maxPerOrder: 4 }
+  - { id: att-8x, proto: DHAttachmentOptic8x, category: dh-supply-category-attachments, cost: 12, weight: 1, maxPerOrder: 2 }
+  - { id: att-16x, proto: DHAttachmentOptic16x, category: dh-supply-category-attachments, cost: 18, weight: 1, maxPerOrder: 1 }
+  - { id: att-long-barrel, proto: DHAttachmentLongBarrel, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
+  - { id: att-muzzle-brake, proto: DHAttachmentMuzzleBrake, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 4 }
+  - { id: att-handstop, proto: DHAttachmentHandstop, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: c4, proto: C4, category: dh-supply-category-explosives, cost: 8, weight: 1, maxPerOrder: 6 }
+  - { id: claymore, proto: DHClaymoreUnarmed, category: dh-supply-category-explosives, cost: 10, weight: 3, maxPerOrder: 4 }
+  - { id: pouch-magazine, proto: DHPouchMagazine, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: pouch-grenade, proto: DHPouchGrenade, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: pouch-medical, proto: DHPouchMedical, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: mre, proto: BoxMRE, category: dh-supply-category-gear, cost: 1, weight: 1, maxPerOrder: 20 }
   entries:
   # Хамви — после узла «Хамви» (план осады п. 3): в трюм лёгкого лифта техники (машиной или поддоном для сброса).
   - { id: humvee, proto: DHVehicleDeliveryHumveeEmpire, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
@@ -214,6 +235,35 @@
   - { id: att-4x, proto: DHAttachmentOptic4x, category: dh-supply-category-attachments, cost: 8, weight: 1, maxPerOrder: 4 }
   - { id: att-laser, proto: DHAttachmentLaser, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
   - { id: att-light, proto: DHAttachmentLight, category: dh-supply-category-attachments, cost: 2, weight: 1, maxPerOrder: 6 }
+  # спецпатроны, увеличенные магазины, версии оружия, обвес, взрывчатка, снаряжение (2026-12-04)
+  - { id: box-556-bb, proto: DHAmmoBox556x45BB, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: box-556-exp, proto: DHAmmoBox556x45EXP, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: box-556-ura, proto: DHAmmoBox556x45URA, category: dh-supply-category-special-ammo, cost: 8, weight: 2, maxPerOrder: 4 }
+  - { id: box-556-a, proto: DHAmmoBox556x45A, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 4 }
+  - { id: box-556-inc, proto: DHAmmoBox556x45INC, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 6 }
+  - { id: box-556-tr, proto: DHAmmoBox556x45TR, category: dh-supply-category-special-ammo, cost: 4, weight: 2, maxPerOrder: 6 }
+  - { id: box-762-bb, proto: DHAmmoBox762x51BB, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 6 }
+  - { id: box-762-exp, proto: DHAmmoBox762x51EXP, category: dh-supply-category-special-ammo, cost: 6, weight: 2, maxPerOrder: 6 }
+  - { id: box-762-ura, proto: DHAmmoBox762x51URA, category: dh-supply-category-special-ammo, cost: 9, weight: 2, maxPerOrder: 4 }
+  - { id: box-762-inc, proto: DHAmmoBox762x51INC, category: dh-supply-category-special-ammo, cost: 7, weight: 2, maxPerOrder: 6 }
+  - { id: box-762-tr, proto: DHAmmoBox762x51TR, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: box-127-bb, proto: DHAmmoBox127x105BB, category: dh-supply-category-special-ammo, cost: 7, weight: 3, maxPerOrder: 4 }
+  - { id: mag-556-ext, proto: DHMagazine556x45Extended, category: dh-supply-category-special-ammo, cost: 4, weight: 2, maxPerOrder: 8 }
+  - { id: mag-762-ext, proto: DHMagazine762x51Extended, category: dh-supply-category-special-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
+  - { id: rifle-rarm111d, proto: DHWeaponRifleRARM111D, category: dh-supply-category-weapons, cost: 30, weight: 6, maxPerOrder: 2 }
+  - { id: rifle-rarm111k, proto: DHWeaponRifleRARM111K, category: dh-supply-category-weapons, cost: 22, weight: 5, maxPerOrder: 3 }
+  - { id: att-3x, proto: DHAttachmentOptic3x, category: dh-supply-category-attachments, cost: 6, weight: 1, maxPerOrder: 4 }
+  - { id: att-8x, proto: DHAttachmentOptic8x, category: dh-supply-category-attachments, cost: 12, weight: 1, maxPerOrder: 2 }
+  - { id: att-16x, proto: DHAttachmentOptic16x, category: dh-supply-category-attachments, cost: 18, weight: 1, maxPerOrder: 1 }
+  - { id: att-long-barrel, proto: DHAttachmentLongBarrel, category: dh-supply-category-attachments, cost: 6, weight: 2, maxPerOrder: 4 }
+  - { id: att-muzzle-brake, proto: DHAttachmentMuzzleBrake, category: dh-supply-category-attachments, cost: 4, weight: 1, maxPerOrder: 4 }
+  - { id: att-handstop, proto: DHAttachmentHandstop, category: dh-supply-category-attachments, cost: 3, weight: 1, maxPerOrder: 6 }
+  - { id: c4, proto: C4, category: dh-supply-category-explosives, cost: 8, weight: 1, maxPerOrder: 6 }
+  - { id: claymore, proto: DHClaymoreUnarmed, category: dh-supply-category-explosives, cost: 10, weight: 3, maxPerOrder: 4 }
+  - { id: pouch-magazine, proto: DHPouchMagazine, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: pouch-grenade, proto: DHPouchGrenade, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: pouch-medical, proto: DHPouchMedical, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
+  - { id: mre, proto: BoxMRE, category: dh-supply-category-gear, cost: 1, weight: 1, maxPerOrder: 20 }
   entries:
   # Хамви — после узла «Хамви»: в трюм лёгкого лифта техники гаража базы.
   - { id: humvee, proto: DHVehicleDeliveryHumveeRepublic, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
