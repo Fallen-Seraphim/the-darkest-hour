@@ -55,6 +55,8 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
         var style = kind switch
         {
             SpeechType.Whisper => Style.Whisper,
+            // Боевой клич (решение автора 2026-12-04): реплика из «…» — как крик, цветом стороны.
+            SpeechType.Emote when Warcry(raw) is not null => Style.Shout,
             SpeechType.Emote => IsPain(raw) ? Style.Pain : Style.Emote,
             _ => IsShout(raw) ? Style.Shout : Style.Say,
         };
@@ -65,7 +67,7 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
 
         var (prefix, text, size, bold) = style switch
         {
-            Style.Shout => ("!! ", raw, 15, true),
+            Style.Shout => ("!! ", kind == SpeechType.Emote ? Warcry(raw)! : raw, 15, true),
             Style.Whisper => ("… ", raw, 11, false),
             Style.Emote => ("* ", raw, 12, false),
             // Крик боли: реплика из «…» (DHPainScream / DHPainCry, решение автора 2026-12-04), иначе «А-а-а!».
@@ -141,6 +143,20 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
             Math.Clamp(pos.Y, 4, MathF.Max(4, area.Y - size.Y - 4)));
         LayoutContainer.SetPosition(this, clamped);
         SetHeight = size.Y;
+    }
+
+    private static readonly string[] WarcryWords = ["выкрикивает:", "bellows:"];
+
+    /// <summary>Реплика боевого клича из «…», если эмоция — клич (DHWarcry, DHImperialWarcry, DHOnkWarcry).</summary>
+    private static string? Warcry(string text)
+    {
+        var lower = text.ToLowerInvariant();
+        if (!WarcryWords.Any(lower.Contains))
+            return null;
+
+        var start = text.IndexOf('«');
+        var end = text.LastIndexOf('»');
+        return start >= 0 && end > start + 1 ? text[(start + 1)..end] : null;
     }
 
     private static bool IsShout(string text)

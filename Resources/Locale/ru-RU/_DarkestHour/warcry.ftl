@@ -1,4 +1,32 @@
 dh-emote-name-warcry = Боевой клич
-dh-chat-emote-msg-warcry = выкрикивает воодушевляющий боевой клич!
 dh-emote-name-imperial-warcry = Имперский боевой клич
-dh-chat-emote-msg-imperial-warcry = ревёт: «За Императора!»
+
+# Реплики клича (решение автора 2026-12-04): над персонажем — текст из «…» крупно, цветом стороны.
+dh-chat-emote-msg-warcry-1 = выкрикивает: «ЗА РЕСПУБЛИКУ!»
+dh-chat-emote-msg-warcry-2 = выкрикивает: «ЗА СВОБОДУ И РЕСПУБЛИКУ!»
+dh-chat-emote-msg-warcry-3 = выкрикивает: «ДАВАЙТЕ, ИМПЕРСКИЕ УБЛЮДКИ!»
+dh-chat-emote-msg-warcry-4 = выкрикивает: «СМЕРТЬ ИМПЕРСКИМ ПСАМ!»
+dh-chat-emote-msg-warcry-5 = выкрикивает: «НИКАКИХ ИМПЕРАТОРОВ!»
+dh-chat-emote-msg-warcry-6 = выкрикивает: «ДЕРЖАТЬ ЛИНИЮ!»
+dh-chat-emote-msg-warcry-7 = выкрикивает: «НИ ПЯДИ ИМПЕРИИ!»
+dh-chat-emote-msg-warcry-8 = выкрикивает: «ЭТО НАША ЗЕМЛЯ!»
+dh-chat-emote-msg-warcry-9 = выкрикивает: «ЗА НАШИХ ПАВШИХ!»
+dh-chat-emote-msg-warcry-10 = выкрикивает: «АРМИЯ РЕСПУБЛИКИ, ВПЕРЁД!»
+dh-chat-emote-msg-warcry-11 = выкрикивает: «ЖИВИ СВОБОДНЫМ ИЛИ УМРИ!»
+dh-chat-emote-msg-warcry-12 = выкрикивает: «ЗА СОЕДИНЁННУЮ РЕСПУБЛИКУ!»
+dh-chat-emote-msg-warcry-13 = выкрикивает: «ВАЛИМ ИХ!»
+dh-chat-emote-msg-warcry-14 = выкрикивает: «УРА-А-А!»
+dh-chat-emote-msg-imperial-warcry-1 = выкрикивает: «ЗА ИМПЕРАТОРА И ЗА ЕГО ВОЛЮ!»
+dh-chat-emote-msg-imperial-warcry-2 = выкрикивает: «ЗА ИМПЕРАТОРА И ВОЛЮ ИМПЕРАТОРА!»
+dh-chat-emote-msg-imperial-warcry-3 = выкрикивает: «СМЕРТЬ РЕСПУБЛИКАНСКИМ УБЛЮДКАМ!»
+dh-chat-emote-msg-imperial-warcry-4 = выкрикивает: «Я УМРУ ЗА ИМПЕРИЮ!»
+dh-chat-emote-msg-imperial-warcry-5 = выкрикивает: «ЗА ИМПЕРАТОРА!»
+dh-chat-emote-msg-imperial-warcry-6 = выкрикивает: «СЛАВА ИМПЕРИИ!»
+dh-chat-emote-msg-imperial-warcry-7 = выкрикивает: «ИМПЕРИЯ ВЕЧНА!»
+dh-chat-emote-msg-imperial-warcry-8 = выкрикивает: «ВОЛЯ ИМПЕРАТОРА — НАШ ЗАКОН!»
+dh-chat-emote-msg-imperial-warcry-9 = выкрикивает: «ВО ИМЯ ИМПЕРАТОРА — ВПЕРЁД!»
+dh-chat-emote-msg-imperial-warcry-10 = выкрикивает: «НИ ШАГУ НАЗАД! ЗА ИМПЕРАТОРА!»
+dh-chat-emote-msg-imperial-warcry-11 = выкрикивает: «СМЕРТЬ ВРАГАМ ИМПЕРИИ!»
+dh-chat-emote-msg-imperial-warcry-12 = выкрикивает: «МОЯ ЖИЗНЬ — ИМПЕРАТОРУ!»
+dh-chat-emote-msg-imperial-warcry-13 = выкрикивает: «ИМПЕРАТОР СМОТРИТ НА НАС!»
+dh-chat-emote-msg-imperial-warcry-14 = выкрикивает: «ЗА ПЕРВУЮ ИМПЕРИЮ!»
