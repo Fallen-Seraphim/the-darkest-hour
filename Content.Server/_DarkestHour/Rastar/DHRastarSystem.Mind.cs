@@ -9,7 +9,8 @@ public sealed partial class DHRastarSystem
     /// <summary>Сколько Сознание живёт без ядра.</summary>
     private static readonly TimeSpan CorelessTime = TimeSpan.FromMinutes(3);
 
-    private float _leashAccumulator;
+    /// <summary>Последняя точка Сознания над покровом: за край его не пускает (решение автора 2026-12-04).</summary>
+    private readonly Dictionary<EntityUid, EntityCoordinates> _lastOnCover = new();
 
     private void InitializeMind()
     {
@@ -17,6 +18,7 @@ public sealed partial class DHRastarSystem
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarBuildActionEvent>(OnBuild);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarToCoreActionEvent>(OnToCore);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarStatusActionEvent>(OnStatus);
+        SubscribeLocalEvent<DHRastarMindComponent, ComponentShutdown>((uid, _, _) => _lastOnCover.Remove(uid));
     }
 
     private void OnMindStartup(Entity<DHRastarMindComponent> ent, ref ComponentStartup args)
@@ -31,11 +33,6 @@ public sealed partial class DHRastarSystem
 
     private void UpdateMind(float frameTime, TimeSpan now)
     {
-        _leashAccumulator += frameTime;
-        var leash = _leashAccumulator >= 0.25f;
-        if (leash)
-            _leashAccumulator = 0f;
-
         var core = FindCore();
         var nodes = 0;
         var sources = EntityQueryEnumerator<DHRastarSourceComponent>();
@@ -82,8 +79,17 @@ public sealed partial class DHRastarSystem
                 mind.CorelessUntil = null;
             }
 
-            // Сознание не отходит от покрова: иначе возвращается к ядру.
-            if (leash && core is { } coreUid && !NearCover(xform.Coordinates, mind.LeashRange))
+            // Сознание ходит только над покровом: дальше края травы не уходит — остаётся на месте, к ядру не
+            // откидывает (решение автора 2026-12-04). Если над покровом его ещё не было — один раз к ядру.
+            if (NearCover(xform.Coordinates, mind.LeashRange))
+            {
+                _lastOnCover[uid] = xform.Coordinates;
+            }
+            else if (_lastOnCover.TryGetValue(uid, out var last) && Exists(last.EntityId))
+            {
+                _transform.SetCoordinates(uid, last);
+            }
+            else if (core is { } coreUid)
             {
                 _transform.SetCoordinates(uid, Transform(coreUid).Coordinates);
             }

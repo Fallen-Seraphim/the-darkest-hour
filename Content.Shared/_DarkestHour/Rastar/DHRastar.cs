@@ -90,9 +90,9 @@ public sealed partial class DHRastarMindComponent : Component
     [ViewVariables]
     public float Accumulator;
 
-    /// <summary>Насколько далеко от покрова может отойти Сознание.</summary>
+    /// <summary>Насколько далеко от клетки покрова может быть Сознание (дальше края травы не идёт).</summary>
     [DataField]
-    public float LeashRange = 3f;
+    public float LeashRange = 0.9f;
 
     [DataField]
     public List<EntProtoId> Actions = new();

@@ -80,7 +80,8 @@
   - DHDistressRastarMind
   - DHDistressStricken
 
-# Сознание Растара — роль из персонализации, одно место только на старте раунда. Никто не взял — роль призрака.
+# Сознание Растара — роль из персонализации и меню входа, одно место. Никто не взял к 20-й секунде — ещё и роль
+# призрака; кто займёт первым (призрак или вошедший в раунд), тот и Сознание.
 - type: job
   id: DHDistressRastarMind
   name: dh-job-distress-rastar-mind-name
@@ -169,7 +170,7 @@
   - type: StationJobs
     availableJobs:
       DHDistressSurvivor: [ 3, 3 ]
-      DHDistressRastarMind: [ 1, 0 ] # только на старте; иначе — роль призрака
+      DHDistressRastarMind: [ 1, 1 ] # одно; занято (игроком или призраком) — место закрывается
       DHDistressStricken: [ -1, -1 ] # без ограничения мест
 
 - type: entity
