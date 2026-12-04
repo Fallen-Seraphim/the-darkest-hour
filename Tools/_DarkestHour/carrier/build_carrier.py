@@ -828,11 +828,19 @@ print('уровень 1: помещений', len(INNER), 'ЛКП', len(APCS))
 new_deck(2)
 x0, y0, x1, y1 = ibox('bridge')
 bridge = ['DHComputerRiftNav', 'DHComputerLanding', 'DHComputerOverwatchEmpire', 'DHComputerSquadsEmpire',
-          'DHComputerEWEmpire', 'ComputerRadar', 'DHComputerCommandTreeEmpire']  # пост РЭР; штаб: древо командования
+          'DHComputerEWEmpire', 'ComputerRadar']  # пост РЭР
 for i, proto in enumerate(bridge):
     x = x0 + 1 + i * 2
-    put(proto, x, y1, FACE['S'])
+    assert put(proto, x, y1, FACE['S']), proto
     put('ChairOfficeDark', x, y1 - 1, FACE['N'])
+# Штаб: древо командования (не влезало в ряд у северной стены — седьмой пульт выходил за мостик) — у восточной стены.
+for ty in range(y1 - 3, y0 + 3, -1):
+    if put('DHComputerCommandTreeEmpire', x1, ty, FACE['W']):
+        put('ChairOfficeDark', x1 - 1, ty, FACE['E'])
+        print('древо командования', x1, ty)
+        break
+else:
+    raise AssertionError('нет места для древа командования')
 put('DHComputerAnnounceEmpire', x0, y0 + 4, FACE['E'])  # объявления только своей стороне
 put('ChairOfficeDark', x0 + 1, y0 + 4, FACE['W'])
 put('ComputerCrewMonitoring', x1, y0 + 4, FACE['W'])
