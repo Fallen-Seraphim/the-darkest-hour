@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Спрайты Растара (решение автора 2026-12-04): арт «Pathogen» CMU14 (RuCM, CC-BY-SA-3.0, из cm13),
+перекрашенный в растительную гамму — мох, кора, цветки и пыльца.
+
+Запуск: python3 Tools/_DarkestHour/rastar/build.py <путь к Content.CMU/Resources/Textures/CMU14 из RuCM>
+"""
+import colorsys, json, os, random, shutil, sys, zlib
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+OUT = os.path.join(ROOT, "Resources/Textures/_DarkestHour/Rastar")
+COPYRIGHT = ("Recolored for The Darkest Hour (Rastar) from CMU14 / RuCM Pathogen sprites, "
+             "originally from cm13 https://github.com/realforest2001/forest-cm13")
+
+
+def px(r, g, b, a):
+    if a == 0:
+        return (r, g, b, a)
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    hd = h * 360
+    if s > 0.25 and (hd < 25 or hd > 300):  # бордовые акценты -> цветки
+        nh, ns, nl = (320 if l < 0.45 else 335) / 360, min(1, s * 1.15), min(0.85, l * 1.25)
+    elif s > 0.35 and 40 < hd < 160:  # кислотно-зелёное -> пыльца
+        nh, ns, nl = 55 / 360, s, l
+    elif l > 0.9:  # самые светлые блики -> кремовые лепестки
+        nh, ns, nl = 50 / 360, 0.75, 0.82
+    elif l > 0.84:  # блики -> розовые лепестки
+        nh, ns, nl = 330 / 360, 0.6, 0.72
+    elif l > 0.6:  # кость -> светлый мох
+        nh, ns, nl = 95 / 360, 0.32, 0.55 + (l - 0.6) * 0.6
+    elif l > 0.3:  # серое -> мох
+        nh, ns, nl = 85 / 360, 0.38, l * 0.95
+    else:  # тёмное -> кора
+        nh, ns, nl = 30 / 360, 0.35, l * 0.9
+    r2, g2, b2 = colorsys.hls_to_rgb(nh, nl, ns)
+    return (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
+
+
+def recolor(im):
+    im = im.convert("RGBA")
+    im.putdata([px(*p) for p in im.getdata()])
+    return im
+
+
+FLOWERS = [((236, 120, 170), (250, 220, 120)), ((250, 240, 200), (240, 190, 60)), ((190, 120, 230), (250, 230, 140))]
+
+
+def sprinkle(im, seed, count):
+    """Мелкие цветки «плюсом» на непрозрачных пикселях (для статичных клеток покрова)."""
+    rnd = random.Random(seed)
+    w, h = im.size
+    p = im.load()
+    for _ in range(count):
+        for _try in range(20):
+            x, y = rnd.randrange(1, w - 1), rnd.randrange(1, h - 1)
+            if p[x, y][3] > 0 and p[x - 1, y][3] > 0 and p[x + 1, y][3] > 0:
+                petal, core = rnd.choice(FLOWERS)
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if p[x + dx, y + dy][3] > 0:
+                        p[x + dx, y + dy] = petal + (255,)
+                p[x, y] = core + (255,)
+                break
+    return im
+
+
+def build(src_rsi, dst_name, states, sprinkle_count=0):
+    """states: список (имя в источнике, имя у нас)."""
+    meta = json.load(open(os.path.join(src_rsi, "meta.json")))
+    by_name = {s["name"]: s for s in meta["states"]}
+    dst = os.path.join(OUT, dst_name + ".rsi")
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    os.makedirs(dst)
+    out_states = []
+    for i, (src, name) in enumerate(states):
+        st = dict(by_name[src])
+        st["name"] = name
+        im = recolor(Image.open(os.path.join(src_rsi, src + ".png")))
+        if sprinkle_count:
+            im = sprinkle(im, zlib.crc32(name.encode()) ^ i, sprinkle_count)
+        im.save(os.path.join(dst, name + ".png"))
+        out_states.append(st)
+    json.dump({"version": 1, "license": "CC-BY-SA-3.0", "copyright": COPYRIGHT, "size": meta["size"],
+               "states": out_states}, open(os.path.join(dst, "meta.json"), "w"), indent=2, ensure_ascii=False)
+
+
+def main():
+    cmu = sys.argv[1]
+    mobs = os.path.join(cmu, "Mobs/Xenonids/Pathogen")
+    structs = os.path.join(cmu, "Structures/Xeno/Pathogen")
+    mob_states = ["alive", "running", "dead", "crit", "sleeping"]
+    for src, dst in (("brute", "ram"), ("neomorph", "hunter"), ("conditor", "sprayer"), ("haze", "sporebearer")):
+        build(os.path.join(mobs, src + ".rsi"), dst, [(s, s) for s in mob_states])
+    build(os.path.join(mobs, "overmind.rsi"), "mind",
+          [("overmind_eye", "eye"), ("overmind_manifested", "manifested")])
+    random.seed(1)
+    build(os.path.join(structs, "pathogen_weeds.rsi"), "cover",
+          [("weed%d" % i, "cover%d" % i) for i in range(16)] + [("weednode", "node")], sprinkle_count=2)
+    build(os.path.join(structs, "mycelium_wall.rsi"), "membrane",
+          [(s, s) for s in ["mycelium"] + ["mycelium%d" % i for i in range(8)] + ["membrane"] +
+           ["membrane%d" % i for i in range(8)]])
+    build(os.path.join(structs, "pathogen_structures64x64.rsi"), "structures",
+          [("pathogen_core", "core"), ("pylon", "node"), ("sporecaster", "sporangium"),
+           ("sporecaster_underlay", "sporangium_underlay"), ("recovery", "processor"),
+           ("recovery_plasma", "processor_active")])
+    build(os.path.join(structs, "spore_sac.rsi"), "spore_sac", [("open", "open"), ("closed", "closed")])
+    build(os.path.join(cmu, "Effects/spore_cloud.rsi"), "spore_cloud", [("smoke", "smoke")])
+    build(os.path.join(cmu, "Objects/Xeno/Pathogen/pathogen_bloom.rsi"), "bloom",
+          [("icon", "icon"), ("equipped-HELMET", "equipped-HELMET")])
+    build(os.path.join(cmu, "Actions/actions_pathogen.rsi"), "actions",
+          [("plant_weeds", "node"), ("plant_sac", "sporangium"), ("secrete_resin", "membrane"),
+           ("evolve", "evolve"), ("spore_morph", "processor"), ("heal_xeno", "heal"), ("charge", "charge"),
+           ("pounce", "pounce"), ("xeno_spit", "spit"), ("psychic_whisper", "whisper"), ("queen_eye", "core")])
+    print("ok", OUT)
+
+
+if __name__ == "__main__":
+    main()
