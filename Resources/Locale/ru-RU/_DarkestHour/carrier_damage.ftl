@@ -29,9 +29,6 @@ dh-carrier-damage-ui-damaged = выбито: { $count }
 dh-carrier-damage-ui-leak = утечек: { $count }
 dh-carrier-damage-ui-fire = пожар: { $fires }
 
-dh-dropship-hangar-damaged = Ангар повреждён: вылет невозможен, пока пробоину не заварят.
-dh-supply-hangar-damaged = Ангар повреждён: лифт не работает, пока пробоину не заварят.
-dh-aircraft-blocker-hangar = Палуба повреждена: взлёт невозможен, пока пробоину не заварят.
 dh-command-node-repair-kits = Аварийные ремкомплекты
 dh-command-node-repair-kits-desc = В снабжении появляется ящик для аварийных постов: огнетушители, сварка, листы стали, надувные стенки, пожарный костюм, скафандр.
 dh-carrier-compartment-magazine = Погреб ПВО

@@ -28,9 +28,6 @@ dh-carrier-damage-ui-damaged = knocked out: { $count }
 dh-carrier-damage-ui-leak = leaks: { $count }
 dh-carrier-damage-ui-fire = fire: { $fires }
 
-dh-dropship-hangar-damaged = The hangar is damaged: no launch until the breach is sealed.
-dh-supply-hangar-damaged = The hangar is damaged: the elevator is down until the breach is sealed.
-dh-aircraft-blocker-hangar = The flight deck is damaged: no takeoff until the breach is sealed.
 dh-command-node-repair-kits = Damage control kits
 dh-command-node-repair-kits-desc = Adds a crate for the damage control lockers to supply: extinguishers, a welder, steel sheets, inflatable walls, a fire suit, a space suit.
 dh-carrier-compartment-magazine = Air defence magazine
