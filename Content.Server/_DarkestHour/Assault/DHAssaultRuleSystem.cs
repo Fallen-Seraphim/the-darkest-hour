@@ -53,6 +53,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 {
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private Content.Server._DarkestHour.Chat.DHSpeechColorSystem _speechColor = default!;
+    [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
@@ -546,6 +547,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     {
         carrier.Comp.Downed = true;
         carrier.Comp.CrashAt = Timing.CurTime + CrashDelay;
+        // Падает: трясёт, по палубам взрывы и пожары до самого удара (2026-12-04).
+        _carrierDamage.StartFalling(carrier, Timing.CurTime + CrashDelay + ImpactDelay);
         Announce(DHAssaultFaction.Empire, "dh-assault-carrier-falling", AlarmSound);
         Announce(DHAssaultFaction.Republic, "dh-assault-carrier-hit");
     }
@@ -667,6 +670,9 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             var coordinates = _map.GridTileToWorld(carrier, grid, tile.GridIndices);
             _explosion.QueueExplosion(coordinates, "Default", 140f, 4f, 18f, null);
         }
+
+        // Корпус раскалывается на обломки, по всем палубам пожары (2026-12-04).
+        _carrierDamage.Wreck(carrier);
     }
 
     private bool SampleAboard(EntityUid carrier)

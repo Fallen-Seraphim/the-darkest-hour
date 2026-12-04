@@ -60,7 +60,6 @@ dh-supply-drop-landed = Cargo has landed!
 dh-supply-drop-cooldown = The launch pad is still recharging.
 dh-supply-drop-no-beacon = The beacon does not respond: it must be switched on and standing on the surface.
 dh-supply-drop-empty = There is nothing on the drop pad.
-dh-supply-drop-blocked-hangar = The hangar is damaged — no drops until it is repaired.
 dh-supply-drop-ui-title = Supply drop
 dh-supply-drop-ui-pad = ON THE PAD
 dh-supply-drop-ui-pad-empty = The pad is empty.
@@ -72,7 +71,6 @@ dh-supply-drop-ui-no-pad = No drop pad found.
 dh-supply-drop-ui-cooldown = Recharging: { $seconds } s.
 dh-supply-drop-ui-ready = Ready to drop.
 
-dh-vehicle-lift-blocked-hangar = The hangar is damaged — the elevator is down until repaired.
 dh-vehicle-lift-people = There are people on the platform — the elevator does not take people down.
 dh-vehicle-lift-crewed = { $vehicle } still has crew inside — everyone must get out first.
 dh-vehicle-lift-clear = Clear the platform: { $thing }.

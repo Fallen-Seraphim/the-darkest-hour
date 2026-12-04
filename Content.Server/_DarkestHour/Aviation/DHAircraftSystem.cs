@@ -47,7 +47,6 @@ public sealed partial class DHAircraftSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Recon.DHElectronicWarfareSystem _ewLaunches = default!;
     [Dependency] private Content.Server._DarkestHour.PowerLoader.DHPowerLoaderSystem _powerLoader = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
-    [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private Content.Shared._DarkestHour.Clothing.ModularArmor.DHExoskeletonSystem _exo = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -1149,10 +1148,6 @@ public sealed partial class DHAircraftSystem : EntitySystem
         // Палубы авианосца — отдельные карты над картой корпуса: атмосфера — у карты корпуса.
         if (!HasComp<DHPlanetAtmosphereMapComponent>(_carrierDecks.BaseMap(Transform(ent).MapUid)))
             return "dh-aircraft-blocker-orbit";
-        // Ангар и палуба авианосца повреждены: пока пробоину не заварят, не взлететь (живучесть, п. 19).
-        if (_carrierDamage.Damaged(Transform(ent).GridUid,
-                Content.Shared._DarkestHour.Carrier.DHCarrierCompartmentKind.Hangar))
-            return "dh-aircraft-blocker-hangar";
         return null;
     }
 

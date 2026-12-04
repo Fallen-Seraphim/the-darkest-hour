@@ -1,10 +1,8 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
-using Content.Server._DarkestHour.Carrier;
 using Content.Server._DarkestHour.ControlPoints;
 using Content.Shared._DarkestHour.Assault;
-using Content.Shared._DarkestHour.Carrier;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Paradrop;
 using Content.Shared._DarkestHour.Shuttles.Rift;
@@ -34,7 +32,6 @@ public sealed partial class DHSupplyDropSystem : EntitySystem
     [Dependency] private DHAssaultRuleSystem _assault = default!;
     [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -172,9 +169,7 @@ public sealed partial class DHSupplyDropSystem : EntitySystem
 
     private string Blocked(EntityUid console)
     {
-        if (_carrierDamage.Damaged(Transform(console).GridUid, DHCarrierCompartmentKind.Hangar))
-            return Loc.GetString("dh-supply-drop-blocked-hangar");
-
+        // С 2026-12-04 попадания по ангару сброс не блокируют (живучесть авианосца, переделка).
         return string.Empty;
     }
 

@@ -1,8 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using Content.Server._DarkestHour.Carrier;
 using Content.Shared._DarkestHour.Assault;
-using Content.Shared._DarkestHour.Carrier;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Paradrop;
 using Content.Shared._DarkestHour.Supply;
@@ -31,7 +29,6 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private Content.Server._DarkestHour.Vehicles.DHVehicleServerSystem _vehicles = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private FixtureSystem _fixtures = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -130,9 +127,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
     private string Blocked(EntityUid uid)
     {
-        if (_carrierDamage.Damaged(Transform(uid).GridUid, DHCarrierCompartmentKind.Hangar))
-            return Loc.GetString("dh-vehicle-lift-blocked-hangar");
-
+        // С 2026-12-04 попадания по ангару лифт не блокируют (живучесть авианосца, переделка).
         return string.Empty;
     }
 
