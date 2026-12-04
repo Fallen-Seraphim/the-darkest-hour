@@ -14,7 +14,6 @@
   dhModeOrder: 3
   dhSide: dh-jobs-side-survivors
   dhSideOrder: 2
-  editorHidden: true
   roles:
   - DHDistressSurvivor
 
@@ -77,7 +76,6 @@
   dhModeOrder: 3
   dhSide: dh-jobs-side-rastar
   dhSideOrder: 3
-  editorHidden: true
   roles:
   - DHDistressRastarMind
   - DHDistressStricken
