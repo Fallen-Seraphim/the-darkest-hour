@@ -62,11 +62,11 @@
       name: dh-gear-section-grenades
       choices: 0
       entries:
-      - proto: ExGrenade
+      - proto: DHGrenadeRepFrag
         stock: 3
-      - proto: SmokeGrenade
+      - proto: DHGrenadeRepSmoke
         stock: 3
-      - proto: GrenadeIncendiary
+      - proto: DHGrenadeRepIncendiary
         stock: 3
   - type: DHCargoVendor
     faction: Republic
@@ -184,11 +184,11 @@
       name: dh-gear-section-grenades
       choices: 0
       entries:
-      - proto: ExGrenade
+      - proto: DHGrenadeImpFrag
         stock: 3
-      - proto: SmokeGrenade
+      - proto: DHGrenadeImpSmoke
         stock: 3
-      - proto: GrenadeIncendiary
+      - proto: DHGrenadeImpIncendiary
         stock: 3
   - type: DHCargoVendor
     faction: Empire

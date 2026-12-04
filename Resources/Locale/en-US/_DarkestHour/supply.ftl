@@ -163,3 +163,8 @@ dh-requisition-ui-crate-detail = in depot: {$stock}
 dh-requisition-ui-nothing = Nothing found.
 dh-requisition-ui-cart-empty = Add items from the catalogue.
 dh-requisition-ui-summary = Cost: {$cost} pts · weight {$weight} · crates: {$crates}
+
+## Grenades (2026-12-04)
+dh-underbarrel-slot = Underbarrel launcher
+dh-underbarrel-empty = The underbarrel launcher is empty: put a hand grenade into the weapon.
+dh-supply-category-launchers = Grenade launchers

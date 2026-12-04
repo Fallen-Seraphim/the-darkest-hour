@@ -183,11 +183,11 @@
       name: dh-gear-section-equipment
       choices: 3
       entries:
-      - proto: ExGrenade
+      - proto: DHGrenadeRepFrag
         count: 2
-      - proto: SmokeGrenade
+      - proto: DHGrenadeRepSmoke
         count: 2
-      - proto: GrenadeIncendiary # поджигает пол в радиусе (решение автора 2026-11-19)
+      - proto: DHGrenadeRepIncendiary # поджигает пол в радиусе (решение автора 2026-11-19)
         count: 2
       - proto: Binoculars
       - proto: Shovel
@@ -381,11 +381,11 @@
       name: dh-gear-section-equipment
       choices: 3
       entries:
-      - proto: ExGrenade
+      - proto: DHGrenadeImpFrag
         count: 2
-      - proto: SmokeGrenade
+      - proto: DHGrenadeImpSmoke
         count: 2
-      - proto: GrenadeIncendiary # поджигает пол в радиусе (решение автора 2026-11-19)
+      - proto: DHGrenadeImpIncendiary # поджигает пол в радиусе (решение автора 2026-11-19)
         count: 2
       - proto: Binoculars
       - proto: Shovel

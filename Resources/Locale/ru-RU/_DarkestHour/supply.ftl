@@ -163,3 +163,8 @@ dh-requisition-ui-crate-detail = на складе: {$stock}
 dh-requisition-ui-nothing = Ничего не найдено.
 dh-requisition-ui-cart-empty = Добавьте позиции из каталога.
 dh-requisition-ui-summary = Стоимость: {$cost} оч. · вес {$weight} · ящиков: {$crates}
+
+## Гранаты (2026-12-04)
+dh-underbarrel-slot = Подствольник
+dh-underbarrel-empty = Подствольник пуст: вставьте в оружие ручную гранату.
+dh-supply-category-launchers = Гранатомёты
