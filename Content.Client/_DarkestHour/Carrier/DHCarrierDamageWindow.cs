@@ -47,25 +47,17 @@ public sealed class DHCarrierDamageWindow : DefaultWindow
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
             line.AddChild(new Label { Text = Loc.GetString(row.Name), HorizontalExpand = true, ClipText = true });
 
-            string status;
-            Color color;
-            if (row.Breaches > 0)
-            {
-                status = row.Fires > 0
-                    ? Loc.GetString("dh-carrier-damage-ui-breach-fire", ("breaches", row.Breaches), ("fires", row.Fires))
-                    : Loc.GetString("dh-carrier-damage-ui-breach", ("breaches", row.Breaches));
-                color = Bad;
-            }
-            else if (row.Fires > 0)
-            {
-                status = Loc.GetString("dh-carrier-damage-ui-fire", ("fires", row.Fires));
-                color = Warn;
-            }
-            else
-            {
-                status = Loc.GetString("dh-carrier-damage-ui-ok");
-                color = Ok;
-            }
+            // Выбитое оборудование, утечки, пожары — через запятую; красным, если что-то выбито или течёт.
+            var parts = new List<string>();
+            if (row.Damaged > 0)
+                parts.Add(Loc.GetString("dh-carrier-damage-ui-damaged", ("count", row.Damaged)));
+            if (row.Leaks > 0)
+                parts.Add(Loc.GetString("dh-carrier-damage-ui-leak", ("count", row.Leaks)));
+            if (row.Fires > 0)
+                parts.Add(Loc.GetString("dh-carrier-damage-ui-fire", ("fires", row.Fires)));
+
+            var status = parts.Count > 0 ? string.Join(", ", parts) : Loc.GetString("dh-carrier-damage-ui-ok");
+            var color = row.Damaged > 0 || row.Leaks > 0 ? Bad : row.Fires > 0 ? Warn : Ok;
 
             line.AddChild(new Label { Text = status, FontColorOverride = color });
             _list.AddChild(line);

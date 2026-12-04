@@ -5,27 +5,28 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Carrier;
 
-// Живучесть авианосца (план осады п. 19, решения автора 2026-11-19). Попадание ПКО (и ПВО) бьёт не только по
-// общей прочности: в отсеке, куда попали, появляется пробоина (заваривается сваркой с листом стали), часто — пожар.
-// Пока в отсеке есть пробоина, он повреждён: его машины и консоли обесточены, плюс особое последствие отсека.
-// Незалатанные пробоины и непотушенные пожары понемногу съедают прочность корабля. Код — DHCarrierDamageSystem.
+// Живучесть авианосца (план осады п. 19, решения автора 2026-11-19, переделка 2026-12-04). Попадание ПКО (и ПВО) —
+// настоящий взрыв в точке корпуса: разрушения, пожары, вторичные взрывы, выбитые машины и консоли рядом (чинятся
+// сваркой), в энергетике — гаснет свет и может потечь реактор. Корабль трясёт. Пробоин-заглушек больше нет: дыры в
+// корпусе — от самого взрыва, их закрывают надувными стенками с аварийных постов. Ангар попадания не блокируют.
+// Непотушенные пожары, выбитые машины и утечки понемногу съедают прочность корабля. Код — DHCarrierDamageSystem.
 
 [Serializable, NetSerializable]
 public enum DHCarrierCompartmentKind : byte
 {
-    /// <summary>Только пробоины и прочность, без особых последствий.</summary>
+    /// <summary>Только разрушения на месте попадания, без особых последствий.</summary>
     None,
 
-    /// <summary>Ангар и палуба: челноки не вылетают, штурмовик не взлетает, грузовой лифт стоит.</summary>
+    /// <summary>Ангар и палуба. С 2026-12-04 попадания вылеты и лифты не блокируют — только разрушения.</summary>
     Hangar,
 
-    /// <summary>Орудийные палубы ОБ: консоли орудий обесточены.</summary>
+    /// <summary>Орудийные палубы ОБ: выбитые консоли орудий молчат до ремонта.</summary>
     Guns,
 
-    /// <summary>Мостик и штаб: консоли мостика обесточены.</summary>
+    /// <summary>Мостик и штаб: выбитые консоли мостика, сбои засечки и маскировки.</summary>
     Bridge,
 
-    /// <summary>Энергетика и реактор: по кораблю гаснет свет (аварийный остаётся), утечки радиации.</summary>
+    /// <summary>Энергетика и реактор: пока там выбито оборудование, по кораблю гаснет свет (аварийный остаётся); утечки радиации.</summary>
     Engineering,
 }
 
@@ -65,7 +66,36 @@ public sealed partial class DHCarrierCompartmentsComponent : Component
     public ProtoId<DHCarrierLayoutPrototype> Layout;
 }
 
-/// <summary>Пробоина в отсеке авианосца: заваривается сваркой с листом стали в руках.</summary>
+/// <summary>
+/// Машина или консоль авианосца, выбитая попаданием: обесточена и искрит, пока её не починят сваркой.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DHCarrierDamagedComponent : Component
+{
+    [ViewVariables]
+    public EntityUid Grid;
+
+    [ViewVariables]
+    public string Compartment = string.Empty;
+
+    /// <summary>Была ли машина обесточена до попадания (тогда ремонт питание не включает).</summary>
+    [ViewVariables]
+    public bool WasDisabled;
+
+    [DataField]
+    public float RepairTime = 8f;
+
+    [DataField]
+    public float RepairFuel = 3f;
+
+    [ViewVariables]
+    public TimeSpan NextSpark;
+}
+
+[Serializable, NetSerializable]
+public sealed partial class DHCarrierRepairDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>Утечка радиации из повреждённого реактора: заваривается сваркой с листом стали в руках.</summary>
 [RegisterComponent]
 public sealed partial class DHCarrierBreachComponent : Component
 {
@@ -81,15 +111,15 @@ public sealed partial class DHCarrierBreachComponent : Component
     [DataField]
     public float WeldFuel = 5f;
 
-    /// <summary>Доля воздуха клетки, что уходит наружу за секунду.</summary>
+    /// <summary>Доля воздуха клетки, что уходит наружу за секунду (у утечки реактора — 0).</summary>
     [DataField]
-    public float VentFraction = 0.2f;
+    public float VentFraction;
 }
 
 [Serializable, NetSerializable]
 public sealed partial class DHCarrierBreachWeldDoAfterEvent : SimpleDoAfterEvent;
 
-/// <summary>Схема повреждений: отсеки, пробоины, пожары и прочность корабля, на котором стоит консоль.</summary>
+/// <summary>Схема повреждений: отсеки, выбитое оборудование, утечки, пожары и прочность корабля, на котором стоит консоль.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHCarrierDamageConsoleComponent : Component;
 
@@ -100,12 +130,15 @@ public enum DHCarrierDamageUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class DHCarrierCompartmentRow(string name, DHCarrierCompartmentKind kind, int breaches, int fires)
+public sealed class DHCarrierCompartmentRow(string name, DHCarrierCompartmentKind kind, int damaged, int fires,
+    int leaks = 0)
 {
     public readonly string Name = name;
     public readonly DHCarrierCompartmentKind Kind = kind;
-    public readonly int Breaches = breaches;
+    /// <summary>Выбитых машин и консолей.</summary>
+    public readonly int Damaged = damaged;
     public readonly int Fires = fires;
+    public readonly int Leaks = leaks;
 }
 
 [Serializable, NetSerializable]
