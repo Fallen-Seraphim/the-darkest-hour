@@ -10,7 +10,6 @@
   dhModeOrder: 3
   dhSide: dh-jobs-side-expedition-corps
   dhSideOrder: 1
-  editorHidden: true
   dhComponents: # эмоция боевого клича своей стороны
   - type: DHOnkWarcry
   roles:
