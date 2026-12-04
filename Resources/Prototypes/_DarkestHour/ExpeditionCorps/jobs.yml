@@ -1,0 +1,421 @@
+# Экспедиционный Корпус ОНК (решение автора 2026-12-04): должности «Сигнала бедствия». Пока только этот режим.
+
+- type: department
+  id: DHExpeditionCorps
+  name: dh-department-expedition-corps
+  description: dh-department-expedition-corps-description
+  color: "#8fb35a"
+  weight: 80
+  dhMode: dh-jobs-mode-distress
+  dhModeOrder: 3
+  dhSide: dh-jobs-side-expedition-corps
+  dhSideOrder: 1
+  editorHidden: true
+  roles:
+  - DHEKPlatoonCommander
+  - DHEKSergeant
+  - DHEKRifleman
+  - DHEKMachinegunner
+  - DHEKMedic
+  - DHEKFlamer
+  - DHEKEngineer
+  - DHEKQuartermaster
+  - DHEKPilot
+
+- type: accessLevel
+  id: DHExpeditionCorps
+  name: dh-access-expedition-corps
+
+- type: accessLevel
+  id: DHExpeditionCorpsCommand
+  name: dh-access-expedition-corps-command
+
+- type: job
+  id: DHEKPlatoonCommander
+  name: dh-job-ek-platoon-commander-name
+  description: dh-job-ek-platoon-commander-desc
+  playTimeTracker: JobDHEKPlatoonCommander
+  startingGear: DHEKPlatoonCommanderGear
+  icon: JobIconDHEKPlatoonCommander
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKPlatoonCommander
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKPlatoonCommander
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: ERTLeader
+  jobName: dh-job-ek-platoon-commander-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsPlatoonCommander
+  suffix: EC platoon commander
+  components:
+  - type: PresetIdCard
+    job: DHEKPlatoonCommander
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKPlatoonCommander
+  name: EC platoon commander
+  components:
+  - type: SpawnPoint
+    job_id: DHEKPlatoonCommander
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: ERTLeader
+
+- type: job
+  id: DHEKSergeant
+  name: dh-job-ek-sergeant-name
+  description: dh-job-ek-sergeant-desc
+  playTimeTracker: JobDHEKSergeant
+  startingGear: DHEKSergeantGear
+  icon: JobIconDHEKSergeant
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKSergeant
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKSergeant
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: SeniorOfficer
+  jobName: dh-job-ek-sergeant-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsSergeant
+  suffix: EC sergeant
+  components:
+  - type: PresetIdCard
+    job: DHEKSergeant
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKSergeant
+  name: EC sergeant
+  components:
+  - type: SpawnPoint
+    job_id: DHEKSergeant
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: SeniorOfficer
+
+- type: job
+  id: DHEKRifleman
+  name: dh-job-ek-rifleman-name
+  description: dh-job-ek-rifleman-desc
+  playTimeTracker: JobDHEKRifleman
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKRifleman
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKRifleman
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: ERTSecurity
+  jobName: dh-job-ek-rifleman-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsRifleman
+  suffix: EC rifleman
+  components:
+  - type: PresetIdCard
+    job: DHEKRifleman
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKRifleman
+  name: EC rifleman
+  components:
+  - type: SpawnPoint
+    job_id: DHEKRifleman
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: ERTSecurity
+
+- type: job
+  id: DHEKMachinegunner
+  name: dh-job-ek-machinegunner-name
+  description: dh-job-ek-machinegunner-desc
+  playTimeTracker: JobDHEKMachinegunner
+  startingGear: DHEKMachinegunnerGear
+  icon: JobIconDHEKMachinegunner
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKMachinegunner
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKMachinegunner
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: SecurityOfficer
+  jobName: dh-job-ek-machinegunner-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsMachinegunner
+  suffix: EC machine gunner
+  components:
+  - type: PresetIdCard
+    job: DHEKMachinegunner
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKMachinegunner
+  name: EC machine gunner
+  components:
+  - type: SpawnPoint
+    job_id: DHEKMachinegunner
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: SecurityOfficer
+
+- type: job
+  id: DHEKMedic
+  name: dh-job-ek-medic-name
+  description: dh-job-ek-medic-desc
+  playTimeTracker: JobDHEKMedic
+  startingGear: DHEKMedicGear
+  icon: JobIconDHEKMedic
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKMedic
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKMedic
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: ERTMedical
+  jobName: dh-job-ek-medic-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsMedic
+  suffix: EC corpsman
+  components:
+  - type: PresetIdCard
+    job: DHEKMedic
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKMedic
+  name: EC corpsman
+  components:
+  - type: SpawnPoint
+    job_id: DHEKMedic
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: ERTMedical
+
+- type: job
+  id: DHEKFlamer
+  name: dh-job-ek-flamer-name
+  description: dh-job-ek-flamer-desc
+  playTimeTracker: JobDHEKFlamer
+  startingGear: DHEKFlamerGear
+  icon: JobIconDHEKFlamer
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKFlamer
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKFlamer
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: CBURN
+  jobName: dh-job-ek-flamer-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsFlamer
+  suffix: EC sanitation flamer
+  components:
+  - type: PresetIdCard
+    job: DHEKFlamer
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKFlamer
+  name: EC sanitation flamer
+  components:
+  - type: SpawnPoint
+    job_id: DHEKFlamer
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: CBURN
+
+- type: job
+  id: DHEKEngineer
+  name: dh-job-ek-engineer-name
+  description: dh-job-ek-engineer-desc
+  playTimeTracker: JobDHEKEngineer
+  startingGear: DHEKEngineerGear
+  icon: JobIconDHEKEngineer
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKEngineer
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKEngineer
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: ERTEngineer
+  jobName: dh-job-ek-engineer-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsEngineer
+  suffix: EC combat engineer
+  components:
+  - type: PresetIdCard
+    job: DHEKEngineer
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKEngineer
+  name: EC combat engineer
+  components:
+  - type: SpawnPoint
+    job_id: DHEKEngineer
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: ERTEngineer
+
+- type: job
+  id: DHEKQuartermaster
+  name: dh-job-ek-quartermaster-name
+  description: dh-job-ek-quartermaster-desc
+  playTimeTracker: JobDHEKQuartermaster
+  startingGear: DHEKQuartermasterGear
+  icon: JobIconDHEKQuartermaster
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKQuartermaster
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKQuartermaster
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: QuarterMaster
+  jobName: dh-job-ek-quartermaster-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsQuartermaster
+  suffix: EC quartermaster
+  components:
+  - type: PresetIdCard
+    job: DHEKQuartermaster
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKQuartermaster
+  name: EC quartermaster
+  components:
+  - type: SpawnPoint
+    job_id: DHEKQuartermaster
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: QuarterMaster
+
+- type: job
+  id: DHEKPilot
+  name: dh-job-ek-pilot-name
+  description: dh-job-ek-pilot-desc
+  playTimeTracker: JobDHEKPilot
+  startingGear: DHEKPilotGear
+  icon: JobIconDHEKPilot
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKPilot
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKPilot
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: CargoTechnician
+  jobName: dh-job-ek-pilot-name
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsPilot
+  suffix: EC dropship pilot
+  components:
+  - type: PresetIdCard
+    job: DHEKPilot
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKPilot
+  name: EC dropship pilot
+  components:
+  - type: SpawnPoint
+    job_id: DHEKPilot
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Interface/Misc/job_icons.rsi
+      state: CargoTechnician
