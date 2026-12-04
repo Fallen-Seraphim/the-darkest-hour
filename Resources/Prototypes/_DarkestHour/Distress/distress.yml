@@ -64,6 +64,63 @@
     - MedkitFilled
     - ClothingMaskGas
 
+# ---------------------------------------------------------------- Поражённые (решение автора 2026-12-04)
+# Роль из лобби и меню входа, мест без ограничения: появляется у ядра уже Поражённым, на стороне Растара.
+
+- type: department
+  id: DHDistressRastar
+  name: dh-department-distress-rastar
+  description: dh-department-distress-rastar-description
+  color: "#d79bd8"
+  weight: 60
+  dhMode: dh-jobs-mode-distress
+  dhModeOrder: 3
+  dhSide: dh-jobs-side-rastar
+  dhSideOrder: 3
+  editorHidden: true
+  roles:
+  - DHDistressStricken
+
+- type: job
+  id: DHDistressStricken
+  name: dh-job-distress-stricken-name
+  description: dh-job-distress-stricken-desc
+  playTimeTracker: JobDHDistressStricken
+  startingGear: DHDistressStrickenGear
+  icon: JobIconDHDistressStricken
+  supervisors: dh-job-distress-stricken-supervisors
+
+- type: playTimeTracker
+  id: JobDHDistressStricken
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHDistressStricken
+  icon:
+    sprite: /Textures/_DarkestHour/Rastar/bloom.rsi
+    state: icon
+  jobName: dh-job-distress-stricken-name
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHDistressStricken
+  name: stricken
+  components:
+  - type: SpawnPoint
+    job_id: DHDistressStricken
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Rastar/bloom.rsi
+      state: icon
+
+# Лохмотья колониста: всё остальное Растар уже забрал.
+- type: startingGear
+  id: DHDistressStrickenGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    shoes: ClothingShoesColorBlack
+
 # ---------------------------------------------------------------- станции
 
 - type: entity
@@ -78,6 +135,7 @@
   - type: StationJobs
     availableJobs:
       DHDistressSurvivor: [ 3, 3 ]
+      DHDistressStricken: [ -1, -1 ] # без ограничения мест
 
 - type: entity
   id: DHStationEKCarrier

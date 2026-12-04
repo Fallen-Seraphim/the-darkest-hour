@@ -29,3 +29,14 @@ dh-star-system-distress = Система Сольтерн
 dh-celestial-distress-star = звезда Сольтерн
 dh-celestial-distress-saltern = колония Сольтерн
 dh-celestial-distress-saltern-desc = Колониальная станция ОНК. Молчит — работает только аварийный маяк.
+
+# Поражённые из лобби (2026-12-04)
+dh-jobs-side-rastar = Растар
+dh-department-distress-rastar = Растар
+dh-department-distress-rastar-description = Колонисты, проросшие биомассой. Часть одного организма.
+dh-job-distress-stricken-name = Поражённый
+dh-job-distress-stricken-desc = Бывший колонист, проросший биомассой. Быстрый, когти заражают, на покрове заживает. Оружием людей не пользуется; у переработчика может стать чем-то большим.
+dh-job-distress-stricken-supervisors = Сознанию Растара
+dh-distress-briefing-stricken =
+    [color=#d79bd8][bold]Растар.[/bold][/color]
+    Ты помнишь имя, но оно больше не твоё. Под кожей шевелятся корни, в голове шепчет множество голосов — и все они ты. Ядро бьётся рядом, как второе сердце. С неба идут чужие. Их тела станут почвой.

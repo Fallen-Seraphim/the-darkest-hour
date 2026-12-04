@@ -29,3 +29,14 @@ dh-star-system-distress = Saltern system
 dh-celestial-distress-star = Saltern star
 dh-celestial-distress-saltern = Saltern Colony
 dh-celestial-distress-saltern-desc = A colonial station of the Independent Colonies. It has gone silent but for a distress beacon.
+
+# Stricken from the lobby (2026-12-04)
+dh-jobs-side-rastar = Rastar
+dh-department-distress-rastar = Rastar
+dh-department-distress-rastar-description = Colonists overgrown by the biomass. Parts of a single organism.
+dh-job-distress-stricken-name = Stricken
+dh-job-distress-stricken-desc = A former colonist overgrown by the biomass. Fast, infectious claws, heals on the cover. Cannot use human weapons; at a processor it may become something more.
+dh-job-distress-stricken-supervisors = the Rastar Mind
+dh-distress-briefing-stricken =
+    [color=#d79bd8][bold]Rastar.[/bold][/color]
+    You remember a name, but it is no longer yours. Roots stir under your skin, many voices whisper in your head — and all of them are you. The core beats nearby like a second heart. Strangers are coming from the sky. Their bodies will become soil.
