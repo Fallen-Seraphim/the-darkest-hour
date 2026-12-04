@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "made by Fallen Seraphim",
+  "size": {
+    "x": 8,
+    "y": 8
+  },
+  "states": [
+    {
+      "name": "ek_platoon_commander"
+    },
+    {
+      "name": "ek_sergeant"
+    },
+    {
+      "name": "ek_rifleman"
+    },
+    {
+      "name": "ek_machinegunner"
+    },
+    {
+      "name": "ek_medic"
+    },
+    {
+      "name": "ek_flamer"
+    },
+    {
+      "name": "ek_engineer"
+    },
+    {
+      "name": "ek_quartermaster"
+    },
+    {
+      "name": "ek_pilot"
+    },
+    {
+      "name": "survivor"
+    }
+  ]
+}
