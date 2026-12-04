@@ -103,7 +103,7 @@ public sealed partial class DHOrdersSystem : EntitySystem
 
         SubscribeLocalEvent<DHOrderedComponent, DamageModifyEvent>(OnDamageModify);
         SubscribeLocalEvent<DHOrderedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
-        SubscribeLocalEvent<GunComponent, GunRefreshModifiersEvent>(OnGunRefresh);
+        SubscribeLocalEvent<GunRefreshModifiersEvent>(OnGunRefresh);
     }
 
     private void OnModuleMapInit(Entity<DHOrdersModuleComponent> ent, ref MapInitEvent args)
@@ -192,9 +192,9 @@ public sealed partial class DHOrdersSystem : EntitySystem
     }
 
     /// <summary>«В атаку»: у оружия в руках бойца меньше разброс.</summary>
-    private void OnGunRefresh(Entity<GunComponent> ent, ref GunRefreshModifiersEvent args)
+    private void OnGunRefresh(ref GunRefreshModifiersEvent args)
     {
-        var holder = Transform(ent).ParentUid;
+        var holder = Transform(args.Gun.Owner).ParentUid;
 
         // Повреждённый нерв руки — стреляет медленнее (план осады п. 18).
         if (TryComp<Content.Shared._DarkestHour.Medical.Trauma.DHTraumaComponent>(holder, out var trauma) &&
