@@ -99,7 +99,7 @@ public sealed partial class DHCombatStimSharedSystem : EntitySystem
         SubscribeLocalEvent<DHCombatStimComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<DHCombatStimComponent, ComponentRemove>(OnRemove);
         SubscribeLocalEvent<MeleeWeaponComponent, GetMeleeDamageEvent>(OnGetMeleeDamage);
-        SubscribeLocalEvent<GunComponent, GunRefreshModifiersEvent>(OnGunRefresh);
+        SubscribeLocalEvent<GunRefreshModifiersEvent>(OnGunRefresh);
     }
 
     private void OnRefreshSpeed(Entity<DHCombatStimComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
@@ -126,9 +126,9 @@ public sealed partial class DHCombatStimSharedSystem : EntitySystem
             args.Damage *= stim.MeleeModifier;
     }
 
-    private void OnGunRefresh(Entity<GunComponent> ent, ref GunRefreshModifiersEvent args)
+    private void OnGunRefresh(ref GunRefreshModifiersEvent args)
     {
-        var holder = Transform(ent).ParentUid;
+        var holder = Transform(args.Gun.Owner).ParentUid;
         if (!TryComp<DHCombatStimComponent>(holder, out var stim) || MathF.Abs(stim.SpreadModifier - 1f) < 0.001f)
             return;
 
