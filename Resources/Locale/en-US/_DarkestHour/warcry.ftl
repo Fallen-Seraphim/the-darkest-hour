@@ -1,4 +1,32 @@
 dh-emote-name-warcry = Warcry
-dh-chat-emote-msg-warcry = shouts an inspiring war cry!
 dh-emote-name-imperial-warcry = Imperial warcry
-dh-chat-emote-msg-imperial-warcry = roars: "For the Emperor!"
+
+# Реплики клича (решение автора 2026-12-04): над персонажем — текст из «…» крупно, цветом стороны.
+dh-chat-emote-msg-warcry-1 = bellows: «FOR THE REPUBLIC!»
+dh-chat-emote-msg-warcry-2 = bellows: «FOR FREEDOM AND THE REPUBLIC!»
+dh-chat-emote-msg-warcry-3 = bellows: «COME ON, YOU IMPERIAL BASTARDS!»
+dh-chat-emote-msg-warcry-4 = bellows: «DEATH TO THE IMPERIAL DOGS!»
+dh-chat-emote-msg-warcry-5 = bellows: «NO EMPERORS, NO KINGS!»
+dh-chat-emote-msg-warcry-6 = bellows: «HOLD THE LINE!»
+dh-chat-emote-msg-warcry-7 = bellows: «NOT ONE INCH FOR THE EMPIRE!»
+dh-chat-emote-msg-warcry-8 = bellows: «THIS IS OUR GROUND!»
+dh-chat-emote-msg-warcry-9 = bellows: «FOR OUR FALLEN!»
+dh-chat-emote-msg-warcry-10 = bellows: «REPUBLICAN ARMY, FORWARD!»
+dh-chat-emote-msg-warcry-11 = bellows: «LIVE FREE OR DIE!»
+dh-chat-emote-msg-warcry-12 = bellows: «FOR THE UNITED REPUBLIC!»
+dh-chat-emote-msg-warcry-13 = bellows: «GET SOME!»
+dh-chat-emote-msg-warcry-14 = bellows: «HOORAH!»
+dh-chat-emote-msg-imperial-warcry-1 = bellows: «FOR THE EMPEROR AND THE EMPEROR'S WILL!»
+dh-chat-emote-msg-imperial-warcry-2 = bellows: «FOR THE EMPEROR AND HIS WILL!»
+dh-chat-emote-msg-imperial-warcry-3 = bellows: «DEATH TO THE REPUBLICAN BASTARDS!»
+dh-chat-emote-msg-imperial-warcry-4 = bellows: «I WILL DIE FOR THE EMPIRE!»
+dh-chat-emote-msg-imperial-warcry-5 = bellows: «FOR THE EMPEROR!»
+dh-chat-emote-msg-imperial-warcry-6 = bellows: «GLORY TO THE EMPIRE!»
+dh-chat-emote-msg-imperial-warcry-7 = bellows: «THE EMPIRE IS ETERNAL!»
+dh-chat-emote-msg-imperial-warcry-8 = bellows: «THE EMPEROR'S WILL IS OUR LAW!»
+dh-chat-emote-msg-imperial-warcry-9 = bellows: «IN THE EMPEROR'S NAME — FORWARD!»
+dh-chat-emote-msg-imperial-warcry-10 = bellows: «NOT ONE STEP BACK! FOR THE EMPEROR!»
+dh-chat-emote-msg-imperial-warcry-11 = bellows: «DEATH TO THE ENEMIES OF THE EMPIRE!»
+dh-chat-emote-msg-imperial-warcry-12 = bellows: «MY LIFE FOR THE EMPEROR!»
+dh-chat-emote-msg-imperial-warcry-13 = bellows: «THE EMPEROR IS WATCHING US!»
+dh-chat-emote-msg-imperial-warcry-14 = bellows: «FOR THE FIRST EMPIRE!»

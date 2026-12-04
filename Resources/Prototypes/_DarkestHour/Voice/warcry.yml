@@ -1,4 +1,4 @@
-# Боевые кличи (решение автора 2026-11-13).
+# Боевые кличи (решение автора 2026-11-13; разные реплики — 2026-12-04).
 # «Боевой клич» — порт эмоции Warcry из Colonial Marines Universe (AU-14, через RuCM) для Республики и военпола.
 # «Имперский боевой клич» — своя эмоция Первой Империи; звук — шотландский голос Jordan («за славу», «в атаку», «вперёд»)
 # и прочие атакующие кличи CMU. Свою запись «За Императора!» можно положить в Voice/Warcry/Imperial и добавить в DHImperialMaleWarcry.
@@ -17,7 +17,21 @@
   blacklist:
     components:
     - BorgChassis
-  chatMessages: ["dh-chat-emote-msg-warcry"]
+  chatMessages:
+  - dh-chat-emote-msg-warcry-1
+  - dh-chat-emote-msg-warcry-2
+  - dh-chat-emote-msg-warcry-3
+  - dh-chat-emote-msg-warcry-4
+  - dh-chat-emote-msg-warcry-5
+  - dh-chat-emote-msg-warcry-6
+  - dh-chat-emote-msg-warcry-7
+  - dh-chat-emote-msg-warcry-8
+  - dh-chat-emote-msg-warcry-9
+  - dh-chat-emote-msg-warcry-10
+  - dh-chat-emote-msg-warcry-11
+  - dh-chat-emote-msg-warcry-12
+  - dh-chat-emote-msg-warcry-13
+  - dh-chat-emote-msg-warcry-14
   chatTriggers:
   - боевой клич
   - клич
@@ -40,7 +54,21 @@
   blacklist:
     components:
     - BorgChassis
-  chatMessages: ["dh-chat-emote-msg-imperial-warcry"]
+  chatMessages:
+  - dh-chat-emote-msg-imperial-warcry-1
+  - dh-chat-emote-msg-imperial-warcry-2
+  - dh-chat-emote-msg-imperial-warcry-3
+  - dh-chat-emote-msg-imperial-warcry-4
+  - dh-chat-emote-msg-imperial-warcry-5
+  - dh-chat-emote-msg-imperial-warcry-6
+  - dh-chat-emote-msg-imperial-warcry-7
+  - dh-chat-emote-msg-imperial-warcry-8
+  - dh-chat-emote-msg-imperial-warcry-9
+  - dh-chat-emote-msg-imperial-warcry-10
+  - dh-chat-emote-msg-imperial-warcry-11
+  - dh-chat-emote-msg-imperial-warcry-12
+  - dh-chat-emote-msg-imperial-warcry-13
+  - dh-chat-emote-msg-imperial-warcry-14
   chatTriggers:
   - имперский боевой клич
   - имперский клич
