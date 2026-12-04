@@ -19,7 +19,7 @@ namespace Content.Client._DarkestHour.Chat;
 /// Реплика над персонажем — «терминальная строка» (решение автора 2026-11-11, вместо облачков): моноширинный текст
 /// без фона, с чёрной обводкой и свечением цвета фракции говорящего (<see cref="DHSpeechColorComponent"/>).
 /// Метки: «›» речь, «!!» крик (крупнее, с дрожанием), «…» шёпот (мельче, бледнее), «*» действие; крик боли — красное
-/// «А-а-а!». Текст набирается посимвольно (cvar <c>dh.speech_typewriter</c>), медленно поднимается и тает; длинная
+/// «А-а-а!» или реплика крика из «…» («АРГХ!!!», «Я РАНЕН!!»). Текст набирается посимвольно (cvar <c>dh.speech_typewriter</c>), медленно поднимается и тает; длинная
 /// фраза — не больше двух строк, остальное в чате. Если говорящий за краем игрового окна, реплика прижимается к краю
 /// окна со стрелкой в его сторону (корень реплик — контейнер вьюпорта, поэтому в раздельной раскладке это край
 /// игрового окна, а не экрана под чатом).
@@ -34,7 +34,8 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
 
     private static readonly Color PainColor = Color.FromHex("#FF4A3A");
 
-    private static readonly string[] PainWords = ["крич", "вопит", "стонет", "воет", "scream", "groan", "yell"];
+    private static readonly string[] PainWords =
+        ["крич", "вскрик", "вопит", "стонет", "воет", "scream", "cries out", "groan", "yell"];
 
     private BubbleText _text = default!;
 
@@ -67,7 +68,11 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
             Style.Shout => ("!! ", raw, 15, true),
             Style.Whisper => ("… ", raw, 11, false),
             Style.Emote => ("* ", raw, 12, false),
-            Style.Pain => ("", Loc.GetString("dh-speech-pain"), 15, true),
+            // Крик боли: реплика из «…» (DHPainScream / DHPainCry, решение автора 2026-12-04), иначе «А-а-а!».
+            // Короткий вскрик от попадания («!!» и меньше) — чуть мельче крика («!!!»).
+            Style.Pain => PainLine(raw) is { } line
+                ? ("", line, line.Contains("!!!") ? 15 : 13, true)
+                : ("", Loc.GetString("dh-speech-pain"), 15, true),
             _ => ("› ", raw, 12, false),
         };
 
@@ -154,6 +159,14 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
         }
 
         return letters >= 4 && upper >= letters * 0.7f;
+    }
+
+    /// <summary>Реплика крика из «…» в тексте эмоции, если есть.</summary>
+    private static string? PainLine(string text)
+    {
+        var start = text.IndexOf('«');
+        var end = text.LastIndexOf('»');
+        return start >= 0 && end > start + 1 ? text[(start + 1)..end] : null;
     }
 
     private static bool IsPain(string text)

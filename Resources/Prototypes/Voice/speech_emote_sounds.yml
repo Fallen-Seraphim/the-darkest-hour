@@ -7,6 +7,8 @@
   sounds:
     Scream:
       collection: MaleScreams
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
+      collection: MaleScreams
     Laugh:
       collection: MaleLaugh
     Sneeze:
@@ -56,6 +58,8 @@
     variation: 0.125
   sounds:
     Scream:
+      collection: FemaleScreams
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
       collection: FemaleScreams
     Laugh:
       collection: FemaleLaugh
@@ -107,6 +111,8 @@
   sounds:
     Scream:
       path: /Audio/Voice/Reptilian/reptilian_scream.ogg
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
+      path: /Audio/Voice/Reptilian/reptilian_scream.ogg
     Laugh:
       path: /Audio/Animals/lizard_happy.ogg
     Honk:
@@ -131,6 +137,8 @@
     variation: 0.125
   sounds:
     Scream:
+      path: /Audio/Voice/Arachnid/arachnid_scream.ogg
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
       path: /Audio/Voice/Arachnid/arachnid_scream.ogg
     Laugh:
       path: /Audio/Voice/Arachnid/arachnid_laugh.ogg
@@ -159,6 +167,8 @@
       path: /Audio/Voice/Moth/moth_scream.ogg
     Scream:
       path: /Audio/Voice/Moth/moth_scream.ogg
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
+      path: /Audio/Voice/Moth/moth_scream.ogg
     Laugh:
       path: /Audio/Voice/Moth/moth_laugh.ogg
     Chitter:
@@ -183,6 +193,8 @@
   sounds:
     Scream:
       collection: SiliconScreams
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
+      collection: SiliconScreams
     Beep:
       path: /Audio/Machines/twobeep.ogg
     Chime:
@@ -202,6 +214,8 @@
     variation: 0.05
   sounds:
     Scream:
+      collection: SiliconScreams
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
       collection: SiliconScreams
     Laugh:
       path: /Audio/Voice/Silicon/syndieborg_laugh.ogg
@@ -224,6 +238,8 @@
     variation: 0.05
   sounds:
     Scream:
+      collection: XenoborgScream
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
       collection: XenoborgScream
     Laugh:
       collection: XenoborgLaugh
@@ -403,6 +419,8 @@
     Sigh:
       collection: WawaSigh
     Scream:
+      collection: WawaScream
+    DHPainScream: # DarkestHour: крик боли с репликой (pain_emotes.yml)
       collection: WawaScream
     Yawn:
       collection: WawaYawn
