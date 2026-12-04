@@ -1,5 +1,6 @@
 # Крики боли с разными репликами (решение автора 2026-12-04, референс — RuCM: rmc-runechat-pain/scream).
 # Над персонажем терминальная строка показывает реплику из «…» красным (DHTerminalSpeechBubble).
+# В меню эмоций их нет: без chatTriggers меню их не показывает (available: false запрещал бы и сам вызов).
 # Когда звучат — DHPainVoiceSystem (попадания), DHTraumaSystem (болевой шок), DHSurgerySystem (операция без наркоза),
 # кислоты на коже (chemistry.yml).
 
@@ -7,7 +8,6 @@
   id: DHPainScream
   name: dh-emote-name-pain-scream
   category: Vocal
-  available: false
   icon: Interface/Emotes/scream.png
   whitelist:
     components:
@@ -34,7 +34,6 @@
   id: DHPainCry
   name: dh-emote-name-pain-cry
   category: Vocal
-  available: false
   icon: Interface/Emotes/scream.png
   whitelist:
     components:
@@ -62,7 +61,6 @@
   id: DHStimWarcry
   name: dh-emote-name-stim-warcry
   category: Vocal
-  available: false
   icon: _DarkestHour/Interface/Emotes/warcry.png
   whitelist:
     components:
