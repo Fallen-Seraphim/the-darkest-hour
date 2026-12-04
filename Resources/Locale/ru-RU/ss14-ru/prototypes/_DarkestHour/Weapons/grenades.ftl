@@ -244,6 +244,9 @@ ent-DHSignalBeacon = сигнальный огонь
 ent-DHGrenadeATJet = кумулятивная струя
     .desc = { "" }
 
+ent-DHActionUnderbarrelFire = Выстрел из подствольника
+    .desc = Выстрелить гранатой из подствольника. Она упадёт в точку прицеливания.
+
 ent-DHGrenadeShot30Frag = 30-мм граната
     .desc = { "" }
 ent-DHGrenadeShot30He = 30-мм граната
@@ -272,6 +275,3 @@ ent-DHGrenadeShot40Flechette = 40-мм граната
     .desc = { "" }
 ent-DHGrenadeShot40Starshell = 40-мм граната
     .desc = { "" }
-
-ent-DHActionUnderbarrelFire = Выстрел из подствольника
-    .desc = Выстрелить гранатой из подствольника. Она упадёт в точку прицеливания.

@@ -1287,11 +1287,11 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Item
     size: Large
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_imp_inhands.rsi
     shape:
     - 0,0,3,1
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_imp_inhands.rsi
     quickEquip: false
     slots:
     - Back
@@ -1320,8 +1320,8 @@
   description: "Imperial 30 mm underbarrel launcher for the grip slot. Load a hand grenade into the rifle and fire it with the action; the grenade lands at the aim point."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
-    state: underbarrel
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    state: imp
   - type: Item
     size: Small
   - type: ESGunAttachment
@@ -2241,11 +2241,11 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Item
     size: Large
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi
     shape:
     - 0,0,3,1
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: _DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi
     quickEquip: false
     slots:
     - Back
@@ -2274,8 +2274,8 @@
   description: "Republican 30 mm underbarrel launcher for the grip slot. Load a hand grenade into the rifle and fire it with the action; the grenade lands at the aim point."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
-    state: underbarrel
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    state: rep
   - type: Item
     size: Small
   - type: ESGunAttachment

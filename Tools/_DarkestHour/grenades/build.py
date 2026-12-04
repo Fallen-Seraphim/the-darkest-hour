@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from draw import (EMPIRE, REPUBLIC, at_grenade, box25, hand_empire, hand_republic, ied, launcher, molotov, packet,
+from draw import (EMPIRE, REPUBLIC, at_grenade, box25, hand_empire, hand_republic, ied, molotov, packet,
                   primed, round40, shot)
 
 TEX = 'Resources/Textures/_DarkestHour/Objects/Weapons/Grenades'
@@ -27,10 +27,12 @@ BOX40 = ['frag', 'incendiary']
 
 SIDES = {
     'Imp': dict(style=EMPIRE, hand=hand_empire, idx='ИГ-7', idx_en='IG-7', at=('ИПГ-3', 'IPG-3'), r40=('ИВ-40', 'IV-40'),
-                launcher=('ИГМ-40', 'IGM-40'), ub=('ПГИ-30', 'PGI-30'), side_ru='имперская', side_en='Imperial',
+                launcher=('ИГМ-40', 'IGM-40'), ub=('ПГИ-30', 'PGI-30'),
+                inhands='_DarkestHour/Objects/Weapons/Grenades/launcher_imp_inhands.rsi', side_ru='имперская', side_en='Imperial',
                 cap=6, pump=False),
     'Rep': dict(style=REPUBLIC, hand=hand_republic, idx='РГ-30', idx_en='RG-30', at=('РКГ-9', 'RKG-9'), r40=('РВ-40', 'RV-40'),
-                launcher=('РГМ-40', 'RGM-40'), ub=('ПГР-30', 'PGR-30'), side_ru='республиканская', side_en='Republican',
+                launcher=('РГМ-40', 'RGM-40'), ub=('ПГР-30', 'PGR-30'),
+                inhands='_DarkestHour/Objects/Weapons/Grenades/launcher_rep.rsi', side_ru='республиканская', side_en='Republican',
                 cap=4, pump=True),
 }
 
@@ -199,9 +201,9 @@ def build_sprites():
         states += [('packet40_' + k, packet(st, k)) for k in R40]
         states += [('box_' + k, box25(st, k)) for k in BOX30]
         states += [('box40_' + k, box25(st, k)) for k in BOX40]
-        states += [('underbarrel', launcher(st, True))]
+        # гранатомёты и подствольники — спрайты RuCM/RMC-14 (решение автора 2026-12-04), лежат готовые:
+        # launcher_imp.rsi (M85A1), launcher_imp_inhands.rsi, launcher_rep.rsi (RCMGL), underbarrel.rsi (imp, rep)
         save_rsi('grenades_' + code.lower(), (32, 32), states)
-        save_rsi('launcher_' + code.lower(), (48, 32), [('icon', launcher(st))])
     mol, i = molotov(), ied()
     save_rsi('common', (32, 32), [('molotov', mol), ('molotov_primed', primed(mol)), ('ied', i), ('ied_primed', primed(i)),
                                   ('shot30', shot(30)), ('shot40', shot(40))])
@@ -484,11 +486,11 @@ def build_yaml():
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Item
     size: Large
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: {side['inhands']}
     shape:
     - 0,0,3,1
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    sprite: {side['inhands']}
     quickEquip: false
     slots:
     - Back
@@ -521,8 +523,8 @@ def build_yaml():
   description: "{side['side_en']} 30 mm underbarrel launcher for the grip slot. Load a hand grenade into the rifle and fire it with the action; the grenade lands at the aim point."
   components:
   - type: Sprite
-    sprite: {rsi}
-    state: underbarrel
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
+    state: {code.lower()}
   - type: Item
     size: Small
   - type: ESGunAttachment
@@ -590,6 +592,8 @@ def build_yaml():
            'ent-DHGrenadeShotBase = граната', '    .desc = { "" }', '',
            'ent-DHFlechette = стреловидная пуля', '    .desc = { "" }', 'ent-DHSignalBeacon = сигнальный огонь', '    .desc = { "" }',
            'ent-DHGrenadeATJet = кумулятивная струя', '    .desc = { "" }', '']
+    ru += ['ent-DHActionUnderbarrelFire = Выстрел из подствольника',
+           '    .desc = Выстрелить гранатой из подствольника. Она упадёт в точку прицеливания.', '']
     for k in HAND:
         ru += [f'ent-DHGrenadeShot30{k.capitalize()} = 30-мм граната', '    .desc = { "" }']
     for k in R40:

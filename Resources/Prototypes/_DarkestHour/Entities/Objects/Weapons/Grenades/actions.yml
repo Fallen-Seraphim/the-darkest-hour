@@ -8,9 +8,9 @@
     itemIconStyle: NoItem
     useDelay: 1.5
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_imp.rsi
+    sprite: _DarkestHour/Objects/Weapons/Grenades/underbarrel.rsi
     layers:
-    - state: underbarrel
+    - state: imp
       map: [ "enum.ActionVisuals.Icon" ]
   - type: TargetAction
     checkCanAccess: false
