@@ -44,11 +44,15 @@ public sealed partial class ThiefUndeterminedBackpackSystem : EntitySystem
             spawnedStorage = Spawn(backpack.Comp.SpawnedStoragePrototype, _transform.GetMapCoordinates(backpack.Owner));
 
         // DH-start: кейс комплекта «Осады» — выбранное сразу надевается (план осады п. 13).
-        if (HasComp<Content.Server._DarkestHour.Vendors.DHKitAutoEquipComponent>(backpack))
+        if (TryComp<Content.Server._DarkestHour.Vendors.DHKitAutoEquipComponent>(backpack, out var autoEquip))
         {
             var kit = new List<EntityUid>();
             foreach (var i in backpack.Comp.SelectedSets)
             {
+                // Способности роли по выбранному комплекту.
+                if (autoEquip.SetComponents.TryGetValue(backpack.Comp.PossibleSets[i], out var granted))
+                    EntityManager.AddComponents(args.Actor, granted);
+
                 foreach (var item in ProtoMan.Index(backpack.Comp.PossibleSets[i]).Content)
                 {
                     kit.Add(Spawn(item, _transform.GetMapCoordinates(backpack.Owner)));

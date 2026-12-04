@@ -1,0 +1,11 @@
+dh-field-role-dash = You surge forward!
+dh-field-role-aimed = You steady your aim.
+dh-field-role-suppressive = You lay down suppressive fire!
+dh-field-role-breath = You hold your breath.
+dh-field-role-firewall = A wall of fire flares up!
+dh-field-role-firewall-no-ground = There is no ground to set alight here.
+dh-field-role-mark = { CAPITALIZE(THE($target)) } is marked for your side.
+dh-field-role-mark-not-enemy = That is not an enemy target.
+dh-field-role-air-alert = AIR RAID ALERT! Enemy aircraft in the sky: { $count }.
+dh-field-role-air-alert-clear = Air alert: the sky is clear.
+dh-field-role-suppressed = You are pinned down by fire!

@@ -113,6 +113,19 @@
   description: A sealed requisition case of the Imperial Marine Corps. Open it and choose your loadout; the case turns into the chosen gear.
   components:
   - type: DHKitAutoEquip
+    setComponents: # способности по выбранному комплекту (решение автора 2026-12-04)
+      DHImperialSetWeaponsSpecialistAssault:
+      - type: DHFieldRole
+        actions: [ DHActionAssaultDash ]
+        doorDamageMultiplier: 3
+      DHImperialSetWeaponsSpecialistRifle:
+      - type: DHFieldRole
+        actions: [ DHActionAimedFire ]
+        spreadMultiplier: 0.85
+      DHImperialSetWeaponsSpecialistFlamer:
+      - type: DHFieldRole
+        actions: [ DHActionFireWall ]
+        heatDamageMultiplier: 0.5
   - type: Sprite
     sprite: _DarkestHour/Objects/Tools/Toolboxes/toolbox_syn.rsi
     state: icon

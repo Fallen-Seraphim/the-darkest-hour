@@ -46,6 +46,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Recon.DHPocketScannerSystem _pocket = default!;
     [Dependency] private Content.Server._DarkestHour.Recon.DHScanSystem _scan = default!;
     [Dependency] private Robust.Shared.Containers.SharedContainerSystem _container = default!;
+    [Dependency] private Content.Server._DarkestHour.Roles.DHFieldRoleAbilitySystem _fieldRoles = default!;
 
     /// <summary>Сколько видит своя РЛС по поверхности.</summary>
     public const float RadarRange = 60f;
@@ -441,7 +442,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 
             var position = _transform.GetWorldPosition(xform);
             var hidden = HasComp<StealthComponent>(uid) && _stealth.GetVisibility(uid) < SightStealthThreshold;
-            var lit = Lit(lasers, xform.MapUid, position);
+            var lit = Lit(lasers, xform.MapUid, position) || _fieldRoles.IsMarked(uid, faction);
 
             // Скрытого маскировкой (поле, модуль брони) приборы не видят, а глаза — только вблизи (мерцающий силуэт).
             var camo = HasComp<DHCamoHiddenComponent>(uid);
@@ -474,7 +475,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             var position = _transform.GetWorldPosition(xform);
             // Под маскировочной сетью стоящую технику РЛС не берёт (решение автора 2026-11-19).
             var camo = HasComp<DHCamoHiddenComponent>(uid) || !vehicle.EngineRunning; // и заглушённая — РЛС не берёт
-            var lit = Lit(lasers, xform.MapUid, position);
+            var lit = Lit(lasers, xform.MapUid, position) || _fieldRoles.IsMarked(uid, faction);
             var sightBonus = HasComp<DHCamoHiddenComponent>(uid) ? CamoSightRange - SightRange : VehicleSightRange - SightRange;
             if (!lit && !(!camo && SeenByEyes(eyes, position)) &&
                 !SeenBySight(sight, uid, xform.MapUid, position, sightBonus))
@@ -514,7 +515,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             if (TryComp<PhysicsComponent>(uid, out var shipPhysics))
                 position += _transform.GetWorldRotation(xform).RotateVec(shipPhysics.LocalCenter);
 
-            if (faction != DHAssaultFaction.Empire && !SeenByEyes(eyes, position))
+            if (faction != DHAssaultFaction.Empire && !SeenByEyes(eyes, position) && !AirAlert(faction))
                 continue;
 
             markers.Add(new DHTacticalMarker
@@ -527,8 +528,8 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             });
         }
 
-        // Свой штурмовик в воздухе — с курсом (только у Империи).
-        if (faction == DHAssaultFaction.Empire)
+        // Свой штурмовик в воздухе — с курсом (у Империи; у другой стороны — по «Воздушной тревоге» зенитчика).
+        if (faction == DHAssaultFaction.Empire || AirAlert(faction))
             AddAircraft(map, levels, markers);
 
         // Маяки сброса (план осады п. 4): Империи — свои включённые, Республике — тот, к которому летит груз.
@@ -636,6 +637,19 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         }
 
         return markers;
+    }
+
+    /// <summary>«Воздушная тревога» зенитчика: до какого времени сторона видит воздушные цели противника.</summary>
+    private readonly Dictionary<DHAssaultFaction, TimeSpan> _airAlerts = new();
+
+    public void SetAirAlert(DHAssaultFaction faction, TimeSpan until)
+    {
+        _airAlerts[faction] = until;
+    }
+
+    private bool AirAlert(DHAssaultFaction faction)
+    {
+        return _airAlerts.TryGetValue(faction, out var until) && until > _timing.CurTime;
     }
 
     private static bool Lit(List<(EntityUid? Map, Vector2 Position)> lasers, EntityUid? map, Vector2 position)
