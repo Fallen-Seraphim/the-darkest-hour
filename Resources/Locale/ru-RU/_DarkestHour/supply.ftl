@@ -60,7 +60,6 @@ dh-supply-drop-landed = Груз приземлился!
 dh-supply-drop-cooldown = Пусковая площадка ещё перезаряжается.
 dh-supply-drop-no-beacon = Маяк не отвечает: он должен быть включён и стоять на поверхности.
 dh-supply-drop-empty = На площадке сброса нечего отправлять.
-dh-supply-drop-blocked-hangar = Ангар повреждён — сброс невозможен до ремонта.
 dh-supply-drop-ui-title = Сброс грузов
 dh-supply-drop-ui-pad = НА ПЛОЩАДКЕ
 dh-supply-drop-ui-pad-empty = Площадка пуста.
@@ -72,7 +71,6 @@ dh-supply-drop-ui-no-pad = Площадка сброса не найдена.
 dh-supply-drop-ui-cooldown = Перезарядка: { $seconds } с.
 dh-supply-drop-ui-ready = Готово к сбросу.
 
-dh-vehicle-lift-blocked-hangar = Ангар повреждён — лифт не работает до ремонта.
 dh-vehicle-lift-people = На платформе люди — лифт людей вниз не возит.
 dh-vehicle-lift-crewed = В { $vehicle } экипаж — сначала все должны выйти.
 dh-vehicle-lift-clear = Уберите с платформы: { $thing }.

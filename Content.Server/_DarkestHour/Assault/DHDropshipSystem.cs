@@ -242,7 +242,6 @@ public sealed partial class DHDropshipSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
-    [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private DHFlareEffectsServerSystem _flareEffects = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
@@ -527,13 +526,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
             return;
         }
 
-        // Ангар авианосца повреждён: пока пробоину не заварят, из ангара не вылететь (живучесть, п. 19).
-        if (comp.State == DHDropshipState.Docked &&
-            _carrierDamage.Damaged(comp.Carrier, Content.Shared._DarkestHour.Carrier.DHCarrierCompartmentKind.Hangar))
-        {
-            _popup.PopupEntity(Loc.GetString("dh-dropship-hangar-damaged"), ent, args.Actor);
-            return;
-        }
+        // С 2026-12-04 попадания по ангару вылет не блокируют (живучесть авианосца, переделка).
 
         if (args.Zone is { } netZone)
         {

@@ -1,11 +1,13 @@
-# DarkestHour: живучесть авианосца (план осады п. 19, решения автора 2026-11-19). Пробоины от попаданий ПКО и ПВО,
+# DarkestHour: живучесть авианосца (план осады п. 19, решения автора 2026-11-19, переделка 2026-12-04). Попадания ПКО и ПВО,
 # аварийные посты в отсеках, схема повреждений, ящик ремкомплекта в карго (узел древа). Отсеки — compartments.yml
 # (генерирует build_carrier.py). Код — DHCarrierDamageSystem.
 
+# Утечка радиации из повреждённого реактора (энергетика). С 2026-12-04 пробоин-заглушек нет: попадание — настоящий
+# взрыв, а выбитые машины помечаются компонентом DHCarrierDamaged прямо на них.
 - type: entity
-  id: DHCarrierBreach
-  name: hull breach
-  description: A torn hole in the deck plating, venting air. Weld it shut with a steel sheet in hand.
+  id: DHCarrierBreachReactor
+  name: reactor coolant leak
+  description: A ruptured reactor coolant line. It is leaking radiation. Weld it shut with a steel sheet in hand.
   placement:
     mode: SnapgridCenter
   categories: [ HideSpawnMenu ]
@@ -18,23 +20,10 @@
     layers:
     - state: scorch1
     - state: scorch_small2
-      color: "#ff8a3a"
+      color: "#7aff5a"
       shader: unshaded
   - type: Clickable
   - type: InteractionOutline
-  - type: PointLight
-    color: "#ff7a2a"
-    radius: 2.5
-    energy: 1.5
-  - type: DHCarrierBreach
-
-- type: entity
-  parent: DHCarrierBreach
-  id: DHCarrierBreachReactor
-  name: reactor coolant breach
-  description: A breach in the reactor shielding. It is leaking radiation. Weld it shut with a steel sheet in hand.
-  categories: [ HideSpawnMenu ]
-  components:
   - type: PointLight
     color: "#7aff5a"
     radius: 3
@@ -42,19 +31,24 @@
   - type: RadiationSource
     intensity: 2
     slope: 0.3
+  - type: DHCarrierBreach
 
 - type: entity
   parent: ClosetEmergency
   id: DHCarrierEmergencyPost
   name: damage control locker
-  description: An emergency post of the ship's damage control party. Fire extinguishers, a welder, steel sheets and a basic space suit.
+  description: An emergency post of the ship's damage control party. Fire extinguishers, a fire suit, a welder, steel sheets, inflatable walls for hull holes and a basic space suit.
   components:
   - type: StorageFill
     contents:
     - id: FireExtinguisher
       amount: 2
+    - id: ClothingOuterSuitFire
+    - id: ClothingHeadHelmetFire
     - id: Welder
     - id: SheetSteel10
+    - id: InflatableWallStack5
+    - id: InflatableDoorStack1
     - id: ClothingOuterHardsuitEVA
     - id: ClothingHeadHelmetEVA
     - id: OxygenTankFilled
@@ -73,6 +67,11 @@
     - id: Welder
     - id: SheetSteel10
       amount: 2
+    - id: InflatableWallStack5
+      amount: 2
+    - id: InflatableDoorStack1
+    - id: ClothingOuterSuitFire
+    - id: ClothingHeadHelmetFire
     - id: ClothingOuterHardsuitEVA
     - id: ClothingHeadHelmetEVA
     - id: OxygenTankFilled
@@ -82,7 +81,7 @@
   parent: BaseComputer
   id: DHComputerCarrierDamage
   name: damage control computer
-  description: "The ship's compartment status board: breaches, fires and hull integrity."
+  description: "The ship's compartment status board: knocked-out equipment, leaks, fires and hull integrity."
   components:
   - type: ComputerVisuals
     stateScreen: alert-2
