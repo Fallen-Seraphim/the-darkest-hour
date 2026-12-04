@@ -16,7 +16,7 @@ namespace Content.Server._DarkestHour.Medical.Trauma;
 /// и в сознании, не чаще раза в несколько секунд; обезболенный вскрикивает реже. Считается только урон, который
 /// бьёт сразу (удары, пули, осколки, ожоги, током), а не кровопотеря, удушье и яды.
 /// </summary>
-public sealed class DHPainVoiceSystem : EntitySystem
+public sealed partial class DHPainVoiceSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private MobStateSystem _mobState = default!;

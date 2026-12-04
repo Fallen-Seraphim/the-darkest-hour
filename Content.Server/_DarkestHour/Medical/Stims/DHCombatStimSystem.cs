@@ -33,7 +33,7 @@ namespace Content.Server._DarkestHour.Medical.Stims;
 /// смазанная речь, мигрень, муть в глазах; с полуторной дозы — судороги с повреждением мозга.</item>
 /// </list>
 /// </summary>
-public sealed class DHCombatStimSystem : EntitySystem
+public sealed partial class DHCombatStimSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private DHConcussionSystem _concussion = default!;
