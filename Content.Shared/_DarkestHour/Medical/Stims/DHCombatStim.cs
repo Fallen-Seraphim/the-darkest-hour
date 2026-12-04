@@ -88,7 +88,7 @@ public sealed partial class DHCombatStim : EntityEffectBase<DHCombatStim>
 }
 
 /// <summary>Множители стимуляторов: скорость, ближний бой, разброс оружия в руках.</summary>
-public sealed class DHCombatStimSharedSystem : EntitySystem
+public sealed partial class DHCombatStimSharedSystem : EntitySystem
 {
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
 
