@@ -47,3 +47,9 @@ dh-job-distress-stricken-supervisors = the Rastar Mind
 dh-distress-briefing-stricken =
     [color=#d79bd8][bold]Rastar.[/bold][/color]
     You remember a name, but it is no longer yours. Roots stir under your skin, many voices whisper in your head — and all of them are you. The core beats nearby like a second heart. Strangers are coming from the sky. Their bodies will become soil.
+dh-job-distress-rastar-mind-name = Rastar Mind
+dh-job-distress-rastar-mind-desc = The bodiless will of the biomass. Grows the cover, plants nodes, sporangia and processors, leads the bodies. Fades without the core. One slot, round start only.
+dh-job-distress-rastar-mind-supervisors = no one — you are the Rastar
+dh-distress-briefing-rastar-mind =
+    [color=#d79bd8][bold]Rastar.[/bold][/color]
+    You are everything that grows here: every root, every spore, every body. The colony is almost yours. The core beats — while it lives, so do you. Strangers are coming from the sky.

@@ -78,8 +78,13 @@ public sealed partial class DHDistressRuleComponent : Component
     [DataField]
     public System.Numerics.Vector2 CarrierPosition = new(0f, 600f);
 
+    /// <summary>Сознание ролью призрака — если игрок из персонализации его не взял.</summary>
     [DataField]
     public EntProtoId MindProto = "DHRastarMind";
+
+    /// <summary>Когда проверить, взял ли кто-то Сознание из персонализации.</summary>
+    [ViewVariables]
+    public TimeSpan? MindCheckAt;
 
     /// <summary>Шанс, что выживший уже заражён (сам не знает).</summary>
     [DataField]
@@ -175,6 +180,10 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
 
     private const string SurvivorJob = "DHDistressSurvivor";
     private const string StrickenJob = "DHDistressStricken";
+    private const string MindJob = "DHDistressRastarMind";
+
+    /// <summary>Сколько ждать игрока-Сознание после старта, прежде чем отдать роль призракам.</summary>
+    private static readonly TimeSpan MindGrace = TimeSpan.FromSeconds(20);
     private readonly HashSet<Entity<DHRastarCoverComponent>> _strickenCover = new();
 
     public override void Initialize()
@@ -246,8 +255,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         if (_map.TryGetMap(rule.Comp.ColonyMap, out var colony))
             _landing.RegisterSurface(rule.Comp.System, rule.Comp.Body, colony.Value);
 
-        if (_rastar.FindCore() is { } core && _rastar.GetMind() == null)
-            Spawn(rule.Comp.MindProto, Transform(core).Coordinates);
+        // Сознание — роль из персонализации; если на старте её никто не взял, через MindGrace — роль призрака.
+        rule.Comp.MindCheckAt = Timing.CurTime + MindGrace;
     }
 
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent ev)
@@ -260,6 +269,14 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 EnsureComp<DHExpeditionMemberComponent>(ev.Mob);
                 comp.ExpeditionSpawned++;
                 _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-ek"));
+            }
+            else if (ev.JobId == MindJob)
+            {
+                // Сознание из персонализации — к ядру.
+                if (_rastar.FindCore() is { } mindCore)
+                    _transform.SetCoordinates(ev.Mob, Transform(mindCore).Coordinates);
+
+                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-rastar-mind"));
             }
             else if (ev.JobId == StrickenJob)
             {
@@ -299,6 +316,13 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         base.ActiveTick(uid, component, gameRule, frameTime);
 
         var now = Timing.CurTime;
+        if (component.MindCheckAt is { } mindAt && now >= mindAt)
+        {
+            component.MindCheckAt = null;
+            if (_rastar.FindCore() is { } core && _rastar.GetMind() == null)
+                Spawn(component.MindProto, Transform(core).Coordinates);
+        }
+
         if (component.Outcome != DHDistressOutcome.None || now < component.NextCheck)
             return;
 
