@@ -7,8 +7,15 @@ dh-job-distress-survivor-name = colony survivor
 dh-job-distress-survivor-desc = You lived through the outbreak — so far. Hold out until the Expeditionary Corps arrives, and pray nothing is growing inside you.
 dh-job-distress-survivor-supervisors = nobody — survive
 dh-distress-sender = Expeditionary Corps command
-dh-distress-briefing-ek = [color=#8fb35a]Distress Signal.[/color] The colony station has sent a distress beacon and gone silent. Take the Midway down from the carrier to the colony mini-LZ (dropship console), find survivors, find out what happened and burn out the Rastar: RAS rounds, fire and explosives kill the biomass; the core must die. Wear a gas mask — spores infect, and infection cannot be cured. If the outbreak cannot be contained, command can call in the cobalt torpedo from the carrier.
-dh-distress-briefing-survivor = [color=#b0a080]Distress Signal.[/color] The colony has fallen to the Rastar. You are among the last survivors; the Expeditionary Corps is on its way. Stay away from the biomass and its spores.
+dh-distress-briefing-ek =
+    [color=#8fb35a][bold]ORDER No. 0417-SW[/bold][/color]
+    Headquarters, South-Western Front, Colonial Expeditionary Corps of the ONK — to the crew and landing force of the carrier "Steadfast".
+    At 11:40 ship time the Saltern colony station sent a distress signal and went silent. The last transmission is a fragment of the dispatcher's voice, unintelligible. After that — only the automatic beacon. The nearest Fleet ship is nine days out. You are six hours away.
+    I order: land at the colony pad aboard the "Midway", find survivors, establish why the station went silent and report back aboard. Until the report — full chemical and biological protection; nobody and nothing comes aboard without a medical inspection.
+    For the free colonies.
+dh-distress-briefing-survivor =
+    [color=#b0a080][bold]Saltern.[/bold][/color]
+    The radio has been silent for two days now. The doors are welded shut, the water is running out. Something is growing behind the bulkhead — you can hear it rustle. The beacon still works. Someone has to come.
 dh-distress-torpedo-denied = Access denied: expedition command only.
 dh-distress-torpedo-already = The torpedo is already on its way: { $seconds } s to impact.
 dh-distress-torpedo-not-yet = Corps command has not cleared the torpedo yet: { $minutes } min more, or lose half the expedition.

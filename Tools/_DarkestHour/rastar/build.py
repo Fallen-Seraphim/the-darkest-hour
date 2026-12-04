@@ -7,6 +7,9 @@
 import colorsys, json, os, random, shutil, sys, zlib
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import overgrow  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, "Resources/Textures/_DarkestHour/Rastar")
 COPYRIGHT = ("Recolored for The Darkest Hour (Rastar) from CMU14 / RuCM Pathogen sprites, "
@@ -91,6 +94,8 @@ def main():
     mob_states = ["alive", "running", "dead", "crit", "sleeping"]
     for src, dst in (("brute", "ram"), ("neomorph", "hunter"), ("conditor", "sprayer"), ("haze", "sporebearer")):
         build(os.path.join(mobs, src + ".rsi"), dst, [(s, s) for s in mob_states])
+        # Обрастание (одобрено автором 2026-12-04): кора, мох, корни, мицелий, цветки — поверх перекраски.
+        overgrow.overgrow_rsi(os.path.join(OUT, dst + ".rsi"), dst)
     build(os.path.join(mobs, "overmind.rsi"), "mind",
           [("overmind_eye", "eye"), ("overmind_manifested", "manifested")])
     random.seed(1)
@@ -107,6 +112,7 @@ def main():
     build(os.path.join(cmu, "Effects/spore_cloud.rsi"), "spore_cloud", [("smoke", "smoke")])
     build(os.path.join(cmu, "Objects/Xeno/Pathogen/pathogen_bloom.rsi"), "bloom",
           [("icon", "icon"), ("equipped-HELMET", "equipped-HELMET")])
+    overgrow.bloom_rsi(os.path.join(OUT, "bloom.rsi"))
     build(os.path.join(cmu, "Actions/actions_pathogen.rsi"), "actions",
           [("plant_weeds", "node"), ("plant_sac", "sporangium"), ("secrete_resin", "membrane"),
            ("evolve", "evolve"), ("spore_morph", "processor"), ("heal_xeno", "heal"), ("charge", "charge"),
