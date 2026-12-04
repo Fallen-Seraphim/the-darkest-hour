@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/22/2026 18:21:07
-  entityCount: 12347
+  entityCount: 12351
 maps:
 - 658
 grids:
@@ -75087,19 +75087,41 @@ entities:
     - type: DHLandingZone
       zoneName: Saltern mini-LZ
       indoor: true
-- proto: SpawnPointDHDistressSurvivor
+- proto: SpawnPointDHDistressStricken
   entities:
   - uid: 12378
     components:
     - type: Transform
       parent: 31
-      pos: 5.5,19.5
+      pos: -34.5,8.5
   - uid: 12379
     components:
     - type: Transform
       parent: 31
-      pos: 4.5,19.5
+      pos: -35.5,9.5
   - uid: 12380
+    components:
+    - type: Transform
+      parent: 31
+      pos: -37.5,7.5
+  - uid: 12381
+    components:
+    - type: Transform
+      parent: 31
+      pos: -36.5,9.5
+- proto: SpawnPointDHDistressSurvivor
+  entities:
+  - uid: 12382
+    components:
+    - type: Transform
+      parent: 31
+      pos: 5.5,19.5
+  - uid: 12383
+    components:
+    - type: Transform
+      parent: 31
+      pos: 4.5,19.5
+  - uid: 12384
     components:
     - type: Transform
       parent: 31

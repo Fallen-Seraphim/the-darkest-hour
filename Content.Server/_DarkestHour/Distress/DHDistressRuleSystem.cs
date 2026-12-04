@@ -151,6 +151,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -172,6 +174,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     ];
 
     private const string SurvivorJob = "DHDistressSurvivor";
+    private const string StrickenJob = "DHDistressStricken";
+    private readonly HashSet<Entity<DHRastarCoverComponent>> _strickenCover = new();
 
     public override void Initialize()
     {
@@ -256,6 +260,22 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 EnsureComp<DHExpeditionMemberComponent>(ev.Mob);
                 comp.ExpeditionSpawned++;
                 _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-ek"));
+            }
+            else if (ev.JobId == StrickenJob)
+            {
+                // Поражённый из лобби: появляется у очага уже телом Растара. Ядро могли отстроить в другом месте —
+                // тогда переносим к нему, на клетку покрова рядом.
+                if (_rastar.FindCore() is { } core &&
+                    !_transform.InRange(Transform(ev.Mob).Coordinates, Transform(core).Coordinates, 12f))
+                {
+                    _strickenCover.Clear();
+                    _lookup.GetEntitiesInRange(Transform(core).Coordinates, 6f, _strickenCover);
+                    if (_strickenCover.Count > 0)
+                        _transform.SetCoordinates(ev.Mob, Transform(_random.Pick(_strickenCover)).Coordinates);
+                }
+
+                _rastar.MakeStricken(ev.Mob);
+                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-stricken"));
             }
             else if (ev.JobId == SurvivorJob)
             {
