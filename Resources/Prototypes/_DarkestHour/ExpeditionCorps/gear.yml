@@ -1,4 +1,5 @@
 # Снаряжение должностей ЭК ОНК: общая основа + своё по должности.
+# Основное оружие и патроны к нему — из стойки оружия ЭК (DHGearVendorOnkWeapons), здесь только пистолет и своё.
 
 - type: startingGear
   id: DHEKGearBase
@@ -19,13 +20,9 @@
     id: DHEKDogtagsPlatoonCommander
     outerClothing: DHEKClothingOuterVestPadded
     mask: DHEKClothingMaskGasOfficer
-    suitstorage: DHWeaponRifleFS2S
     pocket2: DHWeaponPistolABZ9
   storage:
     back:
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2CLN
     - DHMagazineABZ9CLN
     - Binoculars
     - DHIFAKFilled
@@ -36,13 +33,8 @@
   equipment:
     id: DHEKDogtagsSergeant
     outerClothing: DHEKClothingOuterVestPadded
-    suitstorage: DHWeaponRifleFS2A
   storage:
     back:
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2CLN
     - DHIFAKFilled
 
 - type: startingGear
@@ -51,13 +43,8 @@
   equipment:
     id: DHEKDogtagsRifleman
     outerClothing: DHEKClothingOuterVest
-    suitstorage: DHWeaponRifleFS2A
   storage:
     back:
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2CLN
     - DHIFAKFilled
 
 - type: startingGear
@@ -66,13 +53,9 @@
   equipment:
     id: DHEKDogtagsMachinegunner
     outerClothing: DHEKClothingOuterVestHeavy
-    suitstorage: DHWeaponLMGFS2T
     pocket2: DHWeaponPistolABZ9
   storage:
     back:
-    - DHMagazineFS2TRAS
-    - DHMagazineFS2TRAS
-    - DHMagazineFS2TCLN
     - DHMagazineABZ9CLN
     - DHIFAKFilled
 
@@ -82,12 +65,9 @@
   equipment:
     id: DHEKDogtagsMedic
     outerClothing: DHEKClothingOuterVestLight
-    suitstorage: DHWeaponRifleFS2E
     belt: ClothingBeltMedical
   storage:
     back:
-    - DHMagazineFS2ERAS
-    - DHMagazineFS2ERAS
     - MedkitFilled
     - MedkitBruteFilled
     - DHIFAKFilled
@@ -100,12 +80,9 @@
     id: DHEKDogtagsFlamer
     outerClothing: DHEKClothingOuterCBRN
     mask: DHEKClothingMaskGasFlamer
-    suitstorage: DHWeaponFlamer
     pocket2: DHWeaponPistolABZ9
   storage:
     back:
-    - DHFlamerTankNapalm
-    - DHFlamerTankNapalm
     - DHMagazineABZ9CLN
     - DHIFAKFilled
 
@@ -115,12 +92,9 @@
   equipment:
     id: DHEKDogtagsEngineer
     outerClothing: DHEKClothingOuterVestLight
-    suitstorage: DHWeaponRifleFS2S
     belt: ClothingBeltUtilityEngineering
   storage:
     back:
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
     - C4
     - C4
     - DHIFAKFilled

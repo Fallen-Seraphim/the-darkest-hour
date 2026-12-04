@@ -376,9 +376,13 @@ door('cargo', 'hangar', 'AirlockCargoGlass', width=2)
 
 # --- казармы (как на «Алмаере») с уголком подготовки у входа
 x0, y0, x1, y1 = ibox('barracks')
-vend = ['DHArmorRack', 'DHArmorRack', 'DHFieldLathe', 'VendingMachineTankDispenserEVA']  # ЭК: стойки брони МБ-4 для модульки из карго
+# ЭК: стойки снаряжения ОНК (оружие, модули, снаряжение, медицина, пластины МБ-4) + стойка брони для модульки из карго
+vend = ['DHGearVendorOnkWeapons', 'DHGearVendorOnkAttachments', 'DHGearVendorOnkEquipment', 'DHGearVendorOnkMedic',
+        'DHGearVendorOnkArmor', 'DHArmorRack', 'DHFieldLathe', 'VendingMachineTankDispenserEVA']
+step = 2 if x0 + 1 + (len(vend) - 1) * 2 < x1 - 1 else 1
+print('barracks', x0, x1, 'vend step', step)
 for i, v in enumerate(vend):
-    put(v, x0 + 1 + i * 2, y1)
+    put(v, x0 + 1 + i * step, y1)
 put('WeaponCapacitorRecharger', x1, y1 - 2)
 put('PowerCellRecharger', x1, y1 - 3)
 spawns = 0
