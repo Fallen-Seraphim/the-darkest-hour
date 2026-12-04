@@ -44,6 +44,7 @@ dh-join-free = { $count } free
 dh-join-free-unlimited = open
 dh-join-others-note = "Others" are ghost roles for events: the LA-V PMC, the associative paratrooper. The button comes alive while an event runs.
 dh-join-hint-empire = You will spawn in the carrier barracks.
+dh-join-hint-onk = Expeditionary Corps: you will spawn aboard the carrier "Steadfast".
 dh-join-hint-republic = You will arrive in the back of a reinforcement truck at the east or west road entry and drive to the base yourselves.
 dh-join-nothing = No free positions.
 dh-join-your-priority = — your high priority

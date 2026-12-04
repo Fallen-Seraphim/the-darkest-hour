@@ -59,3 +59,4 @@ dh-ek-set-engineer-carbine-name = Carbine: Firestarter-2S
 dh-ek-set-engineer-carbine-description = The shortened Firestarter with four RAS magazines.
 dh-ek-set-engineer-expedition-name = Carbine: Firestarter-2E
 dh-ek-set-engineer-expedition-description = The light expedition carbine with four RAS magazines.
+dh-loadout-group-ek-webbing = Webbing
