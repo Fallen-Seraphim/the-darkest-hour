@@ -17,6 +17,13 @@ public sealed partial class DHLandingZoneComponent : Component
     /// <summary>Временная (переносной маяк).</summary>
     [DataField]
     public bool Temporary;
+
+    /// <summary>
+    /// Площадка под крышей на гриде станции (мини-ЗП колонии в «Сигнале бедствия», решение автора 2026-12-04):
+    /// свой грид площадки не мешает посадке — нижний ярус челнока встаёт на её пол, как в ангаре авианосца.
+    /// </summary>
+    [DataField]
+    public bool Indoor;
 }
 
 /// <summary>Свёрнутый маяк ЗП: разворачивается в руке на поверхности планеты.</summary>

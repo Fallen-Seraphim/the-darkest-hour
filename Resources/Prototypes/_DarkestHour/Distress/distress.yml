@@ -1,5 +1,5 @@
 # «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): лоу-поп режим. Экспедиционный Корпус ОНК
-# на корвете отвечает на сигнал бедствия с колонии Saltern, захваченной Растаром. Код — DHDistressRuleSystem,
+# на авианосце отвечает на сигнал бедствия с колонии Saltern, захваченной Растаром. Код — DHDistressRuleSystem,
 # карты — Tools/_DarkestHour/distress/build_maps.py.
 
 # ---------------------------------------------------------------- выжившие колонии
@@ -80,7 +80,7 @@
       DHDistressSurvivor: [ 3, 3 ]
 
 - type: entity
-  id: DHStationEKCorvette
+  id: DHStationEKCarrier
   parent:
   - BaseStation
   - BaseStationJobsSpawning
@@ -106,13 +106,39 @@
       Cargo: 8000
     increasePerSecond: 3
 
+# ---------------------------------------------------------------- звёздная система режима
+# Скрытая (нет в навигации разрыва): карту создаёт DHDistressRuleSystem, на ней стоит авианосец; колония — «поверхность»
+# тела Saltern, на неё заходит и садится «Мидуэй» (мини-ЗП — ангар у западных шлюзов станции). Без атмосферы — космос.
+- type: dhStarSystem
+  id: DHSystemDistress
+  name: dh-star-system-distress
+  hidden: true
+  bodies:
+  - id: Star
+    name: dh-celestial-distress-star
+    kind: Star
+    position: 400000, 0
+    radius: 50000
+    color: "#FFD9A0"
+  - id: Saltern
+    name: dh-celestial-distress-saltern
+    description: dh-celestial-distress-saltern-desc
+    kind: Moon
+    position: 60000, 0
+    radius: 2000
+    color: "#8a8f96"
+    orbitParent: Star
+    landable: true
+    surfaceTemperature: 2.7
+    surfaceLight: "#1a1a22"
+
 # ---------------------------------------------------------------- кобальтовая торпеда
 
 - type: entity
   parent: BaseComputer
   id: DHCobaltTorpedoConsole
   name: cobalt torpedo console
-  description: The launch console of the corvette's cobalt-60 torpedo. The command of the expedition calls it in when the outbreak can no longer be contained; whatever is left on the colony dies with it. Press twice to confirm.
+  description: The launch console of the carrier's cobalt-60 torpedo. The command of the expedition calls it in when the outbreak can no longer be contained; whatever is left on the colony dies with it. Press twice to confirm.
   components:
   - type: ComputerVisuals
     stateFrame: frame

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Карты «Сигнала бедствия» (решения автора 2026-12-04, claude/distress-signal.md).
 
-- Корвет ЭК ОНК — из ванильного ERT-Large-Med-Sec: переименован, убраны символы NT и тюремное, добавлены точки
-  появления должностей ЭК, консоль снабжения с телепадом, стартовые ящики и пульт кобальтовой торпеды.
-  → Resources/Maps/_DarkestHour/Distress/ek_corvette.yml (грид; грузит DHDistressRuleSystem).
+- Авианосец ЭК — отдельный генератор build_onk_carrier.py.
 - Колония — Saltern с очагом Растара: ядро в часовне, узлы в морге и у научного, спорангий, переработчик, трупы
-  колонистов, точки появления выживших у мостика.
+  колонистов, точки появления выживших у мостика; мини-ЗП — закрытый ангар у западных шлюзов, куда садится «Мидуэй».
   → Resources/Maps/_DarkestHour/Distress/saltern_outbreak.yml (карта).
 
 Запуск из корня репозитория:  python3 Tools/_DarkestHour/distress/build_maps.py
@@ -86,16 +84,56 @@ class Placer:
         assert best, (x, y)
         return best[1]
 
-    def put(self, proto, x, y, rot=None):
-        tx, ty = self.free_near(x, y)
+    def put(self, proto, x, y, rot=None, extra=(), exact=False):
+        tx, ty = (x, y) if exact else self.free_near(x, y)
         self.occ.add((tx, ty))
         lines = ['  - uid: %d' % self.uid, '    components:', '    - type: Transform', '      parent: %d' % self.grid]
         if rot:
             lines.append('      rot: %s rad' % rot)
         lines.append('      pos: %s,%s' % (tx + 0.5, ty + 0.5))
+        lines.extend(extra)
         self.added.setdefault(proto, []).append('\n'.join(lines))
         self.uid += 1
         return tx, ty
+
+    def add_tiles(self, tiles):
+        """Новые тайлы гриду: tiles — {(x, y): имя тайла}. Тайлмап дополняется, чанки пересобираются."""
+        tm = {v: int(k) for k, v in re.findall(r'(?m)^  (\d+): (\S+)$', self.head.split('tilemap:')[1])}
+        for name in sorted(set(tiles.values())):
+            if name not in tm:
+                new_id = max(tm.values()) + 1
+                tm[name] = new_id
+                self.head = self.head.replace('\nentities:\n', '\n  %d: %s\nentities:\n' % (new_id, name), 1)
+        grid_start = self.groups[0].index('uid: %d\n' % self.grid)
+        block = self.groups[0]
+        chunks = {}
+        for m in re.finditer(r'        (-?\d+),(-?\d+):\n          ind: -?\d+,-?\d+\n          tiles: (\S+)\n', block[grid_start:]):
+            chunks[(int(m.group(1)), int(m.group(2)))] = bytearray(base64.b64decode(m.group(3)))
+        for (x, y), name in tiles.items():
+            key = (x // 16, y // 16)
+            raw = chunks.setdefault(key, bytearray(struct.pack('<iBBB', 0, 0, 0, 0) * 256))
+            size = len(raw) // 256
+            i = (x % 16) + (y % 16) * 16
+            raw[i * size:i * size + 4] = struct.pack('<i', tm[name])
+            if size > 4:
+                raw[i * size + 4:i * size + size] = bytes(size - 4)
+        def repl(m):
+            key = (int(m.group(1)), int(m.group(2)))
+            data = chunks.pop(key)
+            return '        %d,%d:\n          ind: %d,%d\n          tiles: %s\n' % (key[0], key[1], key[0], key[1],
+                                                                              base64.b64encode(bytes(data)).decode())
+        tail = re.sub(r'        (-?\d+),(-?\d+):\n          ind: -?\d+,-?\d+\n          tiles: (\S+)\n', repl,
+                      block[grid_start:])
+        extra = ''.join('        %d,%d:\n          ind: %d,%d\n          tiles: %s\n          version: 7\n'
+                        % (cx, cy, cx, cy, base64.b64encode(bytes(d)).decode()) for (cx, cy), d in sorted(chunks.items()))
+        tail = tail.replace('      chunks:\n', '      chunks:\n' + extra, 1)
+        self.groups[0] = block[:grid_start] + tail
+        self.floor |= set(tiles)
+
+    def rename(self, old, new):
+        """Заменить прототип у всех сущностей группы (например, запертые стыковочные шлюзы — на обычные)."""
+        self.groups = [('- proto: %s\n' % new) + g.split('\n', 1)[1] if group_proto(g) == old else g
+                       for g in self.groups]
 
     def remove(self, protos):
         self.groups = [g for g in self.groups if group_proto(g) not in protos]
@@ -109,31 +147,6 @@ class Placer:
         count = len(re.findall(r'(?m)^  - uid: ', body))
         head = re.sub(r'entityCount: \d+', 'entityCount: %d' % count, self.head)
         return head + body + self.tail
-
-
-def corvette():
-    src = os.path.join(ROOT, 'Resources/Maps/Shuttles/AdminSpawn/ERT-Large-Med-Sec.yml')
-    text = open(src, encoding='utf-8').read().replace('name: NT-Hygieia', 'name: ONK EC Steadfast')
-    pl = Placer(text, 1)
-    pl.remove({'PosterLegitNanotrasenLogo', 'PosterContrabandInterdyne', 'WardrobePrisonFilled',
-               'CrateSecurityTrackingMindshieldImplants', 'BoxHandcuff', 'BoxZiptie', 'PlushieLizard', 'PlushieSlime'})
-    # Точки появления: командир и интендант — у мостика (нос, верх), остальные — в среднем отсеке.
-    spawns = [('DHEKPlatoonCommander', 1, -1, 11), ('DHEKSergeant', 2, 0, 10), ('DHEKRifleman', 6, -2, 2),
-              ('DHEKMachinegunner', 2, 1, 2), ('DHEKMedic', 2, -2, -8), ('DHEKFlamer', 2, 2, -8),
-              ('DHEKEngineer', 2, 1, -3), ('DHEKQuartermaster', 1, 2, 10), ('DHEKPilot', 1, 0, 13)]
-    for job, n, x, y in spawns:
-        for _ in range(n):
-            pl.put('SpawnPoint' + job, x, y)
-    pl.put('SpawnPointObserver', 0, 0)
-    pl.put('SpawnPointLatejoin', -2, 0)
-    pl.put('SpawnPointLatejoin', 2, 0)
-    # Снабжение и стартовые ящики — в кормовом отсеке.
-    pl.put('DHEKComputerCargoOrders', 2, -9)
-    pl.put('CargoTelepad', 0, -10)
-    for crate in ('DHEKCrateRAS', 'DHEKCrateRAS', 'DHEKCrateCBRN', 'DHEKCrateMedical'):
-        pl.put(crate, -2, -9)
-    pl.put('DHCobaltTorpedoConsole', -2, 12)
-    return pl.text()
 
 
 def saltern():
@@ -150,6 +163,31 @@ def saltern():
         pl.put('SalvageHumanCorpseSpawner', x, y)
     for x, y in [(12, -16), (14, -17), (15, -15)]:
         pl.put('SalvageHumanCorpseSpawner', x, y)
+    # Мини-ЗП (решение автора 2026-12-04): закрытый ангар у западных стыковочных шлюзов — «Мидуэй» садится внутрь,
+    # нижний ярус встаёт на пол ангара (DHLandingZone.indoor), рампа выходит прямо в ангар.
+    hx0, hy0, hx1, hy1 = -73, -6, -46, 24
+    tiles = {}
+    for x in range(hx0, hx1 + 1):
+        for y in range(hy0, hy1 + 1):
+            inner = hx0 < x < hx1 and hy0 < y < hy1
+            tiles[(x, y)] = 'FloorDark' if inner and abs(x + 59.5) < 10 and abs(y - 9.5) < 13 else 'FloorSteel'
+    assert not (set(tiles) & pl.floor), 'ангар налезает на станцию'
+    pl.add_tiles(tiles)
+    doors = {(hx1, y) for y in (0, 2, 8, 10)}
+    for x in range(hx0, hx1 + 1):
+        for y in range(hy0, hy1 + 1):
+            if x in (hx0, hx1) or y in (hy0, hy1):
+                pl.put('AirlockGlass' if (x, y) in doors else 'WallReinforced', x, y, exact=True)
+            else:
+                pl.put('AtmosFixAirMarker', x, y, exact=True)
+                pl.occ.discard((x, y))
+    for x in range(hx0 + 2, hx1 - 1, 5):
+        pl.put('AlwaysPoweredWallLight', x, hy1 - 1, exact=True)
+        pl.put('AlwaysPoweredWallLight', x, hy0 + 1, rot=3.141592653589793, exact=True)
+    pl.rename('AirlockExternalGlassShuttleEmergencyLocked', 'AirlockExternalGlass')
+    pl.put('DHLandingZonePad', -60, 9, exact=True,
+           extra=('    - type: DHLandingZone', '      zoneName: Saltern mini-LZ', '      indoor: true'))
+
     # Выжившие забаррикадировались у мостика.
     for _ in range(3):
         pl.put('SpawnPointDHDistressSurvivor', 5, 19)
@@ -158,7 +196,6 @@ def saltern():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, 'ek_corvette.yml'), 'w', encoding='utf-8').write(corvette())
     open(os.path.join(OUT, 'saltern_outbreak.yml'), 'w', encoding='utf-8').write(saltern())
     print('ok')
 

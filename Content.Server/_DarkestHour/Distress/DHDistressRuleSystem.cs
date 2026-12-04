@@ -1,9 +1,9 @@
+using System.Linq;
 using Content.Server._DarkestHour.Rastar;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.RoundEnd;
-using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Access.Systems;
@@ -46,20 +46,37 @@ public enum DHDistressOutcome : byte
 }
 
 /// <summary>
-/// «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): Экспедиционный Корпус ОНК на корвете
+/// «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): Экспедиционный Корпус ОНК на авианосце
 /// отвечает на сигнал бедствия с колонии, захваченной Растаром.
 /// </summary>
 [RegisterComponent, Access(typeof(DHDistressRuleSystem)), AutoGenerateComponentPause]
 public sealed partial class DHDistressRuleComponent : Component
 {
+    /// <summary>Авианосец ЭК ОНК: нижняя палуба (уровни над «Зоной вылета» — файлы _deck и _island рядом).</summary>
     [DataField]
-    public ResPath CorvettePath = new("/Maps/_DarkestHour/Distress/ek_corvette.yml");
+    public ResPath CarrierPath = new("/Maps/_DarkestHour/Distress/onk_carrier.yml");
 
     [DataField]
-    public EntProtoId CorvetteStation = "DHStationEKCorvette";
+    public EntProtoId CarrierStation = "DHStationEKCarrier";
 
     [DataField]
-    public LocId CorvetteName = "dh-distress-corvette-name";
+    public LocId CarrierName = "dh-distress-carrier-name";
+
+    [DataField]
+    public ResPath DropshipPath = new("/Maps/_DarkestHour/Shuttles/imperial_dropship.yml");
+
+    [DataField]
+    public List<LocId> DropshipNames = new() { "dh-distress-dropship-name" };
+
+    /// <summary>Звёздная система режима: авианосец на её карте, колония — «поверхность» тела для посадки «Мидуэя».</summary>
+    [DataField]
+    public string System = "DHSystemDistress";
+
+    [DataField]
+    public string Body = "Saltern";
+
+    [DataField]
+    public System.Numerics.Vector2 CarrierPosition = new(0f, 600f);
 
     [DataField]
     public EntProtoId MindProto = "DHRastarMind";
@@ -79,18 +96,18 @@ public sealed partial class DHDistressRuleComponent : Component
     public TimeSpan TimeLimit = TimeSpan.FromMinutes(75);
 
     [ViewVariables]
-    public EntityUid? Corvette;
+    public EntityUid? Carrier;
 
     [ViewVariables]
-    public MapId CorvetteMap = MapId.Nullspace;
+    public MapId CarrierMap = MapId.Nullspace;
 
     [ViewVariables]
     public MapId ColonyMap = MapId.Nullspace;
 
     [ViewVariables]
-    public EntityUid? CorvetteStationUid;
+    public EntityUid? CarrierStationUid;
 
-    /// <summary>Корвет побывал у колонии (дальше — проверка заразы на борту по возвращении).</summary>
+    /// <summary>Челнок побывал на колонии (дальше — проверка заразы на авианосце).</summary>
     [ViewVariables]
     public bool VisitedColony;
 
@@ -117,7 +134,7 @@ public sealed partial class DHDistressRuleComponent : Component
 [RegisterComponent]
 public sealed partial class DHExpeditionMemberComponent : Component;
 
-/// <summary>Пульт кобальтовой торпеды на корвете: два нажатия подряд у командования ЭК.</summary>
+/// <summary>Пульт кобальтовой торпеды на авианосце: два нажатия подряд у командования ЭК.</summary>
 [RegisterComponent]
 public sealed partial class DHCobaltTorpedoConsoleComponent : Component
 {
@@ -141,7 +158,9 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     [Dependency] private DHRastarSystem _rastar = default!;
     [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private ServerGameTicker _serverTicker = default!;
-    [Dependency] private ShuttleSystem _shuttle = default!;
+    [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private Content.Server._DarkestHour.Assault.DHDropshipSystem _dropships = default!;
+    [Dependency] private Content.Server._DarkestHour.Shuttles.Rift.DHLandingSystem _landing = default!;
     [Dependency] private ServerStationSystem _station = default!;
 
     private static readonly SoundSpecifier AlarmSound = new SoundPathSpecifier("/Audio/Announcements/war.ogg");
@@ -183,34 +202,45 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         }
     }
 
-    /// <summary>Корвет ЭК — своя карта и вторая станция раунда; Сознание Растара — у ядра на колонии.</summary>
+    /// <summary>
+    /// Авианосец ЭК — вторая станция раунда на карте звёздной системы режима; «Мидуэй» стоит в его «Зоне вылета».
+    /// Колония — «поверхность» тела этой системы: челнок заходит на неё и садится на мини-ЗП. Сознание Растара — у ядра.
+    /// </summary>
     private void Setup(Entity<DHDistressRuleComponent> rule)
     {
-        if (rule.Comp.Corvette != null)
+        if (rule.Comp.Carrier != null)
             return;
 
         rule.Comp.ColonyMap = _serverTicker.DefaultMap;
-        _map.CreateMap(out var mapId);
-        rule.Comp.CorvetteMap = mapId;
-        if (!_loader.TryLoadGrid(mapId, rule.Comp.CorvettePath, out var grid))
+        var systemMap = _map.CreateMap(out var mapId);
+        _meta.SetEntityName(systemMap, Loc.GetString("dh-distress-system-name"));
+        EnsureComp<Content.Shared._DarkestHour.Shuttles.Rift.DHStarSystemMapComponent>(systemMap).System = rule.Comp.System;
+        rule.Comp.CarrierMap = mapId;
+
+        if (!_loader.TryLoadGrid(mapId, rule.Comp.CarrierPath, out var grid, offset: rule.Comp.CarrierPosition))
         {
-            Log.Error($"Distress: failed to load the corvette {rule.Comp.CorvettePath}");
+            Log.Error($"Distress: failed to load the carrier {rule.Comp.CarrierPath}");
             return;
         }
 
-        var name = Loc.GetString(rule.Comp.CorvetteName);
+        var name = Loc.GetString(rule.Comp.CarrierName);
         _meta.SetEntityName(grid.Value, name);
-        rule.Comp.Corvette = grid.Value;
+        rule.Comp.Carrier = grid.Value;
         var config = new StationConfig
         {
-            StationPrototype = rule.Comp.CorvetteStation,
+            StationPrototype = rule.Comp.CarrierStation,
             StationComponentOverrides = new ComponentRegistry(),
         };
-        rule.Comp.CorvetteStationUid = _station.InitializeNewStation(config, new[] { grid.Value.Owner }, name);
+        rule.Comp.CarrierStationUid = _station.InitializeNewStation(config, new[] { grid.Value.Owner }, name);
 
-        // Корвет летит к колонии сам, без координатного диска, и может вернуться.
-        _shuttle.TryAddFTLDestination(rule.Comp.ColonyMap, true, false, false, out _);
-        _shuttle.TryAddFTLDestination(mapId, true, false, false, out _);
+        // Авианосец не садится; уровни над «Зоной вылета» и челнок — как у имперского.
+        EnsureComp<Content.Server._DarkestHour.Shuttles.Rift.DHNoSurfaceLandingComponent>(grid.Value);
+        _carrierDecks.LoadDecks(grid.Value, rule.Comp.CarrierPath, rule.Comp.CarrierStationUid);
+        var names = rule.Comp.DropshipNames.Select(n => Loc.GetString(n)).ToList();
+        _dropships.SpawnDropships(grid.Value, rule.Comp.CarrierStationUid, rule.Comp.DropshipPath, names);
+
+        if (_map.TryGetMap(rule.Comp.ColonyMap, out var colony))
+            _landing.RegisterSurface(rule.Comp.System, rule.Comp.Body, colony.Value);
 
         if (_rastar.FindCore() is { } core && _rastar.GetMind() == null)
             Spawn(rule.Comp.MindProto, Transform(core).Coordinates);
@@ -270,11 +300,13 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             }
         }
 
-        var corvetteMap = component.Corvette is { } ship && !TerminatingOrDeleted(ship)
-            ? Transform(ship).MapID
-            : MapId.Nullspace;
-        if (corvetteMap == component.ColonyMap)
-            component.VisitedColony = true;
+        // Челнок сел на колонии — дальше следим, что он привезёт на авианосец.
+        var ships = EntityQueryEnumerator<Content.Server._DarkestHour.Assault.DHDropshipComponent, TransformComponent>();
+        while (ships.MoveNext(out _, out _, out var shipXform))
+        {
+            if (shipXform.MapID == component.ColonyMap)
+                component.VisitedColony = true;
+        }
 
         var (ekAlive, _) = Expedition(null);
         var rastarAlive = 0;
@@ -299,9 +331,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             return;
         }
 
-        // Корвет вернулся с колонии, а на борту — Растар или заражённый.
-        if (component.VisitedColony && component.Corvette is { } corvette && corvetteMap == component.CorvetteMap &&
-            Contaminated(corvette))
+        // Челнок вернулся с колонии, а на авианосце — Растар или заражённый.
+        if (component.VisitedColony && Contaminated(component.CarrierMap))
         {
             End(rule, DHDistressOutcome.RastarMajor);
             return;
@@ -323,26 +354,27 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 continue;
 
             alive++;
-            if (rule != null && xform.MapID != rule.ColonyMap)
+            if (rule != null && xform.MapID == rule.CarrierMap)
                 outside++;
         }
 
         return (alive, outside);
     }
 
-    private bool Contaminated(EntityUid corvette)
+    /// <summary>На карте авианосца (корпус, уровни, пристыкованный челнок) есть Растар или заражённый.</summary>
+    private bool Contaminated(MapId carrierMap)
     {
         var rastar = EntityQueryEnumerator<DHRastarComponent, MobStateComponent, TransformComponent>();
         while (rastar.MoveNext(out var uid, out _, out _, out var xform))
         {
-            if (xform.GridUid == corvette && !_mobState.IsDead(uid))
+            if (xform.MapID == carrierMap && xform.GridUid != null && !_mobState.IsDead(uid))
                 return true;
         }
 
         var infected = EntityQueryEnumerator<DHRastarInfectedComponent, TransformComponent>();
         while (infected.MoveNext(out _, out _, out var xform))
         {
-            if (xform.GridUid == corvette)
+            if (xform.MapID == carrierMap && xform.GridUid != null)
                 return true;
         }
 
