@@ -27,6 +27,7 @@ dh-job-ek-pilot-desc = Водит челнок между корветом и с
 dh-cargo-category-ek-ammo = Боеприпасы и взрывчатка
 dh-cargo-category-ek-medical = Медицина
 dh-cargo-category-ek-gear = Снаряжение и оружие
+dh-cargo-category-ek-engineering = Инженерия и фортификация
 dh-cargo-category-ek-armor = Модульная броня (ограничено)
 dh-cargo-round-limit = Этого за раунд больше не дадут: осталось { $left }.
 dh-ek-set-rifleman-rifle-name = Винтовка: Firestarter-2A
