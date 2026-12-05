@@ -270,6 +270,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     /// </summary>
     private void OnRastarMindTaken(Entity<DHRastarMindComponent> ent, ref MindAddedMessage args)
     {
+        _rastar.EnsureMindActions(ent);
+
         var rules = QueryActiveRules();
         if (!rules.MoveNext(out _, out _, out _, out _))
             return;

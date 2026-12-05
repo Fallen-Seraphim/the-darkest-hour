@@ -72,7 +72,7 @@ public sealed partial class DHRastarProcessorComponent : Component
 }
 
 /// <summary>
-/// Сознание Растара: бестелесный разум над покровом. Строит за очки биомассы; без ядра угасает.
+/// Сознание Растара: бестелесный разум, строящий структуры за очки биомассы; без ядра угасает.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHRastarMindComponent : Component
@@ -89,10 +89,6 @@ public sealed partial class DHRastarMindComponent : Component
 
     [ViewVariables]
     public float Accumulator;
-
-    /// <summary>Насколько далеко от клетки покрова может быть Сознание (дальше края травы не идёт).</summary>
-    [DataField]
-    public float LeashRange = 0.9f;
 
     [DataField]
     public List<EntProtoId> Actions = new();

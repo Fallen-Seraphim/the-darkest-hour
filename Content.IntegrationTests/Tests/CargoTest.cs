@@ -4,6 +4,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stacks;
@@ -229,6 +230,40 @@ public sealed class CargoTest : GameTest
             var ent = SSpawnAtPosition(StackEnt, coordinates);
             var price = _sPricing.GetPrice(ent);
             Assert.That(price, Is.EqualTo(double.Parse(StackCount) * double.Parse(StackUnitPrice)));
+        });
+    }
+
+    private const string MissingAccountBank = "CargoBankMissingAccountTest";
+
+    [TestPrototypes]
+    private const string MissingAccountBankPrototype =
+        @$"
+- type: entity
+  id: {MissingAccountBank}
+  components:
+  - type: StationBankAccount
+    accounts:
+      Cargo: 0
+";
+
+    [Test]
+    public async Task RevenueCanCreateMissingBankAccount()
+    {
+        await Pair.CreateTestMap();
+        var coordinates = Pair.TestMap!.GridCoords;
+        var entManager = Pair.Server.ResolveDependency<IEntityManager>();
+
+        await Pair.Server.WaitAssertion(() =>
+        {
+            var station = SSpawnAtPosition(MissingAccountBank, coordinates);
+            var bank = entManager.GetComponent<StationBankAccountComponent>(station);
+            var engineering = new ProtoId<CargoAccountPrototype>("Engineering");
+
+            _sCargo.UpdateBankAccount((station, bank), 100, engineering);
+
+            Assert.That(_sCargo.TryGetAccount((station, bank), engineering, out var balance), Is.True);
+            Assert.That(balance, Is.EqualTo(100));
+            SDeleteNow(station);
         });
     }
 
