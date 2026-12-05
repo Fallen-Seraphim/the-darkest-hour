@@ -20,6 +20,7 @@ namespace Content.Server._DarkestHour.Squads;
 /// </summary>
 public sealed partial class DHSquadSystem
 {
+    private static readonly ProtoId<DHSquadRosterPrototype> ExpeditionRoster = "Expedition";
     [Dependency] private IRobustRandom _random = default!;
 
     private void InitializeAuto()
@@ -46,7 +47,7 @@ public sealed partial class DHSquadSystem
 
     public void AssignExpeditionLateJoin(EntityUid mob, string jobId)
     {
-        if (!_proto.TryIndex<DHSquadRosterPrototype>("Expedition", out var roster))
+        if (!_proto.TryIndex(ExpeditionRoster, out var roster))
             return;
 
         var job = new ProtoId<JobPrototype>(jobId);
