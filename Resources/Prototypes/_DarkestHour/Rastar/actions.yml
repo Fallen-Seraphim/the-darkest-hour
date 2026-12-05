@@ -22,7 +22,7 @@
   parent: DHActionRastarBuildBase
   id: DHActionRastarBuildNode
   name: Grow node (60)
-  description: Grow a node on the biomass. Biomass spreads around it, and each node quickens the flow of biomass. Not closer than 6 tiles to another node.
+  description: Grow a node on the biomass. Biomass spreads around it, and each node quickens the flow of biomass.
   components:
   - type: Sprite
     layers:
@@ -32,7 +32,7 @@
     event: !type:DHRastarBuildActionEvent
       structure: DHRastarNode
       cost: 60
-      spacing: 6
+      spacing: 0
 
 - type: entity
   parent: DHActionRastarBuildBase

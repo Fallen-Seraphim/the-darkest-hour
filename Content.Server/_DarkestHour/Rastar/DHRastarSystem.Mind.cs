@@ -9,25 +9,34 @@ public sealed partial class DHRastarSystem
     /// <summary>Сколько Сознание живёт без ядра.</summary>
     private static readonly TimeSpan CorelessTime = TimeSpan.FromMinutes(3);
 
-    /// <summary>Последняя точка Сознания над покровом: за край его не пускает (решение автора 2026-12-04).</summary>
-    private readonly Dictionary<EntityUid, EntityCoordinates> _lastOnCover = new();
-
     private void InitializeMind()
     {
         SubscribeLocalEvent<DHRastarMindComponent, ComponentStartup>(OnMindStartup);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarBuildActionEvent>(OnBuild);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarToCoreActionEvent>(OnToCore);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarStatusActionEvent>(OnStatus);
-        SubscribeLocalEvent<DHRastarMindComponent, ComponentShutdown>((uid, _, _) => _lastOnCover.Remove(uid));
     }
 
     private void OnMindStartup(Entity<DHRastarMindComponent> ent, ref ComponentStartup args)
     {
-        foreach (var proto in ent.Comp.Actions)
+        EnsureMindActions(ent);
+    }
+
+    internal void EnsureMindActions(Entity<DHRastarMindComponent> ent)
+    {
+        for (var i = 0; i < ent.Comp.Actions.Count; i++)
         {
+            if (i < ent.Comp.ActionEntities.Count &&
+                ent.Comp.ActionEntities[i] is { } existing &&
+                Exists(existing))
+                continue;
+
             EntityUid? action = null;
-            _actions.AddAction(ent, ref action, proto);
-            ent.Comp.ActionEntities.Add(action);
+            _actions.AddAction(ent, ref action, ent.Comp.Actions[i]);
+            if (i < ent.Comp.ActionEntities.Count)
+                ent.Comp.ActionEntities[i] = action;
+            else
+                ent.Comp.ActionEntities.Add(action);
         }
     }
 
@@ -42,8 +51,8 @@ public sealed partial class DHRastarSystem
                 nodes++;
         }
 
-        var minds = EntityQueryEnumerator<DHRastarMindComponent, TransformComponent>();
-        while (minds.MoveNext(out var uid, out var mind, out var xform))
+        var minds = EntityQueryEnumerator<DHRastarMindComponent>();
+        while (minds.MoveNext(out var uid, out var mind))
         {
             // Биомасса копится сама, быстрее с каждым узлом.
             mind.Accumulator += frameTime * (mind.Regen + 0.5f * nodes);
@@ -79,30 +88,7 @@ public sealed partial class DHRastarSystem
                 mind.CorelessUntil = null;
             }
 
-            // Сознание ходит только над покровом: дальше края травы не уходит — остаётся на месте, к ядру не
-            // откидывает (решение автора 2026-12-04). Если над покровом его ещё не было — один раз к ядру.
-            if (NearCover(xform.Coordinates, mind.LeashRange))
-            {
-                _lastOnCover[uid] = xform.Coordinates;
-            }
-            else if (_lastOnCover.TryGetValue(uid, out var last) && Exists(last.EntityId))
-            {
-                _transform.SetCoordinates(uid, last);
-            }
-            else if (core is { } coreUid)
-            {
-                _transform.SetCoordinates(uid, Transform(coreUid).Coordinates);
-            }
         }
-    }
-
-    private readonly HashSet<Entity<DHRastarCoverComponent>> _nearCover = new();
-
-    private bool NearCover(EntityCoordinates coords, float range)
-    {
-        _nearCover.Clear();
-        _lookup.GetEntitiesInRange(coords, range, _nearCover, LookupFlags.Static);
-        return _nearCover.Count > 0;
     }
 
     /// <summary>Ядро Растара, если стоит.</summary>

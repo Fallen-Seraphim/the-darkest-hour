@@ -209,7 +209,7 @@ public abstract partial class SharedCargoSystem : EntitySystem
         foreach (var (account, percent) in accountDistribution)
         {
             var accountBalancedAdded = (int) Math.Round(percent * balanceAdded);
-            ent.Comp.Accounts[account] += accountBalancedAdded;
+            ent.Comp.Accounts[account] = ent.Comp.Accounts.GetOrNew(account) + accountBalancedAdded;
         }
 
         var ev = new BankBalanceUpdatedEvent(ent, ent.Comp.Accounts);
