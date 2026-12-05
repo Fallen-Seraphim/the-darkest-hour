@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client._DarkestHour.Rastar;
+using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._DarkestHour.Rastar;
 using Content.Server.Mind;
@@ -11,6 +12,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Robust.Client.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 
@@ -59,6 +61,7 @@ public sealed class DHRastarEvolutionTest : GameTest
         });
 
         await Pair.RunTicksSync(15);
+        await AssertVisibleActions("DHActionRastarEvolutionMenu");
         await SendChoice(body, DHRastarEvolutionChoice.Mature);
         await Server.WaitAssertion(() =>
         {
@@ -168,6 +171,7 @@ public sealed class DHRastarEvolutionTest : GameTest
         }
 
         await Pair.RunTicksSync(15);
+        await AssertVisibleActions("DHActionRastarEvolutionMenu", ability);
         var thresholds = Server.System<MobThresholdSystem>();
         var previousThreshold = 0f;
         if (upgrade == DHRastarEvolutionChoice.Resilience)
@@ -205,5 +209,21 @@ public sealed class DHRastarEvolutionTest : GameTest
             bui!.SendMessage(new DHRastarEvolutionSelectMessage(choice));
         });
         await Pair.RunTicksSync(15);
+    }
+
+    private async Task AssertVisibleActions(params string[] expected)
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        await Client.WaitAssertion(() =>
+        {
+            var bar = ui.GetActiveUIWidgetOrNull<ActionsBar>();
+            Assert.That(bar, Is.Not.Null);
+            var displayed = bar!.ActionsContainer.GetButtons()
+                .Where(button => button.Action != null)
+                .Select(button => CEntMan.GetComponent<MetaDataComponent>(button.Action!.Value.Owner)
+                    .EntityPrototype?.ID)
+                .ToArray();
+            Assert.That(displayed, Is.SupersetOf(expected));
+        });
     }
 }
