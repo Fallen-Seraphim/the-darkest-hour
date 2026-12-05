@@ -234,7 +234,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
         EntityUid console = default;
         EntityUid lift = default;
         EntityUid station = default;
-        Content.Shared.Cargo.CargoOrderData? delivered = null;
+        Content.Shared.Cargo.CargoOrderData delivered = null;
         await Server.WaitAssertion(() =>
         {
             var quartermaster = ServerSession!.AttachedEntity!.Value;
