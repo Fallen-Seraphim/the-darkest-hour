@@ -145,16 +145,6 @@ public sealed partial class DHRastarBuildActionEvent : WorldTargetActionEvent
     public float Spacing;
 }
 
-/// <summary>Эволюция Поражённого или Переработанного у переработчика за очки Сознания.</summary>
-public sealed partial class DHRastarEvolveActionEvent : InstantActionEvent
-{
-    [DataField(required: true)]
-    public EntProtoId Into;
-
-    [DataField]
-    public int Cost = 100;
-}
-
 /// <summary>Спороносец: облако спор вокруг себя.</summary>
 public sealed partial class DHRastarSporeBurstActionEvent : InstantActionEvent
 {

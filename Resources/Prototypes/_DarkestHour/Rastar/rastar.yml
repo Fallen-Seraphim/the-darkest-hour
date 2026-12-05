@@ -478,6 +478,9 @@
   name: ram
   description: A hulking mass of root and bark that walks. Doors and walls do not stop it for long.
   components:
+  - type: DHRastarEvolution
+    stage: Specialized
+    form: Ram
   - type: Sprite
     sprite: _DarkestHour/Rastar/ram.rsi
   - type: MobThresholds
@@ -511,6 +514,9 @@
   name: hunter
   description: A lean, fast shape of vine and thorn. It moves like a cat.
   components:
+  - type: DHRastarEvolution
+    stage: Specialized
+    form: Hunter
   - type: Sprite
     sprite: _DarkestHour/Rastar/hunter.rsi
     offset: 0,0.2
@@ -541,6 +547,9 @@
   name: sprayer
   description: A spindly growth with a sac of spores in its throat. It spits from range.
   components:
+  - type: DHRastarEvolution
+    stage: Specialized
+    form: Sprayer
   - type: Sprite
     sprite: _DarkestHour/Rastar/sprayer.rsi
   - type: MobThresholds
@@ -577,6 +586,9 @@
   name: sporebearer
   description: A drooping, flowering thing that trails pollen. Wounded biomass knits shut around it.
   components:
+  - type: DHRastarEvolution
+    stage: Specialized
+    form: Sporebearer
   - type: Sprite
     sprite: _DarkestHour/Rastar/sporebearer.rsi
     offset: 0,0.2

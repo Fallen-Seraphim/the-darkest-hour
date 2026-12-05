@@ -14,11 +14,6 @@ public sealed partial class DHRastarSystem
     private readonly HashSet<Entity<HumanoidProfileComponent>> _corpses = new();
     private readonly HashSet<Entity<DHRastarProcessorComponent>> _processors = new();
 
-    private void InitializeProcessor()
-    {
-        SubscribeLocalEvent<DHRastarComponent, DHRastarEvolveActionEvent>(OnEvolve);
-    }
-
     private void UpdateProcessors(TimeSpan now)
     {
         var query = EntityQueryEnumerator<DHRastarProcessorComponent, TransformComponent>();
@@ -76,50 +71,5 @@ public sealed partial class DHRastarSystem
     {
         processor.Comp.Target = target;
         _appearance.SetData(processor, DHRastarProcessorVisuals.Active, target != null);
-    }
-
-    private void OnEvolve(Entity<DHRastarComponent> ent, ref DHRastarEvolveActionEvent args)
-    {
-        if (args.Handled || _mobState.IsDead(ent))
-            return;
-
-        _processors.Clear();
-        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, EvolveRange, _processors);
-        if (_processors.Count == 0)
-        {
-            _popup.PopupEntity(Loc.GetString("dh-rastar-evolve-no-processor"), ent, ent);
-            return;
-        }
-
-        if (!TrySpend(args.Cost, ent))
-            return;
-
-        args.Handled = true;
-        var coords = Transform(ent).Coordinates;
-        var body = Spawn(args.Into, coords);
-
-        if (_mind.TryGetMind(ent, out var mindId, out _))
-            _mind.TransferTo(mindId, body, ghostCheckOverride: true);
-
-        // Человеческое тело распадается: снаряжение падает на пол.
-        if (HasComp<DHRastarHumanComponent>(ent))
-        {
-            _hands.DropAll(ent.Owner, checkActionBlocker: false);
-            var slots = new List<string>();
-            var enumerator = _inventory.GetSlotEnumerator(ent.Owner);
-            while (enumerator.NextItem(out _, out var slot))
-            {
-                slots.Add(slot.Name);
-            }
-
-            foreach (var slot in slots)
-            {
-                _inventory.TryUnequip(ent, slot, true, true);
-            }
-        }
-
-        _popup.PopupEntity(Loc.GetString("dh-rastar-evolved", ("target", body)), body, PopupType.LargeCaution);
-        QueueDel(ent);
-        Broadcast(Loc.GetString("dh-rastar-evolved-broadcast", ("target", body)));
     }
 }

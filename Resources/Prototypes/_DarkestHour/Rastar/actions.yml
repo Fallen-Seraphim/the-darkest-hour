@@ -157,47 +157,67 @@
 
 - type: entity
   parent: DHActionRastarEvolveBase
-  id: DHActionRastarEvolveRam
-  name: Become a ram (150)
-  description: Beside a processor, become a ram — a slow, heavy body that tears through doors and walls.
+  id: DHActionRastarEvolutionMenu
+  name: Evolution
+  description: View your evolution tree and evolve beside a processor.
   components:
   - type: InstantAction
-    event: !type:DHRastarEvolveActionEvent
-      into: DHRastarRam
-      cost: 150
+    event: !type:DHRastarEvolutionMenuActionEvent
 
 - type: entity
-  parent: DHActionRastarEvolveBase
-  id: DHActionRastarEvolveHunter
-  name: Become a hunter (100)
-  description: Beside a processor, become a hunter — fast, with infecting claws.
+  parent: BaseAction
+  id: DHActionRastarRush
+  name: Rush
+  description: Briefly move faster.
   components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 25
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: evolve
+      map: [ "enum.ActionVisuals.Icon" ]
   - type: InstantAction
-    event: !type:DHRastarEvolveActionEvent
-      into: DHRastarHunter
-      cost: 100
+    event: !type:DHRastarRushActionEvent
 
 - type: entity
-  parent: DHActionRastarEvolveBase
-  id: DHActionRastarEvolveSprayer
-  name: Become a sprayer (120)
-  description: Beside a processor, become a sprayer — it spits spores from range.
+  parent: BaseAction
+  id: DHActionRastarSlam
+  name: Crushing blow
+  description: Strike an enemy or structure with great force.
   components:
-  - type: InstantAction
-    event: !type:DHRastarEvolveActionEvent
-      into: DHRastarSprayer
-      cost: 120
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 15
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 1.5
+  - type: EntityTargetAction
+    event: !type:DHRastarSlamActionEvent
 
 - type: entity
-  parent: DHActionRastarEvolveBase
-  id: DHActionRastarEvolveSporebearer
-  name: Become a sporebearer (120)
-  description: Beside a processor, become a sporebearer — spore clouds and mending of the biomass.
+  parent: BaseAction
+  id: DHActionRastarSporeShot
+  name: Spore burst
+  description: Release a cloud of spores at a nearby location.
   components:
-  - type: InstantAction
-    event: !type:DHRastarEvolveActionEvent
-      into: DHRastarSporebearer
-      cost: 120
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 25
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 6
+  - type: WorldTargetAction
+    event: !type:DHRastarSporeShotActionEvent
 
 # ---------------------------------------------------------------- Спороносец
 

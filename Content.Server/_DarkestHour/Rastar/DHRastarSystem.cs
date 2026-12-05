@@ -6,8 +6,10 @@ using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Body;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
@@ -32,13 +34,16 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private ActionsSystem _actions = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -47,6 +52,7 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private Content.Shared.Maps.TurfSystem _turf = default!;
 
     /// <summary>Такт роста покрова и лечения на нём.</summary>
@@ -60,7 +66,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         base.Initialize();
         InitializeMind();
         InitializeInfection();
-        InitializeProcessor();
+        InitializeEvolution();
     }
 
     public override void Update(float frameTime)
@@ -76,6 +82,7 @@ public sealed partial class DHRastarSystem : EntitySystem
             UpdateInfection(now);
             UpdateSporangia(now);
             UpdateProcessors(now);
+            UpdateEvolutionMenus();
         }
 
         if (now >= _nextGrowth)
