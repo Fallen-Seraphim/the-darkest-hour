@@ -16,7 +16,7 @@ namespace Content.Server._DarkestHour.Squads;
 /// <summary>
 /// Распределение пехоты по отрядам на старте раунда (решение автора 2026-11-19, как в RMC): лидеры — по одному на
 /// отряд и сразу командиры; медики, пулемётчики и спецы — поровну; стрелки — в любимый отряд из профиля, если он не
-/// перегружен. Опоздавших не трогаем — их назначает командование через консоль.
+/// перегружен. Опоздавшие бойцы ЭК также распределяются автоматически.
 /// </summary>
 public sealed partial class DHSquadSystem
 {
@@ -44,6 +44,44 @@ public sealed partial class DHSquadSystem
         }
     }
 
+    public void AssignExpeditionLateJoin(EntityUid mob, string jobId)
+    {
+        if (!_proto.TryIndex<DHSquadRosterPrototype>("Expedition", out var roster))
+            return;
+
+        var job = new ProtoId<JobPrototype>(jobId);
+        if (!roster.Leaders.Contains(job) && !roster.Spread.Contains(job) && !roster.Members.Contains(job))
+            return;
+
+        var slots = Squads(DHAssaultFaction.Expedition).Select(s => new SquadSlot(s)).ToList();
+        if (slots.Count == 0)
+            return;
+
+        var members = EntityQueryEnumerator<DHSquadMemberComponent>();
+        while (members.MoveNext(out var uid, out var member))
+        {
+            if (_mobState.IsDead(uid))
+                continue;
+
+            var slot = slots.FirstOrDefault(s => s.Squad.ID == member.Squad.Id);
+            if (slot == null)
+                continue;
+
+            slot.Size++;
+            slot.HasLeader |= member.Leader;
+            if (_mind.TryGetMind(uid, out var mind, out _) &&
+                _jobs.MindTryGetJobId(mind, out var existingJob) && existingJob is { } id)
+                slot.Jobs[id.Id] = slot.Jobs.GetValueOrDefault(id.Id) + 1;
+        }
+
+        var leaderSlot = roster.Leaders.Contains(job) ? slots.FirstOrDefault(s => !s.HasLeader) : null;
+        var chosen = leaderSlot ??
+                     (roster.Spread.Contains(job)
+                         ? slots.OrderBy(s => s.Jobs.GetValueOrDefault(jobId)).ThenBy(s => s.Size).First()
+                         : slots.MinBy(s => s.Size)!);
+        Place(chosen, mob, jobId, leaderSlot != null);
+    }
+
     private void Distribute(DHSquadRosterPrototype roster, ICommonSession[] players,
         IReadOnlyDictionary<NetUserId, HumanoidCharacterProfile> profiles)
     {
@@ -67,7 +105,12 @@ public sealed partial class DHSquadSystem
             }
 
             var pref = profiles.TryGetValue(player.UserId, out var profile)
-                ? roster.Faction == DHAssaultFaction.Republic ? profile.DHDetails.RepublicSquad : profile.DHDetails.EmpireSquad
+                ? roster.Faction switch
+                {
+                    DHAssaultFaction.Republic => profile.DHDetails.RepublicSquad,
+                    DHAssaultFaction.Empire => profile.DHDetails.EmpireSquad,
+                    _ => null,
+                }
                 : null;
 
             var entry = (mob, job.Id, pref);

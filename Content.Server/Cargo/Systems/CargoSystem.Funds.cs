@@ -4,6 +4,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.UserInterface;
+using Content.Shared._DarkestHour.Distress;
 
 namespace Content.Server.Cargo.Systems;
 
@@ -27,6 +28,9 @@ public sealed partial class CargoSystem
     {
         if (_station.GetOwningStation(ent) is not { } station ||
             !_bankQuery.TryComp(station, out var bank))
+            return;
+
+        if (HasComp<DHExpeditionPointsComponent>(station))
             return;
 
         if (args.Account == ent.Comp.Account ||

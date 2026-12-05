@@ -14,6 +14,7 @@ public enum DHAssaultFaction : byte
 
     /// <summary>ОФСК — «Восстание» (военпол «Восстания» — <see cref="Republic"/>).</summary>
     Front,
+    Expedition,
 }
 
 /// <summary>

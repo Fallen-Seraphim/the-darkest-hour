@@ -26,7 +26,7 @@ public sealed partial class DHRastarSystem
         },
     };
 
-    private readonly List<(EntityUid Grid, Vector2 Position, float Radius)> _sources = new();
+    private readonly List<(EntityUid Grid, Vector2 Position, float Radius, bool Boosted)> _sources = new();
     private readonly Queue<(Vector2i Tile, int Depth)> _bfs = new();
     private readonly HashSet<Vector2i> _visited = new();
 
@@ -39,7 +39,7 @@ public sealed partial class DHRastarSystem
             if (!xform.Anchored || xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
                 continue;
 
-            _sources.Add((gridUid, xform.LocalPosition, source.Radius + 0.5f));
+            _sources.Add((gridUid, xform.LocalPosition, source.Radius + 0.5f, source.BoostUntil > _timing.CurTime));
             Grow((gridUid, grid), _map.TileIndicesFor(gridUid, grid, xform.Coordinates), source);
         }
 
@@ -55,14 +55,25 @@ public sealed partial class DHRastarSystem
         var bodies = EntityQueryEnumerator<DHRastarComponent, MobStateComponent, DamageableComponent>();
         while (bodies.MoveNext(out var uid, out _, out _, out _))
         {
-            if (!_mobState.IsDead(uid) && OnCover(uid))
+            if (_mobState.IsDead(uid) || !OnCover(uid))
+                continue;
+
+            _damageable.TryChangeDamage(uid, Mend, ignoreResistances: true, interruptsDoAfters: false);
+            var xform = Transform(uid);
+            foreach (var (grid, position, _, boosted) in _sources)
+            {
+                if (!boosted || xform.GridUid != grid || Vector2.DistanceSquared(xform.LocalPosition, position) > 16f)
+                    continue;
+
                 _damageable.TryChangeDamage(uid, Mend, ignoreResistances: true, interruptsDoAfters: false);
+                break;
+            }
         }
     }
 
     private bool Fed(TransformComponent xform)
     {
-        foreach (var (grid, position, radius) in _sources)
+        foreach (var (grid, position, radius, _) in _sources)
         {
             if (xform.GridUid == grid && Vector2.DistanceSquared(xform.LocalPosition, position) <= radius * radius)
                 return true;

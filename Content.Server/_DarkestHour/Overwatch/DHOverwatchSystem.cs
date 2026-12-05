@@ -12,6 +12,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles.Jobs;
+using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
@@ -62,6 +63,14 @@ public sealed partial class DHOverwatchSystem : EntitySystem
         });
 
         SubscribeLocalEvent<DHOverwatchConsoleComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<DHOverwatchConsoleComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
+    }
+
+    private void OnOpenAttempt(Entity<DHOverwatchConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (ent.Comp.Faction == DHAssaultFaction.Expedition &&
+            HasComp<Content.Shared._DarkestHour.Rastar.DHRastarComponent>(args.User))
+            args.Cancel();
     }
 
     /// <summary>Командный планшет командующего — он же планшет объявлений: кнопка в окне открывает объявления.</summary>
@@ -213,7 +222,7 @@ public sealed partial class DHOverwatchSystem : EntitySystem
 
     private void OnTacticalMapRequest(Entity<DHOverwatchConsoleComponent> ent, ref DHTacticalMapRequestMessage args)
     {
-        if (_tacmap.GetSurfaceMap() is not { } surface || !TryComp<ActorComponent>(args.Actor, out var actor))
+        if (Surface(ent) is not { } surface || !TryComp<ActorComponent>(args.Actor, out var actor))
             return;
 
         // Уровень — только из стопки поверхности.
@@ -253,7 +262,7 @@ public sealed partial class DHOverwatchSystem : EntitySystem
             // Цель удалена, зритель отошёл или вышел — отключаем.
             foreach (var (viewer, target) in new Dictionary<EntityUid, EntityUid>(console.Watching))
             {
-                if (!Exists(target) || !_ui.IsUiOpen(uid, DHOverwatchUiKey.Key, viewer))
+                if (!Exists(target) || !Watchable((uid, console), target) || !_ui.IsUiOpen(uid, DHOverwatchUiKey.Key, viewer))
                     StopWatching((uid, console), viewer);
             }
 
@@ -265,7 +274,7 @@ public sealed partial class DHOverwatchSystem : EntitySystem
     private void UpdateUi(Entity<DHOverwatchConsoleComponent> ent)
     {
         var fighters = new List<DHOverwatchEntry>();
-        var surface = _tacmap.GetSurfaceMap();
+        var surface = Surface(ent);
         var levels = surface is { } surfaceMap ? _tacmap.Levels(surfaceMap) : new List<(EntityUid Map, int Level)>();
         var query = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var mobState, out var xform))
@@ -298,7 +307,9 @@ public sealed partial class DHOverwatchSystem : EntitySystem
             watching[GetNetEntity(viewer)] = GetNetEntity(target);
         }
 
-        var markers = surface is { } map ? _tacmap.Markers(ent.Comp.Faction, map) : new List<DHTacticalMarker>();
+        var markers = surface is { } map && ent.Comp.Faction != DHAssaultFaction.Expedition
+            ? _tacmap.Markers(ent.Comp.Faction, map)
+            : new List<DHTacticalMarker>();
 
         // LA-V: только общеизвестное — зоны захвата, ЗП, ориентиры.
         if (ent.Comp.LAV)
@@ -342,6 +353,13 @@ public sealed partial class DHOverwatchSystem : EntitySystem
         }
 
         _ui.SetUiState(ent.Owner, DHOverwatchUiKey.Key, state);
+    }
+
+    private EntityUid? Surface(Entity<DHOverwatchConsoleComponent> ent)
+    {
+        return ent.Comp.Faction == DHAssaultFaction.Expedition
+            ? EntityManager.System<Content.Server._DarkestHour.Distress.DHDistressRuleSystem>().ColonySurface()
+            : _tacmap.GetSurfaceMap();
     }
 
     private DHOverwatchEntry Entry(EntityUid uid, MobStateComponent mobState, TransformComponent xform)

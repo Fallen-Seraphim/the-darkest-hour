@@ -425,6 +425,10 @@ for dx in (-1, 0, 1):
 # ЭК: пульт кобальтовой торпеды и наблюдение за экипажем — у командования.
 assert put('DHCobaltTorpedoConsole', x0, y1, FACE['S']), 'пульт торпеды'
 put('ComputerCrewMonitoring', x1, y1, FACE['S'])
+for proto in ('DHComputerOverwatchExpedition', 'DHComputerSquadsExpedition', 'DHComputerExpeditionObjectives'):
+   occupied = {(e[1], e[2]) for e in E}
+   assert any((x, y1) not in occupied and put(proto, x, y1, FACE['S'])
+              for x in range(x0 + 1, x1)), proto
 # каюты командования: только командный доступ Империи (решение автора 2026-11-13); в каждой — своя должность и
 # стойки снаряжения (раздатчики снаряжения и модулей, стойка обслуживания брони)
 CMD = 'AirlockCommandGlass'
@@ -811,6 +815,11 @@ def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=
     by_proto = {}
     for proto, x, y, rot in ents:
         by_proto.setdefault(proto, []).append((x, y, rot))
+    cargo_lift_uid = None
+    if level == 0:
+        assert len(by_proto.get('DHEKCargoLift', ())) == 1
+        assert len(by_proto.get('DHEKComputerCargoOrders', ())) == 1
+        cargo_lift_uid = 2 + sum(len(by_proto[p]) for p in sorted(by_proto) if p < 'DHEKCargoLift')
     uid = 2
     for proto in sorted(by_proto):
         w('- proto: %s' % proto)
@@ -823,6 +832,12 @@ def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=
                 w('      rot: %r rad' % rot)
             w('      pos: %s,%s' % (x + 0.5, y + 0.5))
             w('      parent: 1')
+            if proto == 'DHEKComputerCargoOrders' and cargo_lift_uid is not None:
+                w('    - type: DeviceLinkSource')
+                w('      linkedPorts:')
+                w('        %d:' % cargo_lift_uid)
+                w('        - - OrderSender')
+                w('          - OrderReceiver')
             uid += 1
     w('...')
     text = '\n'.join(lines) + '\n'

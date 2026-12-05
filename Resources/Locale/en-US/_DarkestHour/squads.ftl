@@ -1,5 +1,9 @@
 dh-chat-radio-squad-alpha = Alpha Squad
 dh-squad-name-alpha = Alpha
+dh-squad-name-foxtrot = Foxtrot
+dh-squad-name-omicron = Omicron
+dh-chat-radio-squad-foxtrot = Foxtrot squad
+dh-chat-radio-squad-omicron = Omicron squad
 dh-chat-radio-squad-bravo = Bravo Squad
 dh-squad-name-bravo = Bravo
 dh-chat-radio-squad-charlie = Charlie Squad

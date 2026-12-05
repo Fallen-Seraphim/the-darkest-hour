@@ -1,0 +1,136 @@
+- type: radioChannel
+  id: DHSquadFoxtrot
+  name: dh-chat-radio-squad-foxtrot
+  keycode: '8'
+  frequency: 149.7
+  color: "#5fb0ff"
+  longRange: true
+
+- type: radioChannel
+  id: DHSquadOmicron
+  name: dh-chat-radio-squad-omicron
+  keycode: '9'
+  frequency: 149.9
+  color: "#ffb347"
+  longRange: true
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadFoxtrot
+  name: Foxtrot squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadFoxtrot ]
+    defaultChannel: DHSquadFoxtrot
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadOmicron
+  name: Omicron squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadOmicron ]
+    defaultChannel: DHSquadOmicron
+
+- type: dhSquad
+  id: Foxtrot
+  name: dh-squad-name-foxtrot
+  faction: Expedition
+  channel: DHSquadFoxtrot
+  key: DHEncryptionKeySquadFoxtrot
+  color: "#5fb0ff"
+  order: 0
+  trackerAlert: DHSquadTrackerAlpha
+
+- type: dhSquad
+  id: Omicron
+  name: dh-squad-name-omicron
+  faction: Expedition
+  channel: DHSquadOmicron
+  key: DHEncryptionKeySquadOmicron
+  color: "#ffb347"
+  order: 1
+  trackerAlert: DHSquadTrackerBravo
+
+- type: dhSquadRoster
+  id: Expedition
+  faction: Expedition
+  leaders: [ DHEKSergeant ]
+  spread: [ DHEKMedic, DHEKMachinegunner, DHEKFlamer, DHEKEngineer ]
+  members: [ DHEKRifleman ]
+
+- type: entity
+  parent: DHComputerSquadsBase
+  id: DHComputerSquadsExpedition
+  name: expedition squad console
+  components:
+  - type: DHSquadConsole
+    faction: Expedition
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+
+- type: entity
+  parent: [ BaseComputer, DHOverwatchBase ]
+  id: DHComputerOverwatchExpedition
+  name: expedition overwatch computer
+  components:
+  - type: ComputerVisuals
+    stateScreen: cameras
+    stateKeys: tech_key
+  - type: DHOverwatchConsole
+    faction: Expedition
+    factionOrders: true
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerExpeditionObjectives
+  name: expedition command computer
+  description: Tracks verified expedition objectives and command points.
+  components:
+  - type: ComputerVisuals
+    stateScreen: request
+    stateKeys: generic_keys
+  - type: DHExpeditionObjectivesConsole
+  - type: ActivatableUI
+    key: enum.DHExpeditionObjectivesUiKey.Key
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]
+  - type: UserInterface
+    interfaces:
+      enum.DHExpeditionObjectivesUiKey.Key:
+        type: DHExpeditionObjectivesBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+
+- type: entity
+  parent: DHOverwatchTabletBase
+  id: DHCommandTabletExpedition
+  name: expedition command tablet
+  components:
+  - type: DHOverwatchConsole
+    faction: Expedition
+    factionOrders: true
+  - type: UserInterface
+    interfaces:
+      enum.DHOverwatchUiKey.Key:
+        type: DHOverwatchBoundUserInterface
+      enum.DHFactionAnnouncerUiKey.Key:
+        type: DHFactionAnnouncerBoundUserInterface
+  - type: DHFactionAnnouncer
+    faction: Expedition
+    sender: dh-faction-announce-sender-expedition
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]

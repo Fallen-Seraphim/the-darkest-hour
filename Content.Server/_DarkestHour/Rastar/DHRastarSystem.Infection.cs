@@ -185,6 +185,35 @@ public sealed partial class DHRastarSystem
         EnsureComp<DHRastarStrickenComponent>(target);
         EnsureComp<DHRastarHumanComponent>(target);
         EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.1f;
+        if (TryComp<Content.Server._DarkestHour.Assault.DHAssaultFighterComponent>(target, out var fighter) &&
+            fighter.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
+        {
+            RemComp<Content.Server._DarkestHour.Assault.DHAssaultFighterComponent>(target);
+            if (HasComp<Content.Shared._DarkestHour.Squads.DHSquadMemberComponent>(target))
+                EntityManager.System<Content.Server._DarkestHour.Squads.DHSquadSystem>().Assign(target, null);
+            var consoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Overwatch.DHOverwatchConsoleComponent>();
+            while (consoles.MoveNext(out var console, out var overwatch))
+            {
+                if (overwatch.Faction != Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
+                    continue;
+
+                _ui.CloseUi(console, Content.Shared._DarkestHour.Overwatch.DHOverwatchUiKey.Key, target);
+                _ui.CloseUi(console, Content.Shared._DarkestHour.Announcements.DHFactionAnnouncerUiKey.Key, target);
+            }
+
+            var squadConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Squads.DHSquadConsoleComponent>();
+            while (squadConsoles.MoveNext(out var console, out var squadConsole))
+            {
+                if (squadConsole.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
+                    _ui.CloseUi(console, Content.Shared._DarkestHour.Squads.DHSquadConsoleUiKey.Key, target);
+            }
+            var objectiveConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionObjectivesConsoleComponent>();
+            while (objectiveConsoles.MoveNext(out var console, out _))
+                _ui.CloseUi(console, Content.Shared._DarkestHour.Distress.DHExpeditionObjectivesUiKey.Key, target);
+            var supplyConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionSupplyConsoleComponent>();
+            while (supplyConsoles.MoveNext(out var console, out _))
+                _ui.CloseUi(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, target);
+        }
 
         // Споры живут и в вакууме: тело больше не дышит, не голодает и не боится давления.
         RemComp<RespiratorComponent>(target);

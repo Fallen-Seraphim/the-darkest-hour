@@ -781,7 +781,12 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
     private static Color FactionColor(DHAssaultFaction faction)
     {
-        return faction == DHAssaultFaction.Republic ? RepublicGreen : ImperialYellow;
+        return faction switch
+        {
+            DHAssaultFaction.Republic => RepublicGreen,
+            DHAssaultFaction.Expedition => Color.FromHex("#8fb35a"),
+            _ => ImperialYellow,
+        };
     }
 
     #endregion

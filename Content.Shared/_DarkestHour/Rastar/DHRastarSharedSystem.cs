@@ -1,4 +1,5 @@
 using Content.Shared.Item;
+using Content.Shared.Doors;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged.Components;
@@ -17,6 +18,13 @@ public sealed partial class DHRastarSharedSystem : EntitySystem
         SubscribeLocalEvent<DHRastarStrickenComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<DHRastarStrickenComponent, PickupAttemptEvent>(OnPickupAttempt);
         SubscribeLocalEvent<DHRastarStrickenComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<DHRastarDoorComponent, BeforeDoorOpenedEvent>(OnDoorOpen);
+    }
+
+    private void OnDoorOpen(Entity<DHRastarDoorComponent> ent, ref BeforeDoorOpenedEvent args)
+    {
+        if (args.User == null || !HasComp<DHRastarStrickenComponent>(args.User))
+            args.Cancel();
     }
 
     private void OnShotAttempted(Entity<DHRastarStrickenComponent> ent, ref ShotAttemptedEvent args)

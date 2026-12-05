@@ -20,6 +20,7 @@ public sealed partial class DHRastarSystem
     private void OnMindStartup(Entity<DHRastarMindComponent> ent, ref ComponentStartup args)
     {
         EnsureMindActions(ent);
+        _eye.RefreshVisibilityMask(ent.Owner);
     }
 
     internal void EnsureMindActions(Entity<DHRastarMindComponent> ent)
@@ -187,6 +188,7 @@ public sealed partial class DHRastarSystem
 
         args.Handled = true;
         Spawn(args.Structure, coords);
+        _audio.PlayPvs(BuildSound, coords);
         _popup.PopupEntity(Loc.GetString("dh-rastar-build-done", ("points", ent.Comp.Points)), ent, ent);
     }
 

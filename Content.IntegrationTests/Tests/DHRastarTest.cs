@@ -71,6 +71,10 @@ public sealed class DHRastarRoundStartTest : GameTest
                 "DHActionRastarBuildProcessor",
                 "DHActionRastarBuildMembrane",
                 "DHActionRastarBuildCore",
+                "DHActionRastarBuildDoor",
+                "DHActionRastarBuildTrap",
+                "DHActionRastarMark",
+                "DHActionRastarBoost",
                 "DHActionRastarToCore",
                 "DHActionRastarStatus",
             }));

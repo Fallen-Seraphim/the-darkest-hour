@@ -26,6 +26,7 @@
     - DHMagazineABZ9CLN
     - Binoculars
     - DHIFAKFilled
+    - DHCommandTabletExpedition
 
 - type: startingGear
   parent: DHEKGearBase

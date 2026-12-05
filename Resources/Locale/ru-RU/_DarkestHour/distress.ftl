@@ -49,3 +49,23 @@ dh-job-distress-rastar-mind-desc = Бестелесная воля биомас�
 dh-job-distress-rastar-mind-supervisors = никому — вы и есть Растар
 dh-distress-briefing-rastar-mind = [color=#d79bd8][bold]Растар.[/bold][/color]
     Ты — всё, что растёт здесь: каждый корень, каждая спора, каждое тело. Колония почти твоя. Ядро бьётся — пока оно живо, живёшь и ты. С неба идут чужие.
+dh-distress-spread-local = Очаг сжимается до локального заражения.
+dh-distress-spread-spreading = Очаг распространяется по колонии.
+dh-distress-spread-critical = Заражение достигло критического распространения.
+dh-expedition-points-account = Очки командования ОНК
+dh-expedition-points-amount = {$amount} ОК
+dh-expedition-points-unavailable = Баланс ОК недоступен
+dh-expedition-order-row-title = {$productName} x{$orderAmount} ({$orderPrice} ОК за штуку)
+dh-expedition-objectives-title = Задачи Экспедиционного Корпуса
+dh-expedition-objectives-balance = Очки командования: {$points}
+dh-expedition-objective-row = {$name} — {$status} (награда: {$reward} ОК)
+dh-expedition-objective-recon = Высадка и разведка колонии
+dh-expedition-objective-node = Обнаружить и уничтожить узел
+dh-expedition-objective-landing = Удержать посадочную площадку
+dh-expedition-objective-core = Обнаружить и уничтожить ядро
+dh-expedition-objective-complete = выполнено
+dh-expedition-objective-pending = ожидает выполнения
+dh-expedition-objective-search = требуется обнаружение осмотром
+dh-expedition-objective-node-known = узел обнаружен
+dh-expedition-objective-core-known = ядро обнаружено
+dh-expedition-objective-holding = удержание: осталось {$seconds} с

@@ -8,6 +8,8 @@ dh-faction-announce-ready = Ready to transmit (up to {$max} characters).
 dh-faction-announce-denied = Access denied: command clearance required.
 dh-faction-announce-sender-republic = Garrison command ({$name})
 dh-faction-announce-sender-empire = Operation command ({$name})
+dh-faction-announce-audience-expedition = Only the Expeditionary Corps will hear this.
+dh-faction-announce-sender-expedition = Expedition command ({$name})
 
 # Command arrival (author's decision 2026-11-26).
 dh-command-arrival-sender-empire = Carrier watch officer
