@@ -300,7 +300,7 @@ public sealed partial class DHFireSystem : EntitySystem
 
         _onTile.Clear();
         _lookup.GetLocalEntitiesIntersecting(gridUid, tile, _onTile, -0.1f,
-            LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate, grid);
+            LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Sensors | LookupFlags.Approximate, grid);
 
         foreach (var ent in _onTile)
         {
@@ -321,6 +321,9 @@ public sealed partial class DHFireSystem : EntitySystem
             {
                 _flammable.AdjustFireStacks(ent, fire.Comp.FireStacks, flammable);
                 _flammable.Ignite(ent, fire.Owner, flammable);
+                if (flammable.OnFire && HasComp<Content.Shared._DarkestHour.Rastar.DHRastarSourceComponent>(ent))
+                    EnsureComp<DHFireInstigatorComponent>(ent).Instigator =
+                        CompOrNull<DHFireInstigatorComponent>(fire)?.Instigator;
             }
 
             if (HasComp<MobStateComponent>(ent))

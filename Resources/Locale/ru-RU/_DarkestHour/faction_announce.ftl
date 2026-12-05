@@ -8,6 +8,8 @@ dh-faction-announce-ready = Готово к передаче (до {$max} зна
 dh-faction-announce-denied = Доступ запрещён: нужен командный допуск.
 dh-faction-announce-sender-republic = Командование гарнизона ({$name})
 dh-faction-announce-sender-empire = Командование операции ({$name})
+dh-faction-announce-audience-expedition = Услышит только Экспедиционный Корпус.
+dh-faction-announce-sender-expedition = Командование экспедиции ({$name})
 
 # Прибытие командования (решение автора 2026-11-26).
 dh-command-arrival-sender-empire = Вахтенный авианосца

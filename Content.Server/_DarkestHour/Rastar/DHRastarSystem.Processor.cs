@@ -34,6 +34,7 @@ public sealed partial class DHRastarSystem
 
                 SetProcessing((uid, processor), null);
                 AddPoints(processor.Points);
+                _audio.PlayPvs(ProcessSound, uid);
                 Broadcast(Loc.GetString("dh-rastar-processed", ("points", processor.Points)));
                 MakeStricken(target);
                 continue;

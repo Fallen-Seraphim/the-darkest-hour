@@ -2,6 +2,7 @@ dh-overwatch-ui-title = Наблюдение
 dh-overwatch-ui-summary = {$faction}: в строю {$alive}, ранено {$crit}, погибло {$dead}
 dh-overwatch-faction-republic = Гарнизон
 dh-overwatch-faction-empire = Десант
+dh-overwatch-faction-expedition = Экспедиционный Корпус
 dh-overwatch-ui-hide-dead = Скрыть погибших
 dh-overwatch-ui-empty = В списке никого нет.
 dh-overwatch-ui-row-detail = {$job} · {$location} ({$x}, {$y})

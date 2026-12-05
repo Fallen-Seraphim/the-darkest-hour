@@ -18,7 +18,7 @@ public sealed partial class DHRastarComponent : Component;
 public sealed partial class DHRastarCoverComponent : Component;
 
 /// <summary>Ядро или узел: от них растёт покров.</summary>
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class DHRastarSourceComponent : Component
 {
     /// <summary>Радиус покрова, клеток.</summary>
@@ -32,7 +32,18 @@ public sealed partial class DHRastarSourceComponent : Component
     /// <summary>Ядро: его гибель — поражение Растара, Сознание без него угасает.</summary>
     [DataField]
     public bool Core;
+
+    [DataField, AutoPausedField]
+    public TimeSpan BoostUntil;
 }
+
+/// <summary>Важная структура, повреждение которой ощущает коллектив.</summary>
+[RegisterComponent]
+public sealed partial class DHRastarAlertComponent : Component;
+
+/// <summary>Биологическая дверь, открываемая только телами Растара.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DHRastarDoorComponent : Component;
 
 /// <summary>Спорангий: периодически выбрасывает облако спор.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
@@ -143,6 +154,14 @@ public sealed partial class DHRastarBuildActionEvent : WorldTargetActionEvent
     /// <summary>Не ближе этого к другой такой же структуре.</summary>
     [DataField]
     public float Spacing;
+}
+
+public sealed partial class DHRastarMarkActionEvent : WorldTargetActionEvent;
+
+public sealed partial class DHRastarBoostActionEvent : WorldTargetActionEvent
+{
+    [DataField]
+    public int Cost = 40;
 }
 
 /// <summary>Спороносец: облако спор вокруг себя.</summary>

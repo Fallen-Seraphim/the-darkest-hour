@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Server._DarkestHour.Rastar;
+using Content.Server._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Assault;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
@@ -45,6 +47,13 @@ public enum DHDistressOutcome : byte
     RastarMinor,
     /// <summary>Экспедиция погибла или зараза попала на корабль.</summary>
     RastarMajor,
+}
+
+public enum DHDistressSpreadStage : byte
+{
+    Local,
+    Spreading,
+    Critical,
 }
 
 /// <summary>
@@ -135,6 +144,50 @@ public sealed partial class DHDistressRuleComponent : Component
 
     [ViewVariables]
     public DHDistressOutcome Outcome;
+
+    [DataField]
+    public int SpreadNodes = 2;
+
+    [DataField]
+    public int SpreadCover = 70;
+
+    [DataField]
+    public int CriticalNodes = 4;
+
+    [DataField]
+    public int CriticalCover = 160;
+
+    [DataField]
+    public TimeSpan SpreadRiseDelay = TimeSpan.FromSeconds(90);
+
+    [DataField]
+    public TimeSpan SpreadFallDelay = TimeSpan.FromMinutes(3);
+
+    [ViewVariables]
+    public DHDistressSpreadStage SpreadStage;
+
+    [ViewVariables]
+    public DHDistressSpreadStage PendingSpreadStage;
+
+    [DataField, AutoPausedField]
+    public TimeSpan? SpreadCandidateSince;
+
+    [DataField, AutoPausedField]
+    public TimeSpan NextSpreadCheck;
+
+    [DataField] public int ReconReward = 1200;
+    [DataField] public int NodeReward = 1800;
+    [DataField] public int LandingReward = 1800;
+    [DataField] public int CoreReward = 3500;
+    [DataField] public TimeSpan LandingHoldTime = TimeSpan.FromSeconds(90);
+
+    [ViewVariables] public bool ReconComplete;
+    [ViewVariables] public bool NodeComplete;
+    [ViewVariables] public bool LandingComplete;
+    [ViewVariables] public bool CoreComplete;
+    [ViewVariables] public HashSet<EntityUid> KnownNodes = new();
+    [ViewVariables] public HashSet<EntityUid> KnownCores = new();
+    [DataField, AutoPausedField] public TimeSpan? LandingHeldSince;
 }
 
 /// <summary>Боец Экспедиционного Корпуса в этом раунде.</summary>
@@ -197,6 +250,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<DHRastarMindComponent, MindAddedMessage>(OnRastarMindTaken);
         SubscribeLocalEvent<DHCobaltTorpedoConsoleComponent, ActivateInWorldEvent>(OnTorpedoActivate);
+        InitializeObjectives();
     }
 
     // ---------------------------------------------------------------- старт
@@ -292,9 +346,14 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             if (ev.JobId != null && ExpeditionJobs.Contains(ev.JobId))
             {
                 EnsureComp<DHExpeditionMemberComponent>(ev.Mob);
+                EnsureComp<DHAssaultFighterComponent>(ev.Mob).Faction = DHAssaultFaction.Expedition;
+                if (ev.LateJoin)
+                    EntityManager.System<Content.Server._DarkestHour.Squads.DHSquadSystem>()
+                        .AssignExpeditionLateJoin(ev.Mob, ev.JobId);
                 comp.ExpeditionSpawned++;
                 _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-ek"));
             }
+
             else if (ev.JobId == MindJob)
             {
                 // Сознание из персонализации — к ядру. Ничьё Сознание-роль призрака (если уже стояло) уступает место.
@@ -344,6 +403,18 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         }
     }
 
+    public EntityUid? ColonySurface()
+    {
+        var rules = QueryActiveRules();
+        while (rules.MoveNext(out _, out var rule, out _, out _))
+        {
+            if (_map.TryGetMap(rule.ColonyMap, out var map))
+                return map.Value;
+        }
+
+        return null;
+    }
+
     // ---------------------------------------------------------------- ход раунда
 
     protected override void ActiveTick(EntityUid uid, DHDistressRuleComponent component, GameRuleComponent gameRule,
@@ -364,6 +435,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
 
         component.NextCheck = now + CheckInterval;
         var rule = (uid, component);
+        UpdateSpread(rule, now);
+        UpdateObjectives(rule, now);
 
         if (component.TorpedoAt is { } at)
         {

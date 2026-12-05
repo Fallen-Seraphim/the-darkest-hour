@@ -64,7 +64,7 @@ public sealed partial class RevenantSystem : EntitySystem
 
     private void OnRevenantGetVis(Entity<RevenantComponent> ent, ref GetVisMaskEvent args)
     {
-        args.VisibilityMask |= (int)VisibilityFlags.Ghost;
+        args.VisibilityMask |= (int) (VisibilityFlags.Ghost | VisibilityFlags.RastarMind);
     }
 
     private void OnStartup(EntityUid uid, RevenantComponent component, ComponentStartup args)

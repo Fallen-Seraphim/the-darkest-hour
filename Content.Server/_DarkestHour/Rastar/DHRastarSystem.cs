@@ -7,6 +7,7 @@ using Content.Shared.Body;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Interaction;
@@ -14,7 +15,9 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
+using Robust.Server.Audio;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Map.Components;
@@ -32,9 +35,12 @@ namespace Content.Server._DarkestHour.Rastar;
 public sealed partial class DHRastarSystem : EntitySystem
 {
     [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedDoorSystem _doors = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -57,6 +63,10 @@ public sealed partial class DHRastarSystem : EntitySystem
 
     /// <summary>Такт роста покрова и лечения на нём.</summary>
     private static readonly TimeSpan GrowthTick = TimeSpan.FromSeconds(2);
+    private static readonly SoundSpecifier BuildSound = new SoundPathSpecifier("/Audio/Voice/Slime/slime_squish.ogg",
+        AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
+    private static readonly SoundSpecifier ProcessSound = new SoundPathSpecifier("/Audio/Effects/Fluids/splat.ogg",
+        AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
 
     private TimeSpan _nextGrowth;
     private TimeSpan _nextSecond;
@@ -67,6 +77,8 @@ public sealed partial class DHRastarSystem : EntitySystem
         InitializeMind();
         InitializeInfection();
         InitializeEvolution();
+        InitializeVisibility();
+        InitializeMindSupport();
     }
 
     public override void Update(float frameTime)

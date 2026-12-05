@@ -2,6 +2,7 @@ dh-overwatch-ui-title = Overwatch
 dh-overwatch-ui-summary = {$faction}: {$alive} in action, {$crit} wounded, {$dead} dead
 dh-overwatch-faction-republic = Garrison
 dh-overwatch-faction-empire = Landing force
+dh-overwatch-faction-expedition = Expeditionary Corps
 dh-overwatch-ui-hide-dead = Hide the dead
 dh-overwatch-ui-empty = Nobody is on the roster.
 dh-overwatch-ui-row-detail = {$job} · {$location} ({$x}, {$y})

@@ -49,3 +49,23 @@ dh-job-distress-rastar-mind-desc = The bodiless will of the biomass. Grows the c
 dh-job-distress-rastar-mind-supervisors = no one — you are the Rastar
 dh-distress-briefing-rastar-mind = [color=#d79bd8][bold]Rastar.[/bold][/color]
     You are everything that grows here: every root, every spore, every body. The colony is almost yours. The core beats — while it lives, so do you. Strangers are coming from the sky.
+dh-distress-spread-local = The outbreak has contracted to a local infection.
+dh-distress-spread-spreading = The outbreak is spreading across the colony.
+dh-distress-spread-critical = The outbreak has reached critical spread.
+dh-expedition-points-account = ONK command points
+dh-expedition-points-amount = {$amount} CP
+dh-expedition-points-unavailable = Command points unavailable
+dh-expedition-order-row-title = {$productName} x{$orderAmount} ({$orderPrice} CP each)
+dh-expedition-objectives-title = Expeditionary Corps objectives
+dh-expedition-objectives-balance = Command points: {$points}
+dh-expedition-objective-row = {$name} — {$status} (reward: {$reward} CP)
+dh-expedition-objective-recon = Land and reconnoitre the colony
+dh-expedition-objective-node = Locate and destroy a node
+dh-expedition-objective-landing = Secure the landing zone
+dh-expedition-objective-core = Locate and destroy the core
+dh-expedition-objective-complete = completed
+dh-expedition-objective-pending = pending
+dh-expedition-objective-search = examine a target to locate it
+dh-expedition-objective-node-known = node located
+dh-expedition-objective-core-known = core located
+dh-expedition-objective-holding = holding: {$seconds} s remaining

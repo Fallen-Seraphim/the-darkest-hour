@@ -102,6 +102,72 @@
       cost: 300
 
 - type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildDoor
+  name: Grow biological door (25)
+  description: Grow a living door that opens for Rastar bodies and closes automatically.
+  components:
+  - type: Sprite
+    layers:
+    - state: membrane
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarDoor
+      cost: 25
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildTrap
+  name: Grow grasping roots (30)
+  description: Grow roots that slow enemies for one minute. Fire and caustic damage destroy them quickly.
+  components:
+  - type: Sprite
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarTrap
+      cost: 30
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarMark
+  name: Mark location
+  description: Mark a location for the collective for 20 seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 20
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarMarkActionEvent
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBoost
+  name: Growth surge (40)
+  description: Double healing on the cover within four tiles of a selected node for 20 seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    layers:
+    - state: heal
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBoostActionEvent
+
+- type: entity
   parent: BaseAction
   id: DHActionRastarToCore
   name: Return to core

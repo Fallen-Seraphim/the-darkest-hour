@@ -96,6 +96,7 @@
   components:
   - type: DHRastar
   - type: DHRastarCover
+  - type: Appearance
   - type: Transform
     anchored: true
   - type: Physics
@@ -131,8 +132,15 @@
       mask: [ rastarcover ]
       base: cover
   - type: Clickable
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
   - type: Damageable
     damageModifierSet: DHRastarCover
+  - type: Injurable
   - type: Destructible
     thresholds:
     - trigger:
@@ -160,6 +168,8 @@
     mode: SnapgridCenter
   components:
   - type: DHRastar
+  - type: DHRastarAlert
+  - type: Appearance
   - type: Transform
     anchored: true
   - type: Physics
@@ -176,13 +186,30 @@
         layer:
         - MidImpassable
         - LowImpassable
+        - BulletImpassable
   - type: Sprite
     sprite: _DarkestHour/Rastar/structures.rsi
     drawdepth: Mobs
   - type: Clickable
   - type: InteractionOutline
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
   - type: Damageable
     damageModifierSet: DHRastarStructure
+  - type: Injurable
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
   - type: Destructible
     thresholds:
     - trigger:
@@ -275,6 +302,7 @@
     - Wall
   components:
   - type: DHRastar
+  - type: Appearance
   - type: Transform
     anchored: true
   - type: Physics
@@ -306,8 +334,24 @@
       mask: [ rastarwalls ]
       base: mycelium
   - type: Clickable
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
   - type: Damageable
     damageModifierSet: DHRastarStructure
+  - type: Injurable
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
   - type: Destructible
     thresholds:
     - trigger:
@@ -316,6 +360,165 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+
+- type: entity
+  id: DHRastarDoor
+  name: biological door
+  description: A living membrane that opens for the biomass.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: DHRastar
+  - type: DHRastarDoor
+  - type: DHRastarAlert
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - AirlockLayer
+  - type: Door
+    canPry: false
+    canCrush: false
+    openSpriteState: null
+    closedSpriteState: membrane
+    openingAnimationTime: 0
+    closingAnimationTime: 0
+    openSound:
+      path: /Audio/Voice/Slime/slime_squish.ogg
+      params:
+        volume: -5
+    closeSound:
+      path: /Audio/Effects/Fluids/splat.ogg
+      params:
+        volume: -8
+  - type: Airtight
+  - type: Occluder
+  - type: AnimationPlayer
+  - type: Appearance
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/membrane.rsi
+    drawdepth: Doors
+    layers:
+    - state: membrane
+      map: [ "enum.DoorVisualLayers.Base" ]
+  - type: Clickable
+  - type: InteractionOutline
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
+  - type: Damageable
+    damageModifierSet: DHRastarStructure
+  - type: Injurable
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: DHRastarTrap
+  name: grasping roots
+  description: A temporary knot of roots that clings to anything outside the biomass.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DHRastar
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 7
+        layer:
+        - MidImpassable
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.4
+    sprintSpeedModifier: 0.4
+    ignoreWhitelist:
+      components:
+      - DHRastar
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/cover.rsi
+    state: node
+    drawdepth: FloorObjects
+  - type: Clickable
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
+  - type: Damageable
+    damageModifierSet: DHRastarCover
+  - type: Injurable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: TimedDespawn
+    lifetime: 60
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+
+- type: entity
+  id: DHRastarHuntMark
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Visibility
+    layer: 16
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    state: whisper
+    shader: unshaded
+    drawdepth: Effects
+  - type: TimedDespawn
+    lifetime: 20
 
 # ---------------------------------------------------------------- споры
 
@@ -377,6 +580,10 @@
     - DHActionRastarBuildProcessor
     - DHActionRastarBuildMembrane
     - DHActionRastarBuildCore
+    - DHActionRastarBuildDoor
+    - DHActionRastarBuildTrap
+    - DHActionRastarMark
+    - DHActionRastarBoost
     - DHActionRastarToCore
     - DHActionRastarStatus
   - type: Sprite
@@ -384,7 +591,7 @@
     state: eye
     shader: unshaded
   - type: Visibility
-    layer: 2 # видят только призраки и админы
+    layer: 16 # Сознание видят тела Растара и наблюдатели.
   - type: ContentEye
     maxZoom: 1.44,1.44
   - type: Eye

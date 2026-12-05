@@ -6,6 +6,7 @@ using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared._DarkestHour.Distress;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Interaction;
@@ -202,7 +203,8 @@ public sealed partial class CargoSystem
         }
 
         var cost = product.Cost * order.OrderQuantity;
-        var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
+        var expedition = CompOrNull<DHExpeditionPointsComponent>(station);
+        var accountBalance = expedition?.Points ?? GetBalanceFromAccount((station.Value, bank), order.Account);
 
         // Not enough balance
         if (cost > accountBalance)
@@ -216,6 +218,14 @@ public sealed partial class CargoSystem
         var dhLimits = EntityManager.System<Content.Server._DarkestHour.Cargo.DHCargoRoundLimitSystem>();
         if (!dhLimits.TryReserve(station.Value, product, order.OrderQuantity, args.Actor))
         {
+            PlayDenySound(ent);
+            return;
+        }
+        var expeditionPoints = EntityManager.System<Content.Server._DarkestHour.Distress.DHExpeditionPointsSystem>();
+        if (expedition != null && !expeditionPoints.TrySpend((station.Value, expedition), cost))
+        {
+            dhLimits.Release(station.Value, product, order.OrderQuantity);
+            _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
             PlayDenySound(ent);
             return;
         }
@@ -240,6 +250,8 @@ public sealed partial class CargoSystem
             {
                 _popup.PopupCursor(Loc.GetString("cargo-console-unfulfilled"), args.Actor);
                 dhLimits.Release(station.Value, product, order.OrderQuantity); // DH
+                if (expedition != null && cost > 0)
+                    expeditionPoints.Award((station.Value, expedition), cost);
                 PlayDenySound(ent);
                 order.Approver = null;
                 order.ApprovingConsole = null;
@@ -288,7 +300,8 @@ public sealed partial class CargoSystem
         );
 
         orderDatabase.Orders[ent.Comp.Account].Remove(order);
-        UpdateBankAccount((station.Value, bank), -cost, order.Account);
+        if (expedition == null)
+            UpdateBankAccount((station.Value, bank), -cost, order.Account);
         UpdateOrders(station.Value);
     }
 
@@ -467,6 +480,9 @@ public sealed partial class CargoSystem
 
     private void OnInteractUsingCash(Entity<CargoOrderConsoleComponent> ent, ref InteractUsingEvent args)
     {
+        if (_station.GetOwningStation(ent) is { } ownStation && HasComp<DHExpeditionPointsComponent>(ownStation))
+            return;
+
         var price = _pricing.GetPrice(args.Used);
         if (price == 0)
             return;

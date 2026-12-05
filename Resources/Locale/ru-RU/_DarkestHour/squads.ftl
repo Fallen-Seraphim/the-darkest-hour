@@ -1,5 +1,9 @@
 dh-chat-radio-squad-alpha = Отряд «Альфа»
 dh-squad-name-alpha = Альфа
+dh-squad-name-foxtrot = Фокстрот
+dh-squad-name-omicron = Омикрон
+dh-chat-radio-squad-foxtrot = Отряд Фокстрот
+dh-chat-radio-squad-omicron = Отряд Омикрон
 dh-chat-radio-squad-bravo = Отряд «Браво»
 dh-squad-name-bravo = Браво
 dh-chat-radio-squad-charlie = Отряд «Чарли»

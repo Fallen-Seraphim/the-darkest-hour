@@ -287,6 +287,7 @@ public sealed class DHOverwatchWindow : DefaultWindow
 
         _summary.Text = Loc.GetString("dh-overwatch-ui-summary",
             ("faction", Loc.GetString(_state.LAV ? "dh-overwatch-faction-lav"
+                : _state.Faction == DHAssaultFaction.Expedition ? "dh-overwatch-faction-expedition"
                 : _state.Faction == DHAssaultFaction.Republic ? "dh-overwatch-faction-republic"
                 : "dh-overwatch-faction-empire")),
             ("alive", alive), ("crit", crit), ("dead", dead));

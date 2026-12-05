@@ -1,5 +1,5 @@
 # Мини-карго ЭК ОНК (решение автора 2026-12-04): интендант на корвете заказывает с консоли корпуса — только каталог
-# DHExpeditionCorps, деньги — счёт корабля (StationBankAccount станции-корвета, этап 3). Доставка — ванильный телепад.
+# DHExpeditionCorps, оплата — очки командования за каждый заказ. Доставка — ванильный телепад.
 
 - type: cargoMarket
   id: DHExpeditionCorps
@@ -10,9 +10,12 @@
   name: corps supply console
   description: The quartermaster's console of the Expeditionary Corps. Approved orders from the corps catalogue come up from the hold on the cargo elevator.
   components:
+  - type: DHExpeditionSupplyConsole
   - type: CargoOrderConsole
     allowedGroups: [ DHExpeditionCorps ]
     announcementChannel: DHExpeditionCorps
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]
   - type: ActiveRadio
     channels:
     - DHExpeditionCorps

@@ -31,7 +31,8 @@ public sealed partial class DHFlamerSystem : SharedDHFlamerSystem
 
     private readonly List<PendingFire> _pending = new();
 
-    private record struct PendingFire(EntityUid Grid, Vector2i Tile, TimeSpan At, DHFlammableReagentPrototype Fuel);
+    private record struct PendingFire(EntityUid Grid, Vector2i Tile, TimeSpan At, DHFlammableReagentPrototype Fuel,
+        EntityUid? Shooter);
 
     public override void Initialize()
     {
@@ -112,7 +113,7 @@ public sealed partial class DHFlamerSystem : SharedDHFlamerSystem
         for (var i = 0; i < line.Count; i++)
         {
             var at = now + flamerComp.DelayPer * i;
-            _pending.Add(new PendingFire(gridUid, line[i], at, fuel));
+            _pending.Add(new PendingFire(gridUid, line[i], at, fuel, args.Shooter));
 
             // Растекающееся горючее (напалм): полоса шириной 3 начиная с третьего тайла.
             if (!fuel.Spread || i < 2)
@@ -125,7 +126,7 @@ public sealed partial class DHFlamerSystem : SharedDHFlamerSystem
                 if (!seen.Add(sideTile) || !CanBurn(gridUid, grid, sideTile, out var sideBlocked) || sideBlocked)
                     continue;
 
-                _pending.Add(new PendingFire(gridUid, sideTile, at, fuel));
+                _pending.Add(new PendingFire(gridUid, sideTile, at, fuel, args.Shooter));
             }
         }
 
@@ -160,8 +161,9 @@ public sealed partial class DHFlamerSystem : SharedDHFlamerSystem
                 continue;
 
             _pending.RemoveAt(i);
-            if (!TerminatingOrDeleted(fire.Grid))
-                _fire.SpawnFire(fire.Grid, fire.Tile, fire.Fuel, fire.Fuel.Duration);
+            if (!TerminatingOrDeleted(fire.Grid) &&
+                _fire.SpawnFire(fire.Grid, fire.Tile, fire.Fuel, fire.Fuel.Duration) is { } flame)
+                EnsureComp<DHFireInstigatorComponent>(flame).Instigator = fire.Shooter;
         }
     }
 }

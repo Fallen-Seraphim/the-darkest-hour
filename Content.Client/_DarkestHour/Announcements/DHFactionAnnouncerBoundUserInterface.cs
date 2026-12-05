@@ -89,9 +89,12 @@ public sealed class DHFactionAnnouncerWindow : DefaultWindow
     public void UpdateState(DHFactionAnnouncerState state)
     {
         _maxLength = state.MaxLength;
-        _audience.Text = Loc.GetString(state.Faction == DHAssaultFaction.Republic
-            ? "dh-faction-announce-audience-republic"
-            : "dh-faction-announce-audience-empire");
+        _audience.Text = Loc.GetString(state.Faction switch
+        {
+            DHAssaultFaction.Republic => "dh-faction-announce-audience-republic",
+            DHAssaultFaction.Expedition => "dh-faction-announce-audience-expedition",
+            _ => "dh-faction-announce-audience-empire",
+        });
         _send.Disabled = state.SecondsLeft > 0;
         _status.Text = state.SecondsLeft > 0
             ? Loc.GetString("dh-faction-announce-wait", ("seconds", state.SecondsLeft))

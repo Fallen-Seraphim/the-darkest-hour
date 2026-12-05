@@ -8,6 +8,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles.Jobs;
+using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -46,8 +47,16 @@ public sealed partial class DHSquadSystem : EntitySystem
         });
 
         SubscribeLocalEvent<DHSquadMemberComponent, ExaminedEvent>(OnMemberExamined);
+        SubscribeLocalEvent<DHSquadConsoleComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
 
         InitializeAuto();
+    }
+
+    private void OnOpenAttempt(Entity<DHSquadConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (ent.Comp.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition &&
+            HasComp<Content.Shared._DarkestHour.Rastar.DHRastarComponent>(args.User))
+            args.Cancel();
     }
 
     private IEnumerable<DHSquadPrototype> Squads(Content.Shared._DarkestHour.Assault.DHAssaultFaction faction)
