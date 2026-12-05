@@ -7,6 +7,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Humanoid;
@@ -15,7 +16,6 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
-using Content.Shared.Prying.Components;
 using Content.Shared.Radio.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
@@ -43,10 +43,6 @@ public sealed partial class DHRastarSystem
     private static readonly Color StrickenSkin = Color.FromHex("#6f7f4a");
     private static readonly Color StrickenEyes = Color.FromHex("#e8a7d8");
 
-    /// <summary>Действия эволюции, которые получает Поражённый из человека.</summary>
-    private static readonly EntProtoId[] StrickenActions =
-        ["DHActionRastarEvolveRam", "DHActionRastarEvolveHunter", "DHActionRastarEvolveSprayer", "DHActionRastarEvolveSporebearer"];
-
     private static readonly string[] Symptoms =
         ["dh-rastar-symptom-itch", "dh-rastar-symptom-cough", "dh-rastar-symptom-taste", "dh-rastar-symptom-skin",
          "dh-rastar-symptom-voices"];
@@ -59,6 +55,7 @@ public sealed partial class DHRastarSystem
         SubscribeLocalEvent<DHRastarHumanComponent, ExaminedEvent>(OnStrickenExamined);
         SubscribeLocalEvent<DHRastarComponent, DHRastarSporeBurstActionEvent>(OnSporeBurst);
         SubscribeLocalEvent<DHRastarComponent, DHRastarMendActionEvent>(OnMend);
+        SubscribeLocalEvent<DHRastarComponent, DHRastarSupportDoAfterEvent>(OnSupportDoAfter);
     }
 
     // ---------------------------------------------------------------- заражение
@@ -137,7 +134,9 @@ public sealed partial class DHRastarSystem
 
     private void OnStrickenExamined(Entity<DHRastarHumanComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("dh-rastar-examine-stricken"));
+        var mature = TryComp<DHRastarEvolutionComponent>(ent, out var evolution) &&
+                     evolution.Stage == DHRastarEvolutionStage.Mature;
+        args.PushMarkup(Loc.GetString(mature ? "dh-rastar-examine-mature" : "dh-rastar-examine-stricken"));
     }
 
     private float Progress(DHRastarInfectedComponent infected)
@@ -185,7 +184,7 @@ public sealed partial class DHRastarSystem
         EnsureComp<DHRastarComponent>(target);
         EnsureComp<DHRastarStrickenComponent>(target);
         EnsureComp<DHRastarHumanComponent>(target);
-        EnsureComp<DHRastarInfectiveMeleeComponent>(target);
+        EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.1f;
 
         // Споры живут и в вакууме: тело больше не дышит, не голодает и не боится давления.
         RemComp<RespiratorComponent>(target);
@@ -214,22 +213,16 @@ public sealed partial class DHRastarSystem
         if (!_inventory.TryEquip(target, bloom, "head", true, true))
             QueueDel(bloom);
 
-        // Когти и сила ломать двери.
+        // Когти слабой начальной формы.
         var combat = EnsureComp<CombatModeComponent>(target);
         var melee = EnsureComp<MeleeWeaponComponent>(target);
-        melee.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 12, ["Piercing"] = 4 } };
+        melee.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 6, ["Piercing"] = 2 } };
         melee.Animation = "WeaponArcClaw";
         melee.WideAnimation = "WeaponArcClaw";
         melee.AltDisarm = false;
         melee.Range = 1.3f;
         Dirty(target, melee);
         Dirty(target, combat);
-
-        var pry = EnsureComp<PryingComponent>(target);
-        pry.SpeedModifier = 0.75f;
-        pry.PryPowered = true;
-        pry.Force = true;
-        Dirty(target, pry);
 
         _damageable.SetDamageModifierSetId(target, StrickenModifiers);
 
@@ -245,10 +238,7 @@ public sealed partial class DHRastarSystem
         _faction.ClearFactions(target, dirty: false);
         _faction.AddFaction(target, RastarFaction);
 
-        foreach (var proto in StrickenActions)
-        {
-            _actions.AddAction(target, proto);
-        }
+        EnsureComp<DHRastarEvolutionComponent>(target);
 
         _damageable.ClearAllDamage(target);
         if (mobState.CurrentState != MobState.Alive)
@@ -307,8 +297,13 @@ public sealed partial class DHRastarSystem
         if (args.Handled || _mobState.IsDead(ent))
             return;
 
+        if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
+                new DHRastarSupportDoAfterEvent(false, args.Radius), ent.Owner)
+            { BreakOnMove = true, BreakOnDamage = true }))
+            return;
+
         args.Handled = true;
-        SporeCloud(Transform(ent).Coordinates, args.Radius);
+        _popup.PopupEntity(Loc.GetString("dh-rastar-spore-shot-prepare"), ent, PopupType.MediumCaution);
     }
 
     private readonly HashSet<Entity<DHRastarComponent>> _mendTargets = new();
@@ -318,13 +313,35 @@ public sealed partial class DHRastarSystem
         if (args.Handled || _mobState.IsDead(ent))
             return;
 
+        if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
+                new DHRastarSupportDoAfterEvent(true, args.Radius, args.Heal), ent.Owner)
+            { BreakOnMove = true, BreakOnDamage = true }))
+            return;
+
         args.Handled = true;
+        _popup.PopupEntity(Loc.GetString("dh-rastar-mend-prepare"), ent, PopupType.MediumCaution);
+    }
+
+    private void OnSupportDoAfter(Entity<DHRastarComponent> ent, ref DHRastarSupportDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || !_mobState.IsAlive(ent))
+            return;
+
+        args.Handled = true;
+        if (!args.Mend)
+        {
+            SporeCloud(Transform(ent).Coordinates, args.Radius);
+            return;
+        }
+
+        var amount = TryComp<DHRastarEvolutionComponent>(ent, out var evolution) &&
+                     evolution.Upgrade == DHRastarUpgrade.Power ? args.Heal * 1.5f : args.Heal;
         var heal = new DamageSpecifier
         {
             DamageDict =
             {
-                ["Blunt"] = -args.Heal / 3, ["Slash"] = -args.Heal / 3, ["Piercing"] = -args.Heal / 3,
-                ["Caustic"] = -args.Heal / 3, ["Heat"] = -args.Heal / 3,
+                ["Blunt"] = -amount / 3, ["Slash"] = -amount / 3, ["Piercing"] = -amount / 3,
+                ["Caustic"] = -amount / 3, ["Heat"] = -amount / 3,
             },
         };
 
