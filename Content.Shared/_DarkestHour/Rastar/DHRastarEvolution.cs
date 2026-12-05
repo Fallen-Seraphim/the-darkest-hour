@@ -59,6 +59,8 @@ public enum DHRastarEvolutionChoice : byte
 
 public static class DHRastarEvolution
 {
+    public static readonly Color MatureSkin = Color.FromHex("#425c32");
+
     public static bool TryGetCost(DHRastarEvolutionStage stage, DHRastarEvolutionChoice choice, out int cost)
     {
         cost = (stage, choice) switch
@@ -86,13 +88,17 @@ public enum DHRastarEvolutionUiKey : byte
 public sealed class DHRastarEvolutionState(
     DHRastarEvolutionStage stage,
     DHRastarForm form,
+    DHRastarUpgrade upgrade,
     int biomass,
-    bool hasMind) : BoundUserInterfaceState
+    bool hasMind,
+    bool nearProcessor) : BoundUserInterfaceState
 {
     public readonly DHRastarEvolutionStage Stage = stage;
     public readonly DHRastarForm Form = form;
+    public readonly DHRastarUpgrade Upgrade = upgrade;
     public readonly int Biomass = biomass;
     public readonly bool HasMind = hasMind;
+    public readonly bool NearProcessor = nearProcessor;
 }
 
 [Serializable, NetSerializable]
@@ -108,6 +114,10 @@ public sealed partial class DHRastarRushActionEvent : InstantActionEvent;
 public sealed partial class DHRastarSlamActionEvent : EntityTargetActionEvent;
 
 public sealed partial class DHRastarSporeShotActionEvent : WorldTargetActionEvent;
+
+public sealed partial class DHRastarSubclassActionEvent : InstantActionEvent;
+
+public sealed partial class DHRastarSubclassShotActionEvent : WorldTargetActionEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class DHRastarRushDoAfterEvent : SimpleDoAfterEvent;

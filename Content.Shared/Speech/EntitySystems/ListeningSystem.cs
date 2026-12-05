@@ -1,3 +1,4 @@
+using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Chat;
 using Content.Shared.Speech.Components;
 
@@ -21,6 +22,9 @@ public sealed partial class ListeningSystem : EntitySystem
     /// </summary>
     public void PingListeners(EntityUid source, string message, string? obfuscatedMessage)
     {
+        if (HasComp<DHRastarComponent>(source))
+            return;
+
         // TODO whispering / audio volume? Microphone sensitivity?
         // for now, whispering just arbitrarily reduces the listener's max range.
 

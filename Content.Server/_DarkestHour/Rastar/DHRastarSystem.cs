@@ -15,6 +15,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Stunnable;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
@@ -52,6 +53,7 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -77,6 +79,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         InitializeMind();
         InitializeInfection();
         InitializeEvolution();
+        InitializeSubclasses();
         InitializeVisibility();
         InitializeMindSupport();
     }
@@ -95,6 +98,7 @@ public sealed partial class DHRastarSystem : EntitySystem
             UpdateSporangia(now);
             UpdateProcessors(now);
             UpdateEvolutionMenus();
+            UpdatePersonalBiomass();
         }
 
         if (now >= _nextGrowth)

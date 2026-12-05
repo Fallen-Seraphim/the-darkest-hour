@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared._DarkestHour.Rastar;
 using Content.Shared._DarkestHour.Roles;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
@@ -17,7 +18,6 @@ public sealed partial class DHRastarSystem
     private static readonly EntProtoId RushAction = "DHActionRastarRush";
     private static readonly EntProtoId SlamAction = "DHActionRastarSlam";
     private static readonly EntProtoId SporeShotAction = "DHActionRastarSporeShot";
-    private static readonly Color MatureSkin = Color.FromHex("#425c32");
 
     private void InitializeEvolution()
     {
@@ -26,6 +26,8 @@ public sealed partial class DHRastarSystem
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarRushActionEvent>(OnRush);
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSlamActionEvent>(OnSlam);
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSporeShotActionEvent>(OnSporeShot);
+        SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSubclassActionEvent>(OnSubclassAction);
+        SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSubclassShotActionEvent>(OnSubclassShot);
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarRushDoAfterEvent>(OnRushDoAfter);
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSlamDoAfterEvent>(OnSlamDoAfter);
         SubscribeLocalEvent<DHRastarEvolutionComponent, DHRastarSporeShotDoAfterEvent>(OnSporeShotDoAfter);
@@ -38,12 +40,16 @@ public sealed partial class DHRastarSystem
 
     private void OnEvolutionStartup(Entity<DHRastarEvolutionComponent> ent, ref ComponentStartup args)
     {
+        EnsureComp<DHRastarPersonalBiomassComponent>(ent);
         if (!_ui.HasUi(ent, DHRastarEvolutionUiKey.Key))
             _ui.SetUi((ent.Owner, null), DHRastarEvolutionUiKey.Key, new InterfaceData("DHRastarEvolutionBoundUserInterface"));
 
         _actions.AddAction(ent, EvolutionMenuAction);
         switch (ent.Comp.Form)
         {
+            case DHRastarForm.None:
+                _actions.AddAction(ent, RushAction);
+                break;
             case DHRastarForm.Ram:
                 _actions.AddAction(ent, SlamAction);
                 break;
@@ -54,6 +60,9 @@ public sealed partial class DHRastarSystem
                 _actions.AddAction(ent, SporeShotAction);
                 break;
         }
+
+        if (ent.Comp.Stage == DHRastarEvolutionStage.Upgraded)
+            AddSubclassAction(ent);
     }
 
     private void OnEvolutionMenu(Entity<DHRastarEvolutionComponent> ent, ref DHRastarEvolutionMenuActionEvent args)
@@ -79,8 +88,11 @@ public sealed partial class DHRastarSystem
     private void UpdateEvolutionUi(Entity<DHRastarEvolutionComponent> ent)
     {
         var mind = GetMind();
+        _processors.Clear();
+        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, EvolveRange, _processors);
         _ui.SetUiState(ent.Owner, DHRastarEvolutionUiKey.Key,
-            new DHRastarEvolutionState(ent.Comp.Stage, ent.Comp.Form, mind?.Comp.Points ?? 0, mind != null));
+            new DHRastarEvolutionState(ent.Comp.Stage, ent.Comp.Form, ent.Comp.Upgrade,
+                mind?.Comp.Points ?? 0, mind != null, _processors.Count > 0));
     }
 
     private void UpdateEvolutionMenus()
@@ -145,7 +157,7 @@ public sealed partial class DHRastarSystem
         if (_visualBody.TryGatherMarkingsData(ent.Owner, null, out var profiles, out _, out _))
         {
             var mature = profiles.ToDictionary(pair => pair.Key,
-                pair => pair.Value with { SkinColor = MatureSkin });
+                pair => pair.Value with { SkinColor = DHRastarEvolution.MatureSkin });
             _visualBody.ApplyProfiles(ent.Owner, mature);
         }
 
@@ -158,7 +170,6 @@ public sealed partial class DHRastarSystem
         pry.PryPowered = true;
         pry.Force = true;
         Dirty(ent.Owner, pry);
-        _actions.AddAction(ent, RushAction);
         _popup.PopupEntity(Loc.GetString("dh-rastar-matured"), ent, ent);
     }
 
@@ -174,6 +185,13 @@ public sealed partial class DHRastarSystem
         };
 
         var body = Spawn(proto, Transform(ent).Coordinates);
+        if (TryComp<DHRastarPersonalBiomassComponent>(ent, out var oldBiomass) &&
+            TryComp<DHRastarPersonalBiomassComponent>(body, out var newBiomass))
+        {
+            var fraction = oldBiomass.Maximum > 0f ? Math.Clamp(oldBiomass.Amount / oldBiomass.Maximum, 0f, 1f) : 0f;
+            newBiomass.Amount = fraction * newBiomass.Maximum;
+            Dirty(body, newBiomass);
+        }
         if (_mind.TryGetMind(ent, out var mind, out _))
             _mind.TransferTo(mind, body, ghostCheckOverride: true);
 
@@ -217,12 +235,13 @@ public sealed partial class DHRastarSystem
             }
         }
 
+        AddSubclassAction(ent);
         _popup.PopupEntity(Loc.GetString("dh-rastar-upgraded"), ent, ent);
     }
 
     private void OnRush(Entity<DHRastarEvolutionComponent> ent, ref DHRastarRushActionEvent args)
     {
-        if (args.Handled || !_mobState.IsAlive(ent))
+        if (args.Handled || !_mobState.IsAlive(ent) || !HasPersonalBiomass(ent, 10f))
             return;
 
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
@@ -235,13 +254,24 @@ public sealed partial class DHRastarSystem
 
     private void OnRushDoAfter(Entity<DHRastarEvolutionComponent> ent, ref DHRastarRushDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || !_mobState.IsAlive(ent))
+        if (args.Cancelled || args.Handled || !_mobState.IsAlive(ent) || !SpendPersonalBiomass(ent, 10f))
             return;
 
         args.Handled = true;
         var stance = EnsureComp<DHCombatStanceComponent>(ent);
-        stance.SpeedMultiplier = ent.Comp.Form == DHRastarForm.Hunter ? 1.3f : 1.2f;
-        stance.End = _timing.CurTime + TimeSpan.FromSeconds(3);
+        var speed = ent.Comp.Form == DHRastarForm.Hunter ? 1.3f : 1.2f;
+        var end = _timing.CurTime + TimeSpan.FromSeconds(3);
+        if (stance.End <= _timing.CurTime)
+        {
+            stance.SpeedMultiplier = speed;
+            stance.End = end;
+        }
+        else
+        {
+            stance.SpeedMultiplier = Math.Max(stance.SpeedMultiplier, speed);
+            if (stance.End < end)
+                stance.End = end;
+        }
         Dirty(ent.Owner, stance);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
         _popup.PopupEntity(Loc.GetString("dh-rastar-rush"), ent, PopupType.MediumCaution);
@@ -249,7 +279,9 @@ public sealed partial class DHRastarSystem
 
     private void OnSlam(Entity<DHRastarEvolutionComponent> ent, ref DHRastarSlamActionEvent args)
     {
-        if (args.Handled || !_mobState.IsAlive(ent) || HasComp<DHRastarComponent>(args.Target))
+        if (args.Handled || !_mobState.IsAlive(ent) || HasComp<DHRastarComponent>(args.Target) ||
+            !HasComp<DamageableComponent>(args.Target) ||
+            !HasPersonalBiomass(ent, 20f))
             return;
 
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
@@ -265,7 +297,9 @@ public sealed partial class DHRastarSystem
     {
         if (args.Cancelled || args.Handled || !_mobState.IsAlive(ent) || args.Target is not { } target ||
             TerminatingOrDeleted(target) || HasComp<DHRastarComponent>(target) ||
-            !_interaction.InRangeUnobstructed(ent.Owner, target, 1.5f, popup: true))
+            !HasComp<DamageableComponent>(target) ||
+            !_interaction.InRangeUnobstructed(ent.Owner, target, 1.5f, popup: true) ||
+            !SpendPersonalBiomass(ent, 20f))
             return;
 
         args.Handled = true;
@@ -278,7 +312,7 @@ public sealed partial class DHRastarSystem
 
     private void OnSporeShot(Entity<DHRastarEvolutionComponent> ent, ref DHRastarSporeShotActionEvent args)
     {
-        if (args.Handled || !_mobState.IsAlive(ent))
+        if (args.Handled || !_mobState.IsAlive(ent) || !HasPersonalBiomass(ent, 25f))
             return;
 
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
@@ -299,7 +333,7 @@ public sealed partial class DHRastarSystem
             return;
 
         var target = GetCoordinates(args.Coordinates);
-        if (!_interaction.InRangeUnobstructed(ent.Owner, target, 6f, popup: true))
+        if (!_interaction.InRangeUnobstructed(ent.Owner, target, 6f, popup: true) || !SpendPersonalBiomass(ent, 25f))
             return;
 
         args.Handled = true;

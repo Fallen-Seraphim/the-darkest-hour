@@ -1,18 +1,31 @@
 using System.Linq;
+using System.Collections.Generic;
 using System.Numerics;
+using System.Reflection;
 using Content.Client._DarkestHour.Rastar;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._DarkestHour.Rastar;
 using Content.Server.Mind;
+using Content.Server.Gravity;
+using Content.Server.NPC.HTN;
 using Content.Shared._DarkestHour.Rastar;
 using Content.Shared._DarkestHour.Roles;
 using Content.Shared.Actions;
+using Content.Shared.Body;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Stunnable;
+using Content.Shared.Standing;
+using Content.Shared.Interaction;
+using Content.Shared.Inventory;
+using Content.Shared.StatusEffect;
+using Content.Shared.Gravity;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 
@@ -22,13 +35,17 @@ public sealed class DHRastarEvolutionTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, Dirty = true };
 
-    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Resilience)]
-    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, 100, "DHActionRastarRush", DHRastarEvolutionChoice.Power)]
-    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, 120, "DHActionRastarSporeShot", DHRastarEvolutionChoice.Power)]
-    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, 120, "DHActionRastarMend", DHRastarEvolutionChoice.Power)]
+    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Resilience, "DHActionRastarGuardian")]
+    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Power, "DHActionRastarBrute")]
+    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, 100, "DHActionRastarRush", DHRastarEvolutionChoice.Power, "DHActionRastarTrapper")]
+    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, 100, "DHActionRastarRush", DHRastarEvolutionChoice.Resilience, "DHActionRastarTracker")]
+    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, 120, "DHActionRastarSporeShot", DHRastarEvolutionChoice.Power, "DHActionRastarArtillery")]
+    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, 120, "DHActionRastarSporeShot", DHRastarEvolutionChoice.Resilience, "DHActionRastarPoisoner")]
+    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, 120, "DHActionRastarMend", DHRastarEvolutionChoice.Power, "DHActionRastarHealer")]
+    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, 120, "DHActionRastarMend", DHRastarEvolutionChoice.Resilience, "DHActionRastarGardener")]
     public async Task EvolutionRequiresStagesAndSpendsBiomass(
         DHRastarEvolutionChoice specialization, DHRastarForm form, int cost, string ability,
-        DHRastarEvolutionChoice upgrade)
+        DHRastarEvolutionChoice upgrade, string subclassAbility)
     {
         await Pair.CreateTestMap();
         var coords = Pair.TestMap!.GridCoords;
@@ -56,12 +73,32 @@ public sealed class DHRastarEvolutionTest : GameTest
                 Is.EqualTo(1));
             Assert.That(actions.GetActions(body).Any(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == "DHActionRastarRush"),
-                Is.False);
+                Is.True);
             ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
         });
-
         await Pair.RunTicksSync(15);
         await AssertVisibleActions("DHActionRastarEvolutionMenu");
+        if (form == DHRastarForm.Hunter && upgrade == DHRastarEvolutionChoice.Power)
+        {
+            var net = SEntMan.GetNetEntity(body);
+            await Client.WaitAssertion(() =>
+            {
+                var clientBody = CEntMan.GetEntity(net);
+                var interfaces = CEntMan.GetComponent<UserInterfaceComponent>(clientBody);
+                var bui = interfaces.ClientOpenInterfaces[DHRastarEvolutionUiKey.Key];
+                var window = typeof(DHRastarEvolutionBoundUserInterface).GetField("_window", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(bui)!;
+                var preview = (BoxContainer) typeof(DHRastarEvolutionWindow).GetField("_preview", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+                var sprite = (SpriteView) preview.Children.Single();
+                Assert.That(sprite.Entity, Is.Not.Null);
+                var visual = Client.System<SharedVisualBodySystem>();
+                Assert.That(visual.TryGatherMarkingsData(sprite.Entity!.Value.Owner, null, out var profiles, out _, out _), Is.True);
+                Assert.That(profiles, Is.Not.Empty);
+                Assert.That(profiles!.Values.All(profile => profile.SkinColor == DHRastarEvolution.MatureSkin), Is.True);
+                var inventory = Client.System<InventorySystem>();
+                Assert.That(inventory.TryGetSlotEntity(sprite.Entity.Value.Owner, "head", out var bloom), Is.True);
+                Assert.That(CEntMan.GetComponent<MetaDataComponent>(bloom!.Value).EntityPrototype?.ID, Is.EqualTo("DHRastarBloom"));
+            });
+        }
         await SendChoice(body, DHRastarEvolutionChoice.Mature);
         await Server.WaitAssertion(() =>
         {
@@ -114,6 +151,13 @@ public sealed class DHRastarEvolutionTest : GameTest
                 Assert.That(SEntMan.HasComponent<DHCombatStanceComponent>(body), Is.True));
         }
 
+        await Server.WaitPost(() =>
+        {
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            personal.Amount = 40f;
+            personal.Regen = 0f;
+            personal.CoverRegen = 0f;
+        });
         await SendChoice(body, specialization);
         await Server.WaitAssertion(() =>
         {
@@ -122,10 +166,20 @@ public sealed class DHRastarEvolutionTest : GameTest
             var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
             Assert.That(evolution.Stage, Is.EqualTo(DHRastarEvolutionStage.Specialized));
             Assert.That(evolution.Form, Is.EqualTo(form));
+            Assert.That(SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body).Amount,
+                Is.InRange(40f, 44f));
             Assert.That(actions.GetActions(body).Any(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == ability), Is.True);
             Assert.That(biomass.Points, Is.EqualTo(340 - cost));
             ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
+        });
+
+        var newBody = SEntMan.GetNetEntity(body);
+        await Client.WaitAssertion(() =>
+        {
+            var clientBody = CEntMan.GetEntity(newBody);
+            Assert.That(CEntMan.GetComponent<DHRastarPersonalBiomassComponent>(clientBody).Amount,
+                Is.InRange(40f, 44f));
         });
 
         if (form is DHRastarForm.Ram or DHRastarForm.Sprayer or DHRastarForm.Sporebearer)
@@ -187,13 +241,194 @@ public sealed class DHRastarEvolutionTest : GameTest
             Assert.That(evolution.Upgrade, Is.EqualTo(upgrade == DHRastarEvolutionChoice.Power
                 ? DHRastarUpgrade.Power
                 : DHRastarUpgrade.Resilience));
-            if (form == DHRastarForm.Hunter)
+            Assert.That(ui.TryGetUiState<DHRastarEvolutionState>(body, DHRastarEvolutionUiKey.Key, out var state), Is.True);
+            Assert.That(state!.Form, Is.EqualTo(form));
+            Assert.That(state.Upgrade, Is.EqualTo(evolution.Upgrade));
+            Assert.That(state.NearProcessor, Is.True);
+            if (form == DHRastarForm.Hunter && upgrade == DHRastarEvolutionChoice.Power)
                 Assert.That(SEntMan.GetComponent<DHRastarInfectiveMeleeComponent>(body).Chance, Is.EqualTo(0.5f));
             if (upgrade == DHRastarEvolutionChoice.Resilience)
                 Assert.That(thresholds.GetThresholdForState(body, MobState.Dead).Float(),
                     Is.EqualTo(previousThreshold * 1.25f));
             Assert.That(biomass.Points, Is.EqualTo(240 - cost));
+            Assert.That(actions.GetActions(body).Count(action =>
+                SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == subclassAbility),
+                Is.EqualTo(1));
             SDeleteNow(processor);
+        });
+
+        EntityUid enemy = default;
+        EntityUid? node = null;
+        await Server.WaitPost(() =>
+        {
+            var gravity = SEntMan.EnsureComponent<GravityComponent>(Pair.TestMap!.Grid);
+            Server.System<GravitySystem>().EnableGravity(Pair.TestMap.Grid, gravity);
+            var position = SEntMan.GetComponent<TransformComponent>(body).Coordinates;
+            var map = Server.System<SharedMapSystem>();
+            map.SetTile(Pair.TestMap.Grid, Pair.TestMap.Grid.Comp, position.Offset(new Vector2(1f, 0f)), Pair.TestMap.Tile.Tile);
+            map.SetTile(Pair.TestMap.Grid, Pair.TestMap.Grid.Comp, position.Offset(new Vector2(0f, 1f)), Pair.TestMap.Tile.Tile);
+            enemy = SSpawnAtPosition("MobHuman", position.Offset(new Vector2(1f, 0f)));
+            if (subclassAbility == "DHActionRastarGardener")
+                node = SSpawnAtPosition("DHRastarNode", position.Offset(new Vector2(0f, 1f)));
+        });
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            personal.Amount = 0f;
+            personal.Regen = 0f;
+            personal.CoverRegen = 0f;
+            var action = actions.GetActions(body).Single(candidate =>
+                SEntMan.GetComponent<MetaDataComponent>(candidate.Owner).EntityPrototype?.ID == subclassAbility);
+            var damage = Server.System<DamageableSystem>();
+            if (subclassAbility == "DHActionRastarHealer")
+                damage.TryChangeDamage(body, new DamageSpecifier { DamageDict = { ["Blunt"] = 30 } });
+            var before = damage.GetTotalDamage(body).Float();
+            var clouds = SEntMan.EntityQuery<MetaDataComponent>().Count(meta =>
+                meta.EntityPrototype?.ID == "DHRastarSporeCloud");
+            if (subclassAbility is "DHActionRastarBrute" or "DHActionRastarTrapper")
+            {
+                Assert.That(SEntMan.HasComponent<StandingStateComponent>(enemy), Is.True, "target must be able to fall");
+                Assert.That(SEntMan.HasComponent<CrawlerComponent>(enemy) ||
+                    SEntMan.HasComponent<StatusEffectsComponent>(enemy), Is.True, "target must support stun");
+                Assert.That(Server.System<SharedInteractionSystem>().InRangeUnobstructed(body, enemy, 2f),
+                    Is.True, "target must be reachable");
+                var nearby = new HashSet<Entity<MobStateComponent>>();
+                Server.System<EntityLookupSystem>().GetEntitiesInRange(
+                    SEntMan.GetComponent<TransformComponent>(body).Coordinates, 2f, nearby);
+                Assert.That(nearby.Any(candidate => candidate.Owner == enemy), Is.True, "target must be in lookup");
+                Assert.That(Server.System<MobStateSystem>().IsAlive(enemy), Is.True);
+                Assert.That(SEntMan.HasComponent<DHRastarComponent>(enemy), Is.False);
+                TimeSpan? duration = TimeSpan.FromSeconds(2);
+                var autoStand = true;
+                var drop = true;
+                Assert.That(Server.System<SharedStunSystem>().CanKnockdown(enemy, ref duration, ref autoStand, ref drop), Is.True);
+            }
+
+            if (subclassAbility == "DHActionRastarArtillery")
+                actions.PerformAction(body, action, new DHRastarSubclassShotActionEvent { Target = coords });
+            else
+                actions.PerformAction(body, action);
+            Assert.That(personal.Amount, Is.Zero);
+
+            personal.Amount = 100f;
+            if (subclassAbility == "DHActionRastarArtillery")
+                actions.PerformAction(body, action, new DHRastarSubclassShotActionEvent { Target = coords });
+            else
+                actions.PerformAction(body, action);
+            Assert.That(personal.Amount, Is.EqualTo(65f));
+            switch (subclassAbility)
+            {
+                case "DHActionRastarGuardian":
+                    var guard = SEntMan.GetComponent<DHRastarGuardComponent>(body);
+                    var strike = new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } };
+                    var damageBefore = damage.GetTotalDamage(body).Float();
+                    damage.TryChangeDamage(body, strike);
+                    var guardedDamage = damage.GetTotalDamage(body).Float() - damageBefore;
+                    guard.Until = TimeSpan.Zero;
+                    damage.TryChangeDamage(body, strike);
+                    var normalDamage = damage.GetTotalDamage(body).Float() - damageBefore - guardedDamage;
+                    Assert.That(normalDamage, Is.GreaterThan(0f));
+                    Assert.That(guardedDamage / normalDamage, Is.EqualTo(0.6f).Within(0.02f));
+                    break;
+                case "DHActionRastarTracker":
+                    Assert.That(SEntMan.GetComponent<DHCombatStanceComponent>(body).SpeedMultiplier, Is.EqualTo(1.5f));
+                    break;
+                case "DHActionRastarBrute":
+                    Assert.That(SEntMan.HasComponent<KnockedDownComponent>(enemy), Is.True);
+                    break;
+                case "DHActionRastarTrapper":
+                    Assert.That(SEntMan.HasComponent<StunnedComponent>(enemy), Is.True);
+                    break;
+                case "DHActionRastarArtillery":
+                    Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Count(meta =>
+                        meta.EntityPrototype?.ID == "DHRastarSporeCloud"), Is.EqualTo(clouds + 1));
+                    break;
+                case "DHActionRastarPoisoner":
+                    Assert.That(damage.GetTotalDamage(enemy).Float(), Is.GreaterThan(0f));
+                    break;
+                case "DHActionRastarHealer":
+                    Assert.That(damage.GetTotalDamage(body).Float(), Is.LessThan(before));
+                    break;
+                case "DHActionRastarGardener":
+                    Assert.That(SEntMan.GetComponent<DHRastarSourceComponent>(node!.Value).BoostUntil,
+                        Is.GreaterThan(TimeSpan.Zero));
+                    break;
+            }
+        });
+        if (subclassAbility == "DHActionRastarTracker")
+        {
+            await Server.WaitPost(() =>
+            {
+                var rush = actions.GetActions(body).Single(candidate =>
+                    SEntMan.GetComponent<MetaDataComponent>(candidate.Owner).EntityPrototype?.ID == "DHActionRastarRush");
+                actions.PerformAction(body, rush);
+            });
+            await Pair.RunTicksSync(40);
+            await Server.WaitAssertion(() =>
+                Assert.That(SEntMan.GetComponent<DHCombatStanceComponent>(body).SpeedMultiplier, Is.EqualTo(1.5f)));
+        }
+        await Pair.RunTicksSync(100);
+        await Server.WaitPost(() =>
+        {
+            if (SEntMan.HasComponent<KnockedDownComponent>(enemy))
+                SEntMan.RemoveComponent<KnockedDownComponent>(enemy);
+        });
+    }
+
+    [Test]
+    public async Task PersonalBiomassRegeneratesAndInterruptedRushDoesNotSpend()
+    {
+        await Pair.CreateTestMap();
+        var coords = Pair.TestMap!.GridCoords;
+        var actions = Server.System<SharedActionsSystem>();
+        var rastar = Server.System<DHRastarSystem>();
+        EntityUid body = default;
+        DHRastarPersonalBiomassComponent biomass = default!;
+
+        await Server.WaitPost(() =>
+        {
+            body = SSpawnAtPosition("DHRastarHunter", coords);
+            SEntMan.RemoveComponent<HTNComponent>(body);
+            biomass = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            biomass.Amount = 0f;
+        });
+        await Pair.RunTicksSync(61);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(rastar.OnCover(body), Is.False);
+            Assert.That(biomass.Amount, Is.InRange(2f, 6f));
+            biomass.Amount = 0f;
+            SSpawnAtPosition("DHRastarCover", coords);
+            Assert.That(rastar.OnCover(body), Is.True);
+        });
+        await Pair.RunTicksSync(61);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(biomass.Amount, Is.InRange(4f, 12f));
+            biomass.Amount = 99f;
+        });
+        await Pair.RunTicksSync(61);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(biomass.Amount, Is.EqualTo(biomass.Maximum));
+            biomass.Amount = 0f;
+            biomass.Regen = 0f;
+            biomass.CoverRegen = 0f;
+            var rush = actions.GetActions(body).Single(action =>
+                SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == "DHActionRastarRush");
+            actions.PerformAction(body, rush);
+            Assert.That(biomass.Amount, Is.Zero);
+            biomass.Amount = 50f;
+            actions.PerformAction(body, rush);
+            Server.System<SharedTransformSystem>().SetCoordinates(body, coords.Offset(new Vector2(1f, 0f)));
+        });
+        await Pair.RunTicksSync(45);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(biomass.Amount, Is.EqualTo(50f));
+            Assert.That(SEntMan.HasComponent<DHCombatStanceComponent>(body), Is.False);
         });
     }
 

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Chat;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Players;
@@ -68,6 +69,9 @@ public sealed partial class ChatSystem
     {
         foreach (var (session, data) in GetRecipients(source, VoiceRange))
         {
+            if (channel == ChatChannel.Local && !CanHearRastarSpeech(source, session, data))
+                continue;
+
             var entRange = MessageRangeCheck(session, data, range);
             if (entRange == MessageRangeCheckResult.Disallowed)
                 continue;
@@ -76,6 +80,12 @@ public sealed partial class ChatSystem
         }
 
         _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+    }
+
+    private bool CanHearRastarSpeech(EntityUid source, ICommonSession listener, ICChatRecipientData data)
+    {
+        return !HasComp<DHRastarComponent>(source) || data.Observer ||
+               listener.AttachedEntity is { } entity && HasComp<DHRastarComponent>(entity);
     }
 
     /// <summary>

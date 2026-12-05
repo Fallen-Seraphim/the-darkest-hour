@@ -323,7 +323,7 @@ public sealed partial class DHRastarSystem
 
     private void OnSporeBurst(Entity<DHRastarComponent> ent, ref DHRastarSporeBurstActionEvent args)
     {
-        if (args.Handled || _mobState.IsDead(ent))
+        if (args.Handled || !_mobState.IsAlive(ent) || !HasPersonalBiomass(ent, 20f))
             return;
 
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
@@ -339,7 +339,7 @@ public sealed partial class DHRastarSystem
 
     private void OnMend(Entity<DHRastarComponent> ent, ref DHRastarMendActionEvent args)
     {
-        if (args.Handled || _mobState.IsDead(ent))
+        if (args.Handled || !_mobState.IsAlive(ent) || !HasPersonalBiomass(ent, 30f))
             return;
 
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(1),
@@ -354,6 +354,9 @@ public sealed partial class DHRastarSystem
     private void OnSupportDoAfter(Entity<DHRastarComponent> ent, ref DHRastarSupportDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || !_mobState.IsAlive(ent))
+            return;
+
+        if (!SpendPersonalBiomass(ent, args.Mend ? 30f : 20f))
             return;
 
         args.Handled = true;
