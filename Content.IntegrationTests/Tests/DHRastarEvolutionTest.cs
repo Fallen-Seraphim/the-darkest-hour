@@ -6,10 +6,12 @@ using Content.Client._DarkestHour.Rastar;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._DarkestHour.Rastar;
+using Content.Server.Atmos.Components;
 using Content.Server.Mind;
 using Content.Server.Gravity;
 using Content.Server.NPC.HTN;
 using Content.Shared._DarkestHour.Rastar;
+using Content.Shared._DarkestHour.Movement;
 using Content.Shared._DarkestHour.Roles;
 using Content.Shared.Actions;
 using Content.Shared.Body;
@@ -22,6 +24,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Standing;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
+using Content.Shared.Projectiles;
 using Content.Shared.StatusEffect;
 using Content.Shared.Gravity;
 using Robust.Client.UserInterface;
@@ -34,6 +37,337 @@ namespace Content.IntegrationTests.Tests;
 public sealed class DHRastarEvolutionTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, Dirty = true };
+
+    [Test]
+    public async Task BreachHitsOnlyAfterCollision()
+    {
+        await Pair.CreateTestMap();
+        var coords = Pair.TestMap!.GridCoords;
+        EntityUid ram = default;
+        EntityUid target = default;
+        await Server.WaitAssertion(() =>
+        {
+            var gravity = SEntMan.EnsureComponent<GravityComponent>(Pair.TestMap.Grid);
+            Server.System<GravitySystem>().EnableGravity(Pair.TestMap.Grid, gravity);
+            var map = Server.System<SharedMapSystem>();
+            for (var x = 0; x <= 5; x++)
+                map.SetTile(Pair.TestMap.Grid, Pair.TestMap.Grid.Comp, coords.Offset(new Vector2(x, 0)), Pair.TestMap.Tile.Tile);
+            ram = SSpawnAtPosition("DHRastarRam", coords);
+            SEntMan.RemoveComponent<HTNComponent>(ram);
+            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(ram);
+            evolution.Stage = DHRastarEvolutionStage.Upgraded;
+            evolution.Upgrade = DHRastarUpgrade.Power;
+            target = SSpawnAtPosition("MobHuman", coords.Offset(new Vector2(3f, 0)));
+            SEntMan.RemoveComponent<BarotraumaComponent>(target);
+        });
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+        {
+            var breach = new DHRastarBreachActionEvent { Target = target };
+            SEntMan.EventBus.RaiseLocalEvent(ram, breach);
+            Assert.That(breach.Handled, Is.True);
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Zero);
+            Assert.That(SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(ram).Amount, Is.EqualTo(70f));
+        });
+        await Pair.RunTicksSync(25);
+        await Server.WaitAssertion(() =>
+            Assert.That(Server.System<DamageableSystem>().GetAllDamage(target).DamageDict.GetValueOrDefault("Blunt").Float(), Is.GreaterThan(0)));
+    }
+
+    [TestCase("WallSolid")]
+    [TestCase("DHRastarHunter")]
+    public async Task BreachRespectsWallsAndDoesNotHarmAllies(string obstaclePrototype)
+    {
+        await Pair.CreateTestMap();
+        var coords = Pair.TestMap!.GridCoords;
+        EntityUid target = default;
+        EntityUid obstacle = default;
+        await Server.WaitAssertion(() =>
+        {
+            var gravity = SEntMan.EnsureComponent<GravityComponent>(Pair.TestMap.Grid);
+            Server.System<GravitySystem>().EnableGravity(Pair.TestMap.Grid, gravity);
+            var map = Server.System<SharedMapSystem>();
+            for (var x = 0; x <= 5; x++)
+                map.SetTile(Pair.TestMap.Grid, Pair.TestMap.Grid.Comp, coords.Offset(new Vector2(x, 0)), Pair.TestMap.Tile.Tile);
+            var ram = SSpawnAtPosition("DHRastarRam", coords);
+            SEntMan.RemoveComponent<HTNComponent>(ram);
+            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(ram);
+            evolution.Stage = DHRastarEvolutionStage.Upgraded;
+            evolution.Upgrade = DHRastarUpgrade.Power;
+            target = SSpawnAtPosition("MobHuman", coords.Offset(new Vector2(3f, 0)));
+            SEntMan.RemoveComponent<BarotraumaComponent>(target);
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(ram);
+            personal.Amount = 29;
+            var exhausted = new DHRastarBreachActionEvent { Target = target };
+            SEntMan.EventBus.RaiseLocalEvent(ram, exhausted);
+            Assert.That(exhausted.Handled, Is.False);
+            personal.Amount = 100;
+            var breach = new DHRastarBreachActionEvent { Target = target };
+            SEntMan.EventBus.RaiseLocalEvent(ram, breach);
+            Assert.That(breach.Handled, Is.True);
+            obstacle = SSpawnAtPosition(obstaclePrototype, coords.Offset(new Vector2(1.5f, 0)));
+            SEntMan.RemoveComponent<HTNComponent>(obstacle);
+        });
+        await Pair.RunTicksSync(25);
+        await Server.WaitAssertion(() =>
+        {
+            var damage = Server.System<DamageableSystem>();
+            if (obstaclePrototype == "WallSolid")
+                Assert.That(damage.GetAllDamage(target).DamageDict.GetValueOrDefault("Blunt").Float(), Is.Zero);
+            else
+                Assert.That(damage.GetAllDamage(obstacle).DamageDict.GetValueOrDefault("Blunt").Float(), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task CommonPulseSlowsEnemiesAndHunterMarkFollowsTarget()
+    {
+        await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = Pair.TestMap!.GridCoords;
+            var hunter = SSpawnAtPosition("DHRastarHunter", coords);
+            SEntMan.RemoveComponent<HTNComponent>(hunter);
+            var target = SSpawnAtPosition("MobHuman", coords.Offset(new Vector2(1f, 0)));
+            var ally = SSpawnAtPosition("DHRastarHunter", coords.Offset(new Vector2(1f, 1f)));
+            SEntMan.RemoveComponent<HTNComponent>(ally);
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(hunter);
+            personal.Amount = 100;
+            var pulse = new DHRastarSporePulseActionEvent();
+            SEntMan.EventBus.RaiseLocalEvent(hunter, pulse);
+            Assert.That(pulse.Handled, Is.True);
+            Assert.That(personal.Amount, Is.EqualTo(85));
+            Assert.That(SEntMan.GetComponent<DHTimedSlowComponent>(target).Multiplier, Is.EqualTo(0.75f));
+            Assert.That(SEntMan.HasComponent<DHTimedSlowComponent>(ally), Is.False);
+
+            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(hunter);
+            evolution.Stage = DHRastarEvolutionStage.Upgraded;
+            evolution.Upgrade = DHRastarUpgrade.Resilience;
+            var mark = new DHRastarHunterMarkActionEvent { Target = target };
+            SEntMan.EventBus.RaiseLocalEvent(hunter, mark);
+            Assert.That(mark.Handled, Is.True);
+            Assert.That(personal.Amount, Is.EqualTo(75));
+            var markers = SEntMan.EntityQuery<MetaDataComponent, TransformComponent>()
+                .Where(pair => pair.Item1.EntityPrototype?.ID == "DHRastarHuntMark")
+                .Select(pair => pair.Item2)
+                .ToArray();
+            Assert.That(markers, Has.Length.EqualTo(1));
+            Assert.That(markers[0].ParentUid, Is.EqualTo(target));
+        });
+    }
+
+    [TestCase("DHRastarHunter", DHRastarEvolutionStage.Upgraded, DHRastarEvolutionStage.Specialized)]
+    [TestCase("DHRastarSprayer", DHRastarEvolutionStage.TierThreeUpgraded, DHRastarEvolutionStage.TierThree)]
+    public async Task DegradationReturnsToPreviousStageAndPreservesBodyState(
+        string prototype, DHRastarEvolutionStage stage, DHRastarEvolutionStage expected)
+    {
+        await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var body = SSpawnAtPosition(prototype, Pair.TestMap!.GridCoords);
+            SEntMan.RemoveComponent<HTNComponent>(body);
+            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
+            evolution.Stage = stage;
+            evolution.Upgrade = DHRastarUpgrade.Power;
+            evolution.PreviousForm = DHRastarForm.Hunter;
+            SEntMan.AddComponent<DHRastarHumanAppearanceComponent>(body).Name = "Test identity";
+            var minds = Server.System<MindSystem>();
+            var mind = minds.CreateMind(ServerSession!.UserId, "Test identity");
+            minds.TransferTo(mind, body, ghostCheckOverride: true);
+            var damage = Server.System<DamageableSystem>();
+            damage.TryChangeDamage(body, new DamageSpecifier { DamageDict = { ["Blunt"] = 20 } }, ignoreResistances: true);
+            var before = damage.GetTotalDamage(body).Float();
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            personal.Amount = personal.Maximum / 2;
+            var rastar = Server.System<DHRastarSystem>();
+            Assert.That(rastar.TryDegrade(body), Is.True);
+            body = ServerSession.AttachedEntity!.Value;
+            var previous = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
+            Assert.That(previous.Stage, Is.EqualTo(expected));
+            Assert.That(previous.Upgrade, Is.EqualTo(DHRastarUpgrade.None));
+            Assert.That(previous.PreviousForm, Is.EqualTo(DHRastarForm.Hunter));
+            Assert.That(SEntMan.GetComponent<DHRastarHumanAppearanceComponent>(body).Name, Is.EqualTo("Test identity"));
+            Assert.That(damage.GetTotalDamage(body).Float(), Is.EqualTo(before));
+            personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            Assert.That(personal.Amount / personal.Maximum, Is.EqualTo(0.5f));
+            if (stage == DHRastarEvolutionStage.TierThreeUpgraded)
+            {
+                Assert.That(rastar.TryDegrade(body), Is.True);
+                body = ServerSession.AttachedEntity!.Value;
+                Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Form, Is.EqualTo(DHRastarForm.Hunter));
+            }
+            Assert.That(rastar.TryDegrade(body), Is.True);
+            body = ServerSession.AttachedEntity!.Value;
+            Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Stage, Is.EqualTo(DHRastarEvolutionStage.Mature));
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(body).EntityName, Is.EqualTo("Test identity"));
+            Assert.That(damage.GetTotalDamage(body).Float(), Is.EqualTo(before));
+        });
+    }
+
+    [Test]
+    public async Task EvolutionRechecksBiomassAndCancelsOnMovement()
+    {
+        await Pair.CreateTestMap();
+        var coords = Pair.TestMap!.GridCoords;
+        var minds = Server.System<MindSystem>();
+        var rastar = Server.System<DHRastarSystem>();
+        EntityUid body = default;
+        DHRastarMindComponent biomass = default!;
+        await Server.WaitAssertion(() =>
+        {
+            var shared = SSpawnAtPosition("DHRastarMindPlayer", coords);
+            biomass = SEntMan.GetComponent<DHRastarMindComponent>(shared);
+            biomass.Points = 100;
+            biomass.Regen = 0;
+            SSpawnAtPosition("DHRastarProcessor", coords);
+            body = SSpawnAtPosition("MobHuman", coords);
+            minds.MakeSentient(body);
+            var mind = minds.CreateMind(ServerSession!.UserId, "Evolution interruption");
+            minds.TransferTo(mind, body);
+            rastar.MakeStricken(body);
+            Server.System<UserInterfaceSystem>().OpenUi(body, DHRastarEvolutionUiKey.Key, body);
+        });
+        await Pair.RunTicksSync(15);
+        var net = SEntMan.GetNetEntity(body);
+        async Task BeginEvolution()
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var interfaces = CEntMan.GetComponent<UserInterfaceComponent>(CEntMan.GetEntity(net));
+                interfaces.ClientOpenInterfaces[DHRastarEvolutionUiKey.Key]
+                    .SendMessage(new DHRastarEvolutionSelectMessage(DHRastarEvolutionChoice.Mature));
+            });
+            await Pair.RunTicksSync(10);
+            await Server.WaitAssertion(() =>
+                Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Evolving, Is.True));
+        }
+
+        await BeginEvolution();
+        await Server.WaitPost(() => biomass.Points = 0);
+        await Pair.RunTicksSync(110);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Stage,
+                Is.EqualTo(DHRastarEvolutionStage.Stricken));
+            Assert.That(biomass.Points, Is.Zero);
+            biomass.Points = 100;
+        });
+        await BeginEvolution();
+        await Server.WaitPost(() =>
+            Server.System<SharedTransformSystem>().SetCoordinates(body, coords.Offset(new Vector2(1f, 0f))));
+        await Pair.RunTicksSync(110);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Stage,
+                Is.EqualTo(DHRastarEvolutionStage.Stricken));
+            Assert.That(biomass.Points, Is.EqualTo(100));
+        });
+    }
+
+    [Test]
+    public async Task SpitHitsApplyTheirEffectsWithoutParalyzingRastar()
+    {
+        await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = Pair.TestMap!.GridCoords;
+            var target = SSpawnAtPosition("MobHuman", coords);
+            var ally = SSpawnAtPosition("DHRastarHunter", coords);
+            SEntMan.RemoveComponent<HTNComponent>(ally);
+            var infectious = SSpawnAtPosition("DHRastarSpit", coords);
+            SEntMan.GetComponent<DHRastarSporeProjectileComponent>(infectious).Chance = 1f;
+            var infectionHit = new ProjectileHitEvent(new DamageSpecifier(), target);
+            SEntMan.EventBus.RaiseLocalEvent(infectious, ref infectionHit);
+            Assert.That(SEntMan.HasComponent<DHRastarInfectedComponent>(target), Is.True);
+
+            var paralyzing = SSpawnAtPosition("DHRastarParalyzingSpit", coords);
+            var humanHit = new ProjectileHitEvent(new DamageSpecifier(), target);
+            SEntMan.EventBus.RaiseLocalEvent(paralyzing, ref humanHit);
+            var allyHit = new ProjectileHitEvent(new DamageSpecifier(), ally);
+            SEntMan.EventBus.RaiseLocalEvent(paralyzing, ref allyHit);
+            var status = Server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
+            Assert.That(status.HasStatusEffect(target, SharedStunSystem.StunId), Is.True);
+            Assert.That(status.HasStatusEffect(ally, SharedStunSystem.StunId), Is.False);
+        });
+    }
+
+    [TestCase("DHRastarSprayer", DHRastarEvolutionStage.TierThree, DHRastarUpgrade.None,
+        DHRastarSpitType.Infective, DHRastarSpitType.Caustic, "DHRastarSpit", 12f)]
+    [TestCase("DHRastarSprayer", DHRastarEvolutionStage.TierThreeUpgraded, DHRastarUpgrade.Power,
+        DHRastarSpitType.Caustic, DHRastarSpitType.Infective, "DHRastarCausticSpit", 20f)]
+    [TestCase("DHRastarHunter", DHRastarEvolutionStage.Upgraded, DHRastarUpgrade.Power,
+        DHRastarSpitType.Paralyzing, DHRastarSpitType.Caustic, "DHRastarParalyzingSpit", 25f)]
+    public async Task SpitConsumesBiomassAndRejectsUnavailableTypes(string prototype,
+        DHRastarEvolutionStage stage, DHRastarUpgrade upgrade, DHRastarSpitType allowed,
+        DHRastarSpitType unavailable, string projectile, float cost)
+    {
+        await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = Pair.TestMap!.GridCoords;
+            var body = SSpawnAtPosition(prototype, coords);
+            SEntMan.RemoveComponent<HTNComponent>(body);
+            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
+            evolution.Stage = stage;
+            evolution.Upgrade = upgrade;
+            var biomass = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            biomass.Amount = 100f;
+            var rejected = new DHRastarSpitActionEvent { Target = coords.Offset(new Vector2(1, 0)), Type = unavailable };
+            SEntMan.EventBus.RaiseLocalEvent(body, rejected);
+            Assert.That(rejected.Handled, Is.False);
+            Assert.That(biomass.Amount, Is.EqualTo(100f));
+            var shot = new DHRastarSpitActionEvent { Target = coords.Offset(new Vector2(1, 0)), Type = allowed };
+            SEntMan.EventBus.RaiseLocalEvent(body, shot);
+            Assert.That(shot.Handled, Is.True);
+            Assert.That(biomass.Amount, Is.EqualTo(100f - cost));
+            Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Any(meta =>
+                meta.EntityPrototype?.ID == projectile), Is.True);
+            biomass.Amount = cost - 1;
+            var exhausted = new DHRastarSpitActionEvent { Target = coords.Offset(new Vector2(1, 0)), Type = allowed };
+            SEntMan.EventBus.RaiseLocalEvent(body, exhausted);
+            Assert.That(exhausted.Handled, Is.False);
+            Assert.That(biomass.Amount, Is.EqualTo(cost - 1));
+        });
+    }
+
+    [Test]
+    public void TierLimitsAndUpgradedBranches()
+    {
+        Assert.That(DHRastarEvolution.CanEvolveToTierTwo(1, 0, 0), Is.True);
+        Assert.That(DHRastarEvolution.CanEvolveToTierTwo(2, 0, 0), Is.False);
+        Assert.That(DHRastarEvolution.CanEvolveToTierTwo(3, 0, 0), Is.True);
+        Assert.That(DHRastarEvolution.CanEvolveToTierTwo(5, 1, 0), Is.False);
+        Assert.That(DHRastarEvolution.CanEvolveToTierTwo(6, 1, 0), Is.True);
+        Assert.That(DHRastarEvolution.CanEvolveToTierThree(1, 1, 0), Is.True);
+        Assert.That(DHRastarEvolution.CanEvolveToTierThree(6, 2, 0), Is.False);
+        Assert.That(DHRastarEvolution.CanEvolveToTierThree(9, 3, 0), Is.True);
+        Assert.That(DHRastarEvolution.CanEvolveToTierThree(9, 3, 1), Is.False);
+        Assert.That(DHRastarEvolution.TryGetCost(DHRastarEvolutionStage.Upgraded,
+            DHRastarEvolutionChoice.Sprayer, out _), Is.False);
+        Assert.That(DHRastarEvolution.TryGetCost(DHRastarEvolutionStage.Specialized,
+            DHRastarEvolutionChoice.Sprayer, out _), Is.True);
+    }
+
+    [Test]
+    public async Task ForcedDegradationHasServerCooldown()
+    {
+        await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = Pair.TestMap!.GridCoords;
+            var mind = SSpawnAtPosition("DHRastarMindPlayer", coords);
+            var firstBody = SSpawnAtPosition("DHRastarHunter", coords);
+            var secondBody = SSpawnAtPosition("DHRastarHunter", coords);
+            var first = new DHRastarForcedDegradeActionEvent { Target = firstBody };
+            SEntMan.EventBus.RaiseLocalEvent(mind, first);
+            Assert.That(first.Handled, Is.True);
+            var second = new DHRastarForcedDegradeActionEvent { Target = secondBody };
+            SEntMan.EventBus.RaiseLocalEvent(mind, second);
+            Assert.That(second.Handled, Is.False);
+            Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(secondBody).Stage,
+                Is.EqualTo(DHRastarEvolutionStage.Specialized));
+        });
+    }
 
     [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Resilience, "DHActionRastarGuardian")]
     [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Power, "DHActionRastarBrute")]
@@ -158,19 +492,36 @@ public sealed class DHRastarEvolutionTest : GameTest
             personal.Regen = 0f;
             personal.CoverRegen = 0f;
         });
+        var tierThree = form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer;
+        if (tierThree)
+        {
+            await SendChoice(body, DHRastarEvolutionChoice.Hunter);
+            await Server.WaitAssertion(() =>
+            {
+                body = ServerSession!.AttachedEntity!.Value;
+                Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Form, Is.EqualTo(DHRastarForm.Hunter));
+                var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+                personal.Amount = 40f;
+                personal.Regen = 0f;
+                personal.CoverRegen = 0f;
+                ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
+            });
+            await Pair.RunTicksSync(15);
+        }
         await SendChoice(body, specialization);
         await Server.WaitAssertion(() =>
         {
             Assert.That(ServerSession!.AttachedEntity, Is.Not.Null);
             body = ServerSession.AttachedEntity!.Value;
             var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
-            Assert.That(evolution.Stage, Is.EqualTo(DHRastarEvolutionStage.Specialized));
+            Assert.That(evolution.Stage, Is.EqualTo(tierThree
+                ? DHRastarEvolutionStage.TierThree : DHRastarEvolutionStage.Specialized));
             Assert.That(evolution.Form, Is.EqualTo(form));
             Assert.That(SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body).Amount,
                 Is.InRange(40f, 44f));
             Assert.That(actions.GetActions(body).Any(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == ability), Is.True);
-            Assert.That(biomass.Points, Is.EqualTo(340 - cost));
+            Assert.That(biomass.Points, Is.EqualTo(340 - cost - (tierThree ? 100 : 0)));
             ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
         });
 
@@ -237,7 +588,8 @@ public sealed class DHRastarEvolutionTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
-            Assert.That(evolution.Stage, Is.EqualTo(DHRastarEvolutionStage.Upgraded));
+            Assert.That(evolution.Stage, Is.EqualTo(tierThree
+                ? DHRastarEvolutionStage.TierThreeUpgraded : DHRastarEvolutionStage.Upgraded));
             Assert.That(evolution.Upgrade, Is.EqualTo(upgrade == DHRastarEvolutionChoice.Power
                 ? DHRastarUpgrade.Power
                 : DHRastarUpgrade.Resilience));
@@ -250,10 +602,18 @@ public sealed class DHRastarEvolutionTest : GameTest
             if (upgrade == DHRastarEvolutionChoice.Resilience)
                 Assert.That(thresholds.GetThresholdForState(body, MobState.Dead).Float(),
                     Is.EqualTo(previousThreshold * 1.25f));
-            Assert.That(biomass.Points, Is.EqualTo(240 - cost));
+            Assert.That(biomass.Points, Is.EqualTo(240 - cost - (tierThree ? 100 : 0)));
             Assert.That(actions.GetActions(body).Count(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == subclassAbility),
                 Is.EqualTo(1));
+            var actionIds = actions.GetActions(body)
+                .Select(action => SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID)
+                .ToArray();
+            Assert.That(actionIds, Does.Contain("DHActionRastarSporePulse"));
+            if (form == DHRastarForm.Ram && upgrade == DHRastarEvolutionChoice.Power)
+                Assert.That(actionIds, Does.Contain("DHActionRastarBreach"));
+            if (form == DHRastarForm.Hunter && upgrade == DHRastarEvolutionChoice.Resilience)
+                Assert.That(actionIds, Does.Contain("DHActionRastarHunterMark"));
             SDeleteNow(processor);
         });
 
@@ -443,7 +803,7 @@ public sealed class DHRastarEvolutionTest : GameTest
             Assert.That(bui, Is.TypeOf<DHRastarEvolutionBoundUserInterface>());
             bui!.SendMessage(new DHRastarEvolutionSelectMessage(choice));
         });
-        await Pair.RunTicksSync(15);
+        await Pair.RunTicksSync(110);
     }
 
     private async Task AssertVisibleActions(params string[] expected)

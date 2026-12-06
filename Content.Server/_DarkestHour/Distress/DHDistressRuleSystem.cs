@@ -16,6 +16,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking.Events;
 using Content.Shared.GameTicking.Rules;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -27,6 +28,7 @@ using Content.Shared.Station.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -227,6 +229,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private Content.Server.Station.Systems.ServerStationJobsSystem _stationJobs = default!;
     [Dependency] private Content.Shared.Mind.SharedMindSystem _mind = default!;
+    [Dependency] private ISharedPlayerManager _playerManager = default!;
+    private readonly HashSet<PlayerJobSpawnAttemptEvent> _strickenReservations = new();
 
     private static readonly SoundSpecifier AlarmSound = new SoundPathSpecifier("/Audio/Announcements/war.ogg");
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
@@ -249,6 +253,10 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         base.Initialize();
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+        SubscribeLocalEvent<PlayerJobSpawnAttemptEvent>(OnJobSpawnAttempt);
+        SubscribeLocalEvent<PlayerJobSpawnAttemptFinishedEvent>(OnJobSpawnAttemptFinished);
         SubscribeLocalEvent<DHRastarMindComponent, MindAddedMessage>(OnRastarMindTaken);
         SubscribeLocalEvent<DHCobaltTorpedoConsoleComponent, ActivateInWorldEvent>(OnTorpedoActivate);
         InitializeObjectives();
@@ -281,6 +289,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
     /// </summary>
     private void Setup(Entity<DHDistressRuleComponent> rule)
     {
+        UpdateStrickenSlots();
         if (rule.Comp.Carrier != null)
             return;
 
@@ -402,6 +411,74 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 }
             }
         }
+        UpdateStrickenSlots();
+    }
+
+    private void OnPlayerAttached(PlayerAttachedEvent ev) => UpdateStrickenSlots();
+
+    private void OnPlayerDetached(PlayerDetachedEvent ev) => UpdateStrickenSlots();
+
+    private int CountActivePlayers()
+    {
+        if (GameTicker.RunLevel == GameRunLevel.PreRoundLobby)
+            return GameTicker.ReadyPlayerCount();
+
+        return _playerManager.Sessions.Count(session =>
+            session.Status == SessionStatus.InGame &&
+            session.AttachedEntity is { } entity &&
+            !TerminatingOrDeleted(entity) && !HasComp<GhostComponent>(entity));
+    }
+
+    private int CountOccupiedStricken()
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<DHRastarStrickenComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            if (_mind.TryGetMind(uid, out _, out var mind) && mind.UserId != null)
+                count++;
+        }
+        return count;
+    }
+
+    private void OnJobSpawnAttempt(PlayerJobSpawnAttemptEvent ev)
+    {
+        if (ev.Cancelled || ev.JobId != StrickenJob || !QueryActiveRules().MoveNext(out _, out _, out _, out _))
+            return;
+
+        if (GetFreeStrickenSlots() <= 0 ||
+            _strickenReservations.Any(reservation => reservation.Player.UserId == ev.Player.UserId))
+        {
+            ev.Cancelled = true;
+            _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-rastar-latejoin-full"));
+            return;
+        }
+
+        _strickenReservations.Add(ev);
+        UpdateStrickenSlots();
+    }
+
+    private void OnJobSpawnAttemptFinished(PlayerJobSpawnAttemptFinishedEvent ev)
+    {
+        if (_strickenReservations.Remove(ev.Attempt))
+            UpdateStrickenSlots();
+    }
+
+    private int GetFreeStrickenSlots() => Math.Max(0,
+        DHRastarEvolution.GetStrickenSlotLimit(CountActivePlayers()) -
+        CountOccupiedStricken() - _strickenReservations.Count);
+
+    private void UpdateStrickenSlots()
+    {
+        var free = GetFreeStrickenSlots();
+        var stations = EntityQueryEnumerator<StationJobsComponent>();
+        while (stations.MoveNext(out var station, out var jobs))
+        {
+            if (!_stationJobs.GetJobs(station, jobs).ContainsKey(StrickenJob))
+                continue;
+
+            _stationJobs.TrySetJobSlot(station, StrickenJob, free, stationJobs: jobs);
+        }
     }
 
     private void SendBriefing(ICommonSession player, LocId key)
@@ -443,6 +520,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             return;
 
         component.NextCheck = now + CheckInterval;
+        UpdateStrickenSlots();
         var rule = (uid, component);
         UpdateSpread(rule, now);
         UpdateObjectives(rule, now);

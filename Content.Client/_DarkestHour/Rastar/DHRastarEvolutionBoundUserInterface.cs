@@ -34,7 +34,8 @@ public sealed class DHRastarEvolutionBoundUserInterface(EntityUid owner, Enum ui
 }
 
 internal sealed record EvolutionNode(string Key, string? Parent, DHRastarEvolutionStage? RequiredStage,
-    DHRastarEvolutionChoice? Choice, DHRastarForm Form, DHRastarUpgrade Upgrade, int Column, float Row);
+    DHRastarEvolutionChoice? Choice, DHRastarForm Form, DHRastarUpgrade Upgrade, int Column, float Row,
+    bool Category = false);
 
 internal enum EvolutionNodeStatus : byte
 {
@@ -50,18 +51,20 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
     [
         new("stricken", null, null, null, DHRastarForm.None, DHRastarUpgrade.None, 0, 3.5f),
         new("mature", "stricken", DHRastarEvolutionStage.Stricken, DHRastarEvolutionChoice.Mature, DHRastarForm.None, DHRastarUpgrade.None, 1, 3.5f),
-        new("ram", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, DHRastarUpgrade.None, 2, 0.5f),
-        new("hunter", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, DHRastarUpgrade.None, 2, 2.5f),
-        new("sprayer", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, DHRastarUpgrade.None, 2, 4.5f),
-        new("sporebearer", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, DHRastarUpgrade.None, 2, 6.5f),
-        new("brute", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Ram, DHRastarUpgrade.Power, 3, 0),
-        new("guardian", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Ram, DHRastarUpgrade.Resilience, 3, 1),
-        new("trapper", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Hunter, DHRastarUpgrade.Power, 3, 2),
-        new("tracker", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Hunter, DHRastarUpgrade.Resilience, 3, 3),
-        new("artillery", "sprayer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Sprayer, DHRastarUpgrade.Power, 3, 4),
-        new("poisoner", "sprayer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sprayer, DHRastarUpgrade.Resilience, 3, 5),
-        new("healer", "sporebearer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Sporebearer, DHRastarUpgrade.Power, 3, 6),
-        new("gardener", "sporebearer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sporebearer, DHRastarUpgrade.Resilience, 3, 7),
+        new("tier2", "mature", null, null, DHRastarForm.None, DHRastarUpgrade.None, 2, 3.5f, true),
+        new("ram", "tier2", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, DHRastarUpgrade.None, 3, 1.5f),
+        new("hunter", "tier2", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, DHRastarUpgrade.None, 3, 5.5f),
+        new("tier3", "tier2", null, null, DHRastarForm.None, DHRastarUpgrade.None, 3, 3.5f, true),
+        new("sprayer", "tier3", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, DHRastarUpgrade.None, 4, 2.5f),
+        new("sporebearer", "tier3", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, DHRastarUpgrade.None, 4, 4.5f),
+        new("brute", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Ram, DHRastarUpgrade.Power, 4, 0),
+        new("guardian", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Ram, DHRastarUpgrade.Resilience, 4, 1),
+        new("trapper", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Hunter, DHRastarUpgrade.Power, 4, 6),
+        new("tracker", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Hunter, DHRastarUpgrade.Resilience, 4, 7),
+        new("artillery", "sprayer", DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Power, DHRastarForm.Sprayer, DHRastarUpgrade.Power, 5, 1.5f),
+        new("poisoner", "sprayer", DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sprayer, DHRastarUpgrade.Resilience, 5, 2.5f),
+        new("healer", "sporebearer", DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Power, DHRastarForm.Sporebearer, DHRastarUpgrade.Power, 5, 4.5f),
+        new("gardener", "sporebearer", DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sporebearer, DHRastarUpgrade.Resilience, 5, 5.5f),
     ];
 
     public event Action<DHRastarEvolutionChoice>? OnChoose;
@@ -103,35 +106,97 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
     {
         _state = state;
         _status.Text = state.HasMind
-            ? Loc.GetString("dh-rastar-evolution-status", ("tier", (int) state.Stage), ("biomass", state.Biomass))
-            : Loc.GetString("dh-rastar-evolution-no-mind", ("tier", (int) state.Stage));
+            ? Loc.GetString("dh-rastar-evolution-status", ("tier", DHRastarEvolution.GetTier(state.Stage)), ("biomass", state.Biomass))
+            : Loc.GetString("dh-rastar-evolution-no-mind", ("tier", DHRastarEvolution.GetTier(state.Stage)));
         _selected ??= state.Stage switch
         {
             DHRastarEvolutionStage.Stricken => "mature",
-            DHRastarEvolutionStage.Mature => "ram",
-            _ => Nodes.FirstOrDefault(n => n.Form == state.Form && n.Upgrade == DHRastarUpgrade.None)?.Key ?? "mature",
+            DHRastarEvolutionStage.Mature => "tier2",
+            DHRastarEvolutionStage.Specialized or DHRastarEvolutionStage.Upgraded => "tier3",
+            DHRastarEvolutionStage.TierThree or DHRastarEvolutionStage.TierThreeUpgraded =>
+                Nodes.FirstOrDefault(n => n.Form == state.Form && n.Upgrade == DHRastarUpgrade.None)?.Key ?? "tier3",
+            _ => "mature",
         };
         Refresh();
     }
 
     private static EvolutionNodeStatus Status(EvolutionNode node, DHRastarEvolutionState state)
     {
-        if (node.RequiredStage == null ||
-            node.Key == "mature" && state.Stage >= DHRastarEvolutionStage.Mature ||
-            node.Form != DHRastarForm.None && node.Upgrade == DHRastarUpgrade.None &&
-            state.Stage >= DHRastarEvolutionStage.Specialized && state.Form == node.Form ||
-            node.Upgrade != DHRastarUpgrade.None && state.Stage == DHRastarEvolutionStage.Upgraded &&
-            state.Form == node.Form && state.Upgrade == node.Upgrade)
+        if (node.Key == "stricken")
             return EvolutionNodeStatus.Opened;
 
-        if (node.Form != DHRastarForm.None && state.Stage >= DHRastarEvolutionStage.Specialized && state.Form != node.Form ||
-            node.Upgrade != DHRastarUpgrade.None && state.Stage == DHRastarEvolutionStage.Upgraded)
+        if (node.Key == "mature" && state.Stage >= DHRastarEvolutionStage.Mature ||
+            node.Key == "tier2" && state.Stage >= DHRastarEvolutionStage.Specialized ||
+            node.Key == "tier3" && state.Stage >= DHRastarEvolutionStage.TierThree)
+            return EvolutionNodeStatus.Opened;
+
+        if (node.Category)
+        {
+            var available = node.Key == "tier2"
+                ? state.Stage == DHRastarEvolutionStage.Mature && state.CanEvolveToTierTwo
+                : state.Stage == DHRastarEvolutionStage.Specialized && state.CanEvolveToTierThree;
+            return available && state.HasMind && state.NearProcessor
+                ? EvolutionNodeStatus.Available
+                : EvolutionNodeStatus.Locked;
+        }
+
+        if (node.Upgrade == DHRastarUpgrade.None && (node.Key == "mature" && state.Stage == DHRastarEvolutionStage.Stricken ||
+            node.Form is DHRastarForm.Ram or DHRastarForm.Hunter &&
+            state.Stage == DHRastarEvolutionStage.Mature ||
+            node.Form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer &&
+            state.Stage == DHRastarEvolutionStage.Specialized))
+        {
+            if (state.Evolving)
+                return EvolutionNodeStatus.Locked;
+            if (node.RequiredStage != state.Stage || node.Choice is not { } choice ||
+                !DHRastarEvolution.TryGetCost(state.Stage, choice, out var cost) ||
+                state.Biomass < cost || !state.HasMind || !state.NearProcessor)
+                return EvolutionNodeStatus.Locked;
+            if (node.Form is DHRastarForm.Ram or DHRastarForm.Hunter && !state.CanEvolveToTierTwo ||
+                node.Form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer && !state.CanEvolveToTierThree)
+                return EvolutionNodeStatus.Blocked;
+            return EvolutionNodeStatus.Available;
+        }
+
+        if (node.Upgrade == DHRastarUpgrade.None &&
+            node.Form is DHRastarForm.Ram or DHRastarForm.Hunter)
+        {
+            if (state.Stage >= DHRastarEvolutionStage.TierThree)
+                return state.PreviousForm == node.Form ? EvolutionNodeStatus.Opened : EvolutionNodeStatus.Blocked;
+            if (state.Stage >= DHRastarEvolutionStage.Specialized)
+                return state.Form == node.Form ? EvolutionNodeStatus.Opened : EvolutionNodeStatus.Blocked;
+        }
+        else if (node.Upgrade == DHRastarUpgrade.None &&
+                 node.Form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer)
+        {
+            if (state.Stage >= DHRastarEvolutionStage.TierThree)
+                return state.Form == node.Form ? EvolutionNodeStatus.Opened : EvolutionNodeStatus.Blocked;
+        }
+
+        if (node.Upgrade != DHRastarUpgrade.None)
+        {
+            var upgradedStage = node.RequiredStage == DHRastarEvolutionStage.TierThree
+                ? DHRastarEvolutionStage.TierThreeUpgraded
+                : DHRastarEvolutionStage.Upgraded;
+            if (state.Stage == upgradedStage && state.Form == node.Form && state.Upgrade == node.Upgrade)
+                return EvolutionNodeStatus.Opened;
+            if (state.Stage == DHRastarEvolutionStage.Upgraded && node.RequiredStage == DHRastarEvolutionStage.TierThree ||
+                state.Stage >= DHRastarEvolutionStage.TierThree && node.RequiredStage == DHRastarEvolutionStage.Specialized)
+                return EvolutionNodeStatus.Blocked;
+            if (state.Stage == node.RequiredStage && state.Form == node.Form &&
+                state.HasMind && state.NearProcessor && !state.Evolving &&
+                DHRastarEvolution.TryGetCost(state.Stage, node.Choice!.Value, out var upgradeCost) &&
+                state.Biomass >= upgradeCost)
+                return EvolutionNodeStatus.Available;
+        }
+
+        if (node.RequiredStage == null)
+            return EvolutionNodeStatus.Locked;
+
+        if (node.Form != DHRastarForm.None && state.Stage >= DHRastarEvolutionStage.Specialized &&
+            node.Upgrade == DHRastarUpgrade.None && state.Form != node.Form)
             return EvolutionNodeStatus.Blocked;
 
-        if (node.RequiredStage == state.Stage && (node.Upgrade == DHRastarUpgrade.None || node.Form == state.Form) &&
-            state.HasMind && state.NearProcessor && node.Choice is { } choice &&
-            DHRastarEvolution.TryGetCost(state.Stage, choice, out var cost) && state.Biomass >= cost)
-            return EvolutionNodeStatus.Available;
         return EvolutionNodeStatus.Locked;
     }
 
@@ -175,10 +240,20 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
             !DHRastarEvolution.TryGetCost(stage, choice, out var cost) || status is EvolutionNodeStatus.Opened or EvolutionNodeStatus.Blocked)
             return;
 
+        if (state.Evolving)
+        {
+            _details.AddChild(new Label { Text = Loc.GetString("dh-rastar-evolution-in-progress") });
+            return;
+        }
+
         if (stage == state.Stage)
         {
             var reason = !state.HasMind ? "dh-rastar-evolution-no-mind-short" :
                 !state.NearProcessor ? "dh-rastar-evolve-no-processor" :
+                stage == DHRastarEvolutionStage.Mature && !state.CanEvolveToTierTwo ? "dh-rastar-evolution-tier2-slots" :
+                stage == DHRastarEvolutionStage.Specialized &&
+                choice is DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer &&
+                !state.CanEvolveToTierThree ? "dh-rastar-evolution-tier3-slots" :
                 state.Biomass < cost ? "dh-rastar-evolution-not-enough" : null;
             if (reason != null)
             {
@@ -188,7 +263,7 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
             }
         }
 
-        var button = new Button { Text = Loc.GetString("dh-rastar-evolution-choice", ("name", Loc.GetString($"dh-rastar-evolution-{node.Key}")), ("cost", cost)), Disabled = status != EvolutionNodeStatus.Available };
+        var button = new Button { Text = Loc.GetString("dh-rastar-evolution-choice", ("name", Loc.GetString($"dh-rastar-evolution-{node.Key}")), ("cost", cost)), Disabled = status != EvolutionNodeStatus.Available || state.Evolving };
         button.OnPressed += _ => OnChoose?.Invoke(choice);
         _details.AddChild(button);
     }
@@ -244,7 +319,7 @@ internal sealed class DHRastarEvolutionCanvas : LayoutContainer
             SetPosition(button, position);
             button.SetSize = new Vector2(CardWidth, CardHeight);
         }
-        MinSize = new Vector2(4 * CardWidth + 3 * GapX + 20, 8 * CardHeight + 7 * GapY + 20);
+        MinSize = new Vector2(6 * CardWidth + 5 * GapX + 20, 8 * CardHeight + 7 * GapY + 20);
     }
 
     protected override void Draw(DrawingHandleScreen handle)

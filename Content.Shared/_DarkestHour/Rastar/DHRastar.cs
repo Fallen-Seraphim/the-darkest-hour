@@ -94,6 +94,27 @@ public sealed partial class DHRastarMindComponent : Component
     [DataField, AutoNetworkedField]
     public int MaxPoints = 400;
 
+    [DataField, AutoNetworkedField]
+    public float PersonalBiomass = 100f;
+
+    [DataField, AutoNetworkedField]
+    public float MaxPersonalBiomass = 100f;
+
+    [DataField]
+    public float PersonalBiomassRegen = 1f;
+
+    [ViewVariables]
+    public float PersonalBiomassAccumulator;
+
+    [DataField, AutoNetworkedField]
+    public DHRastarPheromoneMode ActivePheromone;
+
+    [DataField]
+    public TimeSpan ForcedDegradeReadyAt;
+
+    [ViewVariables]
+    public float PheromoneAccumulator;
+
     /// <summary>Очков в секунду, плюс по одному за каждый узел.</summary>
     [DataField]
     public float Regen = 1f;
@@ -142,6 +163,37 @@ public sealed partial class DHRastarInfectiveMeleeComponent : Component
     public float Chance = 0.25f;
 }
 
+[Serializable, NetSerializable]
+public enum DHRastarBuildChoice : byte
+{
+    Node,
+    Sporangium,
+    Processor,
+    Membrane,
+    Core,
+    Door,
+    Trap,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarPheromoneMode : byte
+{
+    None,
+    Frenzy,
+    Ward,
+    Recovery,
+}
+
+[RegisterComponent, AutoGenerateComponentPause]
+public sealed partial class DHRastarPheromoneBuffComponent : Component
+{
+    [DataField]
+    public DHRastarPheromoneMode Mode;
+
+    [DataField, AutoPausedField]
+    public TimeSpan Until;
+}
+
 /// <summary>Сознание растит структуру в выбранной клетке покрова.</summary>
 public sealed partial class DHRastarBuildActionEvent : WorldTargetActionEvent
 {
@@ -155,6 +207,12 @@ public sealed partial class DHRastarBuildActionEvent : WorldTargetActionEvent
     [DataField]
     public float Spacing;
 }
+
+public sealed partial class DHRastarBuildMenuActionEvent : WorldTargetActionEvent;
+
+public sealed partial class DHRastarPheromoneMenuActionEvent : InstantActionEvent;
+
+public sealed partial class DHRastarForcedDegradeActionEvent : EntityTargetActionEvent;
 
 public sealed partial class DHRastarMarkActionEvent : WorldTargetActionEvent;
 
@@ -186,6 +244,36 @@ public sealed partial class DHRastarToCoreActionEvent : InstantActionEvent;
 
 /// <summary>Сознание: сколько биомассы, узлов и тел.</summary>
 public sealed partial class DHRastarStatusActionEvent : InstantActionEvent;
+
+[Serializable, NetSerializable]
+public enum DHRastarBuildMenuUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarPheromoneMenuUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarBuildMenuState(Dictionary<DHRastarBuildChoice, string> unavailable) : BoundUserInterfaceState
+{
+    public readonly Dictionary<DHRastarBuildChoice, string> Unavailable = unavailable;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarBuildSelectMessage(DHRastarBuildChoice choice) : BoundUserInterfaceMessage
+{
+    public readonly DHRastarBuildChoice Choice = choice;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarPheromoneSelectMessage(DHRastarPheromoneMode mode) : BoundUserInterfaceMessage
+{
+    public readonly DHRastarPheromoneMode Mode = mode;
+}
 
 [Serializable, NetSerializable]
 public enum DHRastarProcessorVisuals : byte

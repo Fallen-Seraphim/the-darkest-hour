@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server.Actions;
 using Content.Server.Chat.Managers;
 using Content.Server.Mind;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Body;
 using Content.Shared.Damage;
@@ -16,6 +17,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
@@ -45,6 +47,7 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private GunSystem _guns = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MapSystem _map = default!;
@@ -54,6 +57,7 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -98,7 +102,10 @@ public sealed partial class DHRastarSystem : EntitySystem
             UpdateSporangia(now);
             UpdateProcessors(now);
             UpdateEvolutionMenus();
+            UpdateBuildMenus();
             UpdatePersonalBiomass();
+            ExpirePheromones(now);
+            ExpireBreaches(now);
         }
 
         if (now >= _nextGrowth)
