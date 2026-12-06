@@ -8,6 +8,7 @@ using Content.Server.GameTicking;
 using Content.Server.RoundEnd;
 using Content.Server.Station.Systems;
 using Content.Shared._DarkestHour.Rastar;
+using Content.Shared.Chat;
 using Content.Shared.Access.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
@@ -351,7 +352,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                     EntityManager.System<Content.Server._DarkestHour.Squads.DHSquadSystem>()
                         .AssignExpeditionLateJoin(ev.Mob, ev.JobId);
                 comp.ExpeditionSpawned++;
-                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-ek"));
+                SendBriefing(ev.Player, "dh-distress-briefing-ek");
             }
 
             else if (ev.JobId == MindJob)
@@ -371,7 +372,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 if (_rastar.FindCore() is { } mindCore)
                     _transform.SetCoordinates(ev.Mob, Transform(mindCore).Coordinates);
 
-                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-rastar-mind"));
+                SendBriefing(ev.Player, "dh-distress-briefing-rastar-mind");
             }
             else if (ev.JobId == StrickenJob)
             {
@@ -387,11 +388,11 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 }
 
                 _rastar.MakeStricken(ev.Mob);
-                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-stricken"));
+                SendBriefing(ev.Player, "dh-distress-briefing-stricken");
             }
             else if (ev.JobId == SurvivorJob)
             {
-                _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("dh-distress-briefing-survivor"));
+                SendBriefing(ev.Player, "dh-distress-briefing-survivor");
                 // Часть выживших уже несёт споры — и не знает об этом.
                 if (_random.Prob(comp.SurvivorInfectedChance))
                 {
@@ -401,6 +402,14 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                 }
             }
         }
+    }
+
+    private void SendBriefing(ICommonSession player, LocId key)
+    {
+        var briefing = Loc.GetString(key);
+        var wrapped = Loc.GetString("chat-manager-server-wrap-message", ("message", briefing));
+        _chatManager.ChatMessageToOne(ChatChannel.Server, FormattedMessage.RemoveMarkupOrThrow(briefing),
+            wrapped, default, false, player.Channel);
     }
 
     public EntityUid? ColonySurface()

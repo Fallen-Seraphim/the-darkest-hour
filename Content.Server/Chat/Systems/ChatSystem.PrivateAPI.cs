@@ -137,6 +137,9 @@ public sealed partial class ChatSystem
                 continue;
             listener = session.AttachedEntity.Value;
 
+            if (!CanHearRastarSpeech(source, session, data))
+                continue;
+
             if (MessageRangeCheck(session, data, range) != MessageRangeCheckResult.Full)
                 continue; // Won't get logged to chat, and ghosts are too far away to see the pop-up, so we just won't send it to them.
 

@@ -1,8 +1,10 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Systems;
 using Content.Server.Power.Components;
+using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Chat;
 using Content.Shared.Database;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Radio.EntitySystems;
@@ -109,6 +111,10 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
         while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
         {
+            if (HasComp<DHRastarComponent>(messageSource) &&
+                !HasComp<DHRastarComponent>(receiver) && !HasComp<GhostHearingComponent>(receiver))
+                continue;
+
             if (!radio.ReceiveAllChannels)
             {
                 if (!radio.Channels.Contains(channel.ID) || (TryComp<IntercomComponent>(receiver, out var intercom) &&

@@ -1,5 +1,11 @@
 using Content.Client.UserInterface.Systems.Gameplay;
 using Content.Shared._DarkestHour.Medical.Trauma;
+using Content.Shared._DarkestHour.Rastar;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Damage.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
+using System.Numerics;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
@@ -24,7 +30,7 @@ public sealed partial class DHTargetingClientSystem : EntitySystem
 
 /// <summary>
 /// Кукла выбора зоны попадания в правом нижнем углу экрана. Добавляется на игровой экран без правки ванильных XAML;
-/// видна, только если у текущего персонажа есть <see cref="DHTargetingComponent"/>.
+/// также показывает здоровье и личную биомассу тел Растара.
 /// </summary>
 public sealed partial class DHTargetingUIController : UIController
 {
@@ -34,7 +40,16 @@ public sealed partial class DHTargetingUIController : UIController
 
     private PanelContainer? _panel;
     private DHTargetingDoll? _doll;
+    private Label? _title;
+    private SpriteView? _body;
+    private BoxContainer? _vitals;
+    private Label? _health;
+    private Label? _biomass;
+    private ProgressBar? _healthBar;
+    private ProgressBar? _biomassBar;
     private Control? _hud;
+    private float _vitalsTimer;
+    private EntityUid? _lastPlayer;
 
     /// <summary>Отступ куклы от правого края экрана и от плашки HUD.</summary>
     private const float Gap = 10f;
@@ -61,13 +76,31 @@ public sealed partial class DHTargetingUIController : UIController
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             Margin = new Thickness(4),
         };
-        box.AddChild(new Label
+        _title = new Label
         {
             Text = Loc.GetString("dh-targeting-title"),
             HorizontalAlignment = Control.HAlignment.Center,
             FontColorOverride = Color.FromHex("#9aa0a6"),
+        };
+        box.AddChild(_title);
+        _body = new SpriteView { MinSize = new Vector2(64, 80), Visible = false };
+        _health = new Label();
+        _biomass = new Label();
+        _healthBar = new ProgressBar { SetWidth = 100, SetHeight = 12, MaxValue = 1 };
+        _biomassBar = new ProgressBar { SetWidth = 100, SetHeight = 12, MaxValue = 1 };
+        _vitals = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 3,
+            Visible = false,
+            Children = { _health, _healthBar, _biomass, _biomassBar },
+        };
+        box.AddChild(new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 5,
+            Children = { _doll, _body, _vitals },
         });
-        box.AddChild(_doll);
 
         _panel = new PanelContainer
         {
@@ -93,7 +126,15 @@ public sealed partial class DHTargetingUIController : UIController
         _panel?.Orphan();
         _panel = null;
         _doll = null;
+        _title = null;
+        _body = null;
+        _vitals = null;
+        _health = null;
+        _biomass = null;
+        _healthBar = null;
+        _biomassBar = null;
         _hud = null;
+        _lastPlayer = null;
     }
 
     /// <summary>
@@ -144,18 +185,66 @@ public sealed partial class DHTargetingUIController : UIController
     {
         base.FrameUpdate(args);
 
-        if (_panel == null || _doll == null)
+        if (_panel == null || _doll == null || _body == null || _vitals == null ||
+            _health == null || _biomass == null || _healthBar == null || _biomassBar == null)
             return;
 
-        if (_player.LocalEntity is not { } player ||
-            !EntityManager.TryGetComponent(player, out DHTargetingComponent? targeting))
+        if (_player.LocalEntity is not { } player)
+        {
+            _panel.Visible = false;
+            _lastPlayer = null;
+            return;
+        }
+
+        if (_lastPlayer != player)
+        {
+            _lastPlayer = player;
+            _vitalsTimer = 0.25f;
+            _body.SetEntity(player);
+        }
+
+        var hasTargeting = EntityManager.TryGetComponent(player, out DHTargetingComponent? targeting);
+        var hasBiomass = EntityManager.TryGetComponent(player, out DHRastarPersonalBiomassComponent? biomass);
+        if (!hasTargeting && !hasBiomass)
         {
             _panel.Visible = false;
             return;
         }
 
         _panel.Visible = true;
-        _doll.Selection = targeting.Target;
+        _doll.Visible = hasTargeting;
+        if (_title != null)
+            _title.Visible = hasTargeting;
+        _body.Visible = !hasTargeting && hasBiomass;
+        if (targeting != null)
+            _doll.Selection = targeting.Target;
+        _vitals.Visible = hasBiomass;
+        _vitalsTimer += args.DeltaSeconds;
+        if (biomass != null && _vitalsTimer >= 0.25f)
+        {
+            _vitalsTimer = 0f;
+            var biomassRatio = biomass.Maximum > 0 ? Math.Clamp(biomass.Amount / biomass.Maximum, 0f, 1f) : 0f;
+            _biomass.Text = Loc.GetString("dh-rastar-hud-biomass", ("current", (int) biomass.Amount), ("max", (int) biomass.Maximum));
+            _biomassBar.Value = biomassRatio;
+
+            var thresholds = EntityManager.System<MobThresholdSystem>();
+            if (thresholds.TryGetThresholdForState(player, MobState.Dead, out var deadThreshold) &&
+                deadThreshold is { } threshold && threshold > 0 &&
+                EntityManager.HasComponent<DamageableComponent>(player))
+            {
+                var max = threshold.Float();
+                var damage = EntityManager.System<DamageableSystem>().GetTotalDamage(player).Float();
+                var health = Math.Clamp(max - damage, 0f, max);
+                _health.Text = Loc.GetString("dh-rastar-hud-health", ("current", (int) health), ("max", (int) max));
+                _healthBar.Value = health / max;
+                _healthBar.Visible = true;
+            }
+            else
+            {
+                _health.Text = Loc.GetString("dh-rastar-hud-health-unavailable");
+                _healthBar.Visible = false;
+            }
+        }
         if (_panel.Parent is { } screen)
             PlaceBesideHud(screen);
     }

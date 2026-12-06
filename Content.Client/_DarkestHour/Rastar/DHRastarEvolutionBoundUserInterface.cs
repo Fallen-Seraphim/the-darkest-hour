@@ -1,8 +1,14 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._DarkestHour.Rastar;
+using Content.Shared.Body;
+using Content.Shared.Inventory;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
+using Robust.Shared.Map;
 using Robust.Shared.Utility;
 
 namespace Content.Client._DarkestHour.Rastar;
@@ -15,6 +21,7 @@ public sealed class DHRastarEvolutionBoundUserInterface(EntityUid owner, Enum ui
     {
         base.Open();
         _window = this.CreateWindow<DHRastarEvolutionWindow>();
+        _window.SetOwner(Owner);
         _window.OnChoose += choice => SendMessage(new DHRastarEvolutionSelectMessage(choice));
     }
 
@@ -26,97 +33,265 @@ public sealed class DHRastarEvolutionBoundUserInterface(EntityUid owner, Enum ui
     }
 }
 
+internal sealed record EvolutionNode(string Key, string? Parent, DHRastarEvolutionStage? RequiredStage,
+    DHRastarEvolutionChoice? Choice, DHRastarForm Form, DHRastarUpgrade Upgrade, int Column, float Row);
+
+internal enum EvolutionNodeStatus : byte
+{
+    Opened,
+    Available,
+    Locked,
+    Blocked,
+}
+
 public sealed class DHRastarEvolutionWindow : DefaultWindow
 {
+    private static readonly EvolutionNode[] Nodes =
+    [
+        new("stricken", null, null, null, DHRastarForm.None, DHRastarUpgrade.None, 0, 3.5f),
+        new("mature", "stricken", DHRastarEvolutionStage.Stricken, DHRastarEvolutionChoice.Mature, DHRastarForm.None, DHRastarUpgrade.None, 1, 3.5f),
+        new("ram", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, DHRastarUpgrade.None, 2, 0.5f),
+        new("hunter", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, DHRastarUpgrade.None, 2, 2.5f),
+        new("sprayer", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, DHRastarUpgrade.None, 2, 4.5f),
+        new("sporebearer", "mature", DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, DHRastarUpgrade.None, 2, 6.5f),
+        new("brute", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Ram, DHRastarUpgrade.Power, 3, 0),
+        new("guardian", "ram", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Ram, DHRastarUpgrade.Resilience, 3, 1),
+        new("trapper", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Hunter, DHRastarUpgrade.Power, 3, 2),
+        new("tracker", "hunter", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Hunter, DHRastarUpgrade.Resilience, 3, 3),
+        new("artillery", "sprayer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Sprayer, DHRastarUpgrade.Power, 3, 4),
+        new("poisoner", "sprayer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sprayer, DHRastarUpgrade.Resilience, 3, 5),
+        new("healer", "sporebearer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, DHRastarForm.Sporebearer, DHRastarUpgrade.Power, 3, 6),
+        new("gardener", "sporebearer", DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, DHRastarForm.Sporebearer, DHRastarUpgrade.Resilience, 3, 7),
+    ];
+
     public event Action<DHRastarEvolutionChoice>? OnChoose;
 
     private readonly Label _status = new();
-    private readonly BoxContainer _entries = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 5 };
-    private readonly Dictionary<DHRastarEvolutionChoice, (Button Button, DHRastarEvolutionStage Stage, int Cost)> _buttons = new();
-    private DHRastarEvolutionStage? _stage;
-    private DHRastarForm? _form;
+    private readonly DHRastarEvolutionCanvas _canvas = new();
+    private readonly BoxContainer _details = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6, Margin = new Thickness(8) };
+    private readonly BoxContainer _preview = new() { MinSize = new Vector2(120, 120) };
+    private DHRastarEvolutionState? _state;
+    private string? _selected;
+    private string? _previewKey;
+    private EntityUid _owner;
 
     public DHRastarEvolutionWindow()
     {
         Title = Loc.GetString("dh-rastar-evolution-title");
-        MinSize = new Vector2(420, 480);
-        var root = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 6,
-            Margin = new Thickness(8),
-        };
+        MinSize = new Vector2(1050, 650);
+        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6, Margin = new Thickness(8) };
         root.AddChild(_status);
         root.AddChild(new Label { Text = Loc.GetString("dh-rastar-evolution-requirement") });
-        var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
-        scroll.AddChild(_entries);
-        root.AddChild(scroll);
+        var split = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, VerticalExpand = true, SeparationOverride = 8 };
+        var scroll = new ScrollContainer { HorizontalExpand = true, VerticalExpand = true };
+        scroll.AddChild(_canvas);
+        split.AddChild(scroll);
+        var side = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, MinWidth = 250, MaxWidth = 250, SeparationOverride = 4 };
+        side.AddChild(_preview);
+        var detailsScroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
+        detailsScroll.AddChild(_details);
+        side.AddChild(detailsScroll);
+        split.AddChild(side);
+        root.AddChild(split);
         Contents.AddChild(root);
+        _canvas.OnSelect += key => { _selected = key; Refresh(); };
     }
+
+    public void SetOwner(EntityUid owner) => _owner = owner;
 
     public void UpdateState(DHRastarEvolutionState state)
     {
+        _state = state;
         _status.Text = state.HasMind
             ? Loc.GetString("dh-rastar-evolution-status", ("tier", (int) state.Stage), ("biomass", state.Biomass))
             : Loc.GetString("dh-rastar-evolution-no-mind", ("tier", (int) state.Stage));
-        if (_stage == state.Stage && _form == state.Form)
+        _selected ??= state.Stage switch
         {
-            RefreshButtons(state);
+            DHRastarEvolutionStage.Stricken => "mature",
+            DHRastarEvolutionStage.Mature => "ram",
+            _ => Nodes.FirstOrDefault(n => n.Form == state.Form && n.Upgrade == DHRastarUpgrade.None)?.Key ?? "mature",
+        };
+        Refresh();
+    }
+
+    private static EvolutionNodeStatus Status(EvolutionNode node, DHRastarEvolutionState state)
+    {
+        if (node.RequiredStage == null ||
+            node.Key == "mature" && state.Stage >= DHRastarEvolutionStage.Mature ||
+            node.Form != DHRastarForm.None && node.Upgrade == DHRastarUpgrade.None &&
+            state.Stage >= DHRastarEvolutionStage.Specialized && state.Form == node.Form ||
+            node.Upgrade != DHRastarUpgrade.None && state.Stage == DHRastarEvolutionStage.Upgraded &&
+            state.Form == node.Form && state.Upgrade == node.Upgrade)
+            return EvolutionNodeStatus.Opened;
+
+        if (node.Form != DHRastarForm.None && state.Stage >= DHRastarEvolutionStage.Specialized && state.Form != node.Form ||
+            node.Upgrade != DHRastarUpgrade.None && state.Stage == DHRastarEvolutionStage.Upgraded)
+            return EvolutionNodeStatus.Blocked;
+
+        if (node.RequiredStage == state.Stage && (node.Upgrade == DHRastarUpgrade.None || node.Form == state.Form) &&
+            state.HasMind && state.NearProcessor && node.Choice is { } choice &&
+            DHRastarEvolution.TryGetCost(state.Stage, choice, out var cost) && state.Biomass >= cost)
+            return EvolutionNodeStatus.Available;
+        return EvolutionNodeStatus.Locked;
+    }
+
+    private void Refresh()
+    {
+        if (_state is not { } state || _selected is not { } key)
             return;
+
+        _canvas.SetNodes(Nodes, state, key, Status);
+        var node = Nodes.First(n => n.Key == key);
+        if (_previewKey != key)
+        {
+            _previewKey = key;
+            _preview.RemoveAllChildren();
+            if (node.Key == "mature")
+                _preview.AddChild(new DHRastarMaturePreview(_owner) { HorizontalExpand = true, VerticalExpand = true });
+            else if (node.Form != DHRastarForm.None)
+            {
+                var preview = new EntityPrototypeView { HorizontalExpand = true, VerticalExpand = true };
+                preview.SetPrototype(node.Form switch
+                {
+                    DHRastarForm.Ram => "DHRastarRam",
+                    DHRastarForm.Hunter => "DHRastarHunter",
+                    DHRastarForm.Sprayer => "DHRastarSprayer",
+                    DHRastarForm.Sporebearer => "DHRastarSporebearer",
+                    _ => null,
+                });
+                _preview.AddChild(preview);
+            }
         }
 
-        _stage = state.Stage;
-        _form = state.Form;
-        _entries.RemoveAllChildren();
-        _buttons.Clear();
-        AddHeading("dh-rastar-evolution-tier-one");
-        AddChoice(DHRastarEvolutionStage.Stricken, DHRastarEvolutionChoice.Mature, "mature");
-        AddHeading("dh-rastar-evolution-tier-two");
-        AddChoice(DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Ram, "ram");
-        AddChoice(DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Hunter, "hunter");
-        AddChoice(DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sprayer, "sprayer");
-        AddChoice(DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sporebearer, "sporebearer");
-        AddHeading("dh-rastar-evolution-tier-three");
-        AddChoice(DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience, "resilience");
-        var power = state.Form switch
-        {
-            DHRastarForm.Ram => "power-ram",
-            DHRastarForm.Hunter => "power-hunter",
-            DHRastarForm.Sprayer => "power-sprayer",
-            DHRastarForm.Sporebearer => "power-sporebearer",
-            _ => "power",
-        };
-        AddChoice(DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power, power);
-        RefreshButtons(state);
-    }
-
-    private void RefreshButtons(DHRastarEvolutionState state)
-    {
-        foreach (var (_, entry) in _buttons)
-            entry.Button.Disabled = !state.HasMind || state.Stage != entry.Stage || state.Biomass < entry.Cost;
-    }
-
-    private void AddHeading(string text)
-    {
-        _entries.AddChild(new Label { Text = Loc.GetString(text) });
-    }
-
-    private void AddChoice(DHRastarEvolutionStage stage,
-        DHRastarEvolutionChoice choice, string key)
-    {
-        DHRastarEvolution.TryGetCost(stage, choice, out var cost);
-        var button = new Button
-        {
-            Text = Loc.GetString("dh-rastar-evolution-choice",
-                ("name", Loc.GetString($"dh-rastar-evolution-{key}")), ("cost", cost)),
-            ToolTip = Loc.GetString($"dh-rastar-evolution-{key}-desc"),
-            HorizontalExpand = true,
-        };
-        button.OnPressed += _ => OnChoose?.Invoke(choice);
-        _entries.AddChild(button);
-        _buttons.Add(choice, (button, stage, cost));
+        _details.RemoveAllChildren();
+        var status = Status(node, state);
+        _details.AddChild(new Label { Text = Loc.GetString($"dh-rastar-evolution-{node.Key}"), FontColorOverride = DHRastarEvolutionCanvas.StatusColor(status), StyleClasses = { "LabelBig" } });
         var description = new RichTextLabel();
-        description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString($"dh-rastar-evolution-{key}-desc")));
-        _entries.AddChild(description);
+        description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString($"dh-rastar-evolution-{node.Key}-desc")));
+        _details.AddChild(description);
+        _details.AddChild(new Label { Text = Loc.GetString($"dh-rastar-evolution-state-{status.ToString().ToLowerInvariant()}"), FontColorOverride = DHRastarEvolutionCanvas.StatusColor(status) });
+
+        if (node.RequiredStage is not { } stage || node.Choice is not { } choice ||
+            !DHRastarEvolution.TryGetCost(stage, choice, out var cost) || status is EvolutionNodeStatus.Opened or EvolutionNodeStatus.Blocked)
+            return;
+
+        if (stage == state.Stage)
+        {
+            var reason = !state.HasMind ? "dh-rastar-evolution-no-mind-short" :
+                !state.NearProcessor ? "dh-rastar-evolve-no-processor" :
+                state.Biomass < cost ? "dh-rastar-evolution-not-enough" : null;
+            if (reason != null)
+            {
+                var reasonLabel = new RichTextLabel();
+                reasonLabel.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(reason)));
+                _details.AddChild(reasonLabel);
+            }
+        }
+
+        var button = new Button { Text = Loc.GetString("dh-rastar-evolution-choice", ("name", Loc.GetString($"dh-rastar-evolution-{node.Key}")), ("cost", cost)), Disabled = status != EvolutionNodeStatus.Available };
+        button.OnPressed += _ => OnChoose?.Invoke(choice);
+        _details.AddChild(button);
+    }
+}
+
+internal sealed class DHRastarEvolutionCanvas : LayoutContainer
+{
+    private const float CardWidth = 165;
+    private const float CardHeight = 56;
+    private const float GapX = 45;
+    private const float GapY = 18;
+    private readonly Dictionary<string, UIBox2> _boxes = new();
+    private readonly Dictionary<string, EvolutionNodeStatus> _statuses = new();
+    private IReadOnlyList<EvolutionNode> _nodes = [];
+    public event Action<string>? OnSelect;
+
+    public static Color StatusColor(EvolutionNodeStatus status) => status switch
+    {
+        EvolutionNodeStatus.Opened => Color.FromHex("#7fd890"),
+        EvolutionNodeStatus.Available => Color.FromHex("#e8c35a"),
+        EvolutionNodeStatus.Blocked => Color.FromHex("#a04848"),
+        _ => Color.FromHex("#9a9a9a"),
+    };
+
+    public void SetNodes(IReadOnlyList<EvolutionNode> nodes, DHRastarEvolutionState state, string selected,
+        Func<EvolutionNode, DHRastarEvolutionState, EvolutionNodeStatus> status)
+    {
+        _nodes = nodes;
+        _boxes.Clear();
+        _statuses.Clear();
+        RemoveAllChildren();
+        foreach (var node in nodes)
+        {
+            var position = new Vector2(10 + node.Column * (CardWidth + GapX), 10 + node.Row * (CardHeight + GapY));
+            _boxes[node.Key] = UIBox2.FromDimensions(position, new Vector2(CardWidth, CardHeight));
+            var nodeStatus = status(node, state);
+            _statuses[node.Key] = nodeStatus;
+            var color = StatusColor(nodeStatus);
+            var button = new ContainerButton();
+            var panel = new PanelContainer { PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = color.WithAlpha(node.Key == selected ? 0.3f : 0.1f),
+                BorderColor = color,
+                BorderThickness = new Thickness(node.Key == selected ? 2 : 1),
+            } };
+            var text = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(6, 3) };
+            text.AddChild(new Label { Text = Loc.GetString($"dh-rastar-evolution-{node.Key}"), ClipText = true });
+            text.AddChild(new Label { Text = Loc.GetString($"dh-rastar-evolution-state-{nodeStatus.ToString().ToLowerInvariant()}"), FontColorOverride = color, ClipText = true });
+            panel.AddChild(text);
+            button.AddChild(panel);
+            button.OnPressed += _ => OnSelect?.Invoke(node.Key);
+            AddChild(button);
+            SetPosition(button, position);
+            button.SetSize = new Vector2(CardWidth, CardHeight);
+        }
+        MinSize = new Vector2(4 * CardWidth + 3 * GapX + 20, 8 * CardHeight + 7 * GapY + 20);
+    }
+
+    protected override void Draw(DrawingHandleScreen handle)
+    {
+        base.Draw(handle);
+        foreach (var node in _nodes)
+        {
+            if (node.Parent is not { } parent || !_boxes.TryGetValue(parent, out var from) || !_boxes.TryGetValue(node.Key, out var to))
+                continue;
+            var color = StatusColor(_statuses[parent]).WithAlpha(0.8f);
+            var a = new Vector2(from.Right, from.Center.Y) * UIScale;
+            var b = new Vector2(to.Left, to.Center.Y) * UIScale;
+            var middle = (a.X + b.X) / 2;
+            handle.DrawLine(a, new Vector2(middle, a.Y), color);
+            handle.DrawLine(new Vector2(middle, a.Y), new Vector2(middle, b.Y), color);
+            handle.DrawLine(new Vector2(middle, b.Y), b, color);
+        }
+    }
+}
+
+internal sealed class DHRastarMaturePreview(EntityUid owner) : SpriteView
+{
+    private EntityUid? _dummy;
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _dummy = EntMan.SpawnEntity("AppearanceHuman", MapCoordinates.Nullspace);
+        var visual = EntMan.System<SharedVisualBodySystem>();
+        if (!visual.TryGatherMarkingsData(owner, null, out var profiles, out _, out var markings) || profiles.Count == 0)
+            visual.TryGatherMarkingsData(_dummy.Value, null, out profiles, out _, out markings);
+        if (profiles != null)
+            visual.ApplyProfiles(_dummy.Value, profiles.ToDictionary(pair => pair.Key,
+                pair => pair.Value with { SkinColor = DHRastarEvolution.MatureSkin }));
+        if (markings != null)
+            visual.ApplyMarkings(_dummy.Value, markings);
+        var bloom = EntMan.SpawnEntity("DHRastarBloom", MapCoordinates.Nullspace);
+        if (!EntMan.System<InventorySystem>().TryEquip(_dummy.Value, bloom, "head", true, true))
+            EntMan.DeleteEntity(bloom);
+        EntMan.System<SpriteSystem>().ForceUpdate(_dummy.Value);
+        SetEntity(_dummy);
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+        EntMan.TryQueueDeleteEntity(_dummy);
+        _dummy = null;
     }
 }

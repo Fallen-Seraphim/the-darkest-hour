@@ -234,7 +234,7 @@
   parent: BaseAction
   id: DHActionRastarRush
   name: Rush
-  description: Briefly move faster.
+  description: Briefly move faster. Costs 10 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -251,7 +251,7 @@
   parent: BaseAction
   id: DHActionRastarSlam
   name: Crushing blow
-  description: Strike an enemy or structure with great force.
+  description: Strike an enemy or structure with great force. Costs 20 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -270,7 +270,7 @@
   parent: BaseAction
   id: DHActionRastarSporeShot
   name: Spore burst
-  description: Release a cloud of spores at a nearby location.
+  description: Release a cloud of spores at a nearby location. Costs 25 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -291,7 +291,7 @@
   parent: BaseAction
   id: DHActionRastarSporeBurst
   name: Spore burst
-  description: Release a cloud of spores around you. Gas masks and hazmat suits protect against it.
+  description: Release a cloud of spores around you. Gas masks and hazmat suits protect against it. Costs 20 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -308,7 +308,7 @@
   parent: BaseAction
   id: DHActionRastarMend
   name: Mend
-  description: Knit the wounds of nearby biomass.
+  description: Knit the wounds of nearby biomass. Costs 30 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -320,3 +320,80 @@
       map: [ "enum.ActionVisuals.Icon" ]
   - type: InstantAction
     event: !type:DHRastarMendActionEvent
+
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: DHActionRastarSubclassBase
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: evolve
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarSubclassActionEvent
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarBrute
+  name: Shockwave
+  description: Knock down nearby enemies for 3 seconds. Costs 35 personal biomass.
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarGuardian
+  name: Harden
+  description: Reduce incoming damage by 40% for 6 seconds. Costs 35 personal biomass.
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarTrapper
+  name: Snare
+  description: Paralyze nearby enemies for 2 seconds. Costs 35 personal biomass.
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarTracker
+  name: Pursuit
+  description: Move faster for 6 seconds. Costs 35 personal biomass.
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarArtillery
+  name: Long-range spores
+  description: Release a large spore cloud up to 8 tiles away. Costs 35 personal biomass.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 8
+  - type: WorldTargetAction
+    event: !type:DHRastarSubclassShotActionEvent
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarPoisoner
+  name: Caustic spores
+  description: Harm and expose nearby enemies to spores. Bio-protection reduces the damage. Costs 35 personal biomass.
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarHealer
+  name: Mending wave
+  description: Heal nearby Rastar bodies. Costs 35 personal biomass.
+
+- type: entity
+  parent: DHActionRastarSubclassBase
+  id: DHActionRastarGardener
+  name: Nourish node
+  description: Boost healing near a nearby node or core for 20 seconds. Costs 35 personal biomass.
