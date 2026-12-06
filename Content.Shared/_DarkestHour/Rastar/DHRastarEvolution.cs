@@ -16,6 +16,12 @@ public sealed partial class DHRastarEvolutionComponent : Component
 
     [DataField]
     public DHRastarUpgrade Upgrade;
+
+    [DataField]
+    public DHRastarForm PreviousForm;
+
+    [ViewVariables]
+    public bool Evolving;
 }
 
 [Serializable, NetSerializable]
@@ -25,6 +31,8 @@ public enum DHRastarEvolutionStage : byte
     Mature,
     Specialized,
     Upgraded,
+    TierThree,
+    TierThreeUpgraded,
 }
 
 [Serializable, NetSerializable]
@@ -57,9 +65,24 @@ public enum DHRastarEvolutionChoice : byte
     Power,
 }
 
+[Serializable, NetSerializable]
+public enum DHRastarSpitType : byte
+{
+    Infective,
+    Paralyzing,
+    Caustic,
+}
+
 public static class DHRastarEvolution
 {
     public static readonly Color MatureSkin = Color.FromHex("#425c32");
+
+    public static int GetTier(DHRastarEvolutionStage stage) => stage switch
+    {
+        DHRastarEvolutionStage.Stricken or DHRastarEvolutionStage.Mature => 1,
+        DHRastarEvolutionStage.Specialized or DHRastarEvolutionStage.Upgraded => 2,
+        _ => 3,
+    };
 
     public static bool TryGetCost(DHRastarEvolutionStage stage, DHRastarEvolutionChoice choice, out int cost)
     {
@@ -68,14 +91,24 @@ public static class DHRastarEvolution
             (DHRastarEvolutionStage.Stricken, DHRastarEvolutionChoice.Mature) => 60,
             (DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Ram) => 150,
             (DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Hunter) => 100,
-            (DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sprayer) => 120,
-            (DHRastarEvolutionStage.Mature, DHRastarEvolutionChoice.Sporebearer) => 120,
+            (DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Sprayer) => 120,
+            (DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Sporebearer) => 120,
             (DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Resilience) => 100,
             (DHRastarEvolutionStage.Specialized, DHRastarEvolutionChoice.Power) => 100,
+            (DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Resilience) => 100,
+            (DHRastarEvolutionStage.TierThree, DHRastarEvolutionChoice.Power) => 100,
             _ => 0,
         };
         return cost > 0;
     }
+
+    public static int GetStrickenSlotLimit(int playerCount) => Math.Max(0, playerCount / 3);
+
+    public static bool CanEvolveToTierTwo(int totalRastar, int tierTwoOrHigher, int tierThree) =>
+        totalRastar == 1 || totalRastar - tierTwoOrHigher - 1 >= 2 * (tierTwoOrHigher - tierThree + 1);
+
+    public static bool CanEvolveToTierThree(int totalRastar, int tierTwoOrHigher, int tierThree) =>
+        totalRastar == 1 || tierTwoOrHigher - tierThree - 1 >= 2 * (tierThree + 1);
 }
 
 [Serializable, NetSerializable]
@@ -91,7 +124,11 @@ public sealed class DHRastarEvolutionState(
     DHRastarUpgrade upgrade,
     int biomass,
     bool hasMind,
-    bool nearProcessor) : BoundUserInterfaceState
+    bool nearProcessor,
+    DHRastarForm previousForm,
+    bool canEvolveToTierTwo,
+    bool canEvolveToTierThree,
+    bool evolving) : BoundUserInterfaceState
 {
     public readonly DHRastarEvolutionStage Stage = stage;
     public readonly DHRastarForm Form = form;
@@ -99,6 +136,10 @@ public sealed class DHRastarEvolutionState(
     public readonly int Biomass = biomass;
     public readonly bool HasMind = hasMind;
     public readonly bool NearProcessor = nearProcessor;
+    public readonly DHRastarForm PreviousForm = previousForm;
+    public readonly bool CanEvolveToTierTwo = canEvolveToTierTwo;
+    public readonly bool CanEvolveToTierThree = canEvolveToTierThree;
+    public readonly bool Evolving = evolving;
 }
 
 [Serializable, NetSerializable]
@@ -111,6 +152,12 @@ public sealed partial class DHRastarEvolutionMenuActionEvent : InstantActionEven
 
 public sealed partial class DHRastarRushActionEvent : InstantActionEvent;
 
+public sealed partial class DHRastarSporePulseActionEvent : InstantActionEvent;
+
+public sealed partial class DHRastarHunterMarkActionEvent : EntityTargetActionEvent;
+
+public sealed partial class DHRastarBreachActionEvent : EntityTargetActionEvent;
+
 public sealed partial class DHRastarSlamActionEvent : EntityTargetActionEvent;
 
 public sealed partial class DHRastarSporeShotActionEvent : WorldTargetActionEvent;
@@ -118,6 +165,30 @@ public sealed partial class DHRastarSporeShotActionEvent : WorldTargetActionEven
 public sealed partial class DHRastarSubclassActionEvent : InstantActionEvent;
 
 public sealed partial class DHRastarSubclassShotActionEvent : WorldTargetActionEvent;
+
+public sealed partial class DHRastarSpitActionEvent : WorldTargetActionEvent
+{
+    [DataField]
+    public DHRastarSpitType Type;
+}
+
+public sealed partial class DHRastarDegradeActionEvent : InstantActionEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class DHRastarEvolutionDoAfterEvent : SimpleDoAfterEvent
+{
+    [DataField]
+    public DHRastarEvolutionChoice Choice;
+
+    private DHRastarEvolutionDoAfterEvent() { }
+
+    public DHRastarEvolutionDoAfterEvent(DHRastarEvolutionChoice choice)
+    {
+        Choice = choice;
+    }
+
+    public override DoAfterEvent Clone() => new DHRastarEvolutionDoAfterEvent(Choice);
+}
 
 [Serializable, NetSerializable]
 public sealed partial class DHRastarRushDoAfterEvent : SimpleDoAfterEvent;

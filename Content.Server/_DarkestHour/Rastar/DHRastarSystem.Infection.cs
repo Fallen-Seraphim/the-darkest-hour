@@ -32,6 +32,9 @@ public sealed partial class DHRastarSporeProjectileComponent : Component
 {
     [DataField]
     public float Chance = 0.35f;
+
+    [DataField("spitType")]
+    public DHRastarSpitType Type = DHRastarSpitType.Infective;
 }
 
 public sealed partial class DHRastarSystem
@@ -121,8 +124,16 @@ public sealed partial class DHRastarSystem
 
     private void OnSporeProjectileHit(Entity<DHRastarSporeProjectileComponent> ent, ref ProjectileHitEvent args)
     {
-        if (_random.Prob(ent.Comp.Chance))
-            Infect(args.Target);
+        switch (ent.Comp.Type)
+        {
+            case DHRastarSpitType.Infective when _random.Prob(ent.Comp.Chance):
+                Infect(args.Target);
+                break;
+            case DHRastarSpitType.Paralyzing when !HasComp<DHRastarComponent>(args.Target) &&
+                                                   _mobState.IsAlive(args.Target):
+                _stun.TryUpdateParalyzeDuration(args.Target, TimeSpan.FromSeconds(1.5));
+                break;
+        }
     }
 
     private void OnInfectedExamined(Entity<DHRastarInfectedComponent> ent, ref ExaminedEvent args)

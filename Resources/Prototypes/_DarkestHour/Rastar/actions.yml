@@ -3,6 +3,64 @@
 # ---------------------------------------------------------------- Сознание: рост структур
 
 - type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildMenu
+  name: dh-rastar-build-menu-name
+  description: dh-rastar-build-menu-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildMenuActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarPheromones
+  name: dh-rastar-pheromones-name
+  description: dh-rastar-pheromones-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarPheromoneMenuActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarMindDegrade
+  name: dh-rastar-mind-degrade-name
+  description: dh-rastar-mind-degrade-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 300
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: evolve
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 8
+  - type: EntityTargetAction
+    event: !type:DHRastarForcedDegradeActionEvent
+
+- type: entity
   abstract: true
   parent: BaseAction
   id: DHActionRastarBuildBase
@@ -231,6 +289,18 @@
     event: !type:DHRastarEvolutionMenuActionEvent
 
 - type: entity
+  parent: DHActionRastarEvolveBase
+  id: DHActionRastarDegrade
+  name: dh-rastar-degrade-name
+  description: dh-rastar-degrade-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 15
+  - type: InstantAction
+    event: !type:DHRastarDegradeActionEvent
+
+- type: entity
   parent: BaseAction
   id: DHActionRastarRush
   name: Rush
@@ -246,6 +316,61 @@
       map: [ "enum.ActionVisuals.Icon" ]
   - type: InstantAction
     event: !type:DHRastarRushActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarSporePulse
+  name: dh-rastar-spore-pulse-name
+  description: dh-rastar-spore-pulse-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 25
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarSporePulseActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarHunterMark
+  name: dh-rastar-hunter-mark-name
+  description: dh-rastar-hunter-mark-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 8
+  - type: EntityTargetAction
+    event: !type:DHRastarHunterMarkActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarBreach
+  name: dh-rastar-breach-name
+  description: dh-rastar-breach-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 5
+  - type: EntityTargetAction
+    event: !type:DHRastarBreachActionEvent
 
 - type: entity
   parent: BaseAction
@@ -284,6 +409,61 @@
     range: 6
   - type: WorldTargetAction
     event: !type:DHRastarSporeShotActionEvent
+
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: DHActionRastarSpitBase
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    useDelay: 10
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: sporangium
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 8
+  - type: WorldTargetAction
+    event: !type:DHRastarSpitActionEvent
+
+- type: entity
+  parent: DHActionRastarSpitBase
+  id: DHActionRastarSpitInfective
+  name: dh-rastar-spit-infective-name
+  description: dh-rastar-spit-infective-desc
+  components:
+  - type: Action
+    useDelay: 8
+  - type: WorldTargetAction
+    event: !type:DHRastarSpitActionEvent
+      type: Infective
+
+- type: entity
+  parent: DHActionRastarSpitBase
+  id: DHActionRastarSpitParalyzing
+  name: dh-rastar-spit-paralyzing-name
+  description: dh-rastar-spit-paralyzing-desc
+  components:
+  - type: Action
+    useDelay: 18
+  - type: WorldTargetAction
+    event: !type:DHRastarSpitActionEvent
+      type: Paralyzing
+
+- type: entity
+  parent: DHActionRastarSpitBase
+  id: DHActionRastarSpitCaustic
+  name: dh-rastar-spit-caustic-name
+  description: dh-rastar-spit-caustic-desc
+  components:
+  - type: Action
+    useDelay: 14
+  - type: WorldTargetAction
+    event: !type:DHRastarSpitActionEvent
+      type: Caustic
 
 # ---------------------------------------------------------------- Спороносец
 

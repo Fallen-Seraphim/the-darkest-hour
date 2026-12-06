@@ -4,8 +4,10 @@ using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using System.Numerics;
+using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
@@ -46,7 +48,7 @@ public sealed partial class DHTargetingUIController : UIController
     private Label? _health;
     private Label? _biomass;
     private ProgressBar? _healthBar;
-    private ProgressBar? _biomassBar;
+    private DHRastarBiomassMeter? _biomassMeter;
     private Control? _hud;
     private float _vitalsTimer;
     private EntityUid? _lastPlayer;
@@ -87,19 +89,19 @@ public sealed partial class DHTargetingUIController : UIController
         _health = new Label();
         _biomass = new Label();
         _healthBar = new ProgressBar { SetWidth = 100, SetHeight = 12, MaxValue = 1 };
-        _biomassBar = new ProgressBar { SetWidth = 100, SetHeight = 12, MaxValue = 1 };
+        _biomassMeter = new DHRastarBiomassMeter { SetWidth = 14, SetHeight = 80, Visible = false };
         _vitals = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 3,
             Visible = false,
-            Children = { _health, _healthBar, _biomass, _biomassBar },
+            Children = { _health, _healthBar, _biomass },
         };
         box.AddChild(new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 5,
-            Children = { _doll, _body, _vitals },
+            Children = { _biomassMeter, _doll, _body, _vitals },
         });
 
         _panel = new PanelContainer
@@ -132,7 +134,7 @@ public sealed partial class DHTargetingUIController : UIController
         _health = null;
         _biomass = null;
         _healthBar = null;
-        _biomassBar = null;
+        _biomassMeter = null;
         _hud = null;
         _lastPlayer = null;
     }
@@ -161,6 +163,32 @@ public sealed partial class DHTargetingUIController : UIController
         }
     }
 
+    internal sealed class DHRastarBiomassMeter : Control
+    {
+        private const int Segments = 10;
+
+        public float Value;
+
+        protected override void Draw(DrawingHandleScreen handle)
+        {
+            base.Draw(handle);
+
+            var scale = UIScale;
+            var width = Size.X * scale;
+            var height = Size.Y * scale;
+            var gap = 2f * scale;
+            var segmentHeight = (height - gap * (Segments - 1)) / Segments;
+            var filled = (int) MathF.Round(Math.Clamp(Value, 0f, 1f) * Segments);
+            for (var i = 0; i < Segments; i++)
+            {
+                var bottom = height - (i + 1) * segmentHeight - i * gap;
+                var box = new UIBox2(0, bottom, width, bottom + segmentHeight);
+                handle.DrawRect(box, i < filled ? Color.FromHex("#24713a") : Color.FromHex("#242a25"));
+                handle.DrawRect(box, Color.FromHex("#607364"), filled: false);
+            }
+        }
+    }
+
     private static Control? FindHud(Control root)
     {
         foreach (var child in root.Children)
@@ -186,7 +214,7 @@ public sealed partial class DHTargetingUIController : UIController
         base.FrameUpdate(args);
 
         if (_panel == null || _doll == null || _body == null || _vitals == null ||
-            _health == null || _biomass == null || _healthBar == null || _biomassBar == null)
+            _health == null || _biomass == null || _healthBar == null || _biomassMeter == null)
             return;
 
         if (_player.LocalEntity is not { } player)
@@ -204,7 +232,9 @@ public sealed partial class DHTargetingUIController : UIController
         }
 
         var hasTargeting = EntityManager.TryGetComponent(player, out DHTargetingComponent? targeting);
-        var hasBiomass = EntityManager.TryGetComponent(player, out DHRastarPersonalBiomassComponent? biomass);
+        var hasBodyBiomass = EntityManager.TryGetComponent(player, out DHRastarPersonalBiomassComponent? biomass);
+        var hasMindBiomass = EntityManager.TryGetComponent(player, out DHRastarMindComponent? mind);
+        var hasBiomass = hasBodyBiomass || hasMindBiomass;
         if (!hasTargeting && !hasBiomass)
         {
             _panel.Visible = false;
@@ -216,19 +246,22 @@ public sealed partial class DHTargetingUIController : UIController
         if (_title != null)
             _title.Visible = hasTargeting;
         _body.Visible = !hasTargeting && hasBiomass;
+        _biomassMeter.Visible = hasBiomass;
         if (targeting != null)
             _doll.Selection = targeting.Target;
         _vitals.Visible = hasBiomass;
         _vitalsTimer += args.DeltaSeconds;
-        if (biomass != null && _vitalsTimer >= 0.25f)
+        if (hasBiomass && _vitalsTimer >= 0.25f)
         {
             _vitalsTimer = 0f;
-            var biomassRatio = biomass.Maximum > 0 ? Math.Clamp(biomass.Amount / biomass.Maximum, 0f, 1f) : 0f;
-            _biomass.Text = Loc.GetString("dh-rastar-hud-biomass", ("current", (int) biomass.Amount), ("max", (int) biomass.Maximum));
-            _biomassBar.Value = biomassRatio;
+            var amount = biomass?.Amount ?? mind!.PersonalBiomass;
+            var maximum = biomass?.Maximum ?? mind!.MaxPersonalBiomass;
+            _biomassMeter.Value = maximum > 0 ? Math.Clamp(amount / maximum, 0f, 1f) : 0f;
+            _biomass.Text = Loc.GetString("dh-rastar-hud-biomass", ("current", (int) amount), ("max", (int) maximum));
 
             var thresholds = EntityManager.System<MobThresholdSystem>();
-            if (thresholds.TryGetThresholdForState(player, MobState.Dead, out var deadThreshold) &&
+            if (EntityManager.HasComponent<MobThresholdsComponent>(player) &&
+                thresholds.TryGetThresholdForState(player, MobState.Dead, out var deadThreshold) &&
                 deadThreshold is { } threshold && threshold > 0 &&
                 EntityManager.HasComponent<DamageableComponent>(player))
             {

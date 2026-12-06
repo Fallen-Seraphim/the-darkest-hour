@@ -21,7 +21,10 @@ public sealed partial class DHRastarSystem
         => _eye.RefreshVisibilityMask(ent.Owner);
 
     private void OnMindVisibilityShutdown(Entity<DHRastarMindComponent> ent, ref ComponentShutdown args)
-        => _eye.RefreshVisibilityMask(ent.Owner);
+    {
+        _pendingBuildTargets.Remove(ent.Owner);
+        _eye.RefreshVisibilityMask(ent.Owner);
+    }
 
     private void OnStrickenVisMask(Entity<DHRastarStrickenComponent> ent, ref GetVisMaskEvent args)
     {

@@ -31,3 +31,18 @@ public sealed class PlayerBeforeSpawnEvent : HandledEntityEventArgs
         Station = station;
     }
 }
+
+/// <summary>Raised after selecting a job but before creating a late-joining player.</summary>
+public sealed class PlayerJobSpawnAttemptEvent(ICommonSession player, string jobId, EntityUid station)
+{
+    public readonly ICommonSession Player = player;
+    public readonly string JobId = jobId;
+    public readonly EntityUid Station = station;
+    public bool Cancelled;
+}
+
+/// <summary>Releases any temporary reservation when a spawn attempt finishes or is cancelled.</summary>
+public sealed class PlayerJobSpawnAttemptFinishedEvent(PlayerJobSpawnAttemptEvent attempt)
+{
+    public readonly PlayerJobSpawnAttemptEvent Attempt = attempt;
+}

@@ -256,7 +256,27 @@ namespace Content.Server.GameTicking
                 return;
             }
 
-            DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName);
+            EntityUid mob;
+            JobPrototype jobPrototype;
+            string jobName;
+            PlayerJobSpawnAttemptEvent? attempt = null;
+            try
+            {
+                if (lateJoin)
+                {
+                    attempt = new PlayerJobSpawnAttemptEvent(player, jobId, station);
+                    RaiseLocalEvent(attempt);
+                    if (attempt.Cancelled)
+                        return;
+                }
+
+                DoSpawn(player, character, station, jobId, silent, out mob, out jobPrototype, out jobName);
+            }
+            finally
+            {
+                if (attempt != null)
+                    RaiseLocalEvent(new PlayerJobSpawnAttemptFinishedEvent(attempt));
+            }
 
             if (lateJoin && !silent)
             {
