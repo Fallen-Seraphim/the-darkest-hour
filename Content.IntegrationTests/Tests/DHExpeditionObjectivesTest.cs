@@ -5,7 +5,9 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Atmos.Fire;
 using Content.Server._DarkestHour.Distress;
+using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Rastar;
+using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.GameTicking;
 using Content.Server.Cargo.Components;
 using Content.Server.Atmos.EntitySystems;
@@ -30,10 +32,12 @@ using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Radio.Components;
+using Content.Shared.Spawners.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Trigger.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -43,6 +47,187 @@ namespace Content.IntegrationTests.Tests;
 public sealed class DHExpeditionObjectivesTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, InLobby = true, Dirty = true };
+
+    [Test]
+    public async Task SalternKeepsItsOwnSurfaceAndBriefings()
+    {
+        Server.CfgMan.SetCVar(CCVars.GameMap, "DHDistressSaltern");
+        await Pair.SetJobPriority("DHEKRifleman", JobPriority.High);
+        await Pair.WaitCommand("setgamepreset DHDistressSignal");
+        await Server.WaitPost(() => Server.System<ServerGameTicker>().ToggleReadyAll(true));
+        await Pair.WaitCommand("startround");
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            var colony = Server.System<MapSystem>().GetMapOrInvalid(rule.ColonyMap);
+            Assert.That(rule.System, Is.EqualTo("DHSystemDistress"));
+            Assert.That(rule.Body, Is.EqualTo("Saltern"));
+            Assert.That(rule.ExpeditionBriefing, Is.EqualTo((LocId) "dh-distress-briefing-ek"));
+            Assert.That(rule.SurvivorBriefing, Is.EqualTo((LocId) "dh-distress-briefing-survivor"));
+            Assert.That(Server.System<DHLandingSystem>().GetSurface(rule.System, rule.Body), Is.EqualTo(colony));
+        });
+    }
+
+    [Test]
+    public async Task DelareyUsesItsOwnSurfaceAndEitherLandingZone()
+    {
+        Server.CfgMan.SetCVar(CCVars.GameMap, "DHDistressDelarey");
+        await Pair.SetJobPriority("DHEKRifleman", JobPriority.High);
+        await Pair.WaitCommand("setgamepreset DHDistressSignal");
+        await Server.WaitPost(() => Server.System<ServerGameTicker>().ToggleReadyAll(true));
+        await Pair.WaitCommand("startround");
+        await Pair.RunTicksSync(30);
+
+        EntityUid firstZone = default;
+        EntityUid secondZone = default;
+        TimeSpan firstHeldSince = default;
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            var colony = Server.System<MapSystem>().GetMapOrInvalid(rule.ColonyMap);
+            Assert.That(rule.System, Is.EqualTo("DHSystemDistressDelarey"));
+            Assert.That(rule.Body, Is.EqualTo("Delarey"));
+            Assert.That(rule.ExpeditionBriefing, Is.EqualTo((LocId) "dh-distress-briefing-delarey-ek"));
+            Assert.That(rule.SurvivorBriefing, Is.EqualTo((LocId) "dh-distress-briefing-delarey-survivor"));
+            Assert.That(Server.System<DHLandingSystem>().GetSurface(rule.System, rule.Body), Is.EqualTo(colony));
+
+            var levels = Server.System<DHZLevelSystem>();
+            Assert.That(levels.TryGetLevel(colony, out var ground), Is.True);
+            Assert.That(ground.Level, Is.Zero);
+            Assert.That(levels.TryGetAdjacentMap(colony, 1, out var upper), Is.True);
+            Assert.That(levels.TryGetAdjacentMap(upper, 1, out var roof), Is.True);
+            Assert.That(levels.TryGetAdjacentMap(roof, -1, out var fromRoof), Is.True);
+            Assert.That(fromRoof, Is.EqualTo(upper));
+            Assert.That(levels.Levels(ground.Stack).Select(level => level.Level), Is.EqualTo(new[] { 0, 1, 2 }));
+            var ladders = SEntMan.EntityQuery<DHZLadderComponent>()
+                .Where(ladder => SEntMan.GetComponent<TransformComponent>(ladder.Owner).MapUid == colony)
+                .Select(ladder => ladder.Owner).ToArray();
+            Assert.That(ladders, Has.Length.EqualTo(12));
+            var ladderSystem = Server.System<DHZLadderSystem>();
+            foreach (var ladder in ladders)
+            {
+                var middle = ladderSystem.Neighbour(ladder, 1);
+                Assert.That(middle, Is.Not.Null);
+                var top = ladderSystem.Neighbour(middle!.Value, 1);
+                Assert.That(top, Is.Not.Null);
+                Assert.That(ladderSystem.Destination(ladder, 1), Is.Not.Null);
+                Assert.That(ladderSystem.Destination(middle.Value, -1), Is.Not.Null);
+                Assert.That(ladderSystem.Destination(middle.Value, 1), Is.Not.Null);
+                Assert.That(ladderSystem.Destination(top!.Value, -1), Is.Not.Null);
+            }
+
+            var core = Server.System<DHRastarSystem>().FindCore()!.Value;
+            var coreTransform = SEntMan.GetComponent<TransformComponent>(core);
+            Assert.That(coreTransform.MapUid, Is.EqualTo(colony));
+            Assert.That(coreTransform.LocalPosition.X, Is.InRange(52, 102));
+            Assert.That(coreTransform.LocalPosition.Y, Is.InRange(59, 102));
+            var spawnPoints = SEntMan.EntityQuery<SpawnPointComponent>()
+                .Where(s => SEntMan.GetComponent<TransformComponent>(s.Owner).MapUid == colony)
+                .ToArray();
+            Assert.That(spawnPoints.Count(s => s.Job?.Id == "DHDistressSurvivor"), Is.EqualTo(3));
+            Assert.That(spawnPoints.Count(s => s.Job?.Id == "DHDistressRastarMind"), Is.EqualTo(1));
+            Assert.That(spawnPoints.Count(s => s.Job?.Id == "DHDistressStricken"), Is.EqualTo(4));
+
+            var zones = SEntMan.EntityQuery<DHLandingZoneComponent>()
+                .Where(z => !z.Temporary && SEntMan.GetComponent<TransformComponent>(z.Owner).MapUid == colony)
+                .Select(z => z.Owner).ToArray();
+            Assert.That(zones, Has.Length.EqualTo(2));
+            var ship = SEntMan.EntityQuery<DHDropshipComponent>()
+                .First(s => s.Carrier == rule.Carrier).Owner;
+            foreach (var zone in zones)
+            {
+                var location = SEntMan.GetComponent<TransformComponent>(zone).Coordinates;
+                Assert.That(Server.System<DHRiftSystem>().ExitFree(ship, location), Is.True);
+            }
+            firstZone = zones[0];
+            secondZone = zones[1];
+            var coords = SEntMan.GetComponent<TransformComponent>(secondZone).Coordinates;
+            Server.System<SharedTransformSystem>().SetCoordinates(ServerSession!.AttachedEntity!.Value, coords);
+            Server.System<GodmodeSystem>().EnableGodmode(ServerSession.AttachedEntity.Value);
+            typeof(DHDistressRuleComponent).GetField(nameof(DHDistressRuleComponent.LandingHoldTime))!
+                .SetValue(rule, TimeSpan.FromSeconds(10));
+        });
+
+        await Pair.RunTicksSync(150);
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            Assert.That(rule.LandingHeldZone, Is.EqualTo(secondZone));
+            Assert.That(rule.LandingHeldSince, Is.Not.Null);
+            firstHeldSince = rule.LandingHeldSince!.Value;
+            var coords = SEntMan.GetComponent<TransformComponent>(firstZone).Coordinates;
+            Server.System<SharedTransformSystem>().SetCoordinates(ServerSession!.AttachedEntity!.Value, coords);
+        });
+
+        await Pair.RunTicksSync(150);
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            Assert.That(rule.LandingHeldZone, Is.EqualTo(firstZone));
+            Assert.That(rule.LandingHeldSince, Is.GreaterThan(firstHeldSince));
+            Assert.That(rule.LandingComplete, Is.False);
+            var coords = SEntMan.GetComponent<TransformComponent>(secondZone).Coordinates;
+            Server.System<SharedTransformSystem>().SetCoordinates(ServerSession!.AttachedEntity!.Value, coords);
+        });
+
+        await Pair.RunTicksSync(400);
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            Assert.That(rule.LandingHeldZone, Is.EqualTo(secondZone));
+            Assert.That(rule.LandingComplete, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task DelareyTorpedoHitsAllColonyLevels()
+    {
+        Server.CfgMan.SetCVar(CCVars.GameMap, "DHDistressDelarey");
+        await Pair.SetJobPriority("DHEKRifleman", JobPriority.High);
+        await Pair.WaitCommand("setgamepreset DHDistressSignal");
+        await Server.WaitPost(() => Server.System<ServerGameTicker>().ToggleReadyAll(true));
+        await Pair.WaitCommand("startround");
+        await Pair.RunTicksSync(30);
+
+        var victims = new List<EntityUid>();
+        EntityUid outside = default;
+        EntityUid upperNode = default;
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            var colony = Server.System<MapSystem>().GetMapOrInvalid(rule.ColonyMap);
+            var levels = Server.System<DHZLevelSystem>();
+            Assert.That(levels.TryGetAdjacentMap(colony, 1, out var upper), Is.True);
+            Assert.That(levels.TryGetAdjacentMap(upper, 1, out _), Is.True);
+            var ladderSystem = Server.System<DHZLadderSystem>();
+            var ladder = SEntMan.EntityQuery<DHZLadderComponent>()
+                .First(component => SEntMan.GetComponent<TransformComponent>(component.Owner).MapUid == colony).Owner;
+            var middle = ladderSystem.Neighbour(ladder, 1)!.Value;
+            var top = ladderSystem.Neighbour(middle, 1)!.Value;
+            foreach (var levelLadder in new[] { ladder, middle, top })
+                victims.Add(SSpawnAtPosition("MobHuman",
+                    SEntMan.GetComponent<TransformComponent>(levelLadder).Coordinates.Offset(new Vector2(1, 0))));
+            upperNode = SSpawnAtPosition("DHRastarNode",
+                SEntMan.GetComponent<TransformComponent>(middle).Coordinates.Offset(new Vector2(2, 0)));
+            outside = SSpawnAtPosition("MobHuman",
+                SEntMan.GetComponent<TransformComponent>(rule.Carrier!.Value).Coordinates);
+            typeof(DHDistressRuleComponent).GetField(nameof(DHDistressRuleComponent.TorpedoAt))!
+                .SetValue(rule, TimeSpan.Zero);
+            typeof(DHDistressRuleComponent).GetField(nameof(DHDistressRuleComponent.NextCheck))!
+                .SetValue(rule, TimeSpan.Zero);
+        });
+
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+        {
+            var mobs = Server.System<Content.Shared.Mobs.Systems.MobStateSystem>();
+            Assert.That(victims.All(uid => mobs.IsDead(uid)), Is.True);
+            Assert.That(mobs.IsDead(outside), Is.False);
+            Assert.That(SEntMan.Deleted(upperNode), Is.True);
+        });
+    }
 
     [Test]
     public async Task ObservedTargetsRequireExpeditionDamageAndPayOnce()

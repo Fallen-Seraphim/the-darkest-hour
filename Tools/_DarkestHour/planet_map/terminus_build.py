@@ -2096,10 +2096,10 @@ def rmc_ents(ents):
     return out
 
 
-def write_surface(w, path):
+def write_surface(w, path, station_id='Terminus', fill=SAND, map_components=(), ambient_light='#D8B059FF'):
     TILE_IDS.clear()
     tile_id('Space')
-    ch = encode_chunks(w.tiles, fill=SAND)
+    ch = encode_chunks(w.tiles, fill=fill)
     head = ['meta:', '  format: 7', '  category: Map', '  engineVersion: 293.0.1', '  forkId: ""', '  forkVersion: ""',
             '  time: 11/12/2026 12:00:00', '  entityCount: ENTITY_COUNT', 'maps:', '- 1', 'grids:', '- 1',
             'orphans: []', 'nullspace: []', 'tilemap:']
@@ -2113,7 +2113,7 @@ def write_surface(w, path):
         L += [f'        {cx},{cy}:', f'          ind: {cx},{cy}', f'          tiles: {data}', '          version: 7']
     L += ['    - type: SpreaderGrid', '    - type: GridPathfinding', '    - type: Gravity', '      inherent: True',
           '      gravityShakeSound: !type:SoundPathSpecifier', '        path: /Audio/Effects/alert.ogg',
-          '      enabled: True', '    - type: MapLight', "      ambientLightColor: '#D8B059FF'"]
+          '      enabled: True', '    - type: MapLight', f"      ambientLightColor: '{ambient_light}'"]
     L += roof_data(w.roof)
     L += ['    - type: LightCycle', '    - type: SunShadow', '    - type: SunShadowCycle', '      directions:',
           '      - direction: 0,3', '      - ratio: 0.25', '        direction: -3,-0.1', '        alpha: 0.5',
@@ -2126,7 +2126,8 @@ def write_surface(w, path):
     L += ['    - type: DHWeatherFreeArea', '      areas:']
     for x0, y0, x1, y1 in w.weather_free_areas():
         L.append(f'      - {x0},{y0},{x1},{y1 + 1}')
-    L += ['    - type: BecomesStation', '      id: Terminus']
+    L += ['    - type: BecomesStation', f'      id: {station_id}']
+    L += list(map_components)
 
     groups = {}
     for proto, x, y, rot, name, comps in rmc_ents(w.ents):

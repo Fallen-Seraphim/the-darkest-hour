@@ -238,6 +238,10 @@ public sealed partial class DHPlanetBaseComponent : Component
     [DataField]
     public bool Mapped;
 
+    /// <summary>Load the configured levels without changing an already configured surface.</summary>
+    [DataField]
+    public bool LevelsOnly;
+
     /// <summary>Нарисованная поверхность: тайл грунта — им застилаются пустые места (маяк ЗП, обстрел).</summary>
     [DataField]
     public ProtoId<Content.Shared.Maps.ContentTileDefinition> GroundTile = "FloorAsteroidSand";

@@ -160,10 +160,11 @@ public sealed partial class DHDistressRuleSystem
 
     private void UpdateLandingObjective(DHDistressRuleComponent rule, TimeSpan now)
     {
+        EntityUid? heldZone = null;
         var zones = EntityQueryEnumerator<DHLandingZoneComponent, TransformComponent>();
         while (zones.MoveNext(out var zone, out var landing, out var xform))
         {
-            if (!landing.Indoor || landing.Temporary || !OnColony(rule, xform))
+            if (landing.Temporary || !OnColony(rule, xform))
                 continue;
 
             var friendly = false;
@@ -181,18 +182,32 @@ public sealed partial class DHDistressRuleSystem
             }
 
             if (!friendly || enemy)
-            {
-                rule.LandingHeldSince = null;
-                return;
-            }
+                continue;
 
-            rule.LandingHeldSince ??= now;
-            if (now - rule.LandingHeldSince.Value >= rule.LandingHoldTime && Award(rule, rule.LandingReward))
-                rule.LandingComplete = true;
+            heldZone ??= zone;
+            if (zone == rule.LandingHeldZone)
+            {
+                heldZone = zone;
+                break;
+            }
+        }
+
+        if (heldZone == null)
+        {
+            rule.LandingHeldSince = null;
+            rule.LandingHeldZone = null;
             return;
         }
 
-        rule.LandingHeldSince = null;
+        if (heldZone != rule.LandingHeldZone)
+        {
+            rule.LandingHeldZone = heldZone;
+            rule.LandingHeldSince = now;
+        }
+
+        rule.LandingHeldSince ??= now;
+        if (now - rule.LandingHeldSince.Value >= rule.LandingHoldTime && Award(rule, rule.LandingReward))
+            rule.LandingComplete = true;
     }
 
     private void OnObjectivesOpened(Entity<DHExpeditionObjectivesConsoleComponent> ent, ref BoundUIOpenedEvent args)
