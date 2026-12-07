@@ -129,6 +129,16 @@ public sealed partial class DHZLadderSystem : EntitySystem
         _appearance.SetData(ladder, DHZLadderVisuals.Connections, state);
     }
 
+    public void RefreshStack(int stack)
+    {
+        var ladders = EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
+        while (ladders.MoveNext(out var uid, out _, out var xform))
+        {
+            if (_z.TryGetLevel(xform.MapUid, out var level) && level.Stack == stack)
+                UpdateVisuals(uid);
+        }
+    }
+
     /// <summary>Уровни грузятся по очереди: появившаяся лестница обновляет и себя, и соседей.</summary>
     private void OnMapInit(Entity<DHZLadderComponent> ent, ref MapInitEvent args)
     {

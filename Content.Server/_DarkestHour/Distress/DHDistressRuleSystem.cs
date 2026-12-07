@@ -59,6 +59,16 @@ public enum DHDistressSpreadStage : byte
     Critical,
 }
 
+[RegisterComponent]
+public sealed partial class DHDistressColonyComponent : Component
+{
+    [DataField] public string System = "DHSystemDistress";
+    [DataField] public string Body = "Saltern";
+    [DataField] public LocId SystemName = "dh-distress-system-name";
+    [DataField] public LocId ExpeditionBriefing = "dh-distress-briefing-ek";
+    [DataField] public LocId SurvivorBriefing = "dh-distress-briefing-survivor";
+}
+
 /// <summary>
 /// «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): Экспедиционный Корпус ОНК на авианосце
 /// отвечает на сигнал бедствия с колонии, захваченной Растаром.
@@ -88,6 +98,10 @@ public sealed partial class DHDistressRuleComponent : Component
 
     [DataField]
     public string Body = "Saltern";
+
+    [DataField] public LocId SystemName = "dh-distress-system-name";
+    [DataField] public LocId ExpeditionBriefing = "dh-distress-briefing-ek";
+    [DataField] public LocId SurvivorBriefing = "dh-distress-briefing-survivor";
 
     [DataField]
     public System.Numerics.Vector2 CarrierPosition = new(0f, 600f);
@@ -191,6 +205,7 @@ public sealed partial class DHDistressRuleComponent : Component
     [ViewVariables] public HashSet<EntityUid> KnownNodes = new();
     [ViewVariables] public HashSet<EntityUid> KnownCores = new();
     [DataField, AutoPausedField] public TimeSpan? LandingHeldSince;
+    [ViewVariables] public EntityUid? LandingHeldZone;
 }
 
 /// <summary>Боец Экспедиционного Корпуса в этом раунде.</summary>
@@ -294,8 +309,18 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             return;
 
         rule.Comp.ColonyMap = _serverTicker.DefaultMap;
+        if (_map.TryGetMap(rule.Comp.ColonyMap, out var colony) &&
+            TryComp<DHDistressColonyComponent>(colony.Value, out var config))
+        {
+            rule.Comp.System = config.System;
+            rule.Comp.Body = config.Body;
+            rule.Comp.SystemName = config.SystemName;
+            rule.Comp.ExpeditionBriefing = config.ExpeditionBriefing;
+            rule.Comp.SurvivorBriefing = config.SurvivorBriefing;
+        }
+
         var systemMap = _map.CreateMap(out var mapId);
-        _meta.SetEntityName(systemMap, Loc.GetString("dh-distress-system-name"));
+        _meta.SetEntityName(systemMap, Loc.GetString(rule.Comp.SystemName));
         EnsureComp<Content.Shared._DarkestHour.Shuttles.Rift.DHStarSystemMapComponent>(systemMap).System = rule.Comp.System;
         rule.Comp.CarrierMap = mapId;
 
@@ -308,12 +333,12 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         var name = Loc.GetString(rule.Comp.CarrierName);
         _meta.SetEntityName(grid.Value, name);
         rule.Comp.Carrier = grid.Value;
-        var config = new StationConfig
+        var stationConfig = new StationConfig
         {
             StationPrototype = rule.Comp.CarrierStation,
             StationComponentOverrides = new ComponentRegistry(),
         };
-        rule.Comp.CarrierStationUid = _station.InitializeNewStation(config, new[] { grid.Value.Owner }, name);
+        rule.Comp.CarrierStationUid = _station.InitializeNewStation(stationConfig, new[] { grid.Value.Owner }, name);
 
         // Авианосец не садится; уровни над «Зоной вылета» и челнок — как у имперского.
         EnsureComp<Content.Server._DarkestHour.Shuttles.Rift.DHNoSurfaceLandingComponent>(grid.Value);
@@ -321,8 +346,8 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         var names = rule.Comp.DropshipNames.Select(n => Loc.GetString(n)).ToList();
         _dropships.SpawnDropships(grid.Value, rule.Comp.CarrierStationUid, rule.Comp.DropshipPath, names);
 
-        if (_map.TryGetMap(rule.Comp.ColonyMap, out var colony))
-            _landing.RegisterSurface(rule.Comp.System, rule.Comp.Body, colony.Value);
+        if (_map.TryGetMap(rule.Comp.ColonyMap, out var colonyMap))
+            _landing.RegisterSurface(rule.Comp.System, rule.Comp.Body, colonyMap.Value);
 
         // Сознание — роль из персонализации; если на старте её никто не взял, через MindGrace — роль призрака.
         rule.Comp.MindCheckAt = Timing.CurTime + MindGrace;
@@ -361,7 +386,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
                     EntityManager.System<Content.Server._DarkestHour.Squads.DHSquadSystem>()
                         .AssignExpeditionLateJoin(ev.Mob, ev.JobId);
                 comp.ExpeditionSpawned++;
-                SendBriefing(ev.Player, "dh-distress-briefing-ek");
+                SendBriefing(ev.Player, comp.ExpeditionBriefing);
             }
 
             else if (ev.JobId == MindJob)
@@ -401,7 +426,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
             }
             else if (ev.JobId == SurvivorJob)
             {
-                SendBriefing(ev.Player, "dh-distress-briefing-survivor");
+                SendBriefing(ev.Player, comp.SurvivorBriefing);
                 // Часть выживших уже несёт споры — и не знает об этом.
                 if (_random.Prob(comp.SurvivorInfectedChance))
                 {
@@ -671,17 +696,16 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         }
     }
 
-    /// <summary>Кобальт-60 над колонией: всё живое на её карте гибнет, биомасса выгорает.</summary>
+    /// <summary>Кобальт-60 над колонией: всё живое на её уровнях гибнет, биомасса выгорает.</summary>
     private void Detonate(Entity<DHDistressRuleComponent> rule)
     {
-        var colony = rule.Comp.ColonyMap;
         var lethal = new DamageSpecifier { DamageDict = { ["Radiation"] = 400, ["Heat"] = 200 } };
 
         var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
         var victims = new List<EntityUid>();
         while (mobs.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapID == colony)
+            if (OnColony(rule.Comp, xform))
                 victims.Add(uid);
         }
 
@@ -696,7 +720,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         var burn = new List<EntityUid>();
         while (biomass.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapID == colony && !HasComp<MobStateComponent>(uid))
+            if (OnColony(rule.Comp, xform) && !HasComp<MobStateComponent>(uid))
                 burn.Add(uid);
         }
 

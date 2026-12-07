@@ -1033,6 +1033,10 @@ class Map3(tb.World):
                                    (hx + w, hy + 4)], lights=None)
             self.ent('Bed', hx + 1, hy + 1)
             self.ent('TableWood' if 'TableWood' in self.known else 'Table', hx + 8, hy + 6)
+            self.ent('Chair', hx + 7, hy + 6)
+            self.ent('Rack', hx + 1, hy + 5)
+            self.item('BookRandom', hx + 8, hy + 6)
+            self.item('FoodTinPeaches', hx + 1, hy + 5)
             self.lv_building(1, hx, hy, hx + w, hy + h, 'WallSolid', 'FloorWood',
                              windows=[(hx + 3, hy), (hx + 8, hy), (hx + 3, hy + h), (hx + 8, hy + h)], window='Window',
                              lights=None)
@@ -1054,6 +1058,9 @@ class Map3(tb.World):
                 blocks.append((bx, by, (row + j) % 2 == 0))
         for i, (bx, by, two) in enumerate(blocks):
             self.barrack(bx, by, two, i)
+            self.ent('Rack', bx + 2, by + 8)
+            self.item('FoodTinPeaches', bx + 2, by + 8)
+            self.item('BookRandom', bx + 9, by + 5)
         # копёр и штольня на −1
         kx, ky = X1 - 14, Y0 + 8
         self.building(kx - 5, ky - 5, kx + 5, ky + 5, 'WallSolidRust' if 'WallSolidRust' in self.known else 'WallSolid',
@@ -1244,6 +1251,9 @@ class Map3(tb.World):
                       doors=[(rx0, Y1 - 18, 'AirlockCargoGlass'), ((rx0 + X1 - 30) // 2, Y1 - 30, 'AirlockCargoGlass')])
         for x in range(rx0 + 4, X1 - 34, 6):
             self.ent('MachineFrame', x, Y1 - 18)
+        for x in range(rx0 + 4, X1 - 34, 8):
+            self.ent('Rack', x, Y1 - 8)
+            self.item('ToolboxMechanicalFilled', x, Y1 - 8)
         self.building(X1 - 22, Y1 - 30, X1 - 6, Y1 - 6, wall, 'FloorSteelDirty', doors=[(X1 - 14, Y1 - 30, 'AirlockCargoGlass')])
         self.scatter(['CrateGenericSteel', 'RMCBarrelBrown', 'RMCBarrelBlack'], X1 - 21, Y1 - 29, X1 - 7, Y1 - 7, 14)
         # мостки и краны над цехами (+1)

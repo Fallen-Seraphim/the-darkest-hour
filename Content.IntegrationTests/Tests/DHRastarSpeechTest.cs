@@ -125,7 +125,7 @@ public sealed class DHRastarSpeechTest : GameTest
             await Server.WaitPost(() => localization.SetCulture(CultureInfo.GetCultureInfo(culture)));
             var send = typeof(DHDistressRuleSystem).GetMethod("SendBriefing", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(send, Is.Not.Null);
-            foreach (var key in new[] { "dh-distress-briefing-ek", "dh-distress-briefing-survivor", "dh-distress-briefing-stricken", "dh-distress-briefing-rastar-mind" })
+            foreach (var key in new[] { "dh-distress-briefing-ek", "dh-distress-briefing-survivor", "dh-distress-briefing-delarey-ek", "dh-distress-briefing-delarey-survivor", "dh-distress-briefing-stricken", "dh-distress-briefing-rastar-mind" })
             {
                 var expected = "";
                 await Server.WaitPost(() =>

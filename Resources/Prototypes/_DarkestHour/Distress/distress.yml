@@ -1,6 +1,6 @@
 # «Сигнал бедствия» (решения автора 2026-12-04, claude/distress-signal.md): лоу-поп режим. Экспедиционный Корпус ОНК
-# на авианосце отвечает на сигнал бедствия с колонии Saltern, захваченной Растаром. Код — DHDistressRuleSystem,
-# карты — Tools/_DarkestHour/distress/build_maps.py.
+# на авианосце отвечает на сигнал бедствия с колонии, захваченной Растаром. Код — DHDistressRuleSystem;
+# карты — Tools/_DarkestHour/distress/build_maps.py (Saltern) и delarey_build.py (ONK-026).
 
 # ---------------------------------------------------------------- выжившие колонии
 
@@ -231,6 +231,32 @@
     surfaceTemperature: 2.7
     surfaceLight: "#1a1a22"
 
+- type: dhStarSystem
+  id: DHSystemDistressDelarey
+  name: dh-star-system-delarey
+  hidden: true
+  bodies:
+  - id: Star
+    name: dh-celestial-delarey-star
+    kind: Star
+    position: 400000, 0
+    radius: 50000
+    color: "#FFD9A0"
+  - id: Delarey
+    name: dh-celestial-delarey
+    description: dh-celestial-delarey-desc
+    kind: Planet
+    position: 60000, 0
+    radius: 6000
+    color: "#627d67"
+    orbitParent: Star
+    landable: true
+    surfaceGases:
+      Oxygen: 21.82478
+      Nitrogen: 82.10312
+    surfaceTemperature: 293.15
+    surfaceLight: "#d8e5c6"
+
 # ---------------------------------------------------------------- кобальтовая торпеда
 
 - type: entity
@@ -281,6 +307,7 @@
   id: DHDistressMapPool
   maps:
   - DHDistressSaltern
+  - DHDistressDelarey
 
 - type: gameMap
   id: DHDistressSaltern
@@ -293,3 +320,33 @@
       components:
       - type: StationNameSetup
         mapNameTemplate: "Saltern Colony"
+
+- type: gameMap
+  id: DHDistressDelarey
+  mapName: ONK-026 Delarey
+  mapPath: /Maps/_DarkestHour/Distress/delarey.yml
+  minPlayers: 0
+  stations:
+    Delarey:
+      stationProto: DHStationDistressColony
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "ONK-026 Delarey"
+      - type: DHPlanetBase
+        system: DHSystemDistressDelarey
+        body: Delarey
+        levelsOnly: true
+        levels:
+          1: /Maps/_DarkestHour/Distress/delarey_p1.yml
+          2: /Maps/_DarkestHour/Distress/delarey_p2.yml
+        levelLinks:
+          0:
+            mapKey: delarey-ground
+            mapAboveKey: delarey-upper
+          1:
+            mapKey: delarey-upper
+            mapBelowKey: delarey-ground
+            mapAboveKey: delarey-roofs
+          2:
+            mapKey: delarey-roofs
+            mapBelowKey: delarey-upper

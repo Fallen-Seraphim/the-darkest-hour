@@ -34,6 +34,18 @@ dh-star-system-distress = Saltern system
 dh-celestial-distress-star = Saltern star
 dh-celestial-distress-saltern = Saltern Colony
 dh-celestial-distress-saltern-desc = A colonial station of the Independent Colonies. It has gone silent but for a distress beacon.
+dh-distress-system-delarey = Delarey system
+dh-star-system-delarey = Delarey system
+dh-celestial-delarey-star = Delarey star
+dh-celestial-delarey = ONK-026 Delarey
+dh-celestial-delarey-desc = An ONK surface colony. A distress signal came from its cargo district.
+dh-distress-briefing-delarey-ek = [color=#8fb35a][bold]ORDER No. 026-D[/bold][/color]
+    Headquarters, Colonial Expeditionary Corps of the ONK — to the crew and landing force of the carrier "Steadfast".
+    The surface colony ONK-026 Delarey sent a distress signal and lost contact. The last reports came from the cargo district; the cause of the incident is unknown.
+    Land aboard the "Midway", find survivors, investigate the cargo district and report to command. Maintain chemical and biological protection; admit nobody and nothing aboard without medical inspection.
+    For the free colonies.
+dh-distress-briefing-delarey-survivor = [color=#b0a080][bold]ONK-026 Delarey.[/bold][/color]
+    Something happened in the cargo district. Contact with dispatch has been lost, and frightened colonists are scattering through the streets. The distress beacon still works — hold on until help arrives.
 
 # Stricken from the lobby (2026-12-04)
 dh-jobs-side-rastar = Rastar

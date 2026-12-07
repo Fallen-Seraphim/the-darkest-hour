@@ -41,6 +41,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZTransitSystem _zTransit = default!;
+    [Dependency] private Content.Server._DarkestHour.Levels.DHZLadderSystem _zLadders = default!;
 
     public override void Initialize()
     {
@@ -64,6 +65,12 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         if (body == null)
         {
             Log.Error($"{ToPrettyString(ent)}: no body {bodyId} in {system.ID}");
+            return;
+        }
+
+        if (ent.Comp.LevelsOnly)
+        {
+            LoadLevels(ent, map, grid, body);
             return;
         }
 
@@ -234,6 +241,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         // Под этажами — крыша: там нет солнца и погоды.
         _zLevels.RebuildMapLinks(stack);
         _zTransit.SyncRoofs(stack);
+        _zLadders.RefreshStack(stack);
     }
 
     private void SetLevel(EntityUid map, int stack, int level, DHPlanetBaseLevelLinks? links = null)
