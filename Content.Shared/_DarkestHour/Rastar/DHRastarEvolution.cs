@@ -177,6 +177,12 @@ public sealed partial class DHRastarSpitActionEvent : WorldTargetActionEvent
 
 public sealed partial class DHRastarDegradeActionEvent : InstantActionEvent;
 
+/// <summary>Охотник: прыжок к точке; первый враг — нокдаун.</summary>
+public sealed partial class DHRastarPounceActionEvent : WorldTargetActionEvent;
+
+/// <summary>Охотник: скрытность на покрове (toggle).</summary>
+public sealed partial class DHRastarHideActionEvent : InstantActionEvent;
+
 [Serializable, NetSerializable]
 public sealed partial class DHRastarEvolutionDoAfterEvent : SimpleDoAfterEvent
 {

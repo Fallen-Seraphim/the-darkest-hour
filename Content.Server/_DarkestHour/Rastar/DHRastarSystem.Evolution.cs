@@ -78,6 +78,9 @@ public sealed partial class DHRastarSystem
             case DHRastarForm.Ram:
                 _actions.AddAction(ent, SlamAction);
                 break;
+            case DHRastarForm.Hunter:
+                EnsureHunterActions(ent);
+                break;
             case DHRastarForm.Sprayer:
                 _actions.AddAction(ent, SporeShotAction);
                 _actions.AddAction(ent, InfectiveSpitAction);

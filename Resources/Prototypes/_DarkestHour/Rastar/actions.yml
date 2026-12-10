@@ -741,3 +741,41 @@
     event: !type:DHRastarSidestepActionEvent
       cost: 28
       duration: 7
+
+# ---------------------------------------------------------------- Hunter base: Pounce / Hide
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarPounce
+  name: dh-rastar-pounce-name
+  description: dh-rastar-pounce-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 12
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: pounce
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 7
+  - type: WorldTargetAction
+    event: !type:DHRastarPounceActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarHide
+  name: dh-rastar-hide-name
+  description: dh-rastar-hide-desc
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarHideActionEvent
