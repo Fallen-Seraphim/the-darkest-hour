@@ -37,8 +37,15 @@ public sealed class DHCarrierEngineSystem : EntitySystem
     /// <summary>Длительность уклонения.</summary>
     private static readonly TimeSpan DodgeDuration = TimeSpan.FromSeconds(8);
 
-    /// <summary>Длительность транзита к телу.</summary>
-    private static readonly TimeSpan TransitDuration = TimeSpan.FromSeconds(45);
+    /// <summary>
+    /// Транзит: длительность от длины пути (маркер орбиты → парковка у цели) в координатах системы.
+    /// Скорость занижена относительно старых фиксированных 45 с: ближние прыжки ≥90 с, дальние до 12 мин.
+    /// </summary>
+    private const float TransitSpeedMetersPerSecond = 350f;
+
+    private const float TransitMinSeconds = 90f;
+
+    private const float TransitMaxSeconds = 720f;
 
     /// <summary>Пределы маршевой ротации, °/с.</summary>
     private const float MaxCruiseRateDeg = 8f;
@@ -459,13 +466,35 @@ public sealed class DHCarrierEngineSystem : EntitySystem
             orbit.DisplayOrbitAltitude, orbit.OrbitAngle);
         var to = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude, 0f);
         var mid = (from + to) / 2f;
+        var path = new List<Vector2> { from, mid, to };
+        var duration = TransitDurationForPath(path);
 
         campaignEnt.Comp.Body = body.Id;
         _orbit.SetAngularRate(campaignEnt, 0f, campaignEnt.Comp);
-        _orbit.SetTransitPath(campaignEnt, new List<Vector2> { from, mid, to }, campaignEnt.Comp);
+        _orbit.SetTransitPath(campaignEnt, path, campaignEnt.Comp);
         orbit.CruiseBusy = true;
-        orbit.CruiseUntil = _timing.CurTime + TransitDuration;
+        orbit.CruiseUntil = _timing.CurTime + duration;
         UpdateCruiseUi(ent);
+    }
+
+    /// <summary>
+    /// Длительность марша по длине пунктирного пути. <c>CruiseBusy</c> / пунктир держатся весь интервал до
+    /// <see cref="FinishTransit"/>.
+    /// </summary>
+    public static TimeSpan TransitDurationForPath(IReadOnlyList<Vector2> path)
+    {
+        var distance = PathLength(path);
+        var seconds = distance / TransitSpeedMetersPerSecond;
+        seconds = Math.Clamp(seconds, TransitMinSeconds, TransitMaxSeconds);
+        return TimeSpan.FromSeconds(seconds);
+    }
+
+    private static float PathLength(IReadOnlyList<Vector2> path)
+    {
+        var length = 0f;
+        for (var i = 1; i < path.Count; i++)
+            length += (path[i] - path[i - 1]).Length();
+        return length;
     }
 
     private bool TryBeginCruise(EntityUid console, bool allowBusy, out Entity<DHPlanetCampaignStateComponent> campaignEnt)
