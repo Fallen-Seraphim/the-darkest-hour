@@ -82,6 +82,40 @@ public sealed partial class DHRastarSystem
     private static readonly EntProtoId VineLashAction = "DHActionRastarVineLash";
     private static readonly int MobPhaseGroup = (int) CollisionGroup.MidImpassable;
 
+    /// <summary>Лёгкий phasing: снять MidImpassable с mask (проход сквозь мобов). Shared Sidestep/Pounce.</summary>
+    private void ApplyMobPhasing(EntityUid uid, Dictionary<string, int> store)
+    {
+        RestoreMobPhasing(uid, store);
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
+            return;
+
+        foreach (var (name, fixture) in fixtures.Fixtures)
+        {
+            if (!fixture.Hard || (fixture.CollisionMask & MobPhaseGroup) == 0)
+                continue;
+            store[name] = fixture.CollisionMask & MobPhaseGroup;
+            _physics.SetCollisionMask(uid, name, fixture, fixture.CollisionMask & ~MobPhaseGroup, fixtures);
+        }
+    }
+
+    private void RestoreMobPhasing(EntityUid uid, Dictionary<string, int> store)
+    {
+        if (store.Count == 0 || !TryComp<FixturesComponent>(uid, out var fixtures))
+        {
+            store.Clear();
+            return;
+        }
+
+        foreach (var (name, mask) in store)
+        {
+            if (!fixtures.Fixtures.TryGetValue(name, out var fixture))
+                continue;
+            _physics.SetCollisionMask(uid, name, fixture, fixture.CollisionMask | mask, fixtures);
+        }
+
+        store.Clear();
+    }
+
     private void InitializeSubclasses()
     {
         SubscribeLocalEvent<DHRastarGuardComponent, DamageModifyEvent>(OnGuardDamage);
@@ -288,47 +322,14 @@ public sealed partial class DHRastarSystem
         var buff = EnsureComp<DHRastarSidestepComponent>(ent);
         buff.Until = _timing.CurTime + TimeSpan.FromSeconds(args.Duration > 0 ? args.Duration : 7f);
         buff.CrowdRange = args.CrowdRange > 0 ? args.CrowdRange : 2.5f;
-        ApplyMobPhasing(ent.Owner, buff);
+        ApplyMobPhasing(ent.Owner, buff.DisabledMasks);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
         _popup.PopupEntity(Loc.GetString("dh-rastar-sidestep"), ent, PopupType.MediumCaution);
     }
 
-    private void ApplyMobPhasing(EntityUid uid, DHRastarSidestepComponent buff)
-    {
-        RestoreMobPhasing(uid, buff);
-        if (!TryComp<FixturesComponent>(uid, out var fixtures))
-            return;
-
-        foreach (var (name, fixture) in fixtures.Fixtures)
-        {
-            if (!fixture.Hard || (fixture.CollisionMask & MobPhaseGroup) == 0)
-                continue;
-            buff.DisabledMasks[name] = fixture.CollisionMask & MobPhaseGroup;
-            _physics.SetCollisionMask(uid, name, fixture, fixture.CollisionMask & ~MobPhaseGroup, fixtures);
-        }
-    }
-
-    private void RestoreMobPhasing(EntityUid uid, DHRastarSidestepComponent buff)
-    {
-        if (buff.DisabledMasks.Count == 0 || !TryComp<FixturesComponent>(uid, out var fixtures))
-        {
-            buff.DisabledMasks.Clear();
-            return;
-        }
-
-        foreach (var (name, mask) in buff.DisabledMasks)
-        {
-            if (!fixtures.Fixtures.TryGetValue(name, out var fixture))
-                continue;
-            _physics.SetCollisionMask(uid, name, fixture, fixture.CollisionMask | mask, fixtures);
-        }
-
-        buff.DisabledMasks.Clear();
-    }
-
     private void OnSidestepShutdown(Entity<DHRastarSidestepComponent> ent, ref ComponentShutdown args)
     {
-        RestoreMobPhasing(ent.Owner, ent.Comp);
+        RestoreMobPhasing(ent.Owner, ent.Comp.DisabledMasks);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
@@ -409,8 +410,11 @@ public sealed partial class DHRastarSystem
 
     private void OnFadeShutdown(Entity<DHRastarFadeComponent> ent, ref ComponentShutdown args)
     {
-        if (TryComp<StealthComponent>(ent, out var stealth))
+        // Keep stealth if base Hunter Hide is still active.
+        if (!HasComp<DHRastarHideComponent>(ent) && TryComp<StealthComponent>(ent, out var stealth))
             _stealth.SetEnabled(ent.Owner, false, stealth);
+        else if (HasComp<DHRastarHideComponent>(ent) && TryComp<StealthComponent>(ent, out var hideStealth))
+            _stealth.SetVisibility(ent.Owner, -0.35f, hideStealth);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
@@ -429,8 +433,14 @@ public sealed partial class DHRastarSystem
 
     private void OnPheromoneMeleeHit(Entity<MeleeWeaponComponent> ent, ref MeleeHitEvent args)
     {
-        if (!args.IsHit ||
-            !TryComp<DHRastarPheromoneBuffComponent>(args.User, out var buff) ||
+        if (!args.IsHit || args.HitEntities.Count == 0)
+            return;
+
+        // Attacking breaks Hunter Hide (Pathogen-style).
+        if (HasComp<DHRastarHideComponent>(args.User))
+            EndHide(args.User);
+
+        if (!TryComp<DHRastarPheromoneBuffComponent>(args.User, out var buff) ||
             buff.Mode != DHRastarPheromoneMode.Frenzy || _timing.CurTime >= buff.Until)
             return;
 

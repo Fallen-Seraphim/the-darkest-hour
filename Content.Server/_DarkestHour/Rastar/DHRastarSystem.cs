@@ -88,6 +88,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         InitializeInfection();
         InitializeEvolution();
         InitializeSubclasses();
+        InitializeHunter();
         InitializeVisibility();
         InitializeMindSupport();
         InitializeGasWallsMindChat();
@@ -112,6 +113,8 @@ public sealed partial class DHRastarSystem : EntitySystem
             UpdatePersonalBiomass();
             ExpirePheromones(now);
             ExpireBreaches(now);
+            ExpirePounces(now);
+            UpdateHunterHide();
         }
 
         if (now >= _nextGrowth)
