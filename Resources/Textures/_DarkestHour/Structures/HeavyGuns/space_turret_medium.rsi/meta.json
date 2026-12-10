@@ -1,10 +1,10 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "IG-570 twin space turret hand-drawn 128px for The Darkest Hour (Siege S3)",
+    "copyright": "IG-570 twin: Imperial wytank turret hull + Republic spptank railgun barrels, kitbashed for The Darkest Hour (Siege S3)",
     "size": {
-        "x": 128,
-        "y": 128
+        "x": 160,
+        "y": 160
     },
     "states": [
         {
