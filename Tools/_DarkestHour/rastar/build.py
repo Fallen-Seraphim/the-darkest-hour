@@ -2,7 +2,12 @@
 """Спрайты Растара (решение автора 2026-12-04): арт «Pathogen» CMU14 (RuCM, CC-BY-SA-3.0, из cm13),
 перекрашенный в растительную гамму — мох, кора, цветки и пыльца.
 
-Запуск: python3 Tools/_DarkestHour/rastar/build.py <путь к Content.CMU/Resources/Textures/CMU14 из RuCM>
+Источник: https://github.com/flex5hybrid/RussianCM
+  Content.CMU/Resources/Textures/CMU14
+
+Запуск:
+  python3 Tools/_DarkestHour/rastar/build.py <путь к .../Textures/CMU14>
+  python3 Tools/_DarkestHour/rastar/build.py <CMU14> --only doors,wall_weeds
 """
 import colorsys, json, os, random, shutil, sys, zlib
 from PIL import Image
@@ -87,8 +92,25 @@ def build(src_rsi, dst_name, states, sprinkle_count=0):
                "states": out_states}, open(os.path.join(dst, "meta.json"), "w"), indent=2, ensure_ascii=False)
 
 
-def main():
-    cmu = sys.argv[1]
+def build_doors(cmu):
+    """Биологическая дверь: Pathogen mycelium door из Effects/pathogen_effects.rsi (RuCM CMU14XenoMyceliumDoor)."""
+    effects = os.path.join(cmu, "Effects/pathogen_effects.rsi")
+    build(effects, "door", [
+        ("mycelium", "closed"),
+        ("myceliumopen", "open"),
+        ("myceliumopening", "opening"),
+        ("myceliumclosing", "closing"),
+    ])
+
+
+def build_wall_weeds(cmu):
+    """Наросты на стенах: weedwall* из pathogen_weeds.rsi (RuCM CMU14XenoMyceliumWeedsWall)."""
+    weeds = os.path.join(cmu, "Structures/Xeno/Pathogen/pathogen_weeds.rsi")
+    build(weeds, "wall_weeds",
+          [("weedwall", "weedwall")] + [("weedwall%d" % i, "weedwall%d" % i) for i in range(8)])
+
+
+def build_all(cmu):
     mobs = os.path.join(cmu, "Mobs/Xenonids/Pathogen")
     structs = os.path.join(cmu, "Structures/Xeno/Pathogen")
     mob_states = ["alive", "running", "dead", "crit", "sleeping"]
@@ -99,11 +121,15 @@ def main():
     build(os.path.join(mobs, "overmind.rsi"), "mind",
           [("overmind_eye", "eye"), ("overmind_manifested", "manifested")])
     random.seed(1)
+    # cover.node = weednode — силуэт для DHRastarNode (не pylon из structures64).
     build(os.path.join(structs, "pathogen_weeds.rsi"), "cover",
           [("weed%d" % i, "cover%d" % i) for i in range(16)] + [("weednode", "node")], sprinkle_count=2)
+    build_wall_weeds(cmu)
     build(os.path.join(structs, "mycelium_wall.rsi"), "membrane",
           [(s, s) for s in ["mycelium"] + ["mycelium%d" % i for i in range(8)] + ["membrane"] +
            ["membrane%d" % i for i in range(8)]])
+    build_doors(cmu)
+    # structures.node остаётся pylon только для обратной совместимости мета; прототип узла берёт cover/node.
     build(os.path.join(structs, "pathogen_structures64x64.rsi"), "structures",
           [("pathogen_core", "core"), ("pylon", "node"), ("sporecaster", "sporangium"),
            ("sporecaster_underlay", "sporangium_underlay"), ("recovery", "processor"),
@@ -117,6 +143,36 @@ def main():
           [("plant_weeds", "node"), ("plant_sac", "sporangium"), ("secrete_resin", "membrane"),
            ("evolve", "evolve"), ("spore_morph", "processor"), ("heal_xeno", "heal"), ("charge", "charge"),
            ("pounce", "pounce"), ("xeno_spit", "spit"), ("psychic_whisper", "whisper"), ("queen_eye", "core")])
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("usage: build.py <CMU14 textures root> [--only doors,wall_weeds,cover,...]", file=sys.stderr)
+        print("  CMU14 root = Content.CMU/Resources/Textures/CMU14 from "
+              "https://github.com/flex5hybrid/RussianCM", file=sys.stderr)
+        sys.exit(2)
+
+    cmu = sys.argv[1]
+    only = None
+    if len(sys.argv) >= 4 and sys.argv[2] == "--only":
+        only = {p.strip() for p in sys.argv[3].split(",") if p.strip()}
+
+    if only is None:
+        build_all(cmu)
+    else:
+        if "doors" in only or "door" in only:
+            build_doors(cmu)
+        if "wall_weeds" in only or "wall-weeds" in only:
+            build_wall_weeds(cmu)
+        if "cover" in only:
+            random.seed(1)
+            build(os.path.join(cmu, "Structures/Xeno/Pathogen/pathogen_weeds.rsi"), "cover",
+                  [("weed%d" % i, "cover%d" % i) for i in range(16)] + [("weednode", "node")],
+                  sprinkle_count=2)
+        if not only & {"doors", "door", "wall_weeds", "wall-weeds", "cover"}:
+            print("unknown --only targets:", ", ".join(sorted(only)), file=sys.stderr)
+            sys.exit(2)
+
     print("ok", OUT)
 
 

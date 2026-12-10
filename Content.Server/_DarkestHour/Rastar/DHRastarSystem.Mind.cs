@@ -40,6 +40,8 @@ public sealed partial class DHRastarSystem
             _ui.SetUi((ent.Owner, null), DHRastarBuildMenuUiKey.Key, new InterfaceData("DHRastarBuildMenuBoundUserInterface"));
         if (!_ui.HasUi(ent, DHRastarPheromoneMenuUiKey.Key))
             _ui.SetUi((ent.Owner, null), DHRastarPheromoneMenuUiKey.Key, new InterfaceData("DHRastarPheromoneMenuBoundUserInterface"));
+        EnsureUnlockGrowUis(ent);
+        EnsureWordWhisperUis(ent);
 
         EnsureMindActions(ent);
         _eye.RefreshVisibilityMask(ent.Owner);
@@ -272,6 +274,7 @@ public sealed partial class DHRastarSystem
             DHRastarBuildChoice.Core => ((EntProtoId?) "DHRastarCore", 300, 0f),
             DHRastarBuildChoice.Door => ((EntProtoId?) "DHRastarDoor", 25, 0f),
             DHRastarBuildChoice.Trap => ((EntProtoId?) "DHRastarTrap", 30, 0f),
+            DHRastarBuildChoice.WallGrowth => ((EntProtoId?) "DHRastarWallGrowth", 20, 0f),
             _ => (null, 0, 0f),
         };
 

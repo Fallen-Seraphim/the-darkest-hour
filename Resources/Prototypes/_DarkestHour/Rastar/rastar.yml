@@ -258,8 +258,24 @@
   components:
   - type: DHRastarSource
     radius: 5
+  # DarkestHour: walkable like Cover/Trap; weednode silhouette (not Pathogen pylon).
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 7
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        layer:
+        - MidImpassable
   - type: Sprite
+    sprite: _DarkestHour/Rastar/cover.rsi
     state: node
+    drawdepth: FloorObjects
 
 - type: entity
   parent: DHRastarStructureBase
@@ -361,10 +377,11 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
+# Биологическая дверь: Pathogen mycelium door (RuCM CMU14XenoMyceliumDoor) через door.rsi.
 - type: entity
   id: DHRastarDoor
   name: biological door
-  description: A living membrane that opens for the biomass.
+  description: A curtain of living mycelium that parts for the biomass and seals behind it.
   placement:
     mode: SnapgridCenter
     snap:
@@ -383,7 +400,7 @@
         shape:
           !type:PhysShapeAabb
           bounds: "-0.49,-0.49,0.49,0.49"
-        density: 1000
+        density: 100
         mask:
         - FullTileMask
         layer:
@@ -391,10 +408,12 @@
   - type: Door
     canPry: false
     canCrush: false
-    openSpriteState: null
-    closedSpriteState: membrane
-    openingAnimationTime: 0
-    closingAnimationTime: 0
+    openSpriteState: open
+    closedSpriteState: closed
+    openingSpriteState: opening
+    closingSpriteState: closing
+    openingAnimationTime: 1.1
+    closingAnimationTime: 1.1
     openSound:
       path: /Audio/Voice/Slime/slime_squish.ogg
       params:
@@ -408,10 +427,10 @@
   - type: AnimationPlayer
   - type: Appearance
   - type: Sprite
-    sprite: _DarkestHour/Rastar/membrane.rsi
+    sprite: _DarkestHour/Rastar/door.rsi
     drawdepth: Doors
     layers:
-    - state: membrane
+    - state: closed
       map: [ "enum.DoorVisualLayers.Base" ]
   - type: Clickable
   - type: InteractionOutline
@@ -441,6 +460,76 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+
+# Наросты на стенах: Pathogen weedwall (RuCM CMU14XenoMyceliumWeedsWall).
+- type: entity
+  id: DHRastarWallGrowth
+  name: wall growth
+  description: Mycelium and moss climbing the wall. Soft underfoot where it spills onto the floor.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: DHRastar
+  - type: DHRastarWallGrowthMarker
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 7
+        layer:
+        - WallLayer
+  - type: WallMount
+    arc: 360
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/wall_weeds.rsi
+    drawdepth: Objects
+    state: weedwall0
+  - type: Icon
+    sprite: _DarkestHour/Rastar/wall_weeds.rsi
+    state: weedwall
+  - type: IconSmooth
+    key: rastarwallweeds
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ rastarwallweeds ]
+      base: weedwall
+  - type: Clickable
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
+  - type: Damageable
+    damageModifierSet: DHRastarCover
+  - type: Injurable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
 
 - type: entity
   id: DHRastarTrap
@@ -610,6 +699,11 @@
     - DHActionRastarMindDegrade
     - DHActionRastarToCore
     - DHActionRastarStatus
+    - DHActionRastarUnlockMenu
+    - DHActionRastarGrowBody
+    - DHActionRastarExpandWeeds
+    - DHActionRastarWordOfMind
+    - DHActionRastarPsychicWhisper
   - type: Sprite
     sprite: _DarkestHour/Rastar/mind.rsi
     state: eye
