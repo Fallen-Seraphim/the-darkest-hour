@@ -1,6 +1,6 @@
 # Космические турели авианосца (Siege S3, решение автора 2026-12-10).
 # Medium: спарка 570 мм, 2 снаряда/залп. Light: тройник 300 мм, 3 снаряда/залп.
-# Placeholder-спрайты — kitbash танковой башни RMC; TODO(art): уникальные RSI спарки/тройника.
+# Экстерьер: custom RSI спарки/тройника (4 dir, visualizer крутит слой по Traverse).
 
 - type: entity
   parent: BaseStructure
@@ -40,12 +40,11 @@
         - LowImpassable
         - BulletImpassable
   - type: Sprite
-    # TODO(art): заменить на космическую спарку/тройник; пока kitbash танковой башни.
-    sprite: _RMC14/Structures/Vehicles/tank.rsi
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_medium.rsi
     noRot: true
     drawdepth: Overdoors
     layers:
-    - state: tank_turret_0
+    - state: turret
       map: [ "turret" ]
   - type: Appearance
 
@@ -53,7 +52,7 @@
   parent: DHSpaceTurretBase
   id: DHSpaceTurretMedium
   name: IG-570 twin space turret
-  description: A crewed twin 570 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells. Placeholder exterior — art pass later.
+  description: A crewed twin 570 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells.
   components:
   - type: DHSpaceTurret
     caliber: 570
@@ -69,16 +68,15 @@
   parent: DHSpaceTurretBase
   id: DHSpaceTurretLight
   name: IG-300 triple space turret
-  description: A crewed triple 300 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells. Placeholder exterior — art pass later.
+  description: A crewed triple 300 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/Vehicles/tank.rsi
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_light.rsi
     noRot: true
     drawdepth: Overdoors
     layers:
-    - state: tank_turret_0
+    - state: turret
       map: [ "turret" ]
-      color: "#c8d4e8"
   - type: DHSpaceTurret
     caliber: 300
     barrels: 3
