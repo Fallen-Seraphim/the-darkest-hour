@@ -71,6 +71,7 @@ public sealed class DHRastarBuildMenuBoundUserInterface(EntityUid owner, Enum ui
         (DHRastarBuildChoice.Core, "DHRastarCore", "dh-rastar-build-menu-core", 4),
         (DHRastarBuildChoice.Door, "DHRastarDoor", "dh-rastar-build-menu-door", 5),
         (DHRastarBuildChoice.Trap, "DHRastarTrap", "dh-rastar-build-menu-trap", 6),
+        (DHRastarBuildChoice.WallGrowth, "DHRastarWallGrowth", "dh-rastar-build-menu-wall-growth", 7),
     ];
 }
 

@@ -10,6 +10,7 @@ dh-rastar-build-menu-membrane = Мембрана — 15 биомассы
 dh-rastar-build-menu-core = Ядро — 300 биомассы
 dh-rastar-build-menu-door = Биологическая дверь — 25 биомассы
 dh-rastar-build-menu-trap = Хваткие корни — 30 биомассы
+dh-rastar-build-menu-wall-growth = Нарост на стене — 20 биомассы
 dh-rastar-build-checking = Проверка размещения...
 dh-rastar-build-available = Можно построить.
 dh-rastar-build-insufficient = Недостаточно общей биомассы.

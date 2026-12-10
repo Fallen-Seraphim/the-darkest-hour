@@ -173,6 +173,7 @@ public enum DHRastarBuildChoice : byte
     Core,
     Door,
     Trap,
+    WallGrowth,
 }
 
 [Serializable, NetSerializable]

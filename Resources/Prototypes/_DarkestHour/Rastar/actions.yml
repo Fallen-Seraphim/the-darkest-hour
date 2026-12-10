@@ -166,13 +166,30 @@
   description: Grow a living door that opens for Rastar bodies and closes automatically.
   components:
   - type: Sprite
+    sprite: _DarkestHour/Rastar/door.rsi
     layers:
-    - state: membrane
+    - state: closed
       map: [ "enum.ActionVisuals.Icon" ]
   - type: WorldTargetAction
     event: !type:DHRastarBuildActionEvent
       structure: DHRastarDoor
       cost: 25
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarBuildWallGrowth
+  name: Grow wall growth (20)
+  description: Grow mycelium on a wall. Soft, flammable, and easy to cut.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/wall_weeds.rsi
+    layers:
+    - state: weedwall
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: WorldTargetAction
+    event: !type:DHRastarBuildActionEvent
+      structure: DHRastarWallGrowth
+      cost: 20
 
 - type: entity
   parent: DHActionRastarBuildBase

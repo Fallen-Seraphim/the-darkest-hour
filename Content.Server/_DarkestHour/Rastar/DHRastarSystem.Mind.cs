@@ -272,6 +272,7 @@ public sealed partial class DHRastarSystem
             DHRastarBuildChoice.Core => ((EntProtoId?) "DHRastarCore", 300, 0f),
             DHRastarBuildChoice.Door => ((EntProtoId?) "DHRastarDoor", 25, 0f),
             DHRastarBuildChoice.Trap => ((EntProtoId?) "DHRastarTrap", 30, 0f),
+            DHRastarBuildChoice.WallGrowth => ((EntProtoId?) "DHRastarWallGrowth", 20, 0f),
             _ => (null, 0, 0f),
         };
 

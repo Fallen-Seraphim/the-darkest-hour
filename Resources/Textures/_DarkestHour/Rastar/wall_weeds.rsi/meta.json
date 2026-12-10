@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Recolored for The Darkest Hour (Rastar) from CMU14 / RuCM Pathogen sprites, originally from cm13 https://github.com/realforest2001/forest-cm13",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "weedwall"
+    },
+    {
+      "name": "weedwall0",
+      "directions": 4
+    },
+    {
+      "name": "weedwall1",
+      "directions": 4
+    },
+    {
+      "name": "weedwall2",
+      "directions": 4
+    },
+    {
+      "name": "weedwall3",
+      "directions": 4
+    },
+    {
+      "name": "weedwall4",
+      "directions": 4
+    },
+    {
+      "name": "weedwall5",
+      "directions": 4
+    },
+    {
+      "name": "weedwall6",
+      "directions": 4
+    },
+    {
+      "name": "weedwall7",
+      "directions": 4
+    }
+  ]
+}

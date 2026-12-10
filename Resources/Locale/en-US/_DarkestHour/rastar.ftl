@@ -10,6 +10,7 @@ dh-rastar-build-menu-membrane = Membrane — 15 biomass
 dh-rastar-build-menu-core = Core — 300 biomass
 dh-rastar-build-menu-door = Biological door — 25 biomass
 dh-rastar-build-menu-trap = Grasping roots — 30 biomass
+dh-rastar-build-menu-wall-growth = Wall growth — 20 biomass
 dh-rastar-build-checking = Checking placement...
 dh-rastar-build-available = Can be built.
 dh-rastar-build-insufficient = Not enough shared biomass.
