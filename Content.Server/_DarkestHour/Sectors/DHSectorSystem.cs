@@ -27,7 +27,7 @@ namespace Content.Server._DarkestHour.Sectors;
 /// Граф секторов Осады: заполняет <see cref="DHPlanetCampaignStateComponent"/> (PR #22),
 /// грузит карты / stubs, флагштоки, мачты, тоннели. Id совпадают с #20/#21.
 /// </summary>
-public sealed class DHSectorSystem : EntitySystem
+public sealed partial class DHSectorSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
@@ -132,6 +132,100 @@ public sealed class DHSectorSystem : EntitySystem
             if (comp.Sector != sector)
                 continue;
             map = uid;
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool TryGetSectorOfMap(EntityUid map, out string sector)
+    {
+        if (TryComp<DHSectorMapComponent>(map, out var comp) && !string.IsNullOrEmpty(comp.Sector))
+        {
+            sector = comp.Sector;
+            return true;
+        }
+
+        sector = string.Empty;
+        return false;
+    }
+
+    public bool TryGetSectorOfEntity(EntityUid uid, out string sector)
+    {
+        sector = string.Empty;
+        return Transform(uid).MapUid is { } map && TryGetSectorOfMap(map, out sector);
+    }
+
+    /// <summary>Соседи сектора из кампании; если кампании нет — из прототипа.</summary>
+    public IReadOnlyList<string> NeighborsOf(string sector)
+    {
+        if (CampaignEntity is { } campaign &&
+            TryComp<DHPlanetCampaignStateComponent>(campaign, out var state))
+        {
+            foreach (var entry in state.Sectors)
+            {
+                if (entry.Id == sector)
+                    return entry.Neighbors;
+            }
+        }
+
+        if (_proto.TryIndex<DHPlanetSectorPrototype>(sector, out var proto))
+            return proto.Neighbors;
+
+        return Array.Empty<string>();
+    }
+
+    public bool AreNeighbors(string a, string b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a == b)
+            return false;
+
+        var neighbors = NeighborsOf(a);
+        for (var i = 0; i < neighbors.Count; i++)
+        {
+            if (neighbors[i] == b)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Карта соседнего сектора (ровно один hop по графу).</summary>
+    public bool TryResolveAdjacentSectorMap(string fromSector, string toSector, out EntityUid map)
+    {
+        map = default;
+        return AreNeighbors(fromSector, toSector) && TryGetSectorMap(toSector, out map);
+    }
+
+    /// <summary>
+    /// Точка выхода тоннеля на целевом секторе (для прямой наводки / map-hop снаряда).
+    /// </summary>
+    public bool TryGetTunnelExit(string fromSector, string toSector, out Vector2 exitWorld, out Vector2 inwardDir)
+    {
+        exitWorld = default;
+        inwardDir = default;
+
+        var stubs = EntityQueryEnumerator<DHSectorTunnelStubComponent, TransformComponent>();
+        while (stubs.MoveNext(out _, out var stub, out _))
+        {
+            if (stub.FromSector != fromSector || stub.Neighbor != toSector)
+                continue;
+            if (stub.Pair is not { } pair || !Exists(pair) ||
+                !TryComp<DHSectorTunnelStubComponent>(pair, out var pairStub))
+            {
+                continue;
+            }
+
+            var pairPos = _transform.GetWorldPosition(pair);
+            inwardDir = pairStub.Direction.ToUpperInvariant() switch
+            {
+                "N" => new Vector2(0f, -1f),
+                "S" => new Vector2(0f, 1f),
+                "E" => new Vector2(-1f, 0f),
+                "W" => new Vector2(1f, 0f),
+                _ => new Vector2(1f, 0f),
+            };
+            exitWorld = pairPos + inwardDir * 1.5f;
             return true;
         }
 
@@ -302,17 +396,18 @@ public sealed class DHSectorSystem : EntitySystem
 
     public void EnsureCampaign(string system, string body, ProtoId<DHPlanetSectorGraphPrototype>? graphId = null)
     {
-        if (CampaignEntity is { } existing &&
-            TryComp<DHPlanetCampaignStateComponent>(existing, out var existingComp) &&
+        var existing = CampaignEntity;
+        if (existing is { } existingUid &&
+            TryComp<DHPlanetCampaignStateComponent>(existingUid, out var existingComp) &&
             existingComp.Loaded)
         {
             return;
         }
 
         EntityUid campaign;
-        if (existing != null)
+        if (existing is { } campaignUid)
         {
-            campaign = existing.Value;
+            campaign = campaignUid;
         }
         else
         {
@@ -396,15 +491,18 @@ public sealed class DHSectorSystem : EntitySystem
     {
         var opsX = Math.Clamp(sector.OpsX, 0, OpsSize - 1);
         var opsY = Math.Clamp(sector.OpsY, 0, OpsSize - 1);
+        // Campaign/UI lattice is −1…+1; prototype ops cells are 0…2.
+        var latticeX = (sbyte)(opsX - 1);
+        var latticeY = (sbyte)(opsY - 1);
         campaign.Sectors.Add(new DHPlanetSectorEntry
         {
             Id = sectorId,
             Name = Loc.GetString(sector.Name),
             Neighbors = new List<string>(sector.Neighbors),
-            OpsX = opsX,
-            OpsY = opsY,
-            LayoutX = sector.LayoutX,
-            LayoutY = sector.LayoutY,
+            OpsX = latticeX,
+            OpsY = latticeY,
+            LayoutX = sector.LayoutX != 0 ? sector.LayoutX : latticeX,
+            LayoutY = sector.LayoutY != 0 ? sector.LayoutY : latticeY,
             Owner = sector.DefaultHolder,
             OrbitSlots = [sectorId],
             Masts = [],

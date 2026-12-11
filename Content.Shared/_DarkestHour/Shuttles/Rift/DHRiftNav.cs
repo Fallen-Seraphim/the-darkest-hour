@@ -117,9 +117,6 @@ public sealed class DHRiftNavState(
 
     /// <summary>Живые снаряды ОБ / ПКО / турелей в координатах системы.</summary>
     public readonly List<DHSystemMapShell> Shells = shells ?? new();
-
-    /// <summary>Пунктирная орбита / путь авианосца Осады, если смотрим целевую систему.</summary>
-    public readonly DHRiftNavOrbitOverlay? Orbit = orbit;
 }
 
 [Serializable, NetSerializable]

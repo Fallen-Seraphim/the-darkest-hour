@@ -165,7 +165,7 @@ public sealed partial class DHRiftNavSystem : EntitySystem
         var canJump = CanJump(ent, shuttle, viewed, rift, out var status);
 
         _ui.SetUiState(ent.Owner, DHRiftNavUiKey.Key,
-            new DHRiftNavState(systems, viewed, grids, status, canJump, rift, orbit, shells));
+            new DHRiftNavState(systems, viewed, grids, status, canJump, rift, shells, orbit));
     }
 
     private void CollectGrids(EntityUid map, Vector2 origin, EntityUid? self, List<DHRiftNavGrid> grids)

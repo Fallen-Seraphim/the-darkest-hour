@@ -1,4 +1,5 @@
 using System.Numerics;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Assault;
@@ -22,6 +23,10 @@ namespace Content.Shared._DarkestHour.Assault;
 [RegisterComponent]
 public sealed partial class DHPlanetCampaignStateComponent : Component
 {
+    /// <summary>Id графа секторов (<see cref="DHPlanetSectorGraphPrototype"/>).</summary>
+    [DataField]
+    public ProtoId<DHPlanetSectorGraphPrototype> Graph = "DHSiegeSectorGraph";
+
     /// <summary>Секторы операции (id → данные). Пусто — tacmap строит stub из контрольных точек.</summary>
     [DataField]
     public List<DHPlanetSectorEntry> Sectors = new();
@@ -37,6 +42,13 @@ public sealed partial class DHPlanetCampaignStateComponent : Component
     /// <summary>Id небесного тела (Terminus = P7).</summary>
     [DataField]
     public string Body = "P7";
+
+    /// <summary>true после загрузки сектора(ов); очки командования — только с секторных флагштоков.</summary>
+    [DataField]
+    public bool SectorScoring = true;
+
+    [ViewVariables]
+    public bool Loaded;
 
     /// <summary>Корпус авианосца (hull), если уже заспавнен.</summary>
     [ViewVariables]
@@ -58,12 +70,25 @@ public sealed partial class DHPlanetSectorEntry
     [DataField]
     public List<string> Neighbors = new();
 
-    /// <summary>Позиция узла на «Карте операции» (условные единицы UI).</summary>
+    /// <summary>Позиция узла на «Карте операции» (условные единицы UI; для 3×3 обычно = OpsX/OpsY).</summary>
     [DataField]
     public float LayoutX;
 
     [DataField]
     public float LayoutY;
+
+    /// <summary>
+    /// Индекс ячейки 3×3 ops-решётки (−1…+1). null — ещё не размечен; UI берёт
+    /// <see cref="DHSiegeOpsLattice"/> или LayoutX/Y. Прототип/пояс 0…2 → смещение −1 при записи.
+    /// </summary>
+    [DataField]
+    public sbyte? OpsX;
+
+    [DataField]
+    public sbyte? OpsY;
+
+    /// <summary>Ячейка 3×3 задана явно.</summary>
+    public bool HasOpsCell => OpsX != null && OpsY != null;
 
     /// <summary>Чей сектор (доминирующий контроль / владелец stub).</summary>
     [DataField]
@@ -158,6 +183,13 @@ public sealed partial class DHCarrierOrbitState
     [DataField]
     public bool CruiseBusy;
 
+    /// <summary>
+    /// Накопленное непрерывное время AtmosphereHover. Сбрасывается при выходе из атмосферы.
+    /// Лимит — <see cref="DHCarrierOpsZone.AtmosphereHoverLimit"/> (6 мин) → premature crash.
+    /// </summary>
+    [DataField]
+    public TimeSpan AtmosphereHoverElapsed;
+
     /// <summary>Цель текущего манёвра по долготе (радианы); null — нет активного хода.</summary>
     [ViewVariables]
     public float? ManeuverTargetAngle;
@@ -177,6 +209,9 @@ public sealed class DHOperationMapState
 {
     public List<DHPlanetSectorEntry> Sectors = new();
     public DHCarrierOrbitState Orbit = new();
+
+    /// <summary>Активный сектор (авиаконсоль / текущая карта); null — нет подсветки.</summary>
+    public string? ActiveSectorId;
 
     /// <summary>true — данные синтезированы stub’ом (нет заполненного <see cref="DHPlanetCampaignStateComponent"/>).</summary>
     public bool IsStub;
@@ -264,3 +299,9 @@ public static class DHCarrierOrbitMath
         return null;
     }
 }
+
+/// <summary>
+/// Лимит AtmosphereHover исчерпан — Assault rule запускает существующий crash pipeline.
+/// </summary>
+[ByRefEvent]
+public record struct DHCarrierAtmosphereTimeoutEvent;

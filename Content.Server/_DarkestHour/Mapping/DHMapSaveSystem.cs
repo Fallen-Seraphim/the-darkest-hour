@@ -136,7 +136,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
                 continue;
             }
 
-            if (!TryPickGrid(levelMap, out var grid, out var gridCount))
+            if (!TryPickGrid(levelMap, out var grid, out var gridCount) || grid is not { } gridUid)
             {
                 shell?.WriteLine(Loc.GetString("cmd-dhzsave-empty", ("level", level)));
                 continue;
@@ -145,8 +145,8 @@ public sealed partial class DHMapSaveSystem : EntitySystem
             if (gridCount > 1)
                 shell?.WriteLine(Loc.GetString("cmd-dhzsave-many", ("level", level), ("count", gridCount)));
 
-            var gridPath = LinkedGridPath(stem, folder, level, grid.Value, style);
-            if (!_loader.TrySaveGrid(grid.Value, gridPath))
+            var gridPath = LinkedGridPath(stem, folder, level, gridUid, style);
+            if (!_loader.TrySaveGrid(gridUid, gridPath))
             {
                 shell?.WriteError(Loc.GetString("cmd-dhzsave-failed", ("level", level)));
                 anyFailure = true;

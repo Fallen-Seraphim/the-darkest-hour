@@ -138,7 +138,9 @@ public sealed partial class DHVehicleServerSystem
             if (sourceUid == ent.Owner)
                 continue;
 
-            if (!TryGetFuelSource(sourceUid, out var source, out var sourceSolution))
+            if (!TryGetFuelSource(sourceUid, out var source, out var sourceSolution) ||
+                source is not { } fuelSource ||
+                target is not { } fuelTarget)
                 continue;
 
             var available = sourceSolution.GetTotalPrototypeQuantity(ent.Comp.FuelReagent);
@@ -146,8 +148,8 @@ public sealed partial class DHVehicleServerSystem
                 continue;
 
             var amount = FixedPoint2.Min(available, space);
-            _solutions.RemoveReagent(source.Value, ent.Comp.FuelReagent, amount);
-            _solutions.TryAddReagent(target.Value, ent.Comp.FuelReagent, amount, out _);
+            _solutions.RemoveReagent(fuelSource, ent.Comp.FuelReagent, amount);
+            _solutions.TryAddReagent(fuelTarget, ent.Comp.FuelReagent, amount, out _);
             _popup.PopupEntity(Loc.GetString("dh-vehicle-refueled", ("amount", (int) amount.Float())), ent, user);
             return;
         }
@@ -165,7 +167,9 @@ public sealed partial class DHVehicleServerSystem
         if (space <= FixedPoint2.Zero)
             return false;
 
-        if (!TryGetFuelSource(sourceUid, out var source, out var sourceSolution))
+        if (!TryGetFuelSource(sourceUid, out var source, out var sourceSolution) ||
+            source is not { } fuelSource ||
+            target is not { } fuelTarget)
             return false;
 
         var available = sourceSolution.GetTotalPrototypeQuantity(ent.Comp.FuelReagent);
@@ -173,8 +177,8 @@ public sealed partial class DHVehicleServerSystem
             return false;
 
         amount = FixedPoint2.Min(available, space);
-        _solutions.RemoveReagent(source.Value, ent.Comp.FuelReagent, amount);
-        _solutions.TryAddReagent(target.Value, ent.Comp.FuelReagent, amount, out _);
+        _solutions.RemoveReagent(fuelSource, ent.Comp.FuelReagent, amount);
+        _solutions.TryAddReagent(fuelTarget, ent.Comp.FuelReagent, amount, out _);
         return true;
     }
 

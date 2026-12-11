@@ -10,7 +10,7 @@ namespace Content.Server._DarkestHour.ControlPoints;
 /// Снимок «Карты операции» для tacmap / авиаконсолей: читает <see cref="DHPlanetCampaignStateComponent"/>,
 /// иначе stub 3×3 (<see cref="DHSiegeOpsLattice"/>) + мачты из зон захвата на центральной ячейке.
 /// </summary>
-public sealed class DHOperationMapSystem : EntitySystem
+public sealed partial class DHOperationMapSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
@@ -23,13 +23,13 @@ public sealed class DHOperationMapSystem : EntitySystem
         return BuildStub(activeSectorId);
     }
 
-    private bool TryGetCampaign(out DHPlanetCampaignStateComponent campaign)
+    private bool TryGetCampaign([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DHPlanetCampaignStateComponent? campaign)
     {
         var query = EntityQueryEnumerator<DHPlanetCampaignStateComponent>();
-        while (query.MoveNext(out _, out campaign))
+        if (query.MoveNext(out _, out campaign))
             return true;
 
-        campaign = default!;
+        campaign = null;
         return false;
     }
 
@@ -162,7 +162,7 @@ public sealed class DHOperationMapSystem : EntitySystem
                 }
             }
 
-            orbit.Attitude = _xform.GetWorldRotation(uid).Theta;
+            orbit.Attitude = (float) _xform.GetWorldRotation(uid).Theta;
             break;
         }
 
@@ -198,8 +198,6 @@ public sealed class DHOperationMapSystem : EntitySystem
             OpsY = src.OpsY,
             LayoutX = src.LayoutX,
             LayoutY = src.LayoutY,
-            OpsX = src.OpsX,
-            OpsY = src.OpsY,
             Owner = src.Owner,
             Masts = masts,
             OrbitSlots = new List<string>(src.OrbitSlots),

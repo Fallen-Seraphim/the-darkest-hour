@@ -13,9 +13,9 @@ namespace Content.Client._DarkestHour.Carrier;
 /// <summary>
 /// Консоль маршевых двигателей: угловая скорость, парковка и транзит к телам по карте разрыва.
 /// </summary>
-public sealed class DHCarrierCruiseWindow : DefaultWindow
+public sealed partial class DHCarrierCruiseWindow : DefaultWindow
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public event Action<float>? OnSetRate;
     public event Action<string?>? OnPark;

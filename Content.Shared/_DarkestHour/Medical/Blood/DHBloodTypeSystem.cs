@@ -10,10 +10,10 @@ namespace Content.Shared._DarkestHour.Medical.Blood;
 /// <summary>
 /// DarkestHour CMU-polish: группа крови при спавне (как CM-SS13), на жетонах/ID и при осмотре/сканере.
 /// </summary>
-public sealed class DHBloodTypeSystem : EntitySystem
+public sealed partial class DHBloodTypeSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     public override void Initialize()
     {

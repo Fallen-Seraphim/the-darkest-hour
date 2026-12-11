@@ -153,7 +153,7 @@ public sealed partial class DHHeavyGunSystem
             _sectors.TryGetSectorOfEntity(ent, out var fromSector) &&
             !DHSectorFire.AllowsTarget(fromSector, targetSector, _sectors.NeighborsOf(fromSector), sameSectorOnly: false))
         {
-            _popup.PopupEntity(Loc.GetString("dh-field-gun-sector-not-adjacent", ("sector", targetSector)), ent,
+            _popup.PopupEntity(Loc.GetString("dh-field-gun-sector-not-adjacent", ("sector", (object) targetSector)), ent,
                 args.Actor);
             targetSector = null;
         }
