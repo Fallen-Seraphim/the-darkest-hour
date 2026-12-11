@@ -124,7 +124,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         /// <summary>
         /// Пехотная пушка: навес может ударить по −1 только через открытую вертикальную шахту/люк
-        /// (<see cref="Content.Shared._DarkestHour.Levels.DHZLevelSystem.ImpactPointThroughOpenShaft"/>).
+        /// (<see cref="Content.Shared._DarkestHour.Levels.DHZLevelSystem.ImpactPointThroughOpenShaft"/>),
+        /// когда угол возвышения достаточно крутой (CMU-polish по градусу).
         /// Корабельная артиллерия и миномёты — false.
         /// </summary>
         public bool OpenShaft;
@@ -1280,7 +1281,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         if (strike.Role == DHGunRole.Artillery)
         {
             // Сверху бьёт в самый верхний пол в точке: крыша дома, иначе земля.
-            // Пехотная пушка (OpenShaft): при открытой шахте на 0 — удар на −1; сквозь бетон нельзя.
+            // Пехотная пушка (OpenShaft + крутой угол): при открытой шахте на 0 — удар на −1; сквозь бетон нельзя.
             int level;
             var impact = strike.OpenShaft
                 ? _zLevels.ImpactPointThroughOpenShaft(strike.Target, out level)
