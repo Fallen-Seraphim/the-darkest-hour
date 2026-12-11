@@ -299,8 +299,8 @@
 - type: entity
   parent: DHSpaceTurretBase
   id: DHSpaceTurretRepublicLight
-  name: RAO-400 twin space turret
-  description: A crewed twin 400 mm Republican anti-orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells. Calibre matches planetary ПКО / ship-strike guns.
+  name: RAO-400 triple space turret
+  description: A crewed triple 400 mm Republican anti-orbital turret (IG-300 silhouette, Republic olive). Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells. Calibre matches planetary ПКО / ship-strike guns.
   components:
   - type: Sprite
     sprite: _DarkestHour/Structures/HeavyGuns/space_turret_republic_light.rsi
@@ -311,8 +311,8 @@
       map: [ "turret" ]
   - type: DHSpaceTurret
     caliber: 400
-    barrels: 2
-    shellsPerSalvo: 2
+    barrels: 3
+    shellsPerSalvo: 3
     interior: DHInteriorSpaceTurretRepublicLight
     reloadTime: 45
     flightTime: 11
