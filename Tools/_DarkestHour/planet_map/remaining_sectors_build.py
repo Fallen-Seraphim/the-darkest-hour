@@ -141,8 +141,12 @@ class BaseSector(sc.SectorMap):
                 self.lv_ent(z2, 'Railing', x, y)
         self.ladder((hx0 + hx1) // 2, hy0 + 2, z1, z2)
 
-    def rmc_building(self, x0, y0, x1, y1, wall, floor, *, doors=(), windows=(), window=None, roof=False, interior=None):
-        """Build with Hybrisa/RMC walls + optional dense RuCM interior props (license: repo _RMC14)."""
+    def rmc_building(self, x0, y0, x1, y1, wall, floor, *, doors=(), windows=(), window=None, roof=True, interior=None):
+        """Build with Hybrisa/RMC walls + optional dense RuCM interior props (license: repo _RMC14).
+
+        Roofs always on: default matches terminus_build.building(roof=True) so every footprint
+        gets a RoofComponent bitmap (weather / OB / IsCovered) even before SyncRoofs.
+        """
         window = window or ('RMCWindowHybrisaReinforced' if 'Reinforced' in wall or 'Engi' in wall
                             else 'RMCWindowHybrisa')
         if wall not in self.known:
@@ -160,7 +164,7 @@ class CoastDam(BaseSector):
     folder = 'CoastDam'
     surface_name = 'coast_dam.yml'
     levels_meta = {1: ('coast_dam_p1.yml', 'Coast Dam +1')}
-    seed = 202612211  # bump: overview-visible Hybrisa hydro rebuild
+    seed = 202612218  # bump: rmc_building roofs default on
 
     def ground(self):
         # MUST read clearly: deep → wide мелководье → кромка → land (also south bay).
@@ -303,7 +307,7 @@ class OilRig(BaseSector):
         1: ('oil_rig_p1.yml', 'Oil Rig +1'),
         2: ('oil_rig_p2.yml', 'Oil Rig +2'),
     }
-    seed = 202612214  # bump: mid-ocean only (no mainland/islet)
+    seed = 202612218  # bump: rmc_building roofs default on
     ambient = '#C8A060FF'
     fill_tile = tb.SAND
 
@@ -1047,6 +1051,9 @@ def build_one(name, known, tiles, preview_dir=None):
     sc.setup_bounds(SIZE, SIZE)
     m = cls(known)
     m.build()
+    # Terminus-style walkable decks + exterior ladders when +1 and +2 exist (game_roofs needs levels[2]).
+    if 1 in m.levels_meta and 2 in m.levels_meta and hasattr(m, 'game_roofs'):
+        m.game_roofs()
     if m.missing - EXTRA_KNOWN:
         print(f'{name}: missing protos skipped:', sorted(m.missing - EXTRA_KNOWN))
     if preview_dir:
