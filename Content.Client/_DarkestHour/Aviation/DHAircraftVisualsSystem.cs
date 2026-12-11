@@ -7,11 +7,15 @@ namespace Content.Client._DarkestHour.Aviation;
 /// <summary>
 /// На бреющем самолёт летит над полем боя — рисуется поверх стен, дверей и людей; на палубе — на полу ВПП.
 /// Фонарь открыт, пока кабина пуста, и закрыт матовым стеклом с пилотом внутри; пилота внутри не видно. Подвесы на узлах
-/// видны из-под крыла (план осады п. 16).
+/// видны из-под крыла (план осады п. 16). Корпус: <c>base</c> в атмосфере, <c>base_space</c> в космосе.
 /// </summary>
 public sealed partial class DHAircraftVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
+
+    private static readonly Color AtmosphereNavLight = Color.FromHex("#f4f0e0");
+    private static readonly Color SpaceNavLight = Color.FromHex("#9ec8ff");
 
     public override void Initialize()
     {
@@ -27,12 +31,18 @@ public sealed partial class DHAircraftVisualsSystem : EntitySystem
         var hull = flying ? (int) DrawDepthEnum.Overdoors : (int) DrawDepthEnum.FloorObjects;
         var seat = flying ? (int) DrawDepthEnum.Overdoors + 1 : (int) DrawDepthEnum.Objects;
         var canopy = flying ? (int) DrawDepthEnum.Overdoors + 2 : (int) DrawDepthEnum.OverMobs;
+        var inSpace = ent.Comp.State == DHAircraftState.Space;
 
         if (TryComp<SpriteComponent>(ent, out var sprite))
         {
             _sprite.SetDrawDepth((ent.Owner, sprite), hull);
+            if (_sprite.LayerMapTryGet((ent.Owner, sprite), "hull", out var hullLayer, false))
+                _sprite.LayerSetRsiState((ent.Owner, sprite), hullLayer, inSpace ? "base_space" : "base");
             UpdateHardpoints((ent.Owner, sprite), ent.Comp);
         }
+
+        if (TryComp<PointLightComponent>(ent, out var light))
+            _lights.SetColor(ent.Owner, inSpace ? SpaceNavLight : AtmosphereNavLight, light);
 
         if (ent.Comp.Seat is { } seatUid && TryComp<SpriteComponent>(seatUid, out var seatSprite))
             _sprite.SetDrawDepth((seatUid, seatSprite), seat);

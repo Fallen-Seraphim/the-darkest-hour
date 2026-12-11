@@ -33,6 +33,7 @@
       map: [ "hp3" ]
       visible: false
     - state: base
+      map: [ "hull" ]
   - type: Clickable
   - type: InteractionOutline
   - type: Physics
@@ -125,6 +126,7 @@
       map: [ "hp3" ]
       visible: false
     - state: base
+      map: [ "hull" ]
   - type: Fixtures
     fixtures:
       fuselage:
@@ -206,6 +208,7 @@
       map: [ "hp5" ]
       visible: false
     - state: base
+      map: [ "hull" ]
   - type: Fixtures
     fixtures:
       fuselage:

@@ -57,6 +57,29 @@ public sealed partial class DHAircraftComponent : Component
     [DataField]
     public float TurnRate = 70f;
 
+    /// <summary>
+    /// Инерция полёта (как у челнока в ручном круизе): скорость набирается к курсу и выбегает при смене направления.
+    /// В космосе разгон слабее — дольше «плывёт» по импульсу.
+    /// </summary>
+    [ViewVariables]
+    public Vector2 Velocity;
+
+    /// <summary>Разгон к заданной скорости вдоль курса, клеток/с² (атмосфера).</summary>
+    [DataField]
+    public float Acceleration = 14f;
+
+    /// <summary>Выбег / гашение боковой составляющей в атмосфере, клеток/с².</summary>
+    [DataField]
+    public float CoastDeceleration = 5f;
+
+    /// <summary>Разгон в космосе (слабее атмосферы — больше инерции).</summary>
+    [DataField]
+    public float SpaceAcceleration = 5f;
+
+    /// <summary>Выбег в космосе (почти без сопротивления).</summary>
+    [DataField]
+    public float SpaceCoastDeceleration = 0.6f;
+
     /// <summary>Разгон катапультой по ВПП.</summary>
     [DataField]
     public float LaunchTime = 3.5f;

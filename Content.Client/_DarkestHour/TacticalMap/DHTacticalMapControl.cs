@@ -9,6 +9,7 @@ using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client._DarkestHour.TacticalMap;
 
@@ -58,9 +59,16 @@ public sealed class DHTacticalMapControl : Control
     /// <summary>Правый клик по карте — точка в координатах поверхности (выбор захода штурмовика).</summary>
     public event Action<Vector2>? OnWorldClick;
 
+    private static readonly ResPath DropshipExterior = new("/Textures/_DarkestHour/Vehicles/Dropship/exterior.rsi");
+    private static readonly ResPath AttackAircraftHull = new("/Textures/_DarkestHour/Vehicles/Aircraft/attack_aircraft.rsi");
+
     private readonly DHTacticalMapSystem _terrain;
     private readonly IPrototypeManager _proto;
+    private readonly IResourceCache _resources;
     private readonly Font _font;
+    private readonly Texture? _dropshipAtmosphere;
+    private readonly Texture? _dropshipSpace;
+    private readonly Texture? _aircraftAtmosphere;
 
     private DHOverwatchState? _state;
 
@@ -75,7 +83,20 @@ public sealed class DHTacticalMapControl : Control
     {
         _terrain = IoCManager.Resolve<IEntityManager>().System<DHTacticalMapSystem>();
         _proto = IoCManager.Resolve<IPrototypeManager>();
-        _font = DHFonts.Terminal(IoCManager.Resolve<IResourceCache>(), 10);
+        _resources = IoCManager.Resolve<IResourceCache>();
+        _font = DHFonts.Terminal(_resources, 10);
+        if (_resources.TryGetResource(DropshipExterior, out RSIResource? dropship))
+        {
+            if (dropship.RSI.TryGetState("atmosphere", out var atmo))
+                _dropshipAtmosphere = atmo.Frame0;
+            if (dropship.RSI.TryGetState("space", out var space))
+                _dropshipSpace = space.Frame0;
+        }
+
+        if (_resources.TryGetResource(AttackAircraftHull, out RSIResource? aircraft) &&
+            aircraft.RSI.TryGetState("base", out var hull))
+            _aircraftAtmosphere = hull.Frame0;
+
         RectClipContent = true;
         MouseFilter = MouseFilterMode.Stop;
     }
@@ -136,21 +157,30 @@ public sealed class DHTacticalMapControl : Control
             handle.DrawString(_font, p + new Vector2(half.X + 3, -6), marker.Name, color);
     }
 
-    /// <summary>Свой штурмовик: стрелка по курсу в кольце.</summary>
+    /// <summary>Свой штурмовик: корпус (атмосферная текстура) по курсу в кольце.</summary>
     private void DrawAircraft(DrawingHandleScreen handle, Vector2 p, DHTacticalMarker marker)
     {
         var color = FactionColor(marker.Owner);
-        // Курс в мировых координатах (Y вверх) → экран (Y вниз).
-        var dir = new Vector2(MathF.Cos(marker.Rotation), -MathF.Sin(marker.Rotation));
-        var side = new Vector2(-dir.Y, dir.X);
-        var nose = p + dir * 9f;
-        var left = p - dir * 6f + side * 6f;
-        var right = p - dir * 6f - side * 6f;
-        handle.DrawCircle(p, 11f, color.WithAlpha(0.5f), false);
-        handle.DrawLine(nose, left, color);
-        handle.DrawLine(left, p - dir * 2f, color);
-        handle.DrawLine(p - dir * 2f, right, color);
-        handle.DrawLine(right, nose, color);
+        handle.DrawCircle(p, 11f, color.WithAlpha(0.45f), false);
+        if (_aircraftAtmosphere != null)
+        {
+            var half = new Vector2(10f, 10f);
+            handle.DrawTextureRect(_aircraftAtmosphere, new UIBox2(p - half, p + half), color);
+        }
+        else
+        {
+            // Курс в мировых координатах (Y вверх) → экран (Y вниз).
+            var dir = new Vector2(MathF.Cos(marker.Rotation), -MathF.Sin(marker.Rotation));
+            var side = new Vector2(-dir.Y, dir.X);
+            var nose = p + dir * 9f;
+            var left = p - dir * 6f + side * 6f;
+            var right = p - dir * 6f - side * 6f;
+            handle.DrawLine(nose, left, color);
+            handle.DrawLine(left, p - dir * 2f, color);
+            handle.DrawLine(p - dir * 2f, right, color);
+            handle.DrawLine(right, nose, color);
+        }
+
         handle.DrawString(_font, p + new Vector2(13, -6), marker.Name, color);
     }
 
@@ -389,12 +419,22 @@ public sealed class DHTacticalMapControl : Control
                     DrawSignature(handle, p, marker.Name, FactionColor(marker.Owner));
                     break;
                 case DHTacticalMarkerKind.Dropship:
-                    // Челнок в воздухе: треугольник цвета стороны в кольце, с названием.
+                    // Челнок в воздухе: exterior RSI (атмосфера; space — если Icon!=0 запасной).
                     var shipColor = FactionColor(marker.Owner);
-                    handle.DrawCircle(p, 9f, shipColor.WithAlpha(0.6f), false);
-                    handle.DrawLine(p + new Vector2(0, -6), p + new Vector2(6, 5), shipColor);
-                    handle.DrawLine(p + new Vector2(6, 5), p + new Vector2(-6, 5), shipColor);
-                    handle.DrawLine(p + new Vector2(-6, 5), p + new Vector2(0, -6), shipColor);
+                    handle.DrawCircle(p, 10f, shipColor.WithAlpha(0.5f), false);
+                    var dropshipTex = marker.Icon != 0 ? _dropshipSpace : _dropshipAtmosphere;
+                    if (dropshipTex != null)
+                    {
+                        var half = new Vector2(12f, 12f);
+                        handle.DrawTextureRect(dropshipTex, new UIBox2(p - half, p + half), shipColor);
+                    }
+                    else
+                    {
+                        handle.DrawLine(p + new Vector2(0, -6), p + new Vector2(6, 5), shipColor);
+                        handle.DrawLine(p + new Vector2(6, 5), p + new Vector2(-6, 5), shipColor);
+                        handle.DrawLine(p + new Vector2(-6, 5), p + new Vector2(0, -6), shipColor);
+                    }
+
                     handle.DrawString(_font, p + new Vector2(11, -6), marker.Name, shipColor);
                     break;
                 case DHTacticalMarkerKind.Beacon:

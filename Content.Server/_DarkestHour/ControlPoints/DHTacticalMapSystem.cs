@@ -525,6 +525,8 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 Y = position.Y,
                 Name = Name(uid),
                 Owner = DHAssaultFaction.Empire,
+                // 0 — атмосферный exterior, 1 — космический (переход орбита↔атмосфера).
+                Icon = (byte) (ship.Flight == DHDropshipFlight.Transit ? 1 : 0),
             });
         }
 
