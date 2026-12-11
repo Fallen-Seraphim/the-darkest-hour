@@ -1,5 +1,7 @@
-# Разрывное пространство: фиолетово-чёрная туманность с прожилками и полосы, летящие мимо корабля.
-# Корабль в разрыве стоит на месте — движение даёт прокрутка слоёв. Текстуры: Tools/_DarkestHour/rift_space/build.py.
+# Разрывное / carrier–ops space: approved deep-space starfield base + cool star-trail streaks.
+# Корабль в разрыве стоит на месте — движение даёт прокрутка слоёв.
+# Текстуры: approved space plate via Tools/_DarkestHour/texture_concepts/integrate_approved.py
+# (legacy procedural: Tools/_DarkestHour/rift_space/build.py).
 - type: parallax
   id: DHRiftSpace
   layers:

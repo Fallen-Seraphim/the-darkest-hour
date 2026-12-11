@@ -2,7 +2,8 @@
 # Id совпадают с #21 MilitaryBase / #20 Spaceport: MilitaryBase, Spaceport, DesertRls, FoothillsPko…
 # MapPath — когда карты из тех PR на месте; иначе runtime stub.
 # OpsX/OpsY — ячейки 3×3 (0…2), MilitaryBase в центре (1,1). X → восток, Y → север.
-# neighbors — граф тоннелей (сохраняем); направление устьев на stub выводится из Δops.
+# neighbors — sparse тоннели (не каждый бордюр); устья на stub — по Δops.
+# Roads only: MB↔Spaceport / MB↔DesertRls / MB↔FoothillsPko. OilRig shuttle-only.
 
 - type: dhPlanetSectorGraph
   id: DHSiegeSectorGraph
@@ -17,10 +18,10 @@
   - FoothillsPko
   - Mountains
 
-# 3×3 layout (final):
+# 3×3 layout (user lock):
 #   (0,2) Mountains  | (1,2) FoothillsPko | (2,2) DesertRls
 #   (0,1) Forest     | (1,1) MilitaryBase | (2,1) Spaceport
-#   (0,0) CoastDam   | (1,0) FieldVillage | (2,0) OilRig
+#   (0,0) OilRig     | (1,0) CoastDam     | (2,0) FieldVillage
 
 - type: dhPlanetSector
   id: MilitaryBase
@@ -28,7 +29,7 @@
   shortName: dh-sector-military-base-short
   description: dh-sector-military-base-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
-  neighbors: [ Spaceport, Forest, DesertRls, FoothillsPko ]
+  neighbors: [ Spaceport, DesertRls, FoothillsPko ]
   republicHome: true
   stationProto: DHStationMilitaryBase
   orbitLongitude: 0
@@ -48,7 +49,7 @@
   shortName: dh-sector-spaceport-short
   description: dh-sector-spaceport-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/spaceport.yml
-  neighbors: [ MilitaryBase, CoastDam, FieldVillage ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 40
   pointsPerMinute: 5
   captureBonus: 50
@@ -66,14 +67,14 @@
   description: dh-sector-coast-dam-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
   stationProto: DHStationCoastDam
-  neighbors: [ Spaceport, OilRig ]
+  neighbors: [ ]
   orbitLongitude: 80
   pointsPerMinute: 3
   captureBonus: 40
   landingZoneName: dh-sector-lz-coast
-  opsX: 0
+  opsX: 1
   opsY: 0
-  layoutX: 0
+  layoutX: 1
   layoutY: 0
   stubSize: 24
 
@@ -84,14 +85,14 @@
   description: dh-sector-oil-rig-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
   stationProto: DHStationOilRig
-  neighbors: [ CoastDam, Forest ]
+  neighbors: [ ]
   orbitLongitude: 120
   pointsPerMinute: 4
   captureBonus: 45
   landingZoneName: dh-sector-lz-oil # ЗП-2
-  opsX: 2
+  opsX: 0
   opsY: 0
-  layoutX: 2
+  layoutX: 0
   layoutY: 0
   stubSize: 24
 
@@ -102,7 +103,7 @@
   description: dh-sector-forest-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
   stationProto: DHStationForest
-  neighbors: [ OilRig, FieldVillage, MilitaryBase ]
+  neighbors: [ ]
   orbitLongitude: 160
   pointsPerMinute: 2
   captureBonus: 35
@@ -120,14 +121,14 @@
   description: dh-sector-field-village-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
   stationProto: DHStationFieldVillage
-  neighbors: [ Forest, DesertRls, Spaceport ]
+  neighbors: [ ]
   orbitLongitude: 200
   pointsPerMinute: 2
   captureBonus: 35
   landingZoneName: dh-sector-lz-village
-  opsX: 1
+  opsX: 2
   opsY: 0
-  layoutX: 1
+  layoutX: 2
   layoutY: 0
   stubSize: 24
 
@@ -138,7 +139,7 @@
   description: dh-sector-desert-rls-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
   stationProto: DHStationDesertRls
-  neighbors: [ FieldVillage, FoothillsPko, MilitaryBase ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 240
   pointsPerMinute: 4
   captureBonus: 45
@@ -158,7 +159,7 @@
   description: dh-sector-foothills-pko-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
   stationProto: DHStationFoothillsPko
-  neighbors: [ DesertRls, Mountains, MilitaryBase ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 280
   pointsPerMinute: 4
   captureBonus: 45
@@ -178,7 +179,7 @@
   description: dh-sector-mountains-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
   stationProto: DHStationMountains
-  neighbors: [ FoothillsPko ]
+  neighbors: [ ]
   orbitLongitude: 320
   pointsPerMinute: 3
   captureBonus: 40

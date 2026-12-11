@@ -30,6 +30,7 @@ namespace Content.Server._DarkestHour.Sectors;
 public sealed partial class DHSectorSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private DHControlPointSystem _controlPoints = default!;
     [Dependency] private DHLandingSystem _landing = default!;
@@ -453,6 +454,8 @@ public sealed partial class DHSectorSystem : EntitySystem
         }
 
         LinkTunnelPairs();
+        DHCarrierOpsZone.ApplyBelts(comp.Sectors, Loc.GetString);
+        _carrierOrbit.RefreshOverSector(comp);
         RefreshCampaignSnapshot();
         comp.Loaded = true;
         Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sectors (ops 3×3) for {system}/{body}");

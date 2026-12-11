@@ -24,33 +24,34 @@ public static class DHCarrierOpsZone
 
     /// <summary>
     /// Порядок поясов по возрастанию λ (запад→восток по OpsX, юг→север по OpsY внутри колонки).
+    /// 0…2 grid (MilitaryBase center). South row lock: OilRig | CoastDam | FieldVillage.
+    /// Explicit array/list inits — collection expressions fail client ModLoader typecheck.
     /// </summary>
-    // Explicit array/list inits — collection expressions fail client ModLoader typecheck.
     public static readonly OpsCellDef[] Cells =
     {
-        new("CoastDam", 0, 0, "dh-operation-map-sector-coast-dam"),
+        new("OilRig", 0, 0, "dh-operation-map-sector-oil-rig"),
         new("Forest", 0, 1, "dh-operation-map-sector-forest"),
         new("Mountains", 0, 2, "dh-operation-map-sector-mountains"),
-        new("FieldVillage", 1, 0, "dh-operation-map-sector-field-village"),
+        new("CoastDam", 1, 0, "dh-operation-map-sector-coast-dam"),
         new("MilitaryBase", 1, 1, "dh-operation-map-sector-military-base"),
         new("FoothillsPko", 1, 2, "dh-operation-map-sector-foothills-pko"),
-        new("OilRig", 2, 0, "dh-operation-map-sector-oil-rig"),
+        new("FieldVillage", 2, 0, "dh-operation-map-sector-field-village"),
         new("Spaceport", 2, 1, "dh-operation-map-sector-spaceport"),
         new("DesertRls", 2, 2, "dh-operation-map-sector-desert-rls"),
     };
 
-    /// <summary>Соседи тоннелей (граф #35; не форсируем grid adjacency).</summary>
+    /// <summary>Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.</summary>
     private static readonly Dictionary<string, string[]> Neighbors = new()
     {
-        ["MilitaryBase"] = new[] { "Spaceport", "Forest", "DesertRls", "FoothillsPko" },
-        ["Spaceport"] = new[] { "MilitaryBase", "CoastDam", "FieldVillage" },
-        ["CoastDam"] = new[] { "Spaceport", "OilRig" },
-        ["OilRig"] = new[] { "CoastDam", "Forest" },
-        ["Forest"] = new[] { "OilRig", "FieldVillage", "MilitaryBase" },
-        ["FieldVillage"] = new[] { "Forest", "DesertRls", "Spaceport" },
-        ["DesertRls"] = new[] { "FieldVillage", "FoothillsPko", "MilitaryBase" },
-        ["FoothillsPko"] = new[] { "DesertRls", "Mountains", "MilitaryBase" },
-        ["Mountains"] = new[] { "FoothillsPko" },
+        ["MilitaryBase"] = new[] { "Spaceport", "DesertRls", "FoothillsPko" },
+        ["Spaceport"] = new[] { "MilitaryBase" },
+        ["CoastDam"] = Array.Empty<string>(),
+        ["OilRig"] = Array.Empty<string>(),
+        ["Forest"] = Array.Empty<string>(),
+        ["FieldVillage"] = Array.Empty<string>(),
+        ["DesertRls"] = new[] { "MilitaryBase" },
+        ["FoothillsPko"] = new[] { "MilitaryBase" },
+        ["Mountains"] = Array.Empty<string>(),
     };
 
     public readonly record struct OpsCellDef(string Id, int OpsX, int OpsY, string NameLocId);

@@ -2,7 +2,7 @@ namespace Content.Shared._DarkestHour.Assault;
 
 /// <summary>
 /// Каноническая 3×3 ops-решётка Осады (docs/siege-ops-zone-3x3.md): Military Base в центре.
-/// Ids совпадают с <c>DHSiegeSectorGraph</c> / sectors.yml (#23). UI и atmo-slice читают OpsX/OpsY.
+/// Runtime индексы −1…+1 (центр 0,0); прототипы/пояса хранят 0…2 (MilitaryBase = 1,1).
 /// </summary>
 public static class DHSiegeOpsLattice
 {
@@ -11,38 +11,39 @@ public static class DHSiegeOpsLattice
 
     /// <summary>
     /// Ячейки: OpsX −1…+1 (W→E), OpsY −1…+1 (S→N). Центр (0,0) = MilitaryBase.
+    /// Южный ряд: OilRig | CoastDam | FieldVillage.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (sbyte X, sbyte Y)> Cells =
         new Dictionary<string, (sbyte, sbyte)>
         {
-            // NW / N / NE
             ["Mountains"] = (-1, 1),
             ["FoothillsPko"] = (0, 1),
             ["DesertRls"] = (1, 1),
-            // W / C / E
             ["Forest"] = (-1, 0),
             ["MilitaryBase"] = (0, 0),
             ["Spaceport"] = (1, 0),
-            // SW / S / SE
-            ["CoastDam"] = (-1, -1),
-            ["FieldVillage"] = (0, -1),
-            ["OilRig"] = (1, -1),
+            ["OilRig"] = (-1, -1),
+            ["CoastDam"] = (0, -1),
+            ["FieldVillage"] = (1, -1),
         };
 
-    /// <summary>Соседи по рёбрам 3×3 (не диагонали) — согласовано с кольцом вокруг базы + побережье.</summary>
-    // new[] — not collection expressions: client ModLoader sandbox / ILVerify rejects those.
+    /// <summary>
+    /// Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
+    /// OilRig has no road/tunnel links (shuttle only).
+    /// new[] — not collection expressions: client ModLoader sandbox / ILVerify rejects those.
+    /// </summary>
     public static readonly IReadOnlyDictionary<string, string[]> CardinalNeighbors =
         new Dictionary<string, string[]>
         {
-            ["Mountains"] = new[] { "FoothillsPko", "Forest" },
-            ["FoothillsPko"] = new[] { "Mountains", "DesertRls", "MilitaryBase" },
-            ["DesertRls"] = new[] { "FoothillsPko", "Spaceport" },
-            ["Forest"] = new[] { "Mountains", "MilitaryBase", "CoastDam" },
-            ["MilitaryBase"] = new[] { "FoothillsPko", "Spaceport", "FieldVillage", "Forest" },
-            ["Spaceport"] = new[] { "DesertRls", "MilitaryBase", "OilRig" },
-            ["CoastDam"] = new[] { "Forest", "FieldVillage" },
-            ["FieldVillage"] = new[] { "CoastDam", "MilitaryBase", "OilRig" },
-            ["OilRig"] = new[] { "FieldVillage", "Spaceport" },
+            ["Mountains"] = Array.Empty<string>(),
+            ["FoothillsPko"] = new[] { "MilitaryBase" },
+            ["DesertRls"] = new[] { "MilitaryBase" },
+            ["Forest"] = Array.Empty<string>(),
+            ["MilitaryBase"] = new[] { "FoothillsPko", "Spaceport", "DesertRls" },
+            ["Spaceport"] = new[] { "MilitaryBase" },
+            ["OilRig"] = Array.Empty<string>(),
+            ["CoastDam"] = Array.Empty<string>(),
+            ["FieldVillage"] = Array.Empty<string>(),
         };
 
     public static bool TryGetCell(string sectorId, out sbyte opsX, out sbyte opsY)
@@ -59,7 +60,6 @@ public static class DHSiegeOpsLattice
         return false;
     }
 
-    /// <summary>Заполняет OpsX/OpsY и LayoutX/Y = Ops, если ячейка известна и Ops ещё не заданы.</summary>
     public static void EnsureOpsIndices(DHPlanetSectorEntry sector)
     {
         if (sector.HasOpsCell)

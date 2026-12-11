@@ -58,13 +58,19 @@ public sealed partial class DHRastarSystem
             return;
         }
 
+        if (!DHRastarUnlocks.RequirementsMet(ent.Comp.Unlocks, args.Choice))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-rastar-unlock-requires"), ent, ent);
+            return;
+        }
+
         var cost = DHRastarUnlocks.UnlockCost(args.Choice);
         if (!TrySpend(cost, ent))
             return;
 
         ent.Comp.Unlocks |= flag;
         Dirty(ent);
-        // Hive announce on caste / evolution unlock (Assault-style filtered announcement).
+        // Mind announce on caste / evolution unlock (Assault-style filtered announcement).
         AnnounceHive(Loc.GetString(UnlockAnnounceKey(args.Choice),
             ("name", Loc.GetString($"dh-rastar-unlock-{args.Choice.ToString().ToLowerInvariant()}"))));
         _popup.PopupEntity(Loc.GetString("dh-rastar-unlock-done",
