@@ -230,6 +230,23 @@ public static class DHRastarUnlocks
 
     public static bool Has(DHRastarUnlockFlags flags, DHRastarUnlockFlags need) =>
         (flags & need) == need;
+
+    /// <summary>
+    /// Prior-tier gates for the Mind unlock shop (Assault command-tree style).
+    /// T2 castes need Mature; T3 needs both T2 castes; Power/Resilience need Mature.
+    /// </summary>
+    public static DHRastarUnlockFlags Requirements(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Mature => DHRastarUnlockFlags.None,
+        DHRastarUnlockChoice.Ram or DHRastarUnlockChoice.Hunter => DHRastarUnlockFlags.Mature,
+        DHRastarUnlockChoice.Sprayer or DHRastarUnlockChoice.Sporebearer =>
+            DHRastarUnlockFlags.Ram | DHRastarUnlockFlags.Hunter,
+        DHRastarUnlockChoice.Power or DHRastarUnlockChoice.Resilience => DHRastarUnlockFlags.Mature,
+        _ => DHRastarUnlockFlags.None,
+    };
+
+    public static bool RequirementsMet(DHRastarUnlockFlags unlocks, DHRastarUnlockChoice choice) =>
+        Has(unlocks, Requirements(choice));
 }
 
 /// <summary>Заражённый спорами: скрытая инкубация, затем — Поражённый. Необратимо.</summary>
