@@ -1397,7 +1397,7 @@
   id: DHAssaultMapPool
   maps:
   - DHTerminus
-  - DHTerminusLegacy
+  - DHMilitaryBase # Siege sector stub (author 2026-12-10): Republic Military Base
 
 - type: gameMap
   id: DHTerminus
