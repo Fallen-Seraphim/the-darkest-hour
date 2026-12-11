@@ -706,6 +706,13 @@ def compartments(level, skip=frozenset()):
     LAYOUT_TEXT.extend(['', '- type: dhCarrierLayout', '  id: %s' % LAYOUTS[level], '  compartments:'])
     for cid, name, kind, rooms in COMPARTMENTS[level]:
         cells = {p for p, r in REGION.items() if r in rooms and p not in skip}
+        # Maneuver/cruise thrusters sit on y0-2 (south of room floor); include that row in the
+        # damage/silence compartment so hits on thrusters count as that engine hall.
+        if kind in ('ManeuverEngines', 'CruiseEngines'):
+            for room in rooms:
+                x0, y0, x1, y1 = ibox(room)
+                for x in range(x0 - 1, x1 + 2):
+                    cells.add((x, y0 - 2))
         LAYOUT_TEXT.extend(['  - id: %s' % cid, '    name: %s' % name, '    kind: %s' % kind, '    boxes:'])
         LAYOUT_TEXT.extend(['    - %d,%d,%d,%d' % b for b in rects(cells)])
         spot = wall_spot(rooms, occupied, doors, skip)
