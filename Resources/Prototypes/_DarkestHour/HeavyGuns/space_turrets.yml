@@ -87,12 +87,11 @@
     spread: 4
     autoSlewRate: 5
 
-# --- интерьер: люк, кресло, FCC, TCC, ящик БК, огнетушитель, смотровые щели ---
+# --- интерьер: два люка (корпус / космос), кресло, FCC, TCC, ящик БК ---
 
 - type: entity
   id: DHSpaceTurretHatch
-  name: turret ladder hatch
-  description: The ladder hatch out of the space turret.
+  abstract: true
   categories: [ HideSpawnMenu ]
   placement:
     mode: SnapgridCenter
@@ -118,7 +117,24 @@
         layer:
         - WallLayer
   - type: DHSpaceTurretHatch
-    exit: true
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchHull
+  name: hatch to ship interior
+  description: Ladder hatch back down into the pressurized hull.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Hull
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchExterior
+  name: hatch to exterior
+  description: Ladder hatch out onto the vacuum roof beside the turret.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Exterior
 
 - type: entity
   parent: DHInteriorSeatBase
@@ -241,7 +257,8 @@
   wall: WallPlastitaniumIndestructible
   light: "#9aa3b0"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
@@ -259,7 +276,8 @@
   wall: WallPlastitaniumIndestructible
   light: "#a0a8b4"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
@@ -329,7 +347,8 @@
   wall: WallPlastitaniumIndestructible
   light: "#8a9a7a"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
@@ -347,7 +366,8 @@
   wall: WallPlastitaniumIndestructible
   light: "#8fa08a"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
