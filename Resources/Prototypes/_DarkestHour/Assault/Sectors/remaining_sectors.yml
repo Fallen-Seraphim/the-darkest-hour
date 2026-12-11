@@ -273,7 +273,7 @@
   - type: Sprite
     sprite: Markers/cross.rsi
     layers:
-    - state: yellow
+    - state: pink
 
 - type: entity
   parent: WarpPoint
@@ -404,7 +404,7 @@
   - type: Sprite
     sprite: Markers/cross.rsi
     layers:
-    - state: orange
+    - state: timed
 
 - type: entity
   parent: WarpPoint
