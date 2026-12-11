@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Content.Shared.Actions;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._DarkestHour.Rastar;
 
@@ -368,6 +370,24 @@ public sealed partial class DHRastarSidestepActionEvent : InstantActionEvent
 
     [DataField]
     public float CrowdRange = 2.5f;
+}
+
+/// <summary>
+/// Active Twining Growth dodge on Sprayer/Sporebearer. Networked so clients can spawn
+/// Praetorian Dancer–style afterimages while it lasts.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class DHRastarSidestepComponent : Component
+{
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan Until;
+
+    [DataField, AutoNetworkedField]
+    public float CrowdRange = 2.5f;
+
+    /// <summary>Server-only fixture mask bits stripped for mob phasing; not networked.</summary>
+    [ViewVariables]
+    public Dictionary<string, int> DisabledMasks = new();
 }
 
 /// <summary>Охотник Power: точечный пронзающий удар.</summary>
