@@ -33,6 +33,15 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam_p1.yml
+    levelLinks:
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
     mapped: true
     groundTile: FloorPlanetDirt
     groundTiles: [ FloorPlanetDirt, FloorPlanetGrass, FloorDirt, FloorAsteroidSand ]
@@ -102,15 +111,25 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
+    underground: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_p1.yml
+      2: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_p2.yml
     levelLinks:
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
       0:
         mapKey: surface
         mapAboveKey: level-1
+        mapBelowKey: bunker
       1:
         mapKey: level-1
+        mapAboveKey: level-2
         mapBelowKey: surface
+      2:
+        mapKey: level-2
+        mapBelowKey: level-1
     mapped: true
     groundTile: FloorAsteroidSand
     groundTiles: [ FloorAsteroidSand, FloorDesert, FloorLowDesert ]
@@ -180,6 +199,25 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
+    underground: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m1.yml
+    levels:
+      -2: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m2.yml
+      1: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_p1.yml
+    levelLinks:
+      -2:
+        mapKey: level-2
+        mapAboveKey: bunker
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+        mapBelowKey: level-2
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+        mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
     mapped: true
     groundTile: FloorPlanetGrass
     groundTiles: [ FloorPlanetGrass, FloorPlanetDirt, FloorDirt, FloorGrass ]
@@ -237,6 +275,20 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p1.yml
+      2: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p2.yml
+    levelLinks:
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+      1:
+        mapKey: level-1
+        mapAboveKey: level-2
+        mapBelowKey: surface
+      2:
+        mapKey: level-2
+        mapBelowKey: level-1
     mapped: true
     groundTile: FloorPlanetGrass
     groundTiles: [ FloorPlanetGrass, FloorPlanetDirt, FloorDirt ]
@@ -360,13 +412,19 @@
     system: DHSystemREP27
     body: P7
     underground: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_m1.yml
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_p1.yml
     levelLinks:
       -1:
         mapKey: bunker
         mapAboveKey: surface
       0:
         mapKey: surface
+        mapAboveKey: level-1
         mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
     mapped: true
     groundTile: FloorAsteroidSand
     groundTiles: [ FloorAsteroidSand, FloorDesert, FloorPlanetDirt ]
