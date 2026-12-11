@@ -138,9 +138,11 @@ def build_spore(approved: Path) -> None:
 
 
 def build_space(approved: Path) -> None:
-    space = Image.open(approved / "space-approved.png").convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
     PARA.mkdir(parents=True, exist_ok=True)
-    space.save(PARA / "rift_base.png", "PNG", optimize=True)
+    space_full = Image.open(approved / "space-approved.png").convert("RGB")
+    # Default / FastSpace / DHRiftSpace base (carrier + ops view).
+    space_full.save(PARA / "space_base.png", "PNG", optimize=True)
+    space_full.resize((512, 512), Image.Resampling.LANCZOS).save(PARA / "rift_base.png", "PNG", optimize=True)
 
     rng = np.random.default_rng(2741)
 
@@ -192,7 +194,12 @@ def build_atmo(approved: Path) -> None:
 
 def write_attributions() -> None:
     (PARA / "attributions.yml").write_text(
-        """- files: ["sky_desert_base.png", "sky_desert_clouds_far.png", "sky_desert_clouds_near.png"]
+        """- files: ["space_base.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Darkest Hour — default/carrier space parallax from approved concept (media/texture-concepts/approved/space-approved.png)"
+  source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
+
+- files: ["sky_desert_base.png", "sky_desert_clouds_far.png", "sky_desert_clouds_near.png"]
   license: "CC-BY-SA-3.0"
   copyright: "The Darkest Hour — sky/atmosphere from approved concept (media/texture-concepts/approved/atmo-approved.png); cloud layers derived from Tools/_DarkestHour/sky/build.py"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
