@@ -43,7 +43,7 @@ FUEL_BUNKER = (-48, -96, -20, -80)
 
 # Road policy: ONLY Spaceport ↔ MilitaryBase (no N Desert / S Village tunnels).
 TUNNELS = (
-    ('W', 'MilitaryBase', -4),
+    ('W', 'MilitaryBase', -26),
 )
 
 TUNNEL_WIDTH = 10
@@ -117,8 +117,10 @@ class SpaceportMap(t3.Map3):
         self.rect(x0 - 2, y0 - 3, x0 - 1, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x1 + 1, y0 - 3, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x0 - 2, y0 - 3, x1 + 2, y0 - 1, 'RMCFloorAsphalt')
-        # Short west approach aligned to MB E mouth (y≈-4)
-        self.rect(tb.X0 + 16, -8, x0 - 2, 0, 'RMCFloorAsphalt')
+        # Short west approach aligned to MB E mouth (y≈-26)
+        self.rect(tb.X0 + 16, -30, x0 - 2, -22, 'RMCFloorAsphalt')
+        # Bright runway centerline (overview-visible FloorDark stripe)
+        self.rect((x0 + x1) // 2 - 3, y0 + 4, (x0 + x1) // 2 + 3, y1 - 4, 'FloorDark')
         for y in range(y0, y1, 18):
             self.post(x0 - 1, y)
 
@@ -215,13 +217,17 @@ class SpaceportMap(t3.Map3):
 
     def terminal(self):
         x0, y0, x1, y1 = TERMINAL
-        self.building(x0, y0, x1, y1, 'WallReinforced', 'FloorSteel',
+        wall = 'RMCWallHybrisaSpacePortReinforced' if 'RMCWallHybrisaSpacePortReinforced' in self.known else 'WallReinforced'
+        win = 'RMCWindowHybrisaSpacePort' if 'RMCWindowHybrisaSpacePort' in self.known else 'ReinforcedWindow'
+        self.building(x0, y0, x1, y1, wall, 'FloorSteel',
                       doors=[((x0 + x1) // 2, y0, 'AirlockGlass'), ((x0 + x1) // 2 + 1, y0, 'AirlockGlass'),
                              (x1, (y0 + y1) // 2, 'AirlockGlass'), ((x0 + x1) // 2 - 6, y1, 'AirlockGlass')],
                       windows=[(x, y0) for x in range(x0 + 2, x1, 3)
                                if x not in ((x0 + x1) // 2, (x0 + x1) // 2 + 1)] +
                               [(x, y1) for x in range(x0 + 2, x1, 3)],
-                      window='ReinforcedWindow')
+                      window=win)
+        self.scatter(['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCBarrelBlack', 'Chair'],
+                     x0 + 2, y0 + 2, x1 - 2, y1 - 2, 18)
         mid = (x0 + x1) // 2
         for x in range(x0 + 3, x1 - 2, 4):
             for y in (y0 + 3, y0 + 6, y0 + 9):

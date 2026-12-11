@@ -40,6 +40,7 @@ COLORS = {
     'FloorDark': (40, 42, 48), 'FloorWood': (140, 100, 60), 'FloorSteelMono': (140, 145, 155),
     'FloorPlanetDirt': (100, 75, 50), 'FloorAsteroidSandRed': (160, 110, 80),
     'FloorAsteroidSand': (170, 140, 90), 'Plating': (70, 70, 78), 'FloorWhite': (220, 220, 225),
+    'FloorWood': (150, 105, 55), 'Lattice': (90, 90, 95),
 }
 
 

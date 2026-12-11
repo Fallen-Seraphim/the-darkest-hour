@@ -35,25 +35,25 @@ ASPHALT = 'RMCFloorAsphalt'
 CONCRETE = 'FloorConcrete'
 TUNNEL_W = 10  # tile-wide connector stubs (planet-sectors proposals)
 
-# NEW ops-zone garrison silhouette (not Terminus pad-scale): compound shifted SW,
-# hangars east, komendatura NW, motor-pool apron SE of east gate.
-BASE = (-52, -28, 28, 20)
-CARGO = (-50, -26, -30, -10)
-HANGARS = (-20, -26, 16, -10)
-POWER = (18, -26, 26, -14)
-KOMEND = (-50, -2, -28, 16)
-ARSENAL = (-20, -2, 4, 16)
-BLOCKHOUSE = (8, -2, 22, 12)
-BUNKER = (-52, -27, 28, 19)
-BASE_ROAD_X = (-20, -16)   # N spine only (→ Foothills)
-BASE_ROAD_Y = (-6, -2)     # E spine only (→ Spaceport); Desert spur separate
-BUNKER_CORRIDOR = (-4, 2)
+# HARD silhouette shift: compound deep SW; large N hospital apron (FloorWhite);
+# hangars SE; asphalt only N/E spines.
+BASE = (-72, -48, 8, 8)
+CARGO = (-70, -46, -48, -28)
+HANGARS = (-40, -46, -8, -28)
+POWER = (-4, -46, 6, -32)
+KOMEND = (-70, -20, -48, 0)
+ARSENAL = (-40, -20, -16, 0)
+BLOCKHOUSE = (-10, -20, 4, -4)
+BUNKER = (-72, -47, 8, 7)
+BASE_ROAD_X = (-36, -32)   # N spine only (→ Foothills)
+BASE_ROAD_Y = (-28, -24)   # E spine only (→ Spaceport)
+BUNKER_CORRIDOR = (-24, -16)
 
 # Road/tunnel policy (ZERO exceptions): ONLY N→Foothills, E→Spaceport, E→DesertRls.
 # NO south spur (Coast). NO west spur (Forest).
 TUNNELS = [
-    ('N', 'FoothillsPko', -18, tb.Y1 - 1),
-    ('E', 'Spaceport', tb.X1 - 1, -4),
+    ('N', 'FoothillsPko', -34, tb.Y1 - 1),
+    ('E', 'Spaceport', tb.X1 - 1, -26),
     ('E', 'DesertRls', tb.X1 - 1, 56),
 ]
 
@@ -167,6 +167,9 @@ class SectorWorld(tb.World):
         self.rect(rx0, BASE[3], rx1, tb.Y1 - 16, ASPHALT)            # north → Foothills
         self.rect(BASE[2], ry0, tb.X1 - 16, ry1, ASPHALT)             # east → Spaceport
         self.rect(BASE[2] - 2, 52, tb.X1 - 16, 60, ASPHALT)           # NE → Desert only
+        # Large motor-pool / hospital apron N of compound (overview: FloorWhite mass)
+        self.rect(BASE[0] + 4, BASE[3] + 6, BASE[2] + 50, BASE[3] + 40, CONCRETE)
+        self.rect(BASE[0] + 8, BASE[3] + 10, BASE[2] + 46, BASE[3] + 36, 'FloorWhite')
         self.reserve(rx0 - 2, BASE[3], rx1 + 2, tb.Y1 - 16)
         self.reserve(BASE[2], ry0 - 2, tb.X1 - 16, 60)
 

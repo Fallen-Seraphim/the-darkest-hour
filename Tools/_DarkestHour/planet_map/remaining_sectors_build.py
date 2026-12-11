@@ -35,10 +35,10 @@ GRAPH = {
     'OilRig': [],
     'Forest': [],
     'FieldVillage': [],
-    # Desert — W mouth pairs MB E Desert spur (y=56). Concrete approach only, no asphalt.
+    # Desert — W mouth pairs MB E Desert spur (y=56). Dirt approach only, no asphalt.
     'DesertRls': [('W', 'MilitaryBase', 56)],
-    # Foothills — S mouth pairs MB N spine (x=-18). Concrete only.
-    'FoothillsPko': [('S', 'MilitaryBase', -18)],
+    # Foothills — S mouth pairs MB N spine (x=-34). Dirt only.
+    'FoothillsPko': [('S', 'MilitaryBase', -34)],
     'Mountains': [],
 }
 
@@ -60,6 +60,16 @@ EXTRA_KNOWN = {
     'RMCBarrelPileYard', 'RMCContainerBlueLeft', 'RMCContainerBlueMiddle', 'RMCContainerRedLeft',
     'RMCPropVehicleBoxVanMining', 'RMCPropVehicleLongTruckMining', 'RMCPropVehicleLongTruckBrown',
     'RMCPropVehicleCargoCrane', 'RMCPropDropshipdamage', 'RMCBedBunk',
+    # Hybrisa / RuCM structure shells (already in _RMC14, CC-BY-SA lineage) — used as walls/props
+    'RMCWallHybrisa', 'RMCWallHybrisaReinforced', 'RMCWallHybrisaEngi', 'RMCWallHybrisaEngiReinforced',
+    'RMCWallHybrisaOffice', 'RMCWallHybrisaMedical', 'RMCWallHybrisaSpacePort', 'RMCWallHybrisaSpacePortReinforced',
+    'RMCWallHybrisaResearch', 'RMCWallHybrisaHull', 'RMCWallEngineer',
+    'RMCWindowHybrisa', 'RMCWindowHybrisaReinforced', 'RMCWindowHybrisaEngiReinforced',
+    'RMCWindowHybrisaOfficeReinforced', 'RMCWindowHybrisaSpacePort', 'RMCWindowHybrisaMedicalReinforced',
+    'RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3', 'RMCMachinePropBig4',
+    'RMCMachinePropBig5', 'RMCMachinePropBig6', 'RMCMachinePropBig7', 'RMCMachinePropBig8',
+    'RMCPropFactoryConveyer', 'RMCPropFactoryRoboticArm', 'RMCPropHybrisaPole', 'RMCConcreteStatue',
+    'RMCPropSlotmachinebroken',
 }
 
 
@@ -126,6 +136,18 @@ class BaseSector(sc.SectorMap):
                 self.lv_ent(z2, 'Railing', x, y)
         self.ladder((hx0 + hx1) // 2, hy0 + 2, z1, z2)
 
+    def rmc_building(self, x0, y0, x1, y1, wall, floor, *, doors=(), windows=(), window=None, roof=False, interior=None):
+        """Build with Hybrisa/RMC walls + optional dense RuCM interior props (license: repo _RMC14)."""
+        window = window or ('RMCWindowHybrisaReinforced' if 'Reinforced' in wall or 'Engi' in wall
+                            else 'RMCWindowHybrisa')
+        if wall not in self.known:
+            wall = 'WallReinforced' if 'Reinforced' in wall or 'Hull' in wall else 'WallSolid'
+        if window not in self.known:
+            window = 'ReinforcedWindow' if 'Reinforced' in str(window) else 'Window'
+        self.building(x0, y0, x1, y1, wall, floor, doors=doors, windows=windows, window=window, roof=roof)
+        if interior:
+            self.scatter(interior, x0 + 1, y0 + 1, x1 - 1, y1 - 1, max(4, (x1 - x0) * (y1 - y0) // 12))
+
 
 # --------------------------------------------------------------------------- CoastDam
 class CoastDam(BaseSector):
@@ -133,7 +155,7 @@ class CoastDam(BaseSector):
     folder = 'CoastDam'
     surface_name = 'coast_dam.yml'
     levels_meta = {1: ('coast_dam_p1.yml', 'Coast Dam +1')}
-    seed = 202612201
+    seed = 202612211  # bump: overview-visible Hybrisa hydro rebuild
 
     def ground(self):
         # MUST read clearly: deep → wide мелководье → кромка → land (also south bay).
@@ -214,39 +236,45 @@ class CoastDam(BaseSector):
             self.ent('RMCPropTurbine', x_wall + 1, y, foot=[(x_wall, y), (x_wall + 1, y), (x_wall + 2, y)])
             for dy in range(-2, 3):
                 self.decal('WarnLineGreyscaleE', x_wall + 1, y + dy, '#C8C8C8A0')
-        # Inland L-shaped hydro plant (east of crest) — distinct from old horizontal bar
-        self.rect(x_wall + 6, -8, 36, 22, CONCRETE)
-        self.building(x_wall + 8, -4, x_wall + 28, 10, 'WallReinforced', 'FloorSteel',
-                      doors=[(x_wall + 18, -4, 'AirlockEngineeringGlass')],
-                      windows=[(x_wall + 12, 10), (x_wall + 20, 10)], window='ReinforcedWindow')
-        self.building(20, -4, 34, 18, 'WallReinforced', 'FloorDark',
-                      doors=[(20, 6, 'AirlockEngineeringGlass')],
-                      windows=[(34, 2), (34, 8), (34, 14)], window='ReinforcedWindow')
-        self.grid('ComputerPowerMonitoring', x_wall + 12, 6)
-        self.ent('ChairOfficeDark', x_wall + 12, 5)
-        for proto, dx, dy in (('RMCFiltrationMachineSoloTankWaste', 24, 0),
-                              ('RMCFiltrationMachineSoloTankEmpty', 28, 0),
-                              ('RMCPropPowerTransformer', 30, 12),
-                              ('RMCBarrelYellow', 22, 14), ('RMCBarrelBlack', 26, 14)):
-            self.ent(proto, dx, dy, free=True)
+        # LARGE inland Hybrisa engi plant (overview: wide FloorDark block E of crest)
+        self.rect(x_wall + 6, -28, 72, 36, CONCRETE)
+        self.rect(x_wall + 8, -24, 68, 32, 'FloorDark')
+        self.rmc_building(x_wall + 10, -20, 40, 12, 'RMCWallHybrisaEngiReinforced', 'FloorDark',
+                          doors=[(18, -20, 'AirlockEngineeringGlass'), (26, -20, 'AirlockEngineeringGlass')],
+                          windows=[(14, 12), (22, 12), (30, 12), (36, 12)],
+                          interior=['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3',
+                                    'RMCPropPowerTransformer', 'RMCBarrelYellow', 'RMCBarrelBlack',
+                                    'RMCFiltrationMachineSoloTankWaste', 'ChairOfficeDark'])
+        self.rmc_building(44, -20, 66, 28, 'RMCWallHybrisaEngi', 'FloorSteel',
+                          doors=[(44, 0, 'AirlockEngineeringGlass')],
+                          windows=[(66, -12), (66, -4), (66, 4), (66, 12), (66, 20)],
+                          interior=['RMCMachinePropBig4', 'RMCMachinePropBig5', 'RMCMachinePropBig6',
+                                    'RMCFiltrationMachineSoloTankEmpty', 'RMCPropFactoryConveyer',
+                                    'RMCPropFactoryRoboticArm', 'RMCBarrelFire'])
+        self.grid('ComputerPowerMonitoring', 16, 4)
+        self.ent('RMCConcreteStatue', 50, 30, free=True)
         self.ent('DHControlPointDam', x_wall + 1, 0)
-        self.reserve(x_wall - 4, -70, 36, 70)
+        self.reserve(x_wall - 4, -70, 72, 70)
 
     def coast_outpost(self):
-        # Barracks NE inland + fishing pier stub north — not a single grey box on crest.
-        self.building(28, 36, 48, 52, 'WallSolid', 'FloorWood',
-                      doors=[(38, 36, 'AirlockGlass')],
-                      windows=[(32, 52), (38, 52), (44, 52)], roof=True)
-        self.house_roofs([(28, 36, 48, 52)], z1=1, z2=1)
-        self.ent('DHSpawnPointRepublicInfantry', 34, 42, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', 40, 42, free=True)
-        self.lz(52, 28, 'LZ Coast Dam', clear=8)
-        # RuCM filtration yard south of plant
-        self.rect(8, -40, 32, -22, tb.DIRT)
-        self.scatter(['RMCBarrelBlack', 'RMCBarrelYellow', 'Girder', 'RMCBarrelFire'],
-                     10, -38, 30, -24, 16)
-        self.ent('RMCFiltrationMachineBroken', 16, -32, free=True)
-        self.ent('RMCFiltrationSedimentationTankBroken', 24, -30, free=True)
+        # Large wood barracks block NE (overview: brown FloorWood mass)
+        self.rect(40, 40, 90, 90, 'FloorDirt')
+        self.rmc_building(48, 48, 84, 84, 'RMCWallHybrisaOffice', 'FloorWood',
+                          doors=[(66, 48, 'AirlockGlass')],
+                          windows=[(54, 84), (66, 84), (78, 84)], roof=True,
+                          interior=['RMCBedBunk', 'Chair', 'RMCPropFireHydrantRed', 'CrateGenericSteel'])
+        self.house_roofs([(48, 48, 84, 84)], z1=1, z2=1)
+        self.ent('DHSpawnPointRepublicInfantry', 56, 60, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 64, 60, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 72, 60, free=True)
+        self.lz(96, 56, 'LZ Coast Dam', clear=8)
+        # Filtration yard — big dirt scar S of plant
+        self.rect(12, -70, 64, -36, tb.DIRT)
+        self.scatter(['RMCBarrelBlack', 'RMCBarrelYellow', 'Girder', 'RMCBarrelFire',
+                      'RMCMachinePropBig7', 'RMCMachinePropBig8'], 14, -68, 62, -38, 28)
+        self.ent('RMCFiltrationMachineBroken', 24, -52, free=True)
+        self.ent('RMCFiltrationSedimentationTankBroken', 40, -50, free=True)
+        self.ent('RMCFiltrationDistributionDamaged', 52, -48, free=True)
 
     def build(self):
         self.ground()
@@ -270,7 +298,7 @@ class OilRig(BaseSector):
         1: ('oil_rig_p1.yml', 'Oil Rig +1'),
         2: ('oil_rig_p2.yml', 'Oil Rig +2'),
     }
-    seed = 202612202
+    seed = 202612212
     ambient = '#C8A060FF'
 
     def ground(self):
@@ -342,10 +370,14 @@ class OilRig(BaseSector):
             self.decal('RMCDecalOilBase', x, py0 + 2, '#FFFFFFC0')
         self.scatter(['RMCBarrelRed', 'RMCBarrelYellow', 'RMCBarrelBlack', 'RMCBarrelBrown'],
                      px0 + 2, py0 + 4, px1 - 2, py1 - 2, 22)
-        self.building(px0 + 2, py1 - 7, px0 + 16, py1 - 1, 'WallReinforced', 'FloorDark',
-                      doors=[(px0 + 9, py1 - 7, 'AirlockGlass')],
-                      windows=[(px0 + 5, py1 - 1), (px0 + 12, py1 - 1)])
+        self.rmc_building(px0 + 2, py1 - 7, px0 + 16, py1 - 1, 'RMCWallHybrisaHull', 'FloorDark',
+                          doors=[(px0 + 9, py1 - 7, 'AirlockGlass')],
+                          windows=[(px0 + 5, py1 - 1), (px0 + 12, py1 - 1)],
+                          interior=['RMCMachinePropBig1', 'RMCMachinePropBig2', 'ComputerPowerMonitoring'])
         self.grid('ComputerPowerMonitoring', px0 + 5, py1 - 3)
+        # Bright steel-mono deck patches so overview reads as industrial island, not flat grey
+        self.rect(px0 + 6, py0 + 2, px1 - 6, py0 + 5, 'FloorSteelMono')
+        self.rect(-34, -36, -22, -30, 'FloorSteelMono')
         self.ent('DHControlPointTerminal', (px0 + px1) // 2, py0 - 2, free=True)
         self.lz(-28, -8, 'ЗП-2 Oil Rig (shuttle only)', clear=7)
         # Tanker pontoon EAST of main deck (new placement vs old south clone)
@@ -367,11 +399,12 @@ class OilRig(BaseSector):
             self.ent('RMCFiltrationMachineSoloTankEmpty', x, (ty0 + ty1) // 2)
         sx = tx0 + 2
         cy = (ty0 + ty1) // 2
-        self.building(sx, ty0 + 2, sx + 12, ty1 - 2, 'WallReinforced', 'FloorDark',
-                      doors=[(sx + 12, cy, 'AirlockGlass')],
-                      windows=[(sx + 4, ty1 - 2), (sx + 8, ty1 - 2)])
+        self.rmc_building(sx, ty0 + 2, sx + 12, ty1 - 2, 'RMCWallHybrisaHull', 'FloorDark',
+                          doors=[(sx + 12, cy, 'AirlockGlass')],
+                          windows=[(sx + 4, ty1 - 2), (sx + 8, ty1 - 2)],
+                          interior=['RMCMachinePropBig3', 'RMCBarrelBlack', 'ChairOfficeDark'])
         self.ladder(sx + 4, cy, 0, 1)
-        self.lv_building(1, sx, ty0 + 2, sx + 12, ty1 - 2, 'WallReinforced', 'FloorDark',
+        self.lv_building(1, sx, ty0 + 2, sx + 12, ty1 - 2, 'RMCWallHybrisaHull', 'FloorDark',
                          windows=[(sx + 4, ty1 - 2), (sx + 8, ty1 - 2)])
         for i, proto in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
             self.lv_ent(1, proto, sx + 2 + i * 2, ty1 - 3)
@@ -403,8 +436,9 @@ class OilRig(BaseSector):
             self.dry(x, 10, x, 12)
             self.tile(x, 10, 'FloorWood')
             self.tile(x, 11, 'FloorWood')
-        self.building(34, 38, 50, 50, 'WallSolid', 'FloorSteel',
-                      doors=[(42, 38, 'AirlockCargoGlass')], roof=True)
+        self.rmc_building(34, 38, 50, 50, 'RMCWallHybrisaOffice', 'FloorWood',
+                          doors=[(42, 38, 'AirlockCargoGlass')], roof=True,
+                          interior=['RMCBedBunk', 'Chair', 'RMCBarrelBlack'])
         self.ent('DHSpawnPointRepublicInfantry', 38, 42, free=True)
         self.ent('DHSpawnPointRepublicInfantry', 44, 42, free=True)
 
@@ -428,7 +462,7 @@ class Forest(BaseSector):
         -1: ('forest_m1.yml', 'Forest Mine −1'),
         -2: ('forest_m2.yml', 'Forest Mine −2'),
     }
-    seed = 202612203
+    seed = 202612213
     fill_tile = tb.GRASS
     ambient = '#A8C070FF'
 
@@ -438,54 +472,64 @@ class Forest(BaseSector):
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
                 n = tb.noise(x, y, 14, 33)
-                if n > 0.75:
+                # Diagonal clearcut scar (overview-visible dirt band SW→NE)
+                if abs((x + 40) - (y + 20)) < 10:
                     self.tiles[(x, y)] = tb.DIRT
-                elif n < 0.15:
+                elif n > 0.72:
+                    self.tiles[(x, y)] = tb.DIRT
+                elif n < 0.12:
                     self.tiles[(x, y)] = 'FloorDirt'
                 else:
                     self.tiles[(x, y)] = tb.GRASS
 
     def outpost(self):
-        # Scattered abandoned camp NW — NOT a centered grey box. RuCM wreckage everywhere.
-        cabins = [(-60, 24, -46, 36), (-40, 40, -28, 52), (-72, 8, -58, 20)]
+        # LARGE abandoned camp NW — Hybrisa office shells + wood floors (brown blobs on overview)
+        cabins = [(-90, 10, -60, 40), (-55, 45, -25, 75), (-100, -20, -70, 5)]
         for hx0, hy0, hx1, hy1 in cabins:
-            self.building(hx0, hy0, hx1, hy1, 'WallSolid', 'FloorWood',
-                          doors=[((hx0 + hx1) // 2, hy0, 'AirlockGlass')],
-                          windows=[(hx0 + 2, hy1), (hx1 - 2, hy1)], roof=False)
-            self.scatter(['RMCBarrelBlack', 'Girder', 'CrateGenericSteel', 'RMCBarrelFire'],
-                         hx0 + 1, hy0 + 1, hx1 - 1, hy1 - 1, 6)
-        self.ent('DHControlPointForest', -52, 18, free=True)
-        self.ent('DHFlagRepublicPlanted', -51, 18, free=True)
-        self.lz(-80, 48, 'LZ Forest Clearing', clear=8)
-        self.ent('DHSpawnPointRepublicInfantry', -56, 28, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', -50, 28, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', -64, 12, free=True)
-        # Logging yard mid-east — irregular dirt scar + dropship wreck
-        self.rect(8, -8, 48, 24, tb.DIRT)
+            self.rect(hx0 - 2, hy0 - 2, hx1 + 2, hy1 + 2, tb.DIRT)
+            self.rmc_building(hx0, hy0, hx1, hy1, 'RMCWallHybrisaOffice', 'FloorWood',
+                              doors=[((hx0 + hx1) // 2, hy0, 'AirlockGlass')],
+                              windows=[(hx0 + 4, hy1), (hx1 - 4, hy1)],
+                              interior=['RMCBedBunk', 'RMCBarrelBlack', 'Girder', 'CrateGenericSteel',
+                                        'RMCBarrelFire', 'ComputerBroken', 'RMCPropSlotmachinebroken'])
+        self.ent('DHControlPointForest', -72, 20, free=True)
+        self.ent('DHFlagRepublicPlanted', -71, 20, free=True)
+        self.lz(-110, 55, 'LZ Forest Clearing', clear=8)
+        self.ent('DHSpawnPointRepublicInfantry', -80, 25, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', -75, 25, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', -85, -5, free=True)
+        # Huge logging yard — plating + dirt so overview shows grey/brown scar mid-map
+        self.rect(-10, -30, 70, 40, tb.DIRT)
+        self.rect(0, -20, 60, 30, 'Plating')
         self.scatter(['RMCBarrelBlack', 'RMCBarrelYellow', 'RMCBarrelBrown', 'CrateGenericSteel',
-                      'Girder', 'RMCBarrelFire'], 10, -6, 46, 22, 36)
+                      'Girder', 'RMCBarrelFire', 'RMCMachinePropBig1', 'RMCMachinePropBig2'],
+                     2, -18, 58, 28, 48)
         for proto, dx, dy in (
-            ('ComputerBroken', 14, 0), ('RMCPropPowerTransformer', 28, 4),
-            ('RMCFiltrationMachineBroken', 20, 10), ('RMCFiltrationMachineABroken', 36, 8),
-            ('RMCFiltrationSedimentationTankBroken', 40, 14), ('RMCBarrelPileYard', 18, 16),
-            ('RMCContainerBlueLeft', 12, 4), ('RMCContainerRedLeft', 42, 0),
-            ('FloraTreeStumpConifer', 44, -4), ('RMCPropDropshipdamage', 30, -6),
-            ('RMCFiltrationDistributionDamaged', 24, 18), ('RMCPropVehicleBoxVanMining', 16, -4),
+            ('ComputerBroken', 10, 0), ('RMCPropPowerTransformer', 28, 4),
+            ('RMCFiltrationMachineBroken', 20, 10), ('RMCFiltrationMachineABroken', 40, 8),
+            ('RMCFiltrationSedimentationTankBroken', 50, 14), ('RMCBarrelPileYard', 18, 16),
+            ('RMCContainerBlueLeft', 8, 4), ('RMCContainerRedLeft', 52, 0),
+            ('FloraTreeStumpConifer', 55, -10), ('RMCPropDropshipdamage', 30, -15),
+            ('RMCFiltrationDistributionDamaged', 24, 18), ('RMCPropVehicleBoxVanMining', 12, -8),
+            ('RMCPropFactoryRoboticArm', 35, 5), ('RMCMachinePropBig5', 45, -5),
         ):
             self.ent(proto, dx, dy, free=True)
 
     def abandoned_mine(self):
         # Mine complex SE — large headframe + long −1/−2 workings (more abandoned).
         mx, my = 56, -48
-        self.rect(mx - 14, my - 12, mx + 16, my + 14, tb.DIRT)
-        # Headframe tower (tall footprint) + collar shed
-        self.building(mx - 6, my - 6, mx + 6, my + 6, 'WallSolid', 'Plating',
-                      doors=[(mx, my - 6, 'AirlockGlass')], roof=True)
-        self.building(mx + 10, my - 4, mx + 22, my + 10, 'WallSolid', 'Plating',
-                      doors=[(mx + 10, my + 3, 'AirlockGlass')], roof=False)
-        self.ent('SignDanger', mx + 5, my - 7, free=True)
+        self.rect(mx - 24, my - 20, mx + 28, my + 22, tb.DIRT)
+        self.rect(mx - 18, my - 14, mx + 22, my + 16, 'Plating')
+        self.rmc_building(mx - 10, my - 10, mx + 10, my + 10, 'RMCWallHybrisaEngi', 'Plating',
+                          doors=[(mx, my - 10, 'AirlockGlass')], roof=True,
+                          interior=['RMCMachinePropBig3', 'RMCMachinePropBig4', 'RMCBarrelBlack',
+                                    'RMCPropPowerTransformer', 'ComputerBroken'])
+        self.rmc_building(mx + 14, my - 8, mx + 28, my + 14, 'RMCWallHybrisaEngiReinforced', 'Plating',
+                          doors=[(mx + 14, my + 3, 'AirlockGlass')],
+                          interior=['RMCFiltrationMachineSoloTankWaste', 'Girder', 'RMCBarrelYellow'])
+        self.ent('SignDanger', mx + 5, my - 11, free=True)
         self.scatter(['RMCBarrelBlack', 'RMCBarrelYellow', 'Girder', 'CrateGenericSteel',
-                      'RMCBarrelFire'], mx - 12, my - 10, mx + 14, my + 12, 22)
+                      'RMCBarrelFire'], mx - 22, my - 18, mx + 26, my + 20, 28)
         for proto, dx, dy in (('RMCPropPowerTransformer', 8, -2), ('ComputerBroken', -3, 3),
                               ('RMCFiltrationMachineSoloTankWaste', 6, 4),
                               ('RMCPropVehicleLongTruckMining', -10, 8)):
@@ -543,7 +587,7 @@ class FieldVillage(BaseSector):
         1: ('field_village_p1.yml', 'Field Village +1'),
         2: ('field_village_p2.yml', 'Field Village +2'),
     }
-    seed = 202612204
+    seed = 202612214
     fill_tile = tb.GRASS
     ambient = '#B8C878FF'
 
@@ -571,31 +615,32 @@ class FieldVillage(BaseSector):
                 for y in range(fy0 + 2, fy1 - 1, 3):
                     if self.rng.random() < 0.35:
                         self.decal('DirtLight', x, y)
+        # Bigger houses (overview: clear brown FloorWood blocks along street)
         houses = [
-            # north of street
-            (-64, 10, -50, 22), (-44, 12, -30, 24), (-20, 10, -6, 22), (6, 12, 20, 24),
-            (28, 10, 42, 22), (48, 12, 62, 26),
-            # south of street
-            (-56, -14, -42, -2), (-28, -16, -14, -4), (4, -14, 18, -2), (32, -16, 46, -4),
+            (-80, 12, -56, 32), (-48, 14, -24, 34), (-16, 12, 8, 32), (16, 14, 40, 36),
+            (48, 12, 72, 34), (80, 14, 104, 36),
+            (-72, -28, -48, -8), (-40, -30, -16, -10), (0, -28, 24, -8), (40, -30, 64, -10),
+            (72, -28, 96, -6),
         ]
-        church = (-8, 28, 10, 48)   # taller — gets +2 roof
-        barn = (52, -14, 70, 4)
+        church = (-20, 40, 20, 72)   # FloorWhite — overview bright block
+        barn = (70, -40, 110, -8)
         for hx0, hy0, hx1, hy1 in houses:
-            self.building(hx0, hy0, hx1, hy1, 'WallSolid', 'FloorWood',
-                          doors=[((hx0 + hx1) // 2, hy0 if hy0 > street_y else hy1, 'AirlockGlass')],
-                          windows=[(hx0 + 2, hy1), (hx1 - 2, hy1)], roof=True)
-            bed = 'RMCBedBunk' if 'RMCBedBunk' in self.known else 'Bed'
-            self.ent(bed, hx0 + 2, hy0 + 2)
-            self.ent('Chair', hx0 + 4, hy0 + 2)
-            if self.rng.random() < 0.55:
-                self.ent('RMCPropFireHydrantRed', hx1 + 1, (hy0 + hy1) // 2, free=True)
-        self.building(*church, 'WallSolid', 'FloorWood',
-                      doors=[(1, 28, 'AirlockGlass')],
-                      windows=[(-4, 48), (0, 48), (4, 48)], roof=True)
-        self.building(*barn, 'WallSolid', 'FloorPlanetDirt',
-                      doors=[(52, -4, 'AirlockGlass'), (52, -5, 'AirlockGlass')],
-                      windows=[(70, -8), (70, -2)], roof=True)
-        self.ent('RMCPropVehicleLongTruckBrown', 58, -8, free=True)
+            self.rmc_building(hx0, hy0, hx1, hy1, 'RMCWallHybrisaOffice', 'FloorWood',
+                              doors=[((hx0 + hx1) // 2, hy0 if hy0 > street_y else hy1, 'AirlockGlass')],
+                              windows=[(hx0 + 3, hy1), (hx1 - 3, hy1)], roof=True,
+                              interior=['RMCBedBunk', 'Chair', 'RMCPropFireHydrantRed', 'CrateGenericSteel'])
+        self.rmc_building(*church, 'RMCWallHybrisa', 'FloorWhite',
+                          doors=[(0, 40, 'AirlockGlass')],
+                          windows=[(-10, 72), (0, 72), (10, 72)], roof=True,
+                          interior=['Chair', 'RMCBedBunk', 'RMCConcreteStatue'])
+        self.rmc_building(*barn, 'RMCWallHybrisaEngi', 'FloorPlanetDirt',
+                          doors=[(70, -20, 'AirlockGlass'), (70, -21, 'AirlockGlass')],
+                          windows=[(110, -30), (110, -16)], roof=True,
+                          interior=['RMCPropVehicleLongTruckBrown', 'RMCBarrelYellow', 'CrateGenericSteel',
+                                    'RMCMachinePropBig1'])
+        self.ent('RMCPropVehicleLongTruckBrown', 88, -24, free=True)
+        self.ent('RMCPropHybrisaPole', 0, 8, free=True)
+        self.ent('RMCPropHybrisaPole', 40, 8, free=True)
         # Church first so +2 steeple deck lands on it
         self.house_roofs([church] + houses + [barn], z1=1, z2=2)
         self.ent('DHControlPointVillage', 0, 36, free=True)
@@ -633,13 +678,16 @@ class DesertRls(BaseSector):
     folder = 'DesertRls'
     surface_name = 'desert_rls.yml'
     levels_meta = {1: ('desert_rls_p1.yml', 'Desert RLS +1')}
-    seed = 202612205
+    seed = 202612215
 
     def ground(self):
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
                 n = tb.noise(x, y, 18, 55)
-                if n > 0.72:
+                # Dune stripes (overview-visible banding)
+                if (x + y * 2) % 37 < 6:
+                    self.tiles[(x, y)] = 'FloorLowDesert'
+                elif n > 0.72:
                     self.tiles[(x, y)] = 'FloorDesert'
                 elif n < 0.18:
                     self.tiles[(x, y)] = 'FloorLowDesert'
@@ -649,35 +697,39 @@ class DesertRls(BaseSector):
                     self.ent(tb.ROCK, x, y)
 
     def rls_site(self):
-        # SE compound + dish ring (steel pads) — NOT a centered grey box.
-        x0, y0, x1, y1 = 24, -36, 64, -4
+        # LARGE SE research compound + big dish pads (overview: dark block + bright mono rings)
+        x0, y0, x1, y1 = 20, -50, 90, 10
         self.fence_rect(x0 - 2, y0 - 2, x1 + 2, y1 + 2,
                         gates=[(x0 - 2, -20), (x0 - 2, -19)])
         self.rect(x0, y0, x1, y1, CONCRETE)
-        self.building(x0 + 2, y0 + 2, x0 + 22, y1 - 2, 'WallReinforced', 'FloorDark',
-                      doors=[(x0 + 12, y0 + 2, 'DHAirlockRepublicGlassLocked')],
-                      windows=[(x0 + 8, y1 - 2), (x0 + 16, y1 - 2)], window='ReinforcedWindow')
+        self.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, 'FloorDark')
+        self.rmc_building(x0 + 4, y0 + 4, x0 + 40, y1 - 4, 'RMCWallHybrisaResearch', 'FloorDark',
+                          doors=[(x0 + 20, y0 + 4, 'DHAirlockRepublicGlassLocked')],
+                          windows=[(x0 + 12, y1 - 4), (x0 + 24, y1 - 4), (x0 + 32, y1 - 4)],
+                          interior=['ComputerRadar', 'ComputerAlert', 'ChairOfficeDark',
+                                    'RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCBarrelBlack'])
         for i, p in enumerate(('ComputerRadar', 'ComputerRadar', 'ComputerAlert', 'ComputerBroken')):
-            self.grid(p, x0 + 4 + i * 3, y1 - 4)
-            self.ent('ChairOfficeDark', x0 + 4 + i * 3, y1 - 5)
-        self.ent('DHControlPointRadar', x0 + 6, y0 + 6)
-        self.ent('DHCommsRelayRepublic', x1 - 8, y0 + 4, free=True)
-        self.rect(x1 - 10, y1 - 10, x1 - 2, y1 - 2, 'FloorSteelMono')
-        self.ent('DHLightPostGrid', x1 - 6, y1 - 6, name='comms_mast_predeploy:DesertRls', free=True)
-        # Radar dish ring west of compound — distinct overview dots
-        cx, cy = 8, -20
-        for i in range(8):
-            ang = i * math.pi / 4
-            dx, dy = int(18 * math.cos(ang)), int(14 * math.sin(ang))
-            self.rect(cx + dx - 2, cy + dy - 2, cx + dx + 2, cy + dy + 2, 'FloorSteelMono')
+            self.grid(p, x0 + 8 + i * 4, y1 - 8)
+            self.ent('ChairOfficeDark', x0 + 8 + i * 4, y1 - 9)
+        self.ent('DHControlPointRadar', x0 + 10, y0 + 10)
+        self.ent('DHCommsRelayRepublic', x1 - 12, y0 + 8, free=True)
+        self.rect(x1 - 16, y1 - 16, x1 - 4, y1 - 4, 'FloorSteelMono')
+        self.ent('DHLightPostGrid', x1 - 10, y1 - 10, name='comms_mast_predeploy:DesertRls', free=True)
+        # Huge dish ring (overview: bright FloorSteelMono circles W of compound)
+        cx, cy = -20, -20
+        for i in range(10):
+            ang = i * math.pi / 5
+            dx, dy = int(32 * math.cos(ang)), int(24 * math.sin(ang))
+            self.rect(cx + dx - 4, cy + dy - 4, cx + dx + 4, cy + dy + 4, 'FloorSteelMono')
             self.ent('ComputerRadar', cx + dx, cy + dy, free=True)
-        self.ladder(x0 + 6, y0 + 8, 0, 1)
-        self.lv_building(1, x0 + 4, y0 + 4, x0 + 18, y1 - 4, 'WallReinforced', 'FloorDark',
-                         windows=[(x0 + 10, y1 - 4), (x0 + 14, y1 - 4)])
-        self.lv_ent(1, 'ComputerRadar', x0 + 10, y1 - 6)
-        self.lz(40, -56, 'LZ Desert Approach', clear=8)
-        self.ent('DHSpawnPointRepublicInfantry', x0 + 8, y0 + 8, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', x0 + 12, y0 + 8, free=True)
+            self.ent('RMCPropHybrisaPole', cx + dx + 2, cy + dy + 2, free=True)
+        self.ladder(x0 + 10, y0 + 12, 0, 1)
+        self.lv_building(1, x0 + 8, y0 + 8, x0 + 36, y1 - 8, 'RMCWallHybrisaResearch', 'FloorDark',
+                         windows=[(x0 + 16, y1 - 8), (x0 + 28, y1 - 8)])
+        self.lv_ent(1, 'ComputerRadar', x0 + 16, y1 - 10)
+        self.lz(50, -70, 'LZ Desert Approach', clear=8)
+        self.ent('DHSpawnPointRepublicInfantry', x0 + 12, y0 + 12, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', x0 + 18, y0 + 12, free=True)
 
     def build(self):
         self.ground()
@@ -702,7 +754,7 @@ class FoothillsPko(BaseSector):
         -1: ('foothills_pko_m1.yml', 'Foothills PKO −1'),
         1: ('foothills_pko_p1.yml', 'Foothills PKO +1'),
     }
-    seed = 202612206
+    seed = 202612216
     ambient = '#C0A878FF'
 
     def ground(self):
@@ -720,12 +772,15 @@ class FoothillsPko(BaseSector):
 
     def pko_battery(self):
         # Long E–W gun gallery dug into northern ridge — not a centered T-box.
-        x0, y0, x1, y1 = -36, 40, 48, 68
-        self.rect(x0 - 2, y0 - 4, x1 + 2, y0 - 1, tb.DIRT)
-        self.building(x0, y0, x1, y1, 'WallPlastitanium', 'FloorSteel',
-                      doors=[(-18, y0, 'DHAirlockRepublicGlassLocked'),
-                             (-17, y0, 'DHAirlockRepublicGlassLocked')],
-                      windows=[], lights='AlwaysPoweredWallLight')
+        x0, y0, x1, y1 = -60, 36, 80, 90
+        self.rect(x0 - 4, y0 - 6, x1 + 4, y0 - 1, tb.DIRT)
+        self.rect(x0, y0, x1, y1, 'FloorSteel')  # huge gallery footprint for overview
+        self.rmc_building(x0, y0, x1, y1, 'RMCWallHybrisaHull', 'FloorSteel',
+                          doors=[(-18, y0, 'DHAirlockRepublicGlassLocked'),
+                                 (-17, y0, 'DHAirlockRepublicGlassLocked')],
+                          windows=[],
+                          interior=['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3',
+                                    'RMCBarrelBlack', 'Chair', 'Rack'])
         # Dual 400mm mounts along gallery
         for gx in (-20, 12):
             self.ent('DHHeavyGunBreech400', gx, y0 + 14, tb.R90)
@@ -759,10 +814,10 @@ class FoothillsPko(BaseSector):
     def build(self):
         self.ground()
         # ONLY S→MilitaryBase. Dirt spur + tiny tunnel mouth — NO asphalt, NO E Desert link.
-        self.rect(-22, tb.Y0 + 16, -14, 36, tb.DIRT)
+        self.rect(-38, tb.Y0 + 16, -30, 36, tb.DIRT)
         self.pko_battery()
         self.tunnels(GRAPH['FoothillsPko'], approach_tile=tb.DIRT, approach_len=6)
-        self.markers_common('DHWarpPointFoothillsPko', 'DHSectorFoothillsPko', -18, 48)
+        self.markers_common('DHWarpPointFoothillsPko', 'DHSectorFoothillsPko', -34, 50)
         self.scrub_desert(n=360)
         self.edge()
 
@@ -779,7 +834,7 @@ class Mountains(BaseSector):
         1: ('mountains_p1.yml', 'Mountains +1'),
         2: ('mountains_p2.yml', 'Mountains +2'),
     }
-    seed = 202612207
+    seed = 202612217
     ambient = '#A89888FF'
     fill_tile = tb.DIRT
 
@@ -787,13 +842,17 @@ class Mountains(BaseSector):
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
                 n = tb.fbm(x, y, 77)
-                if n > 0.55:
+                # Thick red ridge bands (overview-visible red stripes)
+                if abs(y - 40) < 12 and x > -20:
+                    self.tiles[(x, y)] = 'FloorAsteroidSandRed'
+                elif abs(x + 40) < 14 and y < 30:
+                    self.tiles[(x, y)] = 'FloorAsteroidSandRed'
+                elif n > 0.55:
                     self.tiles[(x, y)] = 'FloorAsteroidSandRed'
                 elif n > 0.35:
                     self.tiles[(x, y)] = tb.DIRT
                 else:
                     self.tiles[(x, y)] = tb.SAND
-                # dense rock ridges — leave path corridors clear later
                 if n > 0.62 and abs(x) > 6 and abs(y) > 6:
                     if self.rng.random() < 0.55:
                         self.ent(tb.ROCK, x, y)
@@ -813,21 +872,22 @@ class Mountains(BaseSector):
             kept.append(e)
         self.ents = kept
 
-        # ЗП-1 on NW saddle (not map-center grey square)
-        self.rect(-56, 48, -32, 68, CONCRETE)
-        self.rect(-52, 52, -36, 64, 'FloorDark')
-        self.lz(-44, 58, 'ЗП-1 Горный перевал', clear=7)
-        self.ent('DHControlPointMountains', -44, 70, free=True)
-        # Observation bunker on northern peak +1/+2
-        self.building(-52, 72, -36, 88, 'WallReinforced', 'FloorSteel',
-                      doors=[(-44, 72, 'AirlockGlass')],
-                      windows=[(-50, 88), (-44, 88), (-38, 88)])
-        self.ladder(-50, 78, 0, 2)
+        # LARGE NW saddle pad (overview: big concrete/dark block)
+        self.rect(-80, 40, -20, 88, CONCRETE)
+        self.rect(-72, 48, -28, 80, 'FloorDark')
+        self.lz(-50, 64, 'ЗП-1 Горный перевал', clear=7)
+        self.ent('DHControlPointMountains', -50, 84, free=True)
+        # Observation bunker — Hybrisa hull
+        self.rmc_building(-70, 90, -30, 118, 'RMCWallHybrisaHull', 'FloorSteel',
+                          doors=[(-50, 90, 'AirlockGlass')],
+                          windows=[(-64, 118), (-50, 118), (-36, 118)],
+                          interior=['ComputerRadar', 'ChairOfficeDark', 'RMCMachinePropBig1'])
+        self.ladder(-66, 100, 0, 2)
         for z in (1, 2):
-            self.lv_building(z, -52, 72, -36, 88, 'WallReinforced', 'FloorDark',
-                             windows=[(-50, 88), (-44, 88), (-38, 88)])
-        self.lv_ent(2, 'ComputerRadar', -40, 86)
-        self.lv_ent(2, 'ChairOfficeDark', -40, 85)
+            self.lv_building(z, -70, 90, -30, 118, 'RMCWallHybrisaHull', 'FloorDark',
+                             windows=[(-64, 118), (-50, 118), (-36, 118)])
+        self.lv_ent(2, 'ComputerRadar', -40, 114)
+        self.lv_ent(2, 'ChairOfficeDark', -40, 113)
         # Cave system −1/−2: west mouth under saddle + east ridge cave
         self.ladder(-40, 54, -2, 0)
         self.lv_building(-1, -60, 40, -28, 66, 'WallRockSand', 'FloorAsteroidSand',
