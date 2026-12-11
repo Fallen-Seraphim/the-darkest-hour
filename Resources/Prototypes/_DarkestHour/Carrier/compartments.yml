@@ -38,7 +38,8 @@
     name: dh-carrier-compartment-cruise
     kind: CruiseEngines
     boxes:
-    - 40,-131,47,-100
+    # Thrusters also on x=39.5 (x0-1 of engR); bottom -131 for aft thruster row.
+    - 39,-131,47,-100
   - id: rift
     name: dh-carrier-compartment-rift
     kind: None
