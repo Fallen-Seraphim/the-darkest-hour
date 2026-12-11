@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 4134
+  entityCount: 4136
 maps: []
 grids:
 - 1
@@ -18820,14 +18820,14 @@ entities:
       parent: 1
 - proto: DHComputerCarrierManeuver
   entities:
-  - uid: 4109
+  - uid: 4135
     components:
     - type: Transform
       pos: 9.5,-127.5
       parent: 1
 - proto: DHComputerCarrierCruise
   entities:
-  - uid: 4110
+  - uid: 4136
     components:
     - type: Transform
       pos: 43.5,-127.5
@@ -22327,6 +22327,8 @@ entities:
     - type: Transform
       pos: 12.5,-130.5
       parent: 1
+- proto: DHCarrierCruiseThruster
+  entities:
   - uid: 4112
     components:
     - type: Transform

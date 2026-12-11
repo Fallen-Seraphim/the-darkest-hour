@@ -1,4 +1,4 @@
-using Robust.Shared.GameStates;
+using System.Numerics;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Assault;
@@ -12,8 +12,7 @@ namespace Content.Shared._DarkestHour.Assault;
 //   • Точка поверхности (x, y) → угол = Atan2(y, x); покрытие = |Δangle| ≤ CoverageHalfAngle.
 //   • На карте системы маркер: body.Position + (cos θ, sin θ) · (Radius + DisplayOrbitAltitude).
 //   • Экранный ToPixel зеркалит Y только при отрисовке; мировые углы не инвертируются.
-//   • Пояса ops-zone: CenterAngle±HalfWidth на секторе; вне дуги → OverSector=null (OutsideOps).
-//     Канон: DHCarrierOpsZone (3×3, MilitaryBase в центре, 180° дуга / 180° вне зоны).
+//   • Мягкие пояса карт секторов — позже (CenterAngle / HalfWidth на секторе уже заготовлены).
 
 /// <summary>
 /// Состояние планетарной кампании Осады (сектора + орбита авианосца).
@@ -59,32 +58,12 @@ public sealed partial class DHPlanetSectorEntry
     [DataField]
     public List<string> Neighbors = new();
 
-    /// <summary>Ячейка 3×3 ops-zone (0…2). MilitaryBase = (1,1). X → восток, Y → север.</summary>
-    [DataField]
-    public int OpsX;
-
-    [DataField]
-    public int OpsY;
-
-    /// <summary>Позиция узла на «Карте операции» (условные единицы UI; обычно = OpsX/OpsY).</summary>
+    /// <summary>Позиция узла на «Карте операции» (условные единицы UI).</summary>
     [DataField]
     public float LayoutX;
 
     [DataField]
     public float LayoutY;
-
-    /// <summary>
-    /// Индекс ячейки 3×3 ops-решётки (−1…+1). null — ещё не размечен; UI берёт
-    /// <see cref="DHSiegeOpsLattice"/> или LayoutX/Y.
-    /// </summary>
-    [DataField]
-    public sbyte? OpsX;
-
-    [DataField]
-    public sbyte? OpsY;
-
-    /// <summary>Ячейка 3×3 задана явно.</summary>
-    public bool HasOpsCell => OpsX != null && OpsY != null;
 
     /// <summary>Чей сектор (доминирующий контроль / владелец stub).</summary>
     [DataField]
@@ -98,11 +77,11 @@ public sealed partial class DHPlanetSectorEntry
     [DataField]
     public List<string> OrbitSlots = new();
 
-    /// <summary>Центр пояса долготы ops-zone (радианы). См. <see cref="DHCarrierOpsZone"/>.</summary>
+    /// <summary>Центр мягкого пояса долготы (радианы). S1 заполнит по картам.</summary>
     [DataField]
     public float CenterAngle;
 
-    /// <summary>Полуширина пояса (радианы). Вне всех поясов → OutsideOps.</summary>
+    /// <summary>Полуширина пояса (радианы). π = весь диск (stub Terminus).</summary>
     [DataField]
     public float HalfWidth = MathF.PI;
 }
@@ -179,26 +158,20 @@ public sealed partial class DHCarrierOrbitState
     [DataField]
     public bool CruiseBusy;
 
-    /// <summary>
-    /// Накопленное непрерывное время AtmosphereHover. Сбрасывается при выходе из атмосферы.
-    /// Лимит — <see cref="DHCarrierOpsZone.AtmosphereHoverLimit"/> (6 мин) → premature crash.
-    /// </summary>
-    [DataField]
-    public TimeSpan AtmosphereHoverElapsed;
+    /// <summary>Цель текущего манёвра по долготе (радианы); null — нет активного хода.</summary>
+    [ViewVariables]
+    public float? ManeuverTargetAngle;
+
+    /// <summary>До какого момента действует уклонение (Evasion) от манёвровых двигателей.</summary>
+    [ViewVariables]
+    public TimeSpan? EvasionUntil;
+
+    /// <summary>До какого момента занят марш (транзит к телу).</summary>
+    [ViewVariables]
+    public TimeSpan? CruiseUntil;
 }
 
-/// <summary>
-/// Маркер загруженного сектора на карте поверхности (совпадает с sector-graph PR #23).
-/// Пилотские консоли читают <see cref="Sector"/> для подсветки ячейки 3×3.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class DHSectorMapComponent : Component
-{
-    [DataField(required: true), AutoNetworkedField]
-    public string Sector = string.Empty;
-}
-
-/// <summary>Снимок «Карты операции» для overwatch / авиаконсолей (BUI).</summary>
+/// <summary>Снимок «Карты операции» для консоли наблюдения (BUI).</summary>
 [Serializable, NetSerializable]
 public sealed class DHOperationMapState
 {
@@ -210,9 +183,6 @@ public sealed class DHOperationMapState
 
     /// <summary>Краткий статус для легенды (локализованная строка с сервера).</summary>
     public string StatusText = string.Empty;
-
-    /// <summary>Сектор под курсором интереса (штурмовик / выделенная ячейка); подсветка на 3×3.</summary>
-    public string? ActiveSectorId;
 }
 
 /// <summary>Математика угла орбиты / покрытия (без EntitySystem).</summary>
@@ -282,31 +252,15 @@ public static class DHCarrierOrbitMath
         return bodyPosition + new Vector2(MathF.Cos(a), MathF.Sin(a)) * radius;
     }
 
-    /// <summary>
-    /// Сектор, чей пояс содержит угол; иначе null (OutsideOps / вне дуги).
-    /// Предпочитает пояса с HalfWidth &lt; π (реальные belts); полный-диск stub не маскирует OutsideOps.
-    /// </summary>
+    /// <summary>Первый сектор, чей пояс содержит угол; иначе null.</summary>
     public static string? SectorAt(IReadOnlyList<DHPlanetSectorEntry> sectors, float orbitAngleRad)
     {
-        string? fallbackFullDisk = null;
         foreach (var sector in sectors)
         {
-            if (!InArc(orbitAngleRad, sector.CenterAngle, sector.HalfWidth))
-                continue;
-
-            if (sector.HalfWidth < MathF.PI - 1e-4f)
+            if (InArc(orbitAngleRad, sector.CenterAngle, sector.HalfWidth))
                 return sector.Id;
-
-            fallbackFullDisk ??= sector.Id;
         }
 
-        // Только если нет узких поясов — старый stub «весь диск».
-        return fallbackFullDisk;
+        return null;
     }
 }
-
-/// <summary>
-/// Лимит AtmosphereHover исчерпан — Assault rule запускает существующий crash pipeline.
-/// </summary>
-[ByRefEvent]
-public record struct DHCarrierAtmosphereTimeoutEvent;

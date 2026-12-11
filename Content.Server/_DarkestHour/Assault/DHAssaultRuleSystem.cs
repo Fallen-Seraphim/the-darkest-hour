@@ -161,7 +161,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         carrier.MaxHull = rule.Comp.CarrierHull;
         rule.Comp.Carrier = grid.Value;
 
-        // S0: DHPlanetCampaignStateComponent + непрерывная орбита (угол / покрытие для ОБ·ПКО·РЭБ).
+        // S0/S2: campaign orbit state for maneuver/cruise engine consoles.
         var campaignEnt = _carrierOrbit.EnsureCampaign(rule, rule.Comp.TargetSystem.Id);
         _carrierOrbit.BindCarrier(rule, grid.Value, campaignEnt.Comp);
 

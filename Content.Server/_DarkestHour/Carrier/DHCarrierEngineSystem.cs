@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
-using Content.Server._DarkestHour.HeavyGuns;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Power.Components;
 using Content.Shared._DarkestHour.Assault;
@@ -25,7 +24,6 @@ public sealed class DHCarrierEngineSystem : EntitySystem
     [Dependency] private DHCarrierDecksSystem _decks = default!;
     [Dependency] private DHCarrierOrbitSystem _orbit = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
-    [Dependency] private DHHeavyGunSystem _heavyGuns = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -673,7 +671,6 @@ public sealed class DHCarrierEngineSystem : EntitySystem
         var bodies = new List<DHCarrierCruiseBodyEntry>();
         var grids = new List<DHRiftNavGrid>();
         var path = new List<Vector2>();
-        var shells = new List<DHSystemMapShell>();
         string status;
 
         if (_orbit.TryGetCampaign(out var campaignEnt))
@@ -704,9 +701,6 @@ public sealed class DHCarrierEngineSystem : EntitySystem
                 }
             }
 
-            if (!string.IsNullOrEmpty(systemId))
-                _heavyGuns.CollectSystemMapShells(systemId, shells);
-
             status = silenced
                 ? Loc.GetString("dh-carrier-engine-status-silenced")
                 : !powered
@@ -722,7 +716,7 @@ public sealed class DHCarrierEngineSystem : EntitySystem
 
         _ui.SetUiState(uid, DHCarrierCruiseUiKey.Key,
             new DHCarrierCruiseState(longitude, rateDeg, mode, over, systemId, bodyId, busy, silenced, powered,
-                working, total, bodies, grids, path, status, shells));
+                working, total, bodies, grids, path, status));
     }
 
     private void CollectGrids(EntityUid map, Vector2 origin, EntityUid? carrierHull, List<DHRiftNavGrid> grids)

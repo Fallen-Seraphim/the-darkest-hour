@@ -65,24 +65,25 @@ public sealed class DHSystemMapShell(
 }
 
 /// <summary>
-/// Снаряд в координатах звёздной системы для оверлея карты: клиент интерполирует позицию по FiredAt→ImpactAt
-/// (предсказанный след, не entity Transform).
+/// Орбита авианосца Осады на карте системы: пунктирное кольцо, маркер по долготе, опциональный путь транзита.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class DHSystemMapShell(
-    int id,
-    Vector2 origin,
-    Vector2 target,
-    TimeSpan firedAt,
-    TimeSpan impactAt,
-    bool friendly)
+public sealed class DHRiftNavOrbitOverlay(
+    string bodyId,
+    Vector2 bodyPosition,
+    float orbitRadius,
+    float longitudeDegrees,
+    string carrierName,
+    Vector2 carrierMarker,
+    List<Vector2>? transitPath)
 {
-    public readonly int Id = id;
-    public readonly Vector2 Origin = origin;
-    public readonly Vector2 Target = target;
-    public readonly TimeSpan FiredAt = firedAt;
-    public readonly TimeSpan ImpactAt = impactAt;
-    public readonly bool Friendly = friendly;
+    public readonly string BodyId = bodyId;
+    public readonly Vector2 BodyPosition = bodyPosition;
+    public readonly float OrbitRadius = orbitRadius;
+    public readonly float LongitudeDegrees = longitudeDegrees;
+    public readonly string CarrierName = carrierName;
+    public readonly Vector2 CarrierMarker = carrierMarker;
+    public readonly List<Vector2>? TransitPath = transitPath;
 }
 
 [Serializable, NetSerializable]
@@ -93,8 +94,8 @@ public sealed class DHRiftNavState(
     string status,
     bool canJump,
     bool rift,
-    DHRiftNavOrbitOverlay? orbit = null,
-    List<DHSystemMapShell>? shells = null) : BoundUserInterfaceState
+    List<DHSystemMapShell>? shells = null,
+    DHRiftNavOrbitOverlay? orbit = null) : BoundUserInterfaceState
 {
     public readonly List<DHRiftNavSystemEntry> Systems = systems;
 
@@ -116,6 +117,9 @@ public sealed class DHRiftNavState(
 
     /// <summary>Живые снаряды ОБ / ПКО / турелей в координатах системы.</summary>
     public readonly List<DHSystemMapShell> Shells = shells ?? new();
+
+    /// <summary>Пунктирная орбита / путь авианосца Осады, если смотрим целевую систему.</summary>
+    public readonly DHRiftNavOrbitOverlay? Orbit = orbit;
 }
 
 [Serializable, NetSerializable]
