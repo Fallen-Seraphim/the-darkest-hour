@@ -4,6 +4,7 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
+using Robust.Shared.Timing;
 
 namespace Content.Client._DarkestHour.Shuttles.Rift;
 
@@ -19,6 +20,8 @@ public sealed class DHSystemMapControl : Control
     private static readonly Color RadiationColor = Color.FromHex("#E8D44D").WithAlpha(0.4f);
     private static readonly Color TargetColor = Color.FromHex("#FFD24D");
     private static readonly Color TextColor = Color.FromHex("#C8D4E6");
+    private static readonly Color FriendlyShellColor = Color.FromHex("#7CF0A0");
+    private static readonly Color HostileShellColor = Color.FromHex("#F07860");
 
     private const float MinBodyPixels = 3f;
     private const float ClickTolerance = 4f;
@@ -29,8 +32,10 @@ public sealed class DHSystemMapControl : Control
     public List<DHRiftNavGrid> Grids = new();
     public Vector2? Target;
 
-    /// <summary>Пунктирная орбита авианосца Осады (с консоли разрыва).</summary>
-    public DHRiftNavOrbitOverlay? CarrierOrbit;
+    /// <summary>Живые снаряды ОБ / ПКО / турелей (предсказанные следы в координатах системы).</summary>
+    public List<DHSystemMapShell> Shells = new();
+
+    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
 
     /// <summary>
     /// Квадрат с половиной стороны ZoneHalfSize вокруг начала координат: зона, в которой можно выбрать точку
@@ -223,47 +228,36 @@ public sealed class DHSystemMapControl : Control
         if (ZoneHalfSize > 0f)
             DrawZone(handle);
 
-        DrawCarrierOrbit(handle, size);
+        DrawShells(handle);
         DrawGrids(handle);
         DrawTarget(handle);
         DrawScale(handle, size);
     }
 
-    private void DrawCarrierOrbit(DrawingHandleScreen handle, Vector2 size)
+    private void DrawShells(DrawingHandleScreen handle)
     {
-        if (CarrierOrbit is not { } orbit)
+        if (Shells.Count == 0)
             return;
 
-        var center = ToPixel(orbit.BodyPosition);
-        var radiusPx = orbit.OrbitRadius * _scale;
-        DHCelestialDraw.DashedCircle(handle, center, radiusPx, size, CarrierOrbitColor, _buffer);
-
-        if (orbit.TransitPath is { Count: > 1 } path)
+        var now = _timing.CurTime;
+        foreach (var shell in Shells)
         {
-            var pixels = new List<Vector2>(path.Count);
-            foreach (var p in path)
-                pixels.Add(ToPixel(p));
-            DHCelestialDraw.DashedPolyline(handle, pixels, CarrierOrbitColor.WithAlpha(0.7f));
-        }
+            var duration = shell.ImpactAt - shell.FiredAt;
+            if (duration <= TimeSpan.Zero || now >= shell.ImpactAt)
+                continue;
 
-        var marker = ToPixel(orbit.CarrierMarker);
-        // Яркий маркер авианосца на кольце орбиты (ромб крупнее обычной сетки).
-        var verts = new[]
-        {
-            marker + new Vector2(0f, -9f),
-            marker + new Vector2(7f, 0f),
-            marker + new Vector2(0f, 9f),
-            marker + new Vector2(-7f, 0f),
-        };
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, CarrierOrbitColor);
-        handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip,
-            new[] { verts[0], verts[1], verts[2], verts[3], verts[0] }, Color.White);
+            var t = (float) ((now - shell.FiredAt) / duration);
+            t = Math.Clamp(t, 0f, 1f);
+            var position = Vector2.Lerp(shell.Origin, shell.Target, t);
+            var color = shell.Friendly ? FriendlyShellColor : HostileShellColor;
 
-        if (!string.IsNullOrEmpty(orbit.CarrierName))
-        {
-            var label = Loc.GetString("dh-rift-nav-carrier-orbit", ("name", orbit.CarrierName),
-                ("longitude", orbit.LongitudeDegrees.ToString("0")));
-            handle.DrawString(_font, marker + new Vector2(10f, -10f), label, CarrierOrbitColor);
+            var full = new List<Vector2> { ToPixel(shell.Origin), ToPixel(shell.Target) };
+            DHCelestialDraw.DashedPolyline(handle, full, color.WithAlpha(0.45f), dashPixels: 6f, gapPixels: 5f);
+            handle.DrawLine(ToPixel(shell.Origin), ToPixel(position), color.WithAlpha(0.85f));
+
+            var p = ToPixel(position);
+            handle.DrawCircle(p, 4.5f, color);
+            handle.DrawCircle(p, 4.5f, Color.White.WithAlpha(0.7f), false);
         }
     }
 
