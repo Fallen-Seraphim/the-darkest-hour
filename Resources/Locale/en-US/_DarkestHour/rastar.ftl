@@ -200,8 +200,9 @@ dh-rastar-unlock-requires = Unlock the previous tier first.
 dh-rastar-unlock-locked = { $name } — locked
 dh-rastar-unlock-done = Unlocked { $name }. Biomass left: { $points }.
 dh-rastar-announce-sender = Word of the Mind
-dh-rastar-announce-wrap = [font size=14][color=#8fb35a][bold]{ $sender }[/bold][/color][/font]
-    [font size=12][color=#c5d99a]{ $message }[/color][/font]
+# Keep markup on the first Fluent line — a continuation starting with [ is parsed as a select.
+dh-rastar-announce-wrap = [font size=14][color=#8fb35a][bold]{ $sender }[/bold][/color][/font][font size=12][color=#c5d99a]
+    { $message }[/color][/font]
 dh-rastar-unlock-broadcast = The Mind unlocked { $name }.
 dh-rastar-unlock-caste-announce = A new caste opens in the biomass: { $name }. Bodies may now be grown in this form.
 dh-rastar-unlock-form-announce = The biomass unlocks { $name }. Stricken may mature into this form.
