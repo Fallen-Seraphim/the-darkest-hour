@@ -64,7 +64,7 @@ public sealed partial class DHSectorSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DHPlanetBaseComponent, StationPostInitEvent>(OnPlanetPostInit);
+        // StationPostInit for DHPlanetBaseComponent is owned by DHPlanetBaseSystem (calls EnsureCampaign).
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<DHSectorCommsMastComponent, MapInitEvent>(OnMastMapInit);
     }
@@ -83,14 +83,6 @@ public sealed partial class DHSectorSystem : EntitySystem
     {
         _campaign = null;
         _opsCells.Clear();
-    }
-
-    private void OnPlanetPostInit(Entity<DHPlanetBaseComponent> ent, ref StationPostInitEvent args)
-    {
-        if (ent.Comp.LevelsOnly)
-            return;
-
-        EnsureCampaign(ent.Comp.System, ent.Comp.Body);
     }
 
     private void OnMastMapInit(Entity<DHSectorCommsMastComponent> ent, ref MapInitEvent args)

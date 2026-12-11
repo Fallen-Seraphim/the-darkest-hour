@@ -19,10 +19,8 @@ public sealed partial class DHRastarSystem
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarUnlockMenuUiKey.Key, subs =>
             subs.Event<DHRastarUnlockSelectMessage>(OnUnlockSelected));
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarGrowBodyMenuUiKey.Key, subs =>
-        {
-            subs.Event<DHRastarGrowBodySelectMessage>(OnGrowBodySelected);
-            subs.Event<BoundUIClosedEvent>(OnGrowBodyMenuClosed);
-        });
+            subs.Event<DHRastarGrowBodySelectMessage>(OnGrowBodySelected));
+        // BoundUIClosedEvent on DHRastarMindComponent: single subscription in InitializeMind (UiKey dispatch).
     }
 
     private void EnsureUnlockGrowUis(Entity<DHRastarMindComponent> ent)
@@ -132,12 +130,6 @@ public sealed partial class DHRastarSystem
         }
 
         return null;
-    }
-
-    private void OnGrowBodyMenuClosed(Entity<DHRastarMindComponent> ent, ref BoundUIClosedEvent args)
-    {
-        if (args.Actor == ent.Owner)
-            _pendingGrowTargets.Remove(ent.Owner);
     }
 
     private void OnGrowBodySelected(Entity<DHRastarMindComponent> ent, ref DHRastarGrowBodySelectMessage args)
