@@ -322,7 +322,8 @@
 - type: dhSupplyCatalog
   id: DHSupplyExpedition
   faction: Expedition
-  startPoints: 8000
+  # Match Imperial start (~150); 8000 covered the whole tree/restock economy.
+  startPoints: 150
   restocks:
   - { category: dh-supply-category-ammo, price: 40 }
   - { category: dh-supply-category-medical, price: 40 }
