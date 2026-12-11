@@ -1,7 +1,8 @@
-"""Республиканский эсминец-стенд для корабль-корабль (Siege): два уровня + турели RAO-400/700.
+"""Республиканский эсминец-стенд для корабль-корабль (Siege).
 
-Корпус (уровень 0) + палуба (уровень 1, ``*_deck.yml``). Верхний грид цепляется через
-``DHCarrierDecksSystem.LoadDecks`` (тот же суффикс ``_deck``, что у авианосца).
+Корпус (уровень 0, герметичный) + **вакуумная крыша** (уровень 1, ``*_deck.yml``):
+турели RAO в космосе, как на авианосце (ROOFS[1]). Лестницы с корпуса на крышу
+рядом с башнями; интерьер башни — через люк самой турели (MapInit).
 
 Запуск из корня репозитория::
 
@@ -26,8 +27,14 @@ BRIDGE_FLOOR = "CMFloorOffice"
 ENG_FLOOR = "CMFloorPlate"
 WALL = "WallShuttle"
 WINDOW = "Window"
+# Ходовая крыша в вакууме — как у авианосца (невидимый тайл).
+ROOF_TILE = "DHMidwayTileInvisible"
 
-N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
+# Турели на крыше + лестницы с корпуса (X, Y).
+TURRETS = (
+    ("DHSpaceTurretRepublicHeavy", -4, 10),
+    ("DHSpaceTurretRepublicLight", 4, -8),
+)
 
 
 def rect(x0, y0, x1, y1):
@@ -36,7 +43,9 @@ def rect(x0, y0, x1, y1):
             yield x, y
 
 
-def write_map(path: str, name: str, tiles: dict, walls: dict, ents: list, shuttle: bool):
+def write_map(path: str, name: str, tiles: dict, walls: dict, ents: list, shuttle: bool,
+              vacuum: bool = False):
+    """vacuum=True: тайлы без атмосферы (космическая крыша)."""
     tile_ids = ["Space"] + sorted({t for t in tiles.values()})
     tid = {n: i for i, n in enumerate(tile_ids)}
 
@@ -51,10 +60,12 @@ def write_map(path: str, name: str, tiles: dict, walls: dict, ents: list, shuttl
             data += struct.pack("<iBBB", cells.get((i % 16, i // 16), 0), 0, 0, 0)
         chunk_list.append((cx, cy, base64.b64encode(bytes(data)).decode()))
 
+    # Атмосфера только на герметичных клетках (не на vacuum roof).
     air = {}
-    for (x, y) in tiles:
-        air.setdefault((x // 4, y // 4), 0)
-        air[(x // 4, y // 4)] |= 1 << ((x % 4) + (y % 4) * 4)
+    if not vacuum:
+        for (x, y) in tiles:
+            air.setdefault((x // 4, y // 4), 0)
+            air[(x // 4, y // 4)] |= 1 << ((x % 4) + (y % 4) * 4)
 
     all_ents = []
     for (x, y), proto in walls.items():
@@ -117,15 +128,24 @@ def write_map(path: str, name: str, tiles: dict, walls: dict, ents: list, shuttl
     w("      version: 2")
     w("      data:")
     w("        uniqueMixes:")
-    w("        - temperature: 293.15")
-    w("          volume: 2500")
-    w("          moles:")
-    w("            Oxygen: 21.824879")
-    w("            Nitrogen: 82.10312")
-    w("        tiles:")
-    for (cx, cy), mask in sorted(air.items()):
-        w(f"          {cx},{cy}:")
-        w(f"            0: {mask}")
+    if vacuum:
+        # Пустой микс — на крыше нет клеток с воздухом.
+        w("        - temperature: 2.7")
+        w("          volume: 2500")
+        w("          moles:")
+        w("            Oxygen: 0")
+        w("            Nitrogen: 0")
+        w("        tiles: {}")
+    else:
+        w("        - temperature: 293.15")
+        w("          volume: 2500")
+        w("          moles:")
+        w("            Oxygen: 21.824879")
+        w("            Nitrogen: 82.10312")
+        w("        tiles:")
+        for (cx, cy), mask in sorted(air.items()):
+            w(f"          {cx},{cy}:")
+            w(f"            0: {mask}")
     w("        chunkSize: 4")
     w("    - type: GasTileOverlay")
     w("    - type: RadiationGridResistance")
@@ -155,7 +175,7 @@ def write_map(path: str, name: str, tiles: dict, walls: dict, ents: list, shuttl
     text = text.replace("ENTITY_COUNT", str(uid - 1))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(text)
-    print(path, "entities", uid - 1, "tiles", len(tiles))
+    print(path, "entities", uid - 1, "tiles", len(tiles), "vacuum" if vacuum else "pressurized")
 
 
 def hull_shell(tiles, walls, floor):
@@ -168,7 +188,6 @@ def hull_shell(tiles, walls, floor):
     for y in range(Y0 + 1, Y1):
         walls[(X0, y)] = WALL
         walls[(X1, y)] = WALL
-    # Смотровые окна на носу / бортах
     for x in (-2, -1, 0, 1, 2):
         walls[(x, Y1)] = WINDOW
     for y in (10, 0, -10):
@@ -183,21 +202,15 @@ def build_hull():
 
     hull_shell(tiles, walls, FLOOR)
 
-    # Инженерный пол кормы
     for x, y in rect(X0 + 1, Y0 + 1, X1 - 1, Y0 + 6):
         tiles[(x, y)] = ENG_FLOOR
-
-    # Мостик-черновик на нижней палубе (операторская)
     for x, y in rect(X0 + 1, Y1 - 6, X1 - 1, Y1 - 1):
         tiles[(x, y)] = BRIDGE_FLOOR
 
     def put(proto, x, y, rot=None):
         ents.append((proto, x, y, rot))
 
-    # Лестница на верхнюю палубу (центр)
-    put("DHZLadder", 0, 0)
-
-    # Консоль / кресло / свет
+    # Мостик / свет / питание
     put("ComputerShuttle", 0, Y1 - 3)
     put("ChairPilotSeat", 0, Y1 - 4)
     put("ComputerRadar", 2, Y1 - 3)
@@ -208,90 +221,61 @@ def build_hull():
     put("Poweredlight", 4, -8)
     put("Poweredlight", 0, Y1 - 2)
     put("Poweredlight", 0, Y0 + 2)
-
-    # Двигатели / атмос-заглушки
     put("SMESBasic", -3, Y0 + 3)
     put("SMESBasic", 3, Y0 + 3)
     put("SubstationBasic", 0, Y0 + 3)
     put("APCBasic", 0, Y0 + 5)
 
-    # БК на нижней палубе (для турелей верхней)
+    # БК у лестниц под турелями
     for i, wh in enumerate(("HighExplosive", "ArmorPiercing", "Incendiary", "Cluster")):
-        put(f"DHHeavyShell400{wh}", -4 + i, -2)
-        put(f"DHHeavyShell400{wh}", -4 + i, -3)
-        put(f"DHHeavyShell700{wh}", 1 + (i % 2), -2 - (i // 2))
+        put(f"DHHeavyShell400{wh}", -5 + i, -6)
+        put(f"DHHeavyShell700{wh}", 2 + (i % 2), 8 - (i // 2))
 
     put("ClosetEmergencyFilledRandom", -5, 2)
     put("ClosetEmergencyFilledRandom", 5, 2)
     put("FireExtinguisher", -5, 3)
     put("FireExtinguisher", 5, 3)
+    put("DHFlagRepublic", 5, Y1 - 2)
 
-    # Воздушный шлюз / выход (тестовый)
     walls[(0, Y0)] = "AirlockGlassShuttle"
+
+    # Лестницы на вакуумную крышу — под каждой турелью (соседняя клетка, чтобы не стакать).
+    for proto, tx, ty in TURRETS:
+        ladder = (tx, ty - 1)
+        put("DHZLadder", ladder[0], ladder[1])
+        print("hull ladder under", proto, "at", ladder)
 
     return tiles, walls, ents
 
 
-def build_deck():
-    """Верхняя палуба: мостик + две турели RAO (400 + 700). Чуть уже корпуса."""
+def build_roof():
+    """Вакуумная крыша (+1Z): невидимые тайлы над корпусом, турели RAO, лестницы. Без стен/воздуха."""
     tiles = {}
     walls = {}
     ents = []
 
-    dx0, dx1 = X0 + 1, X1 - 1
-    dy0, dy1 = -8, 14
-
-    for x, y in rect(dx0, dy0, dx1, dy1):
-        tiles[(x, y)] = FLOOR
-    for x in range(dx0, dx1 + 1):
-        walls[(x, dy0)] = WALL
-        walls[(x, dy1)] = WALL
-    for y in range(dy0 + 1, dy1):
-        walls[(dx0, y)] = WALL
-        walls[(dx1, y)] = WALL
-    for x in (-2, -1, 0, 1, 2):
-        walls[(x, dy1)] = WINDOW
-
-    # Мостик на носу палубы
-    for x, y in rect(dx0 + 1, dy1 - 5, dx1 - 1, dy1 - 1):
-        tiles[(x, y)] = BRIDGE_FLOOR
+    # Крыша покрывает весь footprint корпуса (как ROOFS над нижним уровнем).
+    for x, y in rect(X0, Y0, X1, Y1):
+        tiles[(x, y)] = ROOF_TILE
 
     def put(proto, x, y, rot=None):
         ents.append((proto, x, y, rot))
 
-    put("DHZLadder", 0, 0)  # стык с нижней
-    put("ComputerShuttle", 0, dy1 - 3)
-    put("ChairPilotSeat", 0, dy1 - 4)
-    put("DHComputerRiftNav", -2, dy1 - 3)
-    put("ComputerRadar", 2, dy1 - 3)
-    put("Poweredlight", -3, 6)
-    put("Poweredlight", 3, 6)
-    put("Poweredlight", 0, dy1 - 2)
-    put("Poweredlight", 0, dy0 + 2)
-
-    # Турели: тяжёлая 700 на носу палубы, лёгкая 400 на корме палубы
-    put("DHSpaceTurretRepublicHeavy", -3, 8)
-    put("DHSpaceTurretRepublicLight", 3, -4)
-    # Запас снарядов у башен
-    put("DHHeavyShell700HighExplosive", -3, 7)
-    put("DHHeavyShell700HighExplosive", -4, 7)
-    put("DHHeavyShell700ArmorPiercing", -2, 7)
-    put("DHHeavyShell400HighExplosive", 3, -5)
-    put("DHHeavyShell400HighExplosive", 4, -5)
-    put("DHHeavyShell400ArmorPiercing", 2, -5)
-
-    put("ClosetEmergencyFilledRandom", -4, 2)
-    put("DHFlagRepublic", 4, dy1 - 2)
+    for proto, tx, ty in TURRETS:
+        put(proto, tx, ty)
+        ladder = (tx, ty - 1)
+        put("DHZLadder", ladder[0], ladder[1])
+        print("roof", proto, "at", (tx, ty), "ladder", ladder)
 
     return tiles, walls, ents
 
 
 def main():
     tiles, walls, ents = build_hull()
-    write_map(OUT, "RDS-1 Striker (test destroyer)", tiles, walls, ents, shuttle=True)
+    write_map(OUT, "RDS-1 Striker (test destroyer)", tiles, walls, ents, shuttle=True, vacuum=False)
 
-    tiles, walls, ents = build_deck()
-    write_map(OUT_DECK, "RDS-1 Striker — upper deck", tiles, walls, ents, shuttle=False)
+    tiles, walls, ents = build_roof()
+    write_map(OUT_DECK, "RDS-1 Striker — vacuum roof", tiles, walls, ents, shuttle=False, vacuum=True)
 
 
 if __name__ == "__main__":
