@@ -60,8 +60,10 @@ def render_surface(m, scale=2):
     water = getattr(m, 'water', {})
     for (x, y), t in m.tiles.items():
         put(x, y, COLORS.get(t, (90, 90, 90)))
+    DEEP = (28, 55, 105)
+    SHALLOW = (95, 165, 185)  # мелководье — distinct from deep
     for (x, y) in water:
-        put(x, y, (40, 70, 120) if water[x, y] else (60, 100, 140))
+        put(x, y, DEEP if water[x, y] else SHALLOW)
     for e in m.ents:
         proto, x, y = e[0], math.floor(e[1]), math.floor(e[2])
         if 'Wall' in proto or proto.startswith('DHWorldEdge') or proto == tb.ROCK:
@@ -73,7 +75,13 @@ def render_surface(m, scale=2):
         elif 'Ladder' in proto:
             put(x, y, (255, 220, 40))
         elif 'Water' in proto:
-            put(x, y, (30, 60, 110))
+            # Keep deep/shallow distinction (do not flatten all water to deep).
+            if 'Deep' in proto:
+                put(x, y, DEEP)
+            elif 'Shallow' in proto or 'Shore' in proto:
+                put(x, y, SHALLOW)
+            else:
+                put(x, y, SHALLOW if water.get((x, y)) is False else DEEP)
     return img
 
 

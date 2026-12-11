@@ -28,7 +28,7 @@
   name: dh-sector-coast-dam
   description: dh-sector-coast-dam-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
-  neighbors: [ OilRig, FieldVillage, MilitaryBase ]
+  neighbors: [ ]
   stationProto: DHStationCoastDam
 
 - type: entity
@@ -104,7 +104,7 @@
   name: dh-sector-oil-rig
   description: dh-sector-oil-rig-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
-  neighbors: [ CoastDam, Forest ]
+  neighbors: [ ]
   stationProto: DHStationOilRig
 
 - type: entity
@@ -200,7 +200,7 @@
   name: dh-sector-forest
   description: dh-sector-forest-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
-  neighbors: [ OilRig, MilitaryBase, Mountains ]
+  neighbors: [ ]
   stationProto: DHStationForest
 
 - type: entity
@@ -279,7 +279,7 @@
   name: dh-sector-field-village
   description: dh-sector-field-village-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
-  neighbors: [ CoastDam, Spaceport ]
+  neighbors: [ ]
   stationProto: DHStationFieldVillage
 
 - type: entity
@@ -357,8 +357,8 @@
   name: dh-sector-desert-rls
   description: dh-sector-desert-rls-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
-  neighbors: [ FoothillsPko, Spaceport ]
-  # N mouth → FoothillsPko; E → Mountains (pairs MilitaryBase E stub).
+  neighbors: [ MilitaryBase ]
+  # W mouth → MilitaryBase only (roadless policy).
   stationProto: DHStationDesertRls
 
 - type: entity
@@ -431,7 +431,7 @@
   name: dh-sector-foothills-pko
   description: dh-sector-foothills-pko-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
-  neighbors: [ MilitaryBase, DesertRls, Mountains ]
+  neighbors: [ MilitaryBase ]
   stationProto: DHStationFoothillsPko
 
 - type: entity
@@ -522,7 +522,7 @@
   name: dh-sector-mountains
   description: dh-sector-mountains-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
-  neighbors: [ FoothillsPko, Forest ]
+  neighbors: [ ]
   stationProto: DHStationMountains
 
 - type: entity

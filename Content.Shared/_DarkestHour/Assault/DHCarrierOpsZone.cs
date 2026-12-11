@@ -42,18 +42,18 @@ public static class DHCarrierOpsZone
         new("DesertRls", 2, 2, "dh-operation-map-sector-desert-rls"),
     ];
 
-    /// <summary>Sparse tunnel neighbors (ops-adjacent where used; not every border).</summary>
+    /// <summary>Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.</summary>
     private static readonly Dictionary<string, string[]> Neighbors = new()
     {
-        ["MilitaryBase"] = ["Spaceport", "Forest", "CoastDam", "FoothillsPko"],
-        ["Spaceport"] = ["MilitaryBase", "FieldVillage", "DesertRls"],
-        ["CoastDam"] = ["OilRig", "FieldVillage", "MilitaryBase"],
-        ["OilRig"] = ["CoastDam", "Forest"],
-        ["Forest"] = ["OilRig", "MilitaryBase", "Mountains"],
-        ["FieldVillage"] = ["CoastDam", "Spaceport"],
-        ["DesertRls"] = ["FoothillsPko", "Spaceport"],
-        ["FoothillsPko"] = ["DesertRls", "Mountains", "MilitaryBase"],
-        ["Mountains"] = ["FoothillsPko", "Forest"],
+        ["MilitaryBase"] = ["Spaceport", "DesertRls", "FoothillsPko"],
+        ["Spaceport"] = ["MilitaryBase"],
+        ["CoastDam"] = [],
+        ["OilRig"] = [],
+        ["Forest"] = [],
+        ["FieldVillage"] = [],
+        ["DesertRls"] = ["MilitaryBase"],
+        ["FoothillsPko"] = ["MilitaryBase"],
+        ["Mountains"] = [],
     };
 
     public readonly record struct OpsCellDef(string Id, int OpsX, int OpsY, string NameLocId);

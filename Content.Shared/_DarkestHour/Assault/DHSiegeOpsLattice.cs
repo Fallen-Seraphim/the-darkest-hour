@@ -2,7 +2,6 @@ namespace Content.Shared._DarkestHour.Assault;
 
 /// <summary>
 /// Каноническая 3×3 ops-решётка Осады (docs/siege-ops-zone-3x3.md): Military Base в центре.
-/// Ids совпадают с <c>DHSiegeSectorGraph</c> / sectors.yml (#23). UI и atmo-slice читают OpsX/OpsY.
 /// Runtime индексы −1…+1 (центр 0,0); прототипы/пояса хранят 0…2 (MilitaryBase = 1,1).
 /// </summary>
 public static class DHSiegeOpsLattice
@@ -12,40 +11,38 @@ public static class DHSiegeOpsLattice
 
     /// <summary>
     /// Ячейки: OpsX −1…+1 (W→E), OpsY −1…+1 (S→N). Центр (0,0) = MilitaryBase.
-    /// Южный ряд (user lock): OilRig | CoastDam | FieldVillage.
+    /// Южный ряд: OilRig | CoastDam | FieldVillage.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (sbyte X, sbyte Y)> Cells =
         new Dictionary<string, (sbyte, sbyte)>
         {
-            // NW / N / NE
             ["Mountains"] = (-1, 1),
             ["FoothillsPko"] = (0, 1),
             ["DesertRls"] = (1, 1),
-            // W / C / E
             ["Forest"] = (-1, 0),
             ["MilitaryBase"] = (0, 0),
             ["Spaceport"] = (1, 0),
-            // SW / S / SE
             ["OilRig"] = (-1, -1),
             ["CoastDam"] = (0, -1),
             ["FieldVillage"] = (1, -1),
         };
 
     /// <summary>
-    /// Соседи по рёбрам 3×3 (не диагонали) — sparse: не каждый бордюр обязан иметь тоннель.
+    /// Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
+    /// OilRig has no road/tunnel links (shuttle only).
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string[]> CardinalNeighbors =
         new Dictionary<string, string[]>
         {
-            ["Mountains"] = ["FoothillsPko", "Forest"],
-            ["FoothillsPko"] = ["Mountains", "DesertRls", "MilitaryBase"],
-            ["DesertRls"] = ["FoothillsPko", "Spaceport"],
-            ["Forest"] = ["Mountains", "MilitaryBase", "OilRig"],
-            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "CoastDam", "Forest"],
-            ["Spaceport"] = ["DesertRls", "MilitaryBase", "FieldVillage"],
-            ["OilRig"] = ["Forest", "CoastDam"],
-            ["CoastDam"] = ["OilRig", "FieldVillage", "MilitaryBase"],
-            ["FieldVillage"] = ["CoastDam", "Spaceport"],
+            ["Mountains"] = [],
+            ["FoothillsPko"] = ["MilitaryBase"],
+            ["DesertRls"] = ["MilitaryBase"],
+            ["Forest"] = [],
+            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "DesertRls"],
+            ["Spaceport"] = ["MilitaryBase"],
+            ["OilRig"] = [],
+            ["CoastDam"] = [],
+            ["FieldVillage"] = [],
         };
 
     public static bool TryGetCell(string sectorId, out sbyte opsX, out sbyte opsY)
@@ -62,7 +59,6 @@ public static class DHSiegeOpsLattice
         return false;
     }
 
-    /// <summary>Заполняет OpsX/OpsY и LayoutX/Y = Ops, если ячейка известна и Ops ещё не заданы.</summary>
     public static void EnsureOpsIndices(DHPlanetSectorEntry sector)
     {
         if (sector.HasOpsCell)

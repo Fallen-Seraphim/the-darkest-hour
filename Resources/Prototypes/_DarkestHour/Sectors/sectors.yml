@@ -28,7 +28,7 @@
   shortName: dh-sector-military-base-short
   description: dh-sector-military-base-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
-  neighbors: [ Spaceport, Forest, CoastDam, FoothillsPko ]
+  neighbors: [ Spaceport, DesertRls, FoothillsPko ]
   republicHome: true
   stationProto: DHStationMilitaryBase
   orbitLongitude: 0
@@ -48,7 +48,7 @@
   shortName: dh-sector-spaceport-short
   description: dh-sector-spaceport-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/spaceport.yml
-  neighbors: [ MilitaryBase, FieldVillage, DesertRls ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 40
   pointsPerMinute: 5
   captureBonus: 50
@@ -63,7 +63,7 @@
   id: CoastDam
   name: dh-sector-coast-dam
   shortName: dh-sector-coast-dam-short
-  neighbors: [ OilRig, FieldVillage, MilitaryBase ]
+  neighbors: [ ]
   orbitLongitude: 80
   pointsPerMinute: 3
   captureBonus: 40
@@ -78,7 +78,7 @@
   id: OilRig
   name: dh-sector-oil-rig
   shortName: dh-sector-oil-rig-short
-  neighbors: [ CoastDam, Forest ]
+  neighbors: [ ]
   orbitLongitude: 120
   pointsPerMinute: 4
   captureBonus: 45
@@ -93,7 +93,7 @@
   id: Forest
   name: dh-sector-forest
   shortName: dh-sector-forest-short
-  neighbors: [ OilRig, MilitaryBase, Mountains ]
+  neighbors: [ ]
   orbitLongitude: 160
   pointsPerMinute: 2
   captureBonus: 35
@@ -108,7 +108,7 @@
   id: FieldVillage
   name: dh-sector-field-village
   shortName: dh-sector-field-village-short
-  neighbors: [ CoastDam, Spaceport ]
+  neighbors: [ ]
   orbitLongitude: 200
   pointsPerMinute: 2
   captureBonus: 35
@@ -123,7 +123,7 @@
   id: DesertRls
   name: dh-sector-desert-rls
   shortName: dh-sector-desert-rls-short
-  neighbors: [ FoothillsPko, Spaceport ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 240
   pointsPerMinute: 4
   captureBonus: 45
@@ -140,7 +140,7 @@
   id: FoothillsPko
   name: dh-sector-foothills-pko
   shortName: dh-sector-foothills-pko-short
-  neighbors: [ DesertRls, Mountains, MilitaryBase ]
+  neighbors: [ MilitaryBase ]
   orbitLongitude: 280
   pointsPerMinute: 4
   captureBonus: 45
@@ -157,7 +157,7 @@
   id: Mountains
   name: dh-sector-mountains
   shortName: dh-sector-mountains-short
-  neighbors: [ FoothillsPko, Forest ]
+  neighbors: [ ]
   orbitLongitude: 320
   pointsPerMinute: 3
   captureBonus: 40

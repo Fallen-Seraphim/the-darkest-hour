@@ -48,14 +48,13 @@ BASE_ROAD_X = (-16, -12)
 BASE_ROAD_Y = (-2, 2)
 BUNKER_CORRIDOR = (0, 5)
 
-# Cardinal tunnel mouths → neighbor sector ids (ops-adjacent sparse graph).
-# Ops (1,1): S CoastDam, W Forest, E Spaceport, N FoothillsPko.
-TUNNELS = {
-    'S': ('CoastDam', 0, tb.Y0 + 1),
-    'W': ('Forest', tb.X0 + 1, 0),
-    'E': ('Spaceport', tb.X1 - 1, 0),
-    'N': ('FoothillsPko', 0, tb.Y1 - 1),
-}
+# Road/tunnel policy (user lock): ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
+# No S/W tunnels (Coast/Forest are roadless neighbors).
+TUNNELS = [
+    ('N', 'FoothillsPko', 0, tb.Y1 - 1),
+    ('E', 'Spaceport', tb.X1 - 1, -24),   # due east / slightly south
+    ('E', 'DesertRls', tb.X1 - 1, 48),    # NE approach toward Desert RLS
+]
 
 
 def apply_layout():
@@ -161,18 +160,14 @@ class SectorWorld(tb.World):
                         self.ent('WallRockSand' if 'WallRockSand' in self.known else 'AsteroidRock', x, y)
 
     def approach_roads(self):
+        # Nearly roadless: spines only toward allowed tunnels (N Foothills, E Spaceport/Desert).
         rx0, rx1 = BASE_ROAD_X
         ry0, ry1 = BASE_ROAD_Y
-        # North–south spine through gates
-        self.rect(rx0, tb.Y0 + 2, rx1, tb.Y1 - 2, ASPHALT)
-        # East–west spine through compound
-        self.rect(tb.X0 + 2, ry0, tb.X1 - 2, ry1, ASPHALT)
-        # Spur to eastern service gate
-        self.rect(BASE[2], ry0, tb.X1 - 2, ry1, ASPHALT)
-        # Spur west from cargo
-        self.rect(tb.X0 + 2, ry0, BASE[0], ry1, ASPHALT)
-        self.reserve(rx0 - 2, tb.Y0 + 2, rx1 + 2, tb.Y1 - 2)
-        self.reserve(tb.X0 + 2, ry0 - 2, tb.X1 - 2, ry1 + 2)
+        self.rect(rx0, BASE[3], rx1, tb.Y1 - 16, ASPHALT)           # north only
+        self.rect(BASE[2], ry0, tb.X1 - 16, ry1, ASPHALT)            # east to Spaceport
+        self.rect(BASE[2] - 2, 44, tb.X1 - 16, 52, ASPHALT)          # NE spur to Desert
+        self.reserve(rx0 - 2, BASE[3], rx1 + 2, tb.Y1 - 16)
+        self.reserve(BASE[2], ry0 - 2, tb.X1 - 16, 52)
 
     def tunnel_stub(self, direction, neighbor, cx, cy):
         """10-tile-wide stub corridor into the map edge with connector markers."""
@@ -214,7 +209,8 @@ class SectorWorld(tb.World):
             for y in (y0 - 1, y1 + 1):
                 for x in range(x0, x1 + 1):
                     self.ent(wall, x, y, free=True)
-            self.rect(BASE[2], BASE_ROAD_Y[0], x0, BASE_ROAD_Y[1], ASPHALT)
+            # Short asphalt to this mouth only (not full E–W highway)
+            self.rect(BASE[2], y0, x0, y1, ASPHALT)
             mx, my = x1 - 2, (y0 + y1) // 2
         self.reserve(x0 - 2, y0 - 2, x1 + 2, y1 + 2)
         self.ent('DHSectorTunnelStub', mx, my, name=f'Tunnel → {neighbor}',
@@ -350,7 +346,7 @@ class SectorWorld(tb.World):
         apply_layout()
         self.terrain()
         self.approach_roads()
-        for direction, (neighbor, cx, cy) in TUNNELS.items():
+        for direction, neighbor, cx, cy in TUNNELS:
             self.tunnel_stub(direction, neighbor, cx, cy)
         self.base()  # classic compound + bunker + spawns
         self.expand_north_yard()

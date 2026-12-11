@@ -27,26 +27,19 @@ SIZE = 256  # chunk-aligned 256×256 (ops-zone rebuild)
 CONCRETE = sc.CONCRETE
 ASPHALT = sc.ASPHALT
 
-# Sparse tunnel mouths for locked ops grid (0…2):
-#   Mountains | FoothillsPko | DesertRls
-#   Forest    | MilitaryBase | Spaceport
-#   OilRig    | CoastDam     | FieldVillage
-# Not every border gets a tunnel; centers offset from 0 when useful.
+# Road/tunnel policy (user lock): nearly roadless.
+# Allowed links ONLY: MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
+# OilRig: NO road/tunnel (shuttle LZ only). Coast/Village/Forest/Mountains: no edge tunnels.
 GRAPH = {
-    # CoastDam (1,0): W OilRig, E FieldVillage, N MilitaryBase
-    'CoastDam': [('W', 'OilRig', -12), ('E', 'FieldVillage', 10), ('N', 'MilitaryBase', 6)],
-    # OilRig (0,0): E CoastDam, N Forest — water-heavy SW cell
-    'OilRig': [('E', 'CoastDam', -12), ('N', 'Forest', 14)],
-    # Forest (0,1): E MilitaryBase, N Mountains, S OilRig — NO roads
-    'Forest': [('E', 'MilitaryBase', -16), ('N', 'Mountains', 20), ('S', 'OilRig', 14)],
-    # FieldVillage (2,0): W CoastDam, N Spaceport — country roads
-    'FieldVillage': [('W', 'CoastDam', 10), ('N', 'Spaceport', -8)],
-    # DesertRls (2,2): W FoothillsPko, S Spaceport
-    'DesertRls': [('W', 'FoothillsPko', -10), ('S', 'Spaceport', 8)],
-    # FoothillsPko (1,2): S MilitaryBase, E DesertRls, W Mountains
-    'FoothillsPko': [('S', 'MilitaryBase', 0), ('E', 'DesertRls', -10), ('W', 'Mountains', 12)],
-    # Mountains (0,2): E FoothillsPko, S Forest — drop useless edge stubs
-    'Mountains': [('E', 'FoothillsPko', 12), ('S', 'Forest', 20)],
+    'CoastDam': [],
+    'OilRig': [],
+    'Forest': [],
+    'FieldVillage': [],
+    # Desert NE cell — west mouth toward MilitaryBase (NE approach into base network)
+    'DesertRls': [('W', 'MilitaryBase', 48)],
+    # Foothills — south mouth to MilitaryBase only (almost no roads)
+    'FoothillsPko': [('S', 'MilitaryBase', 8)],
+    'Mountains': [],
 }
 
 EXTRA_KNOWN = {
@@ -137,48 +130,72 @@ class CoastDam(BaseSector):
     sector_id = 'CoastDam'
     folder = 'CoastDam'
     surface_name = 'coast_dam.yml'
-    seed = 202612101
+    seed = 202612201
 
     def ground(self):
-        # West/south coast: deep water → shallows band → shoreline edge → land.
-        # Мелководье + кромки у берега (visible shallow shelf).
-        shore = -20
+        # MUST read clearly: deep → wide мелководье → кромка → land (also south bay).
+        # Bands are deliberately wide so overview / in-game shore is obvious.
+        shore = -14
 
-        def tile(x, y):
-            # deep water west of shelf
-            if x < shore - 22:
-                return None
-            # shallows / мелководье band
-            if x < shore - 6 or (x < shore and y < 14 and tb.noise(x, y, 12, 3) > 0.28):
-                return 'shallow'
+        def classify(x, y):
+            # wavy shoreline
+            edge = shore + int(4 * math.sin(y * 0.07) + 3 * tb.noise(x, y, 9, 2))
+            dist = x - edge
+            if dist < -36:
+                return 'deep'
+            if dist < -2:
+                return 'shallow'  # ~34-tile мелководье shelf
+            if dist < 8:
+                return 'kromka'  # dry sand/pebble bank edge
             n = tb.noise(x, y, 16, 9)
             if n > 0.7:
                 return 'FloorDirt'
             if n < 0.2:
                 return tb.DIRT
-            return tb.GRASS if x > shore + 10 else 'FloorDirt'
+            return tb.GRASS if dist > 16 else 'FloorDirt'
 
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
-                t = tile(x, y)
-                if t is None:
-                    self.water[(x, y)] = True  # deep
-                    self.tiles[(x, y)] = tb.DIRT
-                elif t == 'shallow':
-                    self.water[(x, y)] = False  # shallow / wadeable shelf
-                    self.tiles[(x, y)] = 'FloorAsteroidSand' if (x + y) % 3 else 'FloorDirt'
-                else:
-                    self.tiles[(x, y)] = t
-        # Shoreline edge / кромка — sand/dirt strip along waterline
-        for y in range(tb.Y0 + 1, tb.Y1):
-            for x in range(shore - 8, shore + 4):
-                if (x, y) in self.water:
+                # south bay: deep west → shallow shelf → sand кромка → land east
+                if y < -48 and x < 20:
+                    if x < -20:
+                        self.water[(x, y)] = True
+                        self.tiles[(x, y)] = tb.DIRT
+                    elif x < 2:
+                        self.water[(x, y)] = False
+                        self.tiles[(x, y)] = 'FloorAsteroidSand' if (x + y) % 2 else 'FloorDirt'
+                    elif x < 10:
+                        self.tiles[(x, y)] = 'FloorAsteroidSand'
+                        if self.rng.random() < 0.3:
+                            self.decal(self.rng.choice(['Rock01', 'DirtMedium']), x, y)
+                    else:
+                        self.tiles[(x, y)] = tb.GRASS if tb.noise(x, y, 11, 3) > 0.4 else 'FloorDirt'
                     continue
-                if abs(x - shore) <= 3 and tb.noise(x, y, 8, 5) > 0.25:
+                kind = classify(x, y)
+                if kind == 'deep':
+                    self.water[(x, y)] = True
+                    self.tiles[(x, y)] = tb.DIRT
+                elif kind == 'shallow':
+                    self.water[(x, y)] = False  # мелководье
                     self.tiles[(x, y)] = 'FloorAsteroidSand' if (x + y) % 2 else 'FloorDirt'
-                    self.decal(self.rng.choice(['DirtLight', 'DirtMedium', 'Rock01']), x, y)
+                elif kind == 'kromka':
+                    self.tiles[(x, y)] = 'FloorAsteroidSand'
+                    if self.rng.random() < 0.45:
+                        self.decal(self.rng.choice(['DirtLight', 'DirtMedium', 'Rock01', 'Rock02']), x, y)
+                else:
+                    self.tiles[(x, y)] = kind
+        # Extra кромка props / pebbles along the bank (visible edge belt)
+        for y in range(tb.Y0 + 2, tb.Y1 - 2):
+            edge = shore + int(4 * math.sin(y * 0.07))
+            for dx in range(0, 9):
+                x = edge + dx
+                if (x, y) in self.water or (x, y) not in self.tiles:
+                    continue
+                if self.tiles.get((x, y)) in ('FloorAsteroidSand', 'FloorDirt', tb.DIRT):
+                    if self.rng.random() < 0.5:
+                        self.decal(self.rng.choice(['Rock01', 'Rock02', 'DirtMedium', 'DirtLight']), x, y)
         for y in range(tb.Y0, tb.Y1 + 1):
-            self.temperate_edge[y] = shore + 4
+            self.temperate_edge[y] = shore + 10
 
     def dam(self):
         x0, y0, x1, y1 = -36, -6, 24, 8
@@ -212,13 +229,11 @@ class CoastDam(BaseSector):
 
     def build(self):
         self.ground()
-        # Sparse approach roads — dam crest already carries traffic; not a full cross.
-        self.country_roads(hub=(-8, -2, 8, 6), arms=('W', 'E', 'N'))
+        # No edge tunnels / highways — dam crest is the only hard surface.
         self.dam()
         self.coast_outpost()
-        self.tunnels(GRAPH['CoastDam'])
         self.markers_common('DHWarpPointCoastDam', 'DHSectorCoastDam', 0, 12)
-        self.scrub_forest(n=280)
+        self.scrub_forest(n=320)
         self.place_water()
         self.edge()
 
@@ -234,27 +249,61 @@ class OilRig(BaseSector):
         1: ('oil_rig_p1.yml', 'Oil Rig +1'),
         2: ('oil_rig_p2.yml', 'Oil Rig +2'),
     }
-    seed = 202612102
+    seed = 202612202
     ambient = '#C8A060FF'
 
     def ground(self):
-        # SW ops cell: water dominates W/S; NE shore pad toward CoastDam / Forest.
+        # Proper water → мелководье → sand кромка → platform/land (NOT a deep-water cliff).
+        # Radial bands from platform core (-22, -12); NE islet is dry hinterland.
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
-                if x > 20 and y > 10:
+                # dry NE hinterland with shoreline кромка toward water
+                if x > 16 and y > 14:
                     n = tb.noise(x, y, 14, 21)
-                    self.tiles[(x, y)] = 'FloorDesert' if n > 0.55 else tb.SAND
-                elif x > 4 and y > -6 and x <= 22:
-                    # мелководье у кромки платформы / shore shelf
+                    # soft shore belt where hinterland meets water shelf
+                    if x < 28 or y < 26:
+                        self.tiles[(x, y)] = 'FloorAsteroidSand'
+                        if self.rng.random() < 0.35:
+                            self.decal(self.rng.choice(['Rock01', 'Rock02', 'DirtMedium']), x, y)
+                    else:
+                        self.tiles[(x, y)] = 'FloorDesert' if n > 0.55 else tb.SAND
+                    continue
+                dx, dy = x + 22, y + 12
+                r2 = dx * dx + dy * dy
+                if r2 < 420:
+                    # under / inside platform footprint — dry (steel laid later)
+                    self.tiles[(x, y)] = tb.SAND
+                elif r2 < 620:
+                    # dry sand кромка immediately around platform legs (shore/platform transition)
+                    self.tiles[(x, y)] = 'FloorAsteroidSand'
+                    if self.rng.random() < 0.4:
+                        self.decal(self.rng.choice(['Rock01', 'DirtLight', 'DirtMedium']), x, y)
+                elif r2 < 1200:
+                    # wide мелководье ring around platform
                     self.water[(x, y)] = False
-                    self.tiles[(x, y)] = tb.SAND
+                    self.tiles[(x, y)] = tb.SAND if (x + y) % 2 else 'FloorAsteroidSand'
+                elif r2 < 2000 or (x > 4 and y > -4):
+                    # broader shallow shelf toward NE shore / tanker approaches
+                    self.water[(x, y)] = False
+                    self.tiles[(x, y)] = 'FloorAsteroidSand'
+                    if self.rng.random() < 0.12:
+                        self.decal('DirtLight', x, y)
                 else:
-                    self.water[(x, y)] = True  # deep
+                    self.water[(x, y)] = True  # deep open water
                     self.tiles[(x, y)] = tb.SAND
+        # Extra pebble belt where shallow meets NE dry land
+        for x in range(8, 36):
+            for y in range(4, 28):
+                if (x, y) in self.water:
+                    continue
+                if self.tiles.get((x, y)) in (tb.SAND, 'FloorAsteroidSand', 'FloorDesert'):
+                    if self.rng.random() < 0.25:
+                        self.tiles[(x, y)] = 'FloorAsteroidSand'
+                        self.decal(self.rng.choice(['Rock01', 'DirtMedium', 'Rock02']), x, y)
 
     def platform_and_tanker(self):
-        # Platform
-        px0, py0, px1, py1 = -28, -18, 8, 10
+        # NEW composition: dual platforms SW of center — shuttle LZ only, NO roads/tunnels.
+        px0, py0, px1, py1 = -40, -28, -4, 4
         self.dry(px0 - 2, py0 - 2, px1 + 2, py1 + 2)
         self.rect(px0, py0, px1, py1, 'FloorSteel')
         for x in range(px0, px1 + 1):
@@ -263,55 +312,51 @@ class OilRig(BaseSector):
         for y in range(py0 + 1, py1):
             for x in (px0, px1):
                 self.ent('WallReinforced', x, y, free=True)
-        # derrick / tanks
-        for x in range(px0 + 4, px1 - 4, 6):
+        for x in range(px0 + 4, px1 - 4, 5):
             self.ent('RMCFiltrationMachineSoloTankWaste', x, py0 + 4)
             self.decal('RMCDecalOilBase', x, py0 + 3, '#FFFFFFC0')
-        self.scatter(['RMCBarrelRed', 'RMCBarrelYellow', 'RMCBarrelBlack'],
-                     px0 + 2, py0 + 6, px1 - 2, py1 - 2, 14)
+        self.scatter(['RMCBarrelRed', 'RMCBarrelYellow', 'RMCBarrelBlack', 'RMCBarrelBrown'],
+                     px0 + 2, py0 + 6, px1 - 2, py1 - 2, 18)
         self.building(px0 + 2, py1 - 8, px0 + 14, py1 - 2, 'WallReinforced', 'FloorDark',
                       doors=[(px0 + 8, py1 - 8, 'AirlockGlass')],
                       windows=[(px0 + 4, py1 - 2), (px0 + 10, py1 - 2)])
         self.grid('ComputerPowerMonitoring', px0 + 4, py1 - 3)
         self.ent('DHControlPointTerminal', (px0 + px1) // 2, py0 - 3, free=True)
-        # ЗП-2 on platform
-        self.lz((px0 + px1) // 2, (py0 + py1) // 2, 'ЗП-2 Танкер / платформа', clear=6)
-        # Tanker hull east of platform
-        tx0, ty0, tx1, ty1 = 12, -10, 48, 6
+        # ЗП-2 shuttle pad on platform (ONLY access — no road/tunnel)
+        self.lz((px0 + px1) // 2, (py0 + py1) // 2, 'ЗП-2 Oil Rig (shuttle only)', clear=7)
+        # Tanker pontoon south of platform (new placement)
+        tx0, ty0, tx1, ty1 = -36, -52, 0, -32
         self.dry(tx0 - 1, ty0 - 1, tx1 + 1, ty1 + 1)
         for x in range(tx0, tx1 + 1):
             for y in range(ty0, ty1 + 1):
-                nose = x - (tx1 - 6)
-                if nose > 0 and abs(y - (ty0 + ty1) / 2) > (ty1 - ty0) / 2 - nose * 0.8:
-                    continue
                 self.tile(x, y, 'FloorSteel')
-                edge = x == tx0 or y in (ty0, ty1)
-                if edge:
+                if x in (tx0, tx1) or y in (ty0, ty1):
                     self.ent('WallReinforced', x, y, free=True)
         cy = (ty0 + ty1) // 2
-        for x in range(tx0 + 4, tx1 - 8, 6):
+        for x in range(tx0 + 4, tx1 - 4, 5):
             self.ent('RMCFiltrationMachineSoloTankEmpty', x, cy + 2)
             self.ent('RMCFiltrationMachineSoloTankEmpty', x, cy - 2)
-        # bridge +1
-        sx = tx0 + 1
-        self.building(sx, ty0 + 1, sx + 8, ty1 - 1, 'WallReinforced', 'FloorDark',
-                      doors=[(sx + 8, cy, 'AirlockGlass')],
-                      windows=[(sx + 3, ty1 - 1), (sx + 6, ty1 - 1)])
-        self.ladder(sx + 2, cy, 0, 1)
-        self.lv_building(1, sx, ty0 + 1, sx + 8, ty1 - 1, 'WallReinforced', 'FloorDark',
-                         windows=[(sx + 3, ty1 - 1), (sx + 6, ty1 - 1)])
-        for i, p in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
-            self.lv_ent(1, p, sx + 2 + i * 2, ty1 - 2)
-        # −1 under-platform plant (pumps / waste tanks)
-        self.ladder(px0 + 6, py0 + 6, -1, 0)
+        # bridge +1 on tanker
+        sx = tx0 + 2
+        self.building(sx, ty0 + 2, sx + 10, ty1 - 2, 'WallReinforced', 'FloorDark',
+                      doors=[(sx + 10, cy, 'AirlockGlass')],
+                      windows=[(sx + 3, ty1 - 2), (sx + 7, ty1 - 2)])
+        self.ladder(sx + 3, cy, 0, 1)
+        self.lv_building(1, sx, ty0 + 2, sx + 10, ty1 - 2, 'WallReinforced', 'FloorDark',
+                         windows=[(sx + 3, ty1 - 2), (sx + 7, ty1 - 2)])
+        for i, proto in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
+            self.lv_ent(1, proto, sx + 2 + i * 2, ty1 - 3)
+        # −1 under-platform plant
+        self.ladder(px0 + 8, py0 + 6, -1, 0)
         self.lv_building(-1, px0 + 2, py0 + 2, px1 - 2, py1 - 2, 'WallReinforced', 'Plating',
                          lights='Poweredlight')
         for x in range(px0 + 6, px1 - 4, 5):
             self.lv_ent(-1, 'RMCFiltrationMachineSoloTankWaste', x, py0 + 6)
             self.lv_ent(-1, 'RMCBarrelBlack', x, py1 - 4)
         self.lv_ent(-1, 'ComputerBroken', px0 + 8, py1 - 5)
-        # +2 helideck / crane pad over platform center (ladder 0↔1↔2 with mid landing)
-        hx0, hy0 = px0 + 6, py0 + 4
+        self.lv_ent(-1, 'RMCFiltrationMachineBroken', px0 + 14, py0 + 8)
+        # +2 helideck
+        hx0, hy0 = px0 + 8, py0 + 4
         hx1, hy1 = px1 - 6, py1 - 4
         lx, ly = (hx0 + hx1) // 2, hy0 + 2
         self.lv_rect(1, lx - 1, ly - 1, lx + 1, ly + 1, 'FloorSteel')
@@ -324,30 +369,26 @@ class OilRig(BaseSector):
             for x in (hx0, hx1):
                 self.lv_ent(2, 'Railing', x, y)
         crane = 'RMCPropVehicleCargoCrane'
-        if crane in self.known:
-            self.lv_ent(2, crane, (hx0 + hx1) // 2, (hy0 + hy1) // 2)
-        else:
-            self.lv_ent(2, 'MachineFrame', (hx0 + hx1) // 2, (hy0 + hy1) // 2)
-        # pier to NE shore
-        for y in range(py1, 24):
-            for x in range(0, 4):
-                self.dry(x, y, x, y)
-                self.tile(x, y, 'FloorWood')
-            self.ent('Railing', -1, y, tb.R270)
-            self.ent('Railing', 4, y, tb.R90)
-        self.rect(0, 24, 36, 40, CONCRETE)
-        self.building(8, 28, 22, 38, 'WallSolid', 'FloorSteel',
-                      doors=[(15, 28, 'AirlockCargoGlass')])
-        self.ent('DHSpawnPointRepublicInfantry', 12, 32, free=True)
+        self.lv_ent(2, crane if crane in self.known else 'MachineFrame',
+                    (hx0 + hx1) // 2, (hy0 + hy1) // 2)
+        # Isolated NE islet with barracks (footbridge only — not a road network)
+        self.dry(24, 28, 48, 48)
+        self.rect(26, 30, 46, 46, CONCRETE)
+        for x in range(px1, 26):
+            self.dry(x, 0, x, 2)
+            self.tile(x, 0, 'FloorWood')
+            self.tile(x, 1, 'FloorWood')
+        self.building(30, 34, 42, 44, 'WallSolid', 'FloorSteel',
+                      doors=[(36, 34, 'AirlockCargoGlass')])
+        self.ent('DHSpawnPointRepublicInfantry', 34, 38, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 38, 38, free=True)
 
     def build(self):
         self.ground()
-        # Shore pad only — sparse arms toward CoastDam (E) / Forest (N).
-        self.country_roads(hub=(24, 28, 36, 36), arms=('E', 'N'))
+        # NO roads, NO tunnels — shuttle LZ only.
         self.platform_and_tanker()
-        self.tunnels(GRAPH['OilRig'])
-        self.markers_common('DHWarpPointOilRig', 'DHSectorOilRig', 24, 32)
-        self.scrub_desert(n=80)
+        self.markers_common('DHWarpPointOilRig', 'DHSectorOilRig', -20, -10)
+        self.scrub_desert(n=60)
         self.place_water()
         self.edge()
 
@@ -362,7 +403,7 @@ class Forest(BaseSector):
         -1: ('forest_m1.yml', 'Forest Mine −1'),
         -2: ('forest_m2.yml', 'Forest Mine −2'),
     }
-    seed = 202612103
+    seed = 202612203
     fill_tile = tb.GRASS
     ambient = '#A8C070FF'
 
@@ -465,13 +506,11 @@ class Forest(BaseSector):
 
     def build(self):
         self.ground()
-        # NO roads — tiny footpads at outpost / mine collar only.
+        # NO roads, NO tunnels — footpads at outpost / mine only.
         self.rect(-14, -12, 10, -10, tb.DIRT)
         self.rect(36, 32, 44, 34, tb.DIRT)
         self.outpost()
         self.abandoned_mine()
-        # Tunnel mouths only — short dirt stubs, no cross-map approaches.
-        self.tunnels(GRAPH['Forest'], approach_tile=tb.DIRT, approach_len=6)
         self.markers_common('DHWarpPointForest', 'DHSectorForest')
         self.scrub_forest(n=1200)
         self.edge()
@@ -487,7 +526,7 @@ class FieldVillage(BaseSector):
         1: ('field_village_p1.yml', 'Field Village +1'),
         2: ('field_village_p2.yml', 'Field Village +2'),
     }
-    seed = 202612104
+    seed = 202612204
     fill_tile = tb.GRASS
     ambient = '#B8C878FF'
 
@@ -503,26 +542,27 @@ class FieldVillage(BaseSector):
                     self.tiles[(x, y)] = tb.GRASS if n < 0.7 else tb.DIRT
 
     def village(self):
-        # Country dirt streets (not asphalt highways); roofs always present.
-        houses = [(-36, 4, -24, 14), (-20, 4, -8, 14), (8, 4, 20, 14), (24, 4, 36, 14),
-                  (-36, -18, -24, -8), (-12, -18, 0, -8), (12, -18, 24, -8),
-                  (-52, 4, -40, 14), (40, 4, 52, 14)]
+        # NEW scatter layout — country dirt tracks only; roofs on ALL houses.
+        houses = [(-48, 16, -34, 28), (-20, 22, -6, 34), (8, 10, 22, 22), (36, 18, 50, 30),
+                  (-40, -24, -26, -12), (-8, -30, 6, -16), (20, -22, 34, -10),
+                  (44, -8, 56, 4), (-56, -6, -44, 6)]
+        # Local dirt tracks between clusters (not edge-to-edge highways)
+        self.rect(-42, 18, 40, 20, tb.DIRT)
+        self.rect(-10, -28, -6, 24, tb.DIRT)
+        self.rect(18, -18, 48, -16, tb.DIRT)
         for hx0, hy0, hx1, hy1 in houses:
             self.building(hx0, hy0, hx1, hy1, 'WallSolid', 'FloorWood',
                           doors=[((hx0 + hx1) // 2, hy0, 'AirlockGlass')],
                           windows=[(hx0 + 2, hy1), (hx1 - 2, hy1)], roof=True)
             bed = 'RMCBedBunk' if 'RMCBedBunk' in self.known else 'Bed'
             self.ent(bed, hx0 + 2, hy0 + 2)
-            # RuCM village clutter
-            if self.rng.random() < 0.45:
-                hydrant = 'RMCPropFireHydrantRed'
-                if hydrant in self.known:
-                    self.ent(hydrant, hx1 + 1, hy0 + 2, free=True)
+            if self.rng.random() < 0.5:
+                self.ent('RMCPropFireHydrantRed', hx1 + 1, hy0 + 2, free=True)
         self.house_roofs(houses, z1=1, z2=2)
-        self.ent('DHControlPointVillage', 0, 8, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', -28, 8, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', 14, 8, free=True)
-        self.lz(-24, 24, 'LZ Village Field', clear=8)
+        self.ent('DHControlPointVillage', -12, 26, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', -44, 20, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 14, 14, free=True)
+        self.lz(-30, 40, 'LZ Village Field', clear=8)
 
     def crash(self):
         # Simplified crash scar (no shuttle YAML dependency) — burnt furrow + debris.
@@ -546,12 +586,10 @@ class FieldVillage(BaseSector):
 
     def build(self):
         self.ground()
-        # Country roads only (dirt), sparse arms toward CoastDam (W) and Spaceport (N).
-        self.country_roads(hub=(-4, -4, 4, 4), arms=('W', 'N'))
+        # Dirt tracks only inside village — no edge tunnels / highways.
         self.village()
         self.crash()
-        self.tunnels(GRAPH['FieldVillage'], approach_tile=tb.DIRT, approach_len=10)
-        self.markers_common('DHWarpPointFieldVillage', 'DHSectorFieldVillage', 0, 12)
+        self.markers_common('DHWarpPointFieldVillage', 'DHSectorFieldVillage', -12, 28)
         self.scrub_forest(n=360)
         self.edge()
 
@@ -562,7 +600,7 @@ class DesertRls(BaseSector):
     folder = 'DesertRls'
     surface_name = 'desert_rls.yml'
     levels_meta = {1: ('desert_rls_p1.yml', 'Desert RLS +1')}
-    seed = 202612105
+    seed = 202612205
 
     def ground(self):
         for x in range(tb.X0 + 1, tb.X1):
@@ -603,10 +641,10 @@ class DesertRls(BaseSector):
 
     def build(self):
         self.ground()
-        # Approach road only toward Foothills (W) / Spaceport (S) — not a full cross.
-        self.country_roads(hub=(-4, -4, 4, 4), arms=('W', 'S'), tile=CONCRETE)
+        # Almost no roads — short pad to W tunnel (MilitaryBase) only.
+        self.rect(-40, 44, -18, 52, CONCRETE)
         self.rls_site()
-        self.tunnels(GRAPH['DesertRls'])
+        self.tunnels(GRAPH['DesertRls'], approach_len=8)
         self.markers_common('DHWarpPointDesertRls', 'DHSectorDesertRls', 0, 0)
         self.scrub_desert()
         self.edge()
@@ -622,7 +660,7 @@ class FoothillsPko(BaseSector):
         -1: ('foothills_pko_m1.yml', 'Foothills PKO −1'),
         1: ('foothills_pko_p1.yml', 'Foothills PKO +1'),
     }
-    seed = 202612106
+    seed = 202612206
     ambient = '#C0A878FF'
 
     def ground(self):
@@ -678,9 +716,10 @@ class FoothillsPko(BaseSector):
 
     def build(self):
         self.ground()
-        self.country_roads(hub=(-4, -4, 4, 4), arms=('S', 'E', 'W'), tile=CONCRETE)
+        # Especially almost no roads — tiny spur to S tunnel (MilitaryBase) only.
+        self.rect(4, -40, 12, 6, CONCRETE)
         self.pko_battery()
-        self.tunnels(GRAPH['FoothillsPko'])
+        self.tunnels(GRAPH['FoothillsPko'], approach_len=6)
         self.markers_common('DHWarpPointFoothillsPko', 'DHSectorFoothillsPko', 0, 0)
         self.scrub_desert(n=320)
         self.edge()
@@ -698,7 +737,7 @@ class Mountains(BaseSector):
         1: ('mountains_p1.yml', 'Mountains +1'),
         2: ('mountains_p2.yml', 'Mountains +2'),
     }
-    seed = 202612107
+    seed = 202612207
     ambient = '#A89888FF'
     fill_tile = tb.DIRT
 
@@ -767,9 +806,8 @@ class Mountains(BaseSector):
 
     def build(self):
         self.ground()
-        # No asphalt cross_roads — short trails only; short dirt tunnel stubs.
+        # Trails only — no edge tunnels (useless stubs dropped).
         self.paths_and_zp1()
-        self.tunnels(GRAPH['Mountains'], approach_tile=tb.DIRT, approach_len=6)
         self.markers_common('DHWarpPointMountains', 'DHSectorMountains', 4, 20)
         self.edge()
 
@@ -811,10 +849,11 @@ def preview(m, path, scale=2):
             for j in range(scale):
                 px[bx + i, by + j] = col
 
+    deep, shallow = (28, 55, 105), (95, 165, 185)
     for (x, y), t in m.tiles.items():
         put(x, y, colors.get(t, (90, 90, 90)))
     for (x, y) in m.water:
-        put(x, y, (40, 70, 120) if m.water[x, y] else (60, 100, 140))
+        put(x, y, deep if m.water[x, y] else shallow)
     for e in m.ents:
         proto, x, y = e[0], math.floor(e[1]), math.floor(e[2])
         if 'Wall' in proto or proto.startswith('DHWorldEdge') or proto == tb.ROCK:
@@ -824,7 +863,10 @@ def preview(m, path, scale=2):
         elif 'LandingZone' in proto or 'ControlPoint' in proto:
             put(x, y, (255, 50, 50))
         elif 'Water' in proto:
-            put(x, y, (30, 60, 110))
+            if 'Deep' in proto:
+                put(x, y, deep)
+            else:
+                put(x, y, shallow if m.water.get((x, y)) is False or 'Shallow' in proto or 'Shore' in proto else deep)
     img.save(path)
     print('preview:', path, img.size)
 

@@ -40,12 +40,9 @@ FUEL_YARD = (-48, -80, -10, -48)  # надземный топливный дво
 CARGO = (14, -80, 64, -48)        # грузовой двор
 FUEL_BUNKER = (-40, -76, -6, -52) # −1 под двором
 
-# Тоннели 10 тайлов шириной: (edge, neighbor_id, axis_center).
-# Ops (2,1): W MilitaryBase, S FieldVillage, N DesertRls — без восточного туннеля.
+# Road policy: ONLY Spaceport ↔ MilitaryBase (no N Desert / S Village tunnels).
 TUNNELS = (
-    ('W', 'MilitaryBase', 0),
-    ('N', 'DesertRls', 8),
-    ('S', 'FieldVillage', -8),
+    ('W', 'MilitaryBase', -24),
 )
 
 TUNNEL_WIDTH = 10
@@ -113,19 +110,16 @@ class SpaceportMap(t3.Map3):
     # ---------- дороги и тоннели ----------
 
     def roads(self):
-        # кольцо вокруг поля
+        # Local apron ring only — no highways to map edges (except short W tunnel approach).
         x0, y0, x1, y1 = PAD
-        self.rect(x0 - 4, y1 + 1, x1 + 4, y1 + 4, 'RMCFloorAsphalt')
-        self.rect(x0 - 4, y0 - 4, x0 - 1, y1 + 4, 'RMCFloorAsphalt')
-        self.rect(x1 + 1, y0 - 4, x1 + 4, y1 + 4, 'RMCFloorAsphalt')
-        self.rect(x0 - 4, y0 - 4, x1 + 4, y0 - 1, 'RMCFloorAsphalt')
-        # подъезды к терминалу и дворам
-        self.rect(-50, 32, 64, 35, 'RMCFloorAsphalt')
-        self.rect(-50, -84, -46, 32, 'RMCFloorAsphalt')
-        self.rect(58, -84, 64, 32, 'RMCFloorAsphalt')
-        for x in range(-48, 64, 12):
-            self.post(x, 34)
-            self.post(x, -44)
+        self.rect(x0 - 2, y1 + 1, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
+        self.rect(x0 - 2, y0 - 3, x0 - 1, y1 + 3, 'RMCFloorAsphalt')
+        self.rect(x1 + 1, y0 - 3, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
+        self.rect(x0 - 2, y0 - 3, x1 + 2, y0 - 1, 'RMCFloorAsphalt')
+        # Short west approach to MilitaryBase tunnel only
+        self.rect(tb.X0 + 16, -28, x0 - 2, -20, 'RMCFloorAsphalt')
+        for x in range(x0, x1, 16):
+            self.post(x, y1 + 2)
 
     def tunnel(self, edge, neighbor, center):
         """Коридор 10 тайлов + маркеры стыка. Тоннель только на Z0."""
