@@ -1,10 +1,10 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "RAO-400 twin: Republic spptank turret + railgun barrels kitbash for The Darkest Hour (Siege)",
+    "copyright": "RAO-400 twin: recolor of Imperial IG-300 space turret into Republic olive-drab for The Darkest Hour (Siege)",
     "size": {
-        "x": 168,
-        "y": 168
+        "x": 160,
+        "y": 160
     },
     "states": [
         {

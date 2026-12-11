@@ -1,8 +1,7 @@
-"""Kitbash Republic RAO-400 / RAO-700 space turret RSI only.
+"""Republic RAO turret RSI = recolor of good Imperial IG-570/IG-300 sheets.
 
-Matches the good Imperial technique (unflipped railgun barrels seated into the
-cupola front; South authored then NEAREST-rotated for North; East/West composed
-from matching source dirs). Does **not** touch Imperial IG-570/IG-300 sheets.
+Keeps silhouette/barrels identical; shifts grey hull into Republic olive-drab
+(spptank palette). Does not modify Imperial RSI.
 
 Run from repo root::
 
@@ -12,185 +11,113 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 
 import numpy as np
 from PIL import Image
 
 ROOT = "Resources/Textures/_DarkestHour/Structures/HeavyGuns"
-SPP = "Resources/Textures/_RMC14/Structures/Vehicles/spptank.rsi"
 MEDIA = "/cursor/stores/bc-3d9201c7-a773-4196-8995-8cea85d383d9/media/siege-turrets"
 
-# Dir index in 2×2 RSI sheet: 0=S, 1=N, 2=E, 3=W
-# "Front" unit vector in image space ( +Y down ).
-FRONT = {
-    0: (0, 1),   # South
-    1: (0, -1),  # North
-    2: (1, 0),   # East
-    3: (-1, 0),  # West
-}
-# Lateral unit (right relative to facing).
-RIGHT = {
-    0: (1, 0),
-    1: (-1, 0),
-    2: (0, 1),
-    3: (0, -1),
-}
+# Imperial sources (unchanged).
+IMP_HEAVY = f"{ROOT}/space_turret_medium.rsi"
+IMP_LIGHT = f"{ROOT}/space_turret_light.rsi"
+
+# Republic outputs.
+REP_HEAVY = f"{ROOT}/space_turret_republic_heavy.rsi"
+REP_LIGHT = f"{ROOT}/space_turret_republic_light.rsi"
+
+# Olive-drab ramp sampled from Republic spptank hull (dark → light).
+OLIVE = np.array(
+    [
+        [36, 40, 28],
+        [58, 66, 44],
+        [82, 92, 58],
+        [108, 118, 78],
+        [132, 142, 98],
+        [158, 166, 122],
+    ],
+    dtype=np.float64,
+)
+
+# Keep near-black barrel / outline pixels mostly steel-dark (slight olive cast).
+STEEL_DARK = np.array(
+    [
+        [18, 20, 18],
+        [32, 34, 30],
+        [48, 50, 44],
+        [64, 66, 58],
+    ],
+    dtype=np.float64,
+)
 
 
-def split_2x2(path: str, cell: int = 128) -> list[Image.Image]:
-    img = Image.open(path).convert("RGBA")
-    assert img.size == (cell * 2, cell * 2), (path, img.size)
-    return [
-        img.crop((0, 0, cell, cell)),
-        img.crop((cell, 0, cell * 2, cell)),
-        img.crop((0, cell, cell, cell * 2)),
-        img.crop((cell, cell, cell * 2, cell * 2)),
-    ]
+def ramp_pick(ramp: np.ndarray, t: float) -> np.ndarray:
+    """t in [0,1] → RGB along ramp."""
+    t = float(np.clip(t, 0.0, 1.0))
+    x = t * (len(ramp) - 1)
+    i = int(np.floor(x))
+    j = min(i + 1, len(ramp) - 1)
+    f = x - i
+    return ramp[i] * (1 - f) + ramp[j] * f
 
 
-def compose_2x2(dirs: list[Image.Image], size: int) -> Image.Image:
-    sheet = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
-    for d, (x, y) in zip(dirs, [(0, 0), (size, 0), (0, size), (size, size)]):
-        sheet.paste(d, (x, y))
-    return sheet
+def recolor(img: Image.Image) -> Image.Image:
+    a = np.array(img.convert("RGBA"), dtype=np.float64)
+    rgb = a[:, :, :3]
+    alpha = a[:, :, 3]
+    out = a.copy()
+
+    opaque = alpha > 10
+    if not np.any(opaque):
+        return img
+
+    # Luminance (Rec. 601).
+    lum = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+    # Saturation proxy: max-min channel spread.
+    cmax = rgb.max(axis=2)
+    cmin = rgb.min(axis=2)
+    sat = cmax - cmin
+
+    # Red accent pixels on Imperial hull (sensor lights) — keep, slight dim.
+    redish = opaque & (rgb[:, :, 0] > rgb[:, :, 1] + 30) & (rgb[:, :, 0] > rgb[:, :, 2] + 30) & (sat > 40)
+
+    # Very dark / near-black → barrel & outlines.
+    dark = opaque & ~redish & (lum < 70)
+    # Mid/light greys → olive hull.
+    hull = opaque & ~redish & ~dark
+
+    # Dark: map lum 0..70 → steel-dark ramp.
+    if np.any(dark):
+        t = np.clip(lum[dark] / 70.0, 0, 1)
+        for idx, ti in zip(np.argwhere(dark), t):
+            y, x = idx
+            out[y, x, :3] = ramp_pick(STEEL_DARK, float(ti))
+
+    # Hull: map lum across olive ramp (stretch imperial greys into drab).
+    if np.any(hull):
+        # Imperial hull lum roughly 80..220; normalize per-pixel.
+        t = np.clip((lum[hull] - 40.0) / 200.0, 0, 1)
+        coords = np.argwhere(hull)
+        for (y, x), ti in zip(coords, t):
+            out[y, x, :3] = ramp_pick(OLIVE, float(ti))
+
+    # Red accents stay reddish but slightly muted.
+    if np.any(redish):
+        out[:, :, 0][redish] = np.clip(rgb[:, :, 0][redish] * 0.85, 0, 255)
+        out[:, :, 1][redish] = np.clip(rgb[:, :, 1][redish] * 0.7, 0, 255)
+        out[:, :, 2][redish] = np.clip(rgb[:, :, 2][redish] * 0.55, 0, 255)
+
+    out[:, :, 3] = alpha
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 
 
-def strip_stub(hull: Image.Image, di: int, from_depth: int = 80) -> Image.Image:
-    """Erase the single stub barrel protruding toward the facing direction."""
-    a = np.array(hull)
-    h, w = a.shape[:2]
-    fx, fy = FRONT[di]
-    # Walk from the rim inward along the facing axis and clear a tapering strip.
-    if di == 0:  # South — clear bottom
-        for y in range(from_depth, h):
-            half = 8 + (y - from_depth) // 3
-            a[y, max(0, w // 2 - half) : min(w, w // 2 + half + 1), 3] = 0
-    elif di == 1:  # North — clear top
-        for y in range(0, h - from_depth):
-            half = 8 + (h - from_depth - 1 - y) // 3
-            a[y, max(0, w // 2 - half) : min(w, w // 2 + half + 1), 3] = 0
-    elif di == 2:  # East — clear right
-        for x in range(from_depth, w):
-            half = 8 + (x - from_depth) // 3
-            a[max(0, h // 2 - half) : min(h, h // 2 + half + 1), x, 3] = 0
-    else:  # West — clear left
-        for x in range(0, w - from_depth):
-            half = 8 + (w - from_depth - 1 - x) // 3
-            a[max(0, h // 2 - half) : min(h, h // 2 + half + 1), x, 3] = 0
-    return Image.fromarray(a)
-
-
-def rail_crop(rail: Image.Image) -> Image.Image:
-    a = np.array(rail)
-    ys, xs = np.where(a[:, :, 3] > 10)
-    return rail.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-
-
-def mount_plate(length: int, thickness: int, di: int) -> Image.Image:
-    """Dark seat; long axis perpendicular to facing."""
-    if di in (0, 1):
-        w, h = length, thickness
-    else:
-        w, h = thickness, length
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    a = np.array(img)
-    for y in range(h):
-        for x in range(w):
-            edge = x == 0 or y == 0 or x == w - 1 or y == h - 1
-            a[y, x] = (30, 32, 36, 255) if edge else (48, 52, 58, 255)
-    return Image.fromarray(a)
-
-
-def paste(canvas: Image.Image, sprite: Image.Image, cx: float, cy: float) -> None:
-    x = int(round(cx - sprite.size[0] / 2))
-    y = int(round(cy - sprite.size[1] / 2))
-    canvas.alpha_composite(sprite, (x, y))
-
-
-def build_dir(
-    size: int,
-    hull: Image.Image,
-    rail: Image.Image,
-    di: int,
-    barrels: int,
-    hull_scale: float,
-    barrel_scale: float,
-    spacing: float,
-    stub_depth: int = 78,
-) -> Image.Image:
-    hull_s = strip_stub(hull, di, from_depth=stub_depth)
-    hs = max(8, int(round(128 * hull_scale)))
-    hull_r = hull_s.resize((hs, hs), Image.NEAREST)
-
-    # Native rail[di] already faces the correct way — do not re-rotate.
-    crop = rail_crop(rail)
-    bw = max(4, int(round(crop.size[0] * barrel_scale)))
-    bh = max(8, int(round(crop.size[1] * barrel_scale)))
-    barrel = crop.resize((bw, bh), Image.NEAREST)
-
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    # Nudge hull slightly away from facing so barrels have room.
-    fx, fy = FRONT[di]
-    rx, ry = RIGHT[di]
-    hull_cx = size / 2 - fx * size * 0.06
-    hull_cy = size / 2 - fy * size * 0.06
-    paste(canvas, hull_r, hull_cx, hull_cy)
-
-    # Cupola front cut: stub_depth from the rear of the 128px hull sprite.
-    # After scale, offset from hull center toward facing ≈ (stub_depth - 64) * scale.
-    front_offset = (stub_depth - 64) * (hs / 128.0)
-    front_cx = hull_cx + fx * front_offset
-    front_cy = hull_cy + fy * front_offset
-
-    # Barrel length along facing / thickness across.
-    along_len = bh if di in (0, 1) else bw
-    across = bw if di in (0, 1) else bh
-    plate_len = spacing * (barrels - 1) + across + 10
-    plate_th = max(6, along_len // 9)
-    plate = mount_plate(int(plate_len), int(plate_th), di)
-    # Seat plate into the hull front.
-    plate_cx = front_cx - fx * plate_th * 0.35
-    plate_cy = front_cy - fy * plate_th * 0.35
-    paste(canvas, plate, plate_cx, plate_cy)
-
-    # Barrel center: roots in plate, tips toward facing (~35% of length past plate).
-    along = along_len * 0.35
-    barrel_cx0 = plate_cx + fx * along
-    barrel_cy0 = plate_cy + fy * along
-
-    if barrels == 2:
-        laterals = [-spacing / 2, spacing / 2]
-    elif barrels == 3:
-        laterals = [-spacing, 0, spacing]
-    else:
-        laterals = [0]
-
-    for lat in laterals:
-        paste(canvas, barrel, barrel_cx0 + rx * lat, barrel_cy0 + ry * lat)
-
-    # Re-cover with cupola body (everything except the cleared stub zone) so
-    # barrels emerge from under the front lip.
-    cover = np.array(hull_r)
-    if di == 0:
-        keep = int(stub_depth * (hs / 128.0)) - 2
-        cover[max(0, keep) :, :, 3] = 0
-    elif di == 1:
-        keep = hs - int(stub_depth * (hs / 128.0)) + 2
-        cover[: max(0, keep), :, 3] = 0
-    elif di == 2:
-        keep = int(stub_depth * (hs / 128.0)) - 2
-        cover[:, max(0, keep) :, 3] = 0
-    else:
-        keep = hs - int(stub_depth * (hs / 128.0)) + 2
-        cover[:, : max(0, keep), 3] = 0
-    paste(canvas, Image.fromarray(cover), hull_cx, hull_cy)
-
-    return canvas
-
-
-def save_rsi(path: str, size: int, sheet: Image.Image, copyright: str) -> None:
-    os.makedirs(path, exist_ok=True)
-    sheet.save(f"{path}/turret.png")
+def write_rsi(src_rsi: str, dst_rsi: str, size: int, copyright: str) -> Image.Image:
+    os.makedirs(dst_rsi, exist_ok=True)
+    src_png = os.path.join(src_rsi, "turret.png")
+    sheet = recolor(Image.open(src_png))
+    assert sheet.size == (size * 2, size * 2), (sheet.size, size)
+    sheet.save(os.path.join(dst_rsi, "turret.png"))
     meta = {
         "version": 1,
         "license": "CC-BY-SA-3.0",
@@ -198,54 +125,38 @@ def save_rsi(path: str, size: int, sheet: Image.Image, copyright: str) -> None:
         "size": {"x": size, "y": size},
         "states": [{"name": "turret", "directions": 4}],
     }
-    with open(f"{path}/meta.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(dst_rsi, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=4)
         f.write("\n")
-    print("wrote", path, sheet.size)
+    print("wrote", dst_rsi, sheet.size)
+    return sheet
 
 
-def preview(name: str, south: Image.Image, sheet: Image.Image) -> None:
+def preview(name: str, sheet: Image.Image, size: int) -> None:
     os.makedirs(MEDIA, exist_ok=True)
+    south = sheet.crop((0, 0, size, size))
     south.save(f"{MEDIA}/{name}-south.png")
     sheet.save(f"{MEDIA}/{name}-sheet.png")
-    print("preview", name)
-
-
-def build_variant(size: int, barrels: int, hull_scale: float, barrel_scale: float, spacing: float,
-                  hulls: list[Image.Image], rails: list[Image.Image]) -> tuple[Image.Image, Image.Image]:
-    # South authored carefully; North = rotate South (matches good Imperial).
-    south = build_dir(size, hulls[0], rails[0], 0, barrels, hull_scale, barrel_scale, spacing)
-    north = south.rotate(180, resample=Image.NEAREST)
-    # East / West from matching source dirs (not rotates — same as good Imperial).
-    east = build_dir(size, hulls[2], rails[2], 2, barrels, hull_scale, barrel_scale, spacing)
-    west = build_dir(size, hulls[3], rails[3], 3, barrels, hull_scale, barrel_scale, spacing)
-    sheet = compose_2x2([south, north, east, west], size)
-    return south, sheet
+    print("preview", f"{MEDIA}/{name}-{{south,sheet}}.png")
 
 
 def main() -> None:
-    hulls = split_2x2(f"{SPP}/tank_turret_0.png")
-    rails = split_2x2(f"{SPP}/railgun_0.png")
-
-    # RAO-700 twin (heavy) — same footprint as IG-570
-    rh_s, rh_sheet = build_variant(208, 2, 1.48, 2.35, 34, hulls, rails)
-    save_rsi(
-        f"{ROOT}/space_turret_republic_heavy.rsi",
+    # Sanity: do not touch imperial files.
+    heavy = write_rsi(
+        IMP_HEAVY,
+        REP_HEAVY,
         208,
-        rh_sheet,
-        "RAO-700 twin: Republic spptank turret + railgun barrels kitbash for The Darkest Hour (Siege)",
+        "RAO-700 twin: recolor of Imperial IG-570 space turret into Republic olive-drab for The Darkest Hour (Siege)",
     )
-    preview("space_turret_republic_heavy", rh_s, rh_sheet)
+    preview("space_turret_republic_heavy", heavy, 208)
 
-    # RAO-400 twin (light)
-    rl_s, rl_sheet = build_variant(168, 2, 1.18, 1.9, 26, hulls, rails)
-    save_rsi(
-        f"{ROOT}/space_turret_republic_light.rsi",
-        168,
-        rl_sheet,
-        "RAO-400 twin: Republic spptank turret + railgun barrels kitbash for The Darkest Hour (Siege)",
+    light = write_rsi(
+        IMP_LIGHT,
+        REP_LIGHT,
+        160,
+        "RAO-400 twin: recolor of Imperial IG-300 space turret into Republic olive-drab for The Darkest Hour (Siege)",
     )
-    preview("space_turret_republic_light", rl_s, rl_sheet)
+    preview("space_turret_republic_light", light, 160)
 
 
 if __name__ == "__main__":
