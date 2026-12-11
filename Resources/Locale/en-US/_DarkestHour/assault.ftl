@@ -28,6 +28,9 @@ dh-assault-briefing-empire = You are the Imperial Marines aboard the landing car
 dh-assault-reinforced = You return to the battle with the next wave of reinforcements. Reinforcements left for your side: {$tickets}.
 dh-assault-next-wave = You have fallen. The next wave of reinforcements arrives in {$minutes} min {$seconds} s ({$tickets} left for your side).
 dh-assault-no-reinforcements = You have fallen. Your side has no more reinforcements.
+dh-assault-ghost-ready = Ready
+dh-assault-ghost-ready-on = Ready ✓
+dh-assault-ghost-wave-timer = Next wave: {$minutes}:{$seconds} ({$tickets} left)
 dh-assault-wave-arrived = Reinforcements have arrived: {$count} {$count ->
     [one] soldier
    *[other] soldiers

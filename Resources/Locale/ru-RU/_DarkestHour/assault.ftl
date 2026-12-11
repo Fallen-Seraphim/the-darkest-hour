@@ -28,6 +28,9 @@ dh-assault-briefing-empire = Вы — имперская морская пехо
 dh-assault-reinforced = Вы возвращаетесь в бой со следующей волной подкреплений. Подкреплений у вашей стороны осталось: {$tickets}.
 dh-assault-next-wave = Вы пали. Следующая волна подкреплений прибудет через {$minutes} мин. {$seconds} с (у вашей стороны осталось {$tickets}).
 dh-assault-no-reinforcements = Вы пали. Подкреплений у вашей стороны больше нет.
+dh-assault-ghost-ready = Готов
+dh-assault-ghost-ready-on = Готов ✓
+dh-assault-ghost-wave-timer = До волны: {$minutes}:{$seconds} (тикетов: {$tickets})
 dh-assault-wave-arrived = Прибыло подкрепление: {$count} { $count ->
     [one] боец
     [few] бойца

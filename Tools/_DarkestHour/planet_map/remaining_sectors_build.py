@@ -483,12 +483,13 @@ class Forest(BaseSector):
     sector_id = 'Forest'
     folder = 'Forest'
     surface_name = 'forest.yml'
-    # Surface = 1 Z; abandoned mine = 2 levels down (−1 / −2).
+    # Surface + cabin/mine roofs (+1); abandoned mine = 2 levels down (−1 / −2).
     levels_meta = {
+        1: ('forest_p1.yml', 'Forest Roofs +1'),
         -1: ('forest_m1.yml', 'Forest Mine −1'),
         -2: ('forest_m2.yml', 'Forest Mine −2'),
     }
-    seed = 202612213
+    seed = 202612214  # bump: walkable roofs + ladder access on outpost/mine
     fill_tile = tb.GRASS
     ambient = '#A8C070FF'
 
@@ -515,9 +516,11 @@ class Forest(BaseSector):
             self.rect(hx0 - 2, hy0 - 2, hx1 + 2, hy1 + 2, tb.DIRT)
             self.rmc_building(hx0, hy0, hx1, hy1, 'RMCWallHybrisaOffice', 'FloorWood',
                               doors=[((hx0 + hx1) // 2, hy0, 'AirlockGlass')],
-                              windows=[(hx0 + 4, hy1), (hx1 - 4, hy1)],
+                              windows=[(hx0 + 4, hy1), (hx1 - 4, hy1)], roof=True,
                               interior=['RMCBedBunk', 'RMCBarrelBlack', 'Girder', 'CrateGenericSteel',
                                         'RMCBarrelFire', 'ComputerBroken', 'RMCPropSlotmachinebroken'])
+        # Walkable roofs + ladder access (Terminus / village pattern; roofs always on buildings).
+        self.house_roofs(cabins, z1=1, z2=None)
         self.ent('DHControlPointForest', -72, 20, free=True)
         self.ent('DHFlagRepublicPlanted', -71, 20, free=True)
         self.lz(-110, 55, 'LZ Forest Clearing', clear=8)
@@ -551,8 +554,11 @@ class Forest(BaseSector):
                           interior=['RMCMachinePropBig3', 'RMCMachinePropBig4', 'RMCBarrelBlack',
                                     'RMCPropPowerTransformer', 'ComputerBroken'])
         self.rmc_building(mx + 14, my - 8, mx + 28, my + 14, 'RMCWallHybrisaEngiReinforced', 'Plating',
-                          doors=[(mx + 14, my + 3, 'AirlockGlass')],
+                          doors=[(mx + 14, my + 3, 'AirlockGlass')], roof=True,
                           interior=['RMCFiltrationMachineSoloTankWaste', 'Girder', 'RMCBarrelYellow'])
+        # Roof decks on headframe + shop (ladder access like Terminus towers).
+        self.house_roofs([(mx - 10, my - 10, mx + 10, my + 10), (mx + 14, my - 8, mx + 28, my + 14)],
+                         z1=1, z2=None)
         self.ent('SignDanger', mx + 5, my - 11, free=True)
         self.scatter(['RMCBarrelBlack', 'RMCBarrelYellow', 'Girder', 'CrateGenericSteel',
                       'RMCBarrelFire'], mx - 22, my - 18, mx + 26, my + 20, 28)

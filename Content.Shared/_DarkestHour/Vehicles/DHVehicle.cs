@@ -406,6 +406,10 @@ public sealed partial class DHVehicleGunComponent : Component
     /// <summary>Середина сектора относительно корпуса, градусы (0 — вперёд, по ходу машины; 90 — влево).</summary>
     [DataField]
     public float ArcCenter;
+
+    /// <summary>Spent casing prototype ejected on fire (main guns / quick-firing guns).</summary>
+    [DataField]
+    public EntProtoId? Casing;
 }
 
 /// <summary>Отсек: грид внутри машины.</summary>
