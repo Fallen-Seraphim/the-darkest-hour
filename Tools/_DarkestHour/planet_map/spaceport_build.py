@@ -29,20 +29,21 @@ import terminus3_build as t3  # noqa: E402
 W, H = 256, 256
 OUT = os.path.join(tb.ROOT, 'Resources/Maps/_DarkestHour/Assault/Sectors')
 
-# Локальные координаты площадки (как SPACEPORT v2, сдвинутые в центр сектора).
-PAD = (-48, -40, 56, 32)          # бетонное поле
-ZP3 = (4, -4)                     # ЗП-3
-TERMINAL = (-42, 36, 0, 58)       # терминал
-TOWER = (4, 38, 16, 54)           # диспетчерская башня (поверхность … +3)
-HANGAR_A = (22, 36, 40, 58)
-HANGAR_B = (44, 36, 64, 58)
-FUEL_YARD = (-48, -80, -10, -48)  # надземный топливный двор
-CARGO = (14, -80, 64, -48)        # грузовой двор
-FUEL_BUNKER = (-40, -76, -6, -52) # −1 под двором
+# NEW ops silhouette: long N–S runway west of center, L-terminal SW, tower mid-west,
+# hangars SE, fuel/cargo south — not a centered grey pad clone.
+PAD = (-64, -72, 24, 64)          # elongated runway / apron (N–S)
+ZP3 = (-20, 8)                    # ЗП-3 mid-runway
+TERMINAL = (-60, -20, -28, 12)    # L-terminal west of runway
+TOWER = (-24, 28, -8, 48)         # tower north of terminal
+HANGAR_A = (32, -20, 56, 8)
+HANGAR_B = (32, 14, 56, 40)
+FUEL_YARD = (-56, -100, -16, -76)
+CARGO = (20, -100, 72, -76)
+FUEL_BUNKER = (-48, -96, -20, -80)
 
 # Road policy: ONLY Spaceport ↔ MilitaryBase (no N Desert / S Village tunnels).
 TUNNELS = (
-    ('W', 'MilitaryBase', -24),
+    ('W', 'MilitaryBase', -4),
 )
 
 TUNNEL_WIDTH = 10
@@ -110,16 +111,16 @@ class SpaceportMap(t3.Map3):
     # ---------- дороги и тоннели ----------
 
     def roads(self):
-        # Local apron ring only — no highways to map edges (except short W tunnel approach).
+        # Service ring on apron (local only) + short W asphalt to MB tunnel. No N/S/E highways.
         x0, y0, x1, y1 = PAD
         self.rect(x0 - 2, y1 + 1, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x0 - 2, y0 - 3, x0 - 1, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x1 + 1, y0 - 3, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x0 - 2, y0 - 3, x1 + 2, y0 - 1, 'RMCFloorAsphalt')
-        # Short west approach to MilitaryBase tunnel only
-        self.rect(tb.X0 + 16, -28, x0 - 2, -20, 'RMCFloorAsphalt')
-        for x in range(x0, x1, 16):
-            self.post(x, y1 + 2)
+        # Short west approach aligned to MB E mouth (y≈-4)
+        self.rect(tb.X0 + 16, -8, x0 - 2, 0, 'RMCFloorAsphalt')
+        for y in range(y0, y1, 18):
+            self.post(x0 - 1, y)
 
     def tunnel(self, edge, neighbor, center):
         """Коридор 10 тайлов + маркеры стыка. Тоннель только на Z0."""
@@ -129,7 +130,8 @@ class SpaceportMap(t3.Map3):
             x_inner = x_end + TUNNEL_DEPTH
             y0, y1 = center - half, center + half - 1
             self.rect(x_end, y0, x_inner, y1, 'FloorConcreteMono')
-            self.rect(x_inner, y0, PAD[0] - 4, y1, 'RMCFloorAsphalt')
+            # Short asphalt only to runway west edge (MB link) — no full-map highway
+            self.rect(x_inner, y0, min(PAD[0] - 4, x_inner + 24), y1, 'RMCFloorAsphalt')
             for y in (y0 - 1, y1 + 1):
                 for x in range(x_end, x_inner + 1):
                     self.ent('WallReinforced', x, y)

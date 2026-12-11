@@ -35,25 +35,26 @@ ASPHALT = 'RMCFloorAsphalt'
 CONCRETE = 'FloorConcrete'
 TUNNEL_W = 10  # tile-wide connector stubs (planet-sectors proposals)
 
-# Base footprint (same composition as Terminus garrison base), centered.
-BASE = (-40, -22, 40, 24)
-CARGO = (-38, -20, -18, -5)
-HANGARS = (-10, -20, 22, -5)
-POWER = (26, -20, 38, -9)
-KOMEND = (-38, 2, -18, 18)
-ARSENAL = (-10, 2, 10, 18)
-BLOCKHOUSE = (14, 2, 26, 14)
-BUNKER = (-40, -21, 40, 23)
-BASE_ROAD_X = (-16, -12)
-BASE_ROAD_Y = (-2, 2)
-BUNKER_CORRIDOR = (0, 5)
+# NEW ops-zone garrison silhouette (not Terminus pad-scale): compound shifted SW,
+# hangars east, komendatura NW, motor-pool apron SE of east gate.
+BASE = (-52, -28, 28, 20)
+CARGO = (-50, -26, -30, -10)
+HANGARS = (-20, -26, 16, -10)
+POWER = (18, -26, 26, -14)
+KOMEND = (-50, -2, -28, 16)
+ARSENAL = (-20, -2, 4, 16)
+BLOCKHOUSE = (8, -2, 22, 12)
+BUNKER = (-52, -27, 28, 19)
+BASE_ROAD_X = (-20, -16)   # N spine only (→ Foothills)
+BASE_ROAD_Y = (-6, -2)     # E spine only (→ Spaceport); Desert spur separate
+BUNKER_CORRIDOR = (-4, 2)
 
-# Road/tunnel policy (user lock): ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
-# No S/W tunnels (Coast/Forest are roadless neighbors).
+# Road/tunnel policy (ZERO exceptions): ONLY N→Foothills, E→Spaceport, E→DesertRls.
+# NO south spur (Coast). NO west spur (Forest).
 TUNNELS = [
-    ('N', 'FoothillsPko', 0, tb.Y1 - 1),
-    ('E', 'Spaceport', tb.X1 - 1, -24),   # due east / slightly south
-    ('E', 'DesertRls', tb.X1 - 1, 48),    # NE approach toward Desert RLS
+    ('N', 'FoothillsPko', -18, tb.Y1 - 1),
+    ('E', 'Spaceport', tb.X1 - 1, -4),
+    ('E', 'DesertRls', tb.X1 - 1, 56),
 ]
 
 
@@ -160,14 +161,27 @@ class SectorWorld(tb.World):
                         self.ent('WallRockSand' if 'WallRockSand' in self.known else 'AsteroidRock', x, y)
 
     def approach_roads(self):
-        # Nearly roadless: spines only toward allowed tunnels (N Foothills, E Spaceport/Desert).
+        # ONLY N→Foothills + E→Spaceport + NE→Desert. Never S or W asphalt.
         rx0, rx1 = BASE_ROAD_X
         ry0, ry1 = BASE_ROAD_Y
-        self.rect(rx0, BASE[3], rx1, tb.Y1 - 16, ASPHALT)           # north only
-        self.rect(BASE[2], ry0, tb.X1 - 16, ry1, ASPHALT)            # east to Spaceport
-        self.rect(BASE[2] - 2, 44, tb.X1 - 16, 52, ASPHALT)          # NE spur to Desert
+        self.rect(rx0, BASE[3], rx1, tb.Y1 - 16, ASPHALT)            # north → Foothills
+        self.rect(BASE[2], ry0, tb.X1 - 16, ry1, ASPHALT)             # east → Spaceport
+        self.rect(BASE[2] - 2, 52, tb.X1 - 16, 60, ASPHALT)           # NE → Desert only
         self.reserve(rx0 - 2, BASE[3], rx1 + 2, tb.Y1 - 16)
-        self.reserve(BASE[2], ry0 - 2, tb.X1 - 16, 52)
+        self.reserve(BASE[2], ry0 - 2, tb.X1 - 16, 60)
+
+    def strip_forbidden_asphalt(self):
+        """Hard kill: no asphalt south of south wall or west of west wall (Coast/Forest)."""
+        bx0, by0, bx1, by1 = BASE
+        for (x, y), t in list(self.tiles.items()):
+            if t != ASPHALT:
+                continue
+            if y < by0 or x < bx0:
+                # LZ dirt pad south of gate; sand elsewhere
+                if by0 - 36 <= y < by0 and bx0 - 4 <= x <= bx1 + 4:
+                    self.tiles[(x, y)] = DIRT
+                else:
+                    self.tiles[(x, y)] = SAND
 
     def tunnel_stub(self, direction, neighbor, cx, cy):
         """10-tile-wide stub corridor into the map edge with connector markers."""
@@ -348,9 +362,10 @@ class SectorWorld(tb.World):
         self.approach_roads()
         for direction, neighbor, cx, cy in TUNNELS:
             self.tunnel_stub(direction, neighbor, cx, cy)
-        self.base()  # classic compound + bunker + spawns
+        self.base()  # compound + bunker + spawns
         self.expand_north_yard()
         self.sector_markers()
+        self.strip_forbidden_asphalt()  # ZERO S/W asphalt after all draws
         self.scrub()
         self.edge()
         self.move_sample_to_m2()

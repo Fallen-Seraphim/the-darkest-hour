@@ -139,7 +139,8 @@ class SectorMap(t3.Map3):
 
     def tunnel(self, edge, neighbor, center, approach_to=None, approach_tile=None, approach_len=None):
         half = TUNNEL_W // 2
-        road = approach_tile or ASPHALT
+        # Default approach is concrete pad — asphalt only where MilitaryBase / Spaceport explicitly pass it.
+        road = approach_tile or CONCRETE
         if edge == 'W':
             x_end = tb.X0 + 1
             x_inner = x_end + TUNNEL_DEPTH
