@@ -70,6 +70,11 @@ EXTRA_KNOWN = {
     'RMCMachinePropBig5', 'RMCMachinePropBig6', 'RMCMachinePropBig7', 'RMCMachinePropBig8',
     'RMCPropFactoryConveyer', 'RMCPropFactoryRoboticArm', 'RMCPropHybrisaPole', 'RMCConcreteStatue',
     'RMCPropSlotmachinebroken',
+    # Interior furniture (real room contents, not wall shells)
+    'CMChair', 'CMChairComfy', 'CMChairComfyBlue', 'CMChairOfficeDark', 'RMCStool',
+    'RMCBenchLeft', 'RMCBenchRight', 'RMCSofa', 'RMCSofaBlack', 'RMCCouchMid', 'RMCCouchEnd',
+    'RMCBedBunkBlue', 'RMCWaterCooler', 'RMCPlanter', 'RMCBeerCooler', 'RMCRackBrown',
+    'RMCCarpetBlue1', 'RMCCarpetBeige1',
 }
 
 
@@ -298,7 +303,7 @@ class OilRig(BaseSector):
         1: ('oil_rig_p1.yml', 'Oil Rig +1'),
         2: ('oil_rig_p2.yml', 'Oil Rig +2'),
     }
-    seed = 202612212
+    seed = 202612213  # bump: multi-room plant interiors
     ambient = '#C8A060FF'
 
     def ground(self):
@@ -351,37 +356,56 @@ class OilRig(BaseSector):
                         self.decal(self.rng.choice(['Rock01', 'DirtMedium', 'Rock02']), x, y)
 
     def platform_and_tanker(self):
-        # NEW: cross-shaped main deck SW + tanker east + NE islet. Shuttle-only, no roads.
-        # Main production deck (horizontal bar)
-        px0, py0, px1, py1 = -48, -16, -8, 8
+        # Cross-shaped main deck + multi-room Hybrisa plant interiors (not wall-only props).
+        px0, py0, px1, py1 = -52, -18, -4, 12
+        wall = 'RMCWallHybrisaEngiReinforced'
+        hull = 'RMCWallHybrisaHull'
         self.dry(px0 - 3, py0 - 3, px1 + 3, py1 + 3)
         self.rect(px0, py0, px1, py1, 'FloorSteel')
-        # Cross stem south (drill derrick arm)
-        self.dry(-36, -40, -20, py0)
-        self.rect(-34, -38, -22, py0, 'FloorSteel')
+        self.dry(-38, -44, -18, py0)
+        self.rect(-36, -42, -20, py0, 'FloorSteel')
         for x in range(px0, px1 + 1):
             for y in (py0, py1):
                 self.ent('WallReinforced', x, y, free=True)
         for y in range(py0 + 1, py1):
             for x in (px0, px1):
                 self.ent('WallReinforced', x, y, free=True)
-        for x in range(px0 + 4, px1 - 4, 5):
-            self.ent('RMCFiltrationMachineSoloTankWaste', x, py0 + 3)
-            self.decal('RMCDecalOilBase', x, py0 + 2, '#FFFFFFC0')
-        self.scatter(['RMCBarrelRed', 'RMCBarrelYellow', 'RMCBarrelBlack', 'RMCBarrelBrown'],
-                     px0 + 2, py0 + 4, px1 - 2, py1 - 2, 22)
-        self.rmc_building(px0 + 2, py1 - 7, px0 + 16, py1 - 1, 'RMCWallHybrisaHull', 'FloorDark',
-                          doors=[(px0 + 9, py1 - 7, 'AirlockGlass')],
-                          windows=[(px0 + 5, py1 - 1), (px0 + 12, py1 - 1)],
-                          interior=['RMCMachinePropBig1', 'RMCMachinePropBig2', 'ComputerPowerMonitoring'])
-        self.grid('ComputerPowerMonitoring', px0 + 5, py1 - 3)
-        # Bright steel-mono deck patches so overview reads as industrial island, not flat grey
-        self.rect(px0 + 6, py0 + 2, px1 - 6, py0 + 5, 'FloorSteelMono')
-        self.rect(-34, -36, -22, -30, 'FloorSteelMono')
+        # Deck plant building — partitioned process / control / locker rooms
+        bx0, by0, bx1, by1 = px0 + 2, py0 + 2, px1 - 2, py1 - 2
+        self.rmc_building(bx0, by0, bx1, by1, wall, 'FloorDark',
+                          doors=[((bx0 + bx1) // 2, by0, 'AirlockEngineeringGlass')],
+                          windows=[(bx0 + 8, by1), (bx0 + 20, by1), (bx0 + 32, by1)],
+                          window='RMCWindowHybrisaEngiReinforced')
+        mid_x = (bx0 + bx1) // 2
+        mid_y = (by0 + by1) // 2
+        for y in range(by0 + 1, by1):
+            if y not in (mid_y, mid_y + 1):
+                self.ent(wall, mid_x, y, free=True)
+        for x in range(bx0 + 1, bx1):
+            if x not in (mid_x - 1, mid_x, mid_x + 1):
+                self.ent(wall, x, mid_y, free=True)
+        self.rect(bx0 + 1, by0 + 1, mid_x - 1, mid_y - 1, 'FloorSteelMono')   # process
+        self.rect(mid_x + 1, by0 + 1, bx1 - 1, mid_y - 1, 'FloorDark')         # control
+        self.rect(bx0 + 1, mid_y + 1, mid_x - 1, by1 - 1, 'FloorSteel')        # pumps
+        self.rect(mid_x + 1, mid_y + 1, bx1 - 1, by1 - 1, 'FloorWood')         # locker
+        self.scatter(['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig5',
+                      'RMCFiltrationMachineSoloTankWaste', 'RMCBarrelYellow', 'RMCPropFactoryConveyer'],
+                     bx0 + 2, by0 + 2, mid_x - 2, mid_y - 2, 28)
+        self.scatter(['ComputerPowerMonitoring', 'ComputerAlert', 'ChairOfficeDark', 'CMChairOfficeDark',
+                      'RMCMachinePropBig3', 'RMCStool'],
+                     mid_x + 2, by0 + 2, bx1 - 2, mid_y - 2, 18)
+        self.scatter(['RMCFiltrationMachineSoloTankEmpty', 'RMCBarrelRed', 'RMCBarrelBlack',
+                      'RMCMachinePropBig6', 'RMCPropFactoryRoboticArm'],
+                     bx0 + 2, mid_y + 2, mid_x - 2, by1 - 2, 22)
+        self.scatter(['RMCBedBunk', 'CMChair', 'RMCWaterCooler', 'RMCSofa', 'RMCRackBrown', 'CrateGenericSteel'],
+                     mid_x + 2, mid_y + 2, bx1 - 2, by1 - 2, 20)
+        for x in range(px0 + 4, px1 - 4, 4):
+            self.decal('RMCDecalOilBase', x, py0 + 1, '#FFFFFFC0')
+        self.rect(-36, -40, -20, -32, 'FloorSteelMono')
         self.ent('DHControlPointTerminal', (px0 + px1) // 2, py0 - 2, free=True)
         self.lz(-28, -8, 'ЗП-2 Oil Rig (shuttle only)', clear=7)
-        # Tanker pontoon EAST of main deck (new placement vs old south clone)
-        tx0, ty0, tx1, ty1 = 4, -20, 40, 0
+        # Tanker pontoon EAST — multi-room ops cabin
+        tx0, ty0, tx1, ty1 = 4, -22, 44, 2
         self.dry(tx0 - 2, ty0 - 2, tx1 + 2, ty1 + 2)
         self.rect(tx0, ty0, tx1, ty1, 'FloorSteel')
         for x in range(tx0, tx1 + 1):
@@ -390,36 +414,50 @@ class OilRig(BaseSector):
         for y in range(ty0 + 1, ty1):
             for x in (tx0, tx1):
                 self.ent('WallReinforced', x, y, free=True)
-        # Catwalk bridge main→tanker through shallows
         for x in range(px1, tx0):
             self.dry(x, -4, x, -1)
             self.tile(x, -3, 'FloorWood')
             self.tile(x, -2, 'FloorWood')
-        for x in range(tx0 + 4, tx1 - 4, 5):
-            self.ent('RMCFiltrationMachineSoloTankEmpty', x, (ty0 + ty1) // 2)
-        sx = tx0 + 2
-        cy = (ty0 + ty1) // 2
-        self.rmc_building(sx, ty0 + 2, sx + 12, ty1 - 2, 'RMCWallHybrisaHull', 'FloorDark',
-                          doors=[(sx + 12, cy, 'AirlockGlass')],
-                          windows=[(sx + 4, ty1 - 2), (sx + 8, ty1 - 2)],
-                          interior=['RMCMachinePropBig3', 'RMCBarrelBlack', 'ChairOfficeDark'])
-        self.ladder(sx + 4, cy, 0, 1)
-        self.lv_building(1, sx, ty0 + 2, sx + 12, ty1 - 2, 'RMCWallHybrisaHull', 'FloorDark',
-                         windows=[(sx + 4, ty1 - 2), (sx + 8, ty1 - 2)])
-        for i, proto in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
-            self.lv_ent(1, proto, sx + 2 + i * 2, ty1 - 3)
-        # −1 under-platform plant
+        sx, sy0, sx1, sy1 = tx0 + 2, ty0 + 2, tx1 - 2, ty1 - 2
+        self.rmc_building(sx, sy0, sx1, sy1, hull, 'FloorDark',
+                          doors=[(sx, (sy0 + sy1) // 2, 'AirlockGlass')],
+                          windows=[(sx + 8, sy1), (sx + 20, sy1), (sx + 30, sy1)])
+        split = sx + 18
+        for y in range(sy0 + 1, sy1):
+            if y not in ((sy0 + sy1) // 2, (sy0 + sy1) // 2 + 1):
+                self.ent(hull, split, y, free=True)
+        self.rect(sx + 1, sy0 + 1, split - 1, sy1 - 1, 'FloorSteelMono')
+        self.rect(split + 1, sy0 + 1, sx1 - 1, sy1 - 1, 'FloorDark')
+        self.scatter(['RMCFiltrationMachineSoloTankEmpty', 'RMCBarrelBlack', 'RMCMachinePropBig4',
+                      'RMCMachinePropBig7', 'RMCBarrelYellow'],
+                     sx + 2, sy0 + 2, split - 2, sy1 - 2, 24)
+        self.scatter(['ComputerRadar', 'ChairOfficeDark', 'CMChairOfficeDark', 'RMCMachinePropBig3', 'RMCStool'],
+                     split + 2, sy0 + 2, sx1 - 2, sy1 - 2, 16)
+        self.ladder(sx + 4, (sy0 + sy1) // 2, 0, 1)
+        self.lv_building(1, sx, sy0, sx1, sy1, hull, 'FloorDark',
+                         windows=[(sx + 8, sy1), (sx + 20, sy1)])
+        for i, proto in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar', 'ComputerAlert')):
+            self.lv_ent(1, proto, sx + 3 + i * 3, sy1 - 3)
+            self.lv_ent(1, 'ChairOfficeDark', sx + 3 + i * 3, sy1 - 4)
+        # −1 under-platform plant rooms
         self.ladder(px0 + 10, py0 + 4, -1, 0)
         self.lv_building(-1, px0 + 2, py0 + 2, px1 - 2, py1 - 2, 'WallReinforced', 'Plating',
                          lights='Poweredlight')
-        for x in range(px0 + 6, px1 - 4, 5):
+        mx = (px0 + px1) // 2
+        for y in range(py0 + 3, py1 - 2):
+            if y % 5:
+                self.lv_ent(-1, 'WallReinforced', mx, y)
+        for x in range(px0 + 4, mx - 2, 4):
             self.lv_ent(-1, 'RMCFiltrationMachineSoloTankWaste', x, py0 + 5)
-            self.lv_ent(-1, 'RMCBarrelBlack', x, py1 - 3)
-        self.lv_ent(-1, 'ComputerBroken', px0 + 10, py1 - 4)
-        self.lv_ent(-1, 'RMCFiltrationMachineBroken', px0 + 16, py0 + 6)
-        # +2 helideck on cross stem
-        hx0, hy0, hx1, hy1 = -34, -36, -22, -24
-        self.ladder(-28, -20, 0, 2)
+            self.lv_ent(-1, 'RMCBarrelBlack', x, py1 - 4)
+            self.lv_ent(-1, 'RMCMachinePropBig6', x, (py0 + py1) // 2)
+        for x in range(mx + 3, px1 - 3, 4):
+            self.lv_ent(-1, 'RMCFiltrationMachineBroken', x, py0 + 6)
+            self.lv_ent(-1, 'RMCBarrelYellow', x, py1 - 4)
+            self.lv_ent(-1, 'ComputerBroken', x, (py0 + py1) // 2)
+        # +2 helideck
+        hx0, hy0, hx1, hy1 = -36, -40, -20, -26
+        self.ladder(-28, -22, 0, 2)
         self.lv_rect(2, hx0, hy0, hx1, hy1, 'FloorSteelMono')
         for x in range(hx0, hx1 + 1):
             for y in (hy0, hy1):
@@ -428,19 +466,28 @@ class OilRig(BaseSector):
             for x in (hx0, hx1):
                 self.lv_ent(2, 'Railing', x, y)
         crane = 'RMCPropVehicleCargoCrane'
-        self.lv_ent(2, crane if crane in self.known else 'MachineFrame', -28, -30)
-        # NE islet barracks (footbridge only)
-        self.dry(28, 32, 56, 56)
-        self.rect(30, 34, 54, 54, CONCRETE)
+        self.lv_ent(2, crane if crane in self.known else 'MachineFrame', -28, -33)
+        # NE islet barracks — partitioned bunk / mess
+        self.dry(28, 32, 58, 58)
+        self.rect(30, 34, 56, 56, CONCRETE)
         for x in range(tx1, 30):
             self.dry(x, 10, x, 12)
             self.tile(x, 10, 'FloorWood')
             self.tile(x, 11, 'FloorWood')
-        self.rmc_building(34, 38, 50, 50, 'RMCWallHybrisaOffice', 'FloorWood',
-                          doors=[(42, 38, 'AirlockCargoGlass')], roof=True,
-                          interior=['RMCBedBunk', 'Chair', 'RMCBarrelBlack'])
-        self.ent('DHSpawnPointRepublicInfantry', 38, 42, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', 44, 42, free=True)
+        self.rmc_building(32, 36, 54, 54, 'RMCWallHybrisaOffice', 'FloorWood',
+                          doors=[(42, 36, 'AirlockCargoGlass')], roof=True,
+                          windows=[(36, 54), (42, 54), (48, 54)])
+        for y in range(37, 54):
+            if y not in (44, 45):
+                self.ent('RMCWallHybrisaOffice', 43, y, free=True)
+        self.rect(33, 37, 42, 53, 'FloorWood')
+        self.rect(44, 37, 53, 53, 'FloorWhite')
+        self.scatter(['RMCBedBunk', 'RMCBedBunkBlue', 'CMChair', 'RMCWaterCooler'],
+                     34, 38, 41, 52, 18)
+        self.scatter(['RMCSofa', 'RMCCouchMid', 'CMChairComfy', 'RMCBeerCooler', 'RMCPlanter', 'Table'],
+                     45, 38, 52, 52, 16)
+        self.ent('DHSpawnPointRepublicInfantry', 36, 42, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 48, 42, free=True)
 
     def build(self):
         self.ground()
@@ -754,7 +801,7 @@ class FoothillsPko(BaseSector):
         -1: ('foothills_pko_m1.yml', 'Foothills PKO −1'),
         1: ('foothills_pko_p1.yml', 'Foothills PKO +1'),
     }
-    seed = 202612216
+    seed = 202612217  # bump: partitioned RuCM battery interiors
     ambient = '#C0A878FF'
 
     def ground(self):
@@ -771,45 +818,76 @@ class FoothillsPko(BaseSector):
                     self.ent(tb.ROCK, x, y)
 
     def pko_battery(self):
-        # Long E–W gun gallery dug into northern ridge — not a centered T-box.
+        # Long E–W gallery with real RuCM multi-room interiors (gun / CIC / ammo / barracks).
         x0, y0, x1, y1 = -60, 36, 80, 90
+        wall = 'RMCWallHybrisaHull'
         self.rect(x0 - 4, y0 - 6, x1 + 4, y0 - 1, tb.DIRT)
-        self.rect(x0, y0, x1, y1, 'FloorSteel')  # huge gallery footprint for overview
-        self.rmc_building(x0, y0, x1, y1, 'RMCWallHybrisaHull', 'FloorSteel',
+        self.rect(x0, y0, x1, y1, 'FloorSteel')
+        self.rmc_building(x0, y0, x1, y1, wall, 'FloorSteel',
                           doors=[(-18, y0, 'DHAirlockRepublicGlassLocked'),
-                                 (-17, y0, 'DHAirlockRepublicGlassLocked')],
-                          windows=[],
-                          interior=['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3',
-                                    'RMCBarrelBlack', 'Chair', 'Rack'])
-        # Dual 400mm mounts along gallery
-        for gx in (-20, 12):
+                                 (-17, y0, 'DHAirlockRepublicGlassLocked'),
+                                 (40, y0, 'DHAirlockRepublicGlassLocked')],
+                          windows=[(x0 + 20, y1), (0, y1), (40, y1), (x1 - 20, y1)],
+                          window='RMCWindowHybrisaReinforced')
+        # Vertical partitions → four rooms
+        for px in (-10, 20, 50):
+            for y in range(y0 + 1, y1):
+                if y not in (y0 + 8, y0 + 9):
+                    self.ent(wall, px, y, free=True)
+        # Floors per room (overview-readable)
+        self.rect(x0 + 1, y0 + 1, -11, y1 - 1, 'FloorSteelMono')   # west guns
+        self.rect(-9, y0 + 1, 19, y1 - 1, 'FloorDark')             # CIC
+        self.rect(21, y0 + 1, 49, y1 - 1, 'FloorSteel')            # ammo
+        self.rect(51, y0 + 1, x1 - 1, y1 - 1, 'FloorWood')         # barracks
+        # Gun room interiors
+        self.scatter(['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCBarrelBlack', 'RMCRackBrown',
+                      'CMChair', 'RMCStool'],
+                     x0 + 2, y0 + 2, -12, y1 - 2, 36)
+        for gx in (-40, -28):
             self.ent('DHHeavyGunBreech400', gx, y0 + 14, tb.R90)
             self.ent('DHHeavyGunBarrel400', gx - 1, y0 + 14, tb.R90)
-        self.ent('DHComputerAntiOrbital', 24, y0 + 14, tb.R180,
+        # CIC
+        self.scatter(['ComputerRadar', 'ComputerAlert', 'ChairOfficeDark', 'CMChairOfficeDark',
+                      'RMCMachinePropBig3', 'RMCWaterCooler', 'Table'],
+                     -8, y0 + 2, 18, y1 - 2, 28)
+        self.ent('DHComputerAntiOrbital', 8, y0 + 20, tb.R180,
                  comps=['    - type: ApcPowerReceiver', '      powerLoad: 50',
                         '    - type: DHControlPointPowered', '      point: pko'])
-        self.ent('Chair', 24, y0 + 15)
+        self.ent('ChairOfficeDark', 8, y0 + 21)
+        self.ent('DHControlPointAntiOrbital', -4, y0 + 24)
+        self.ent('DHCommsRelayRepublic', -6, y0 + 6, free=True)
+        # Ammo magazine
+        self.scatter(['RMCBarrelYellow', 'RMCBarrelRed', 'RMCRackBrown', 'CrateGenericSteel',
+                      'RMCMachinePropBig4', 'RMCBarrelBlack'],
+                     22, y0 + 2, 48, y1 - 2, 34)
         for i, s in enumerate(['HighExplosive', 'ArmorPiercing', 'Incendiary']):
-            self.ent('DHHeavyShell400' + s, 20 + i, y0 + 8)
-            self.ent('DHHeavyShell400' + s, -24 + i, y0 + 8)
-        self.ent('DHControlPointAntiOrbital', -30, y0 + 20)
-        self.ent('DHCommsRelayRepublic', -30, y0 + 6, free=True)
+            self.ent('DHHeavyShell400' + s, 28 + i, y0 + 10)
+            self.ent('DHHeavyShell400' + s, 36 + i, y0 + 10)
+            self.ent('DHHeavyShell400' + s, 28 + i, y0 + 30)
+        # Barracks / lounge
+        self.scatter(['RMCBedBunk', 'RMCBedBunkBlue', 'CMChair', 'CMChairComfy', 'RMCSofa',
+                      'RMCCouchMid', 'RMCWaterCooler', 'RMCPlanter', 'RMCBeerCooler'],
+                     52, y0 + 2, x1 - 2, y1 - 2, 40)
         self.rect(x1 + 4, y0 + 2, x1 + 14, y0 + 12, 'FloorSteelMono')
         self.ent('DHLightPostGrid', x1 + 9, y0 + 7, name='comms_mast_predeploy:FoothillsPko', free=True)
         self.ladder(-28, y0 + 6, -1, 0)
-        self.lv_building(-1, -32, y0 + 2, -8, y0 + 18, 'WallReinforced', 'FloorDark',
+        self.lv_building(-1, -40, y0 + 2, -8, y0 + 22, 'WallReinforced', 'FloorDark',
                          lights='Poweredlight')
-        for x in range(-30, -10, 3):
-            self.lv_ent(-1, 'Rack', x, y0 + 16)
+        for x in range(-38, -10, 3):
+            self.lv_ent(-1, 'RMCRackBrown' if 'RMCRackBrown' in self.known else 'Rack', x, y0 + 18)
+            self.lv_ent(-1, 'RMCBarrelBlack', x, y0 + 8)
+            self.lv_ent(-1, 'CrateGenericSteel', x, y0 + 12)
         self.ladder(0, y0 + 6, 0, 1)
-        self.lv_building(1, x0 + 2, y0 + 2, x1 - 2, y1 - 2, 'WallReinforced', 'FloorDark',
-                         windows=[(x0 + 12, y1 - 2), (0, y1 - 2), (x1 - 12, y1 - 2)])
-        self.lv_ent(1, 'ComputerRadar', -10, y1 - 4)
-        self.lv_ent(1, 'ChairOfficeDark', -10, y1 - 5)
+        self.lv_building(1, x0 + 2, y0 + 2, x1 - 2, y1 - 2, wall, 'FloorDark',
+                         windows=[(x0 + 12, y1 - 2), (0, y1 - 2), (40, y1 - 2), (x1 - 12, y1 - 2)])
+        for x in range(x0 + 8, x1 - 8, 8):
+            self.lv_ent(1, 'ComputerRadar', x, y1 - 4)
+            self.lv_ent(1, 'ChairOfficeDark', x, y1 - 5)
         self.lv_ent(1, 'DHHeavyGunBreech400', 12, y0 + 12, tb.R90)
         self.lz(-48, 20, 'LZ Foothills', clear=8)
         self.ent('DHSpawnPointRepublicAntiAir', -24, y0 + 4, free=True)
         self.ent('DHSpawnPointRepublicInfantry', -20, y0 + 4, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', 56, y0 + 10, free=True)
 
     def build(self):
         self.ground()

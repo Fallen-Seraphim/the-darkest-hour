@@ -29,22 +29,31 @@ import terminus3_build as t3  # noqa: E402
 W, H = 256, 256
 OUT = os.path.join(tb.ROOT, 'Resources/Maps/_DarkestHour/Assault/Sectors')
 
-# NEW ops silhouette: long N–S runway west of center, L-terminal SW, tower mid-west,
-# hangars SE, fuel/cargo south — not a centered grey pad clone.
-PAD = (-64, -72, 24, 64)          # elongated runway / apron (N–S)
-ZP3 = (-20, 8)                    # ЗП-3 mid-runway
-TERMINAL = (-60, -20, -28, 12)    # L-terminal west of runway
-TOWER = (-24, 28, -8, 48)         # tower north of terminal
-HANGAR_A = (32, -20, 56, 8)
-HANGAR_B = (32, 14, 56, 40)
-FUEL_YARD = (-56, -100, -16, -76)
-CARGO = (20, -100, 72, -76)
-FUEL_BUNKER = (-48, -96, -20, -80)
+# HARD rebuild: E–W runway (was N–S) + multi-wing Hybrisa terminal north + hangars west.
+# Overview must clearly differ from prior centered grey pad.
+PAD = (-112, -40, 112, 16)        # very wide E–W runway (was N–S centered pad)
+ZP3 = (0, -12)                    # ЗП-3 on runway centerline
+TERMINAL = (-56, 22, 56, 88)      # large multi-room terminal N of runway
+TOWER = (64, 28, 96, 70)          # tower NE of terminal
+HANGAR_A = (-122, -28, -80, 18)
+HANGAR_B = (-122, 26, -80, 78)
+FUEL_YARD = (70, -90, 118, -50)
+CARGO = (-60, -100, 48, -56)
+FUEL_BUNKER = (76, -86, 112, -54)
 
 # Road policy: ONLY Spaceport ↔ MilitaryBase (no N Desert / S Village tunnels).
 TUNNELS = (
     ('W', 'MilitaryBase', -26),
 )
+
+# Vendored _RMC14 interior kit (CC-BY-SA lineage) — real room furniture, not wall-only.
+RMC_INTERIOR = [
+    'CMChair', 'CMChairComfy', 'CMChairComfyBlue', 'CMChairOfficeDark', 'RMCStool',
+    'RMCBenchLeft', 'RMCBenchRight', 'RMCSofa', 'RMCSofaBlack', 'RMCCouchMid', 'RMCCouchEnd',
+    'RMCBedBunk', 'RMCBedBunkBlue', 'RMCWaterCooler', 'RMCPlanter',
+    'RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3', 'RMCMachinePropBig4',
+    'RMCBarrelBlack', 'RMCBarrelYellow', 'RMCRackBrown', 'RMCCarpetBlue1', 'RMCCarpetBeige1',
+]
 
 TUNNEL_WIDTH = 10
 TUNNEL_DEPTH = 14
@@ -68,7 +77,7 @@ class SpaceportMap(t3.Map3):
 
     def __init__(self, known):
         super().__init__(known)
-        self.rng = random.Random(20261210)
+        self.rng = random.Random(20261230)  # bump seed — new terrain + layout
         # +3 cupola (Map3 only preallocates −2…+2)
         self.levels[3] = tb.Level()
         # Нет умеренной зоны — весь сектор пустынный (песчаные бури).
@@ -77,22 +86,45 @@ class SpaceportMap(t3.Map3):
     def weather_free_areas(self):
         return []
 
+    def _wall(self, *cands):
+        for c in cands:
+            if c in self.known:
+                return c
+        return 'WallReinforced'
+
+    def _win(self, *cands):
+        for c in cands:
+            if c in self.known:
+                return c
+        return 'ReinforcedWindow'
+
+    def furnish(self, x0, y0, x1, y1, kit, n=None):
+        """Dense RuCM interior placement inside a room (license: repo _RMC14)."""
+        kit = [p for p in kit if p in self.known]
+        if not kit:
+            return
+        n = n if n is not None else max(6, (x1 - x0) * (y1 - y0) // 10)
+        self.scatter(kit, x0, y0, x1, y1, n)
+
     # ---------- рельеф ----------
 
     def ground(self):
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
-                n = tb.noise(x, y, 18, 41)
-                if n > 0.72:
+                n = tb.noise(x, y, 21, 53)
+                # Horizontal dune bands (overview-visible — different from old isotropic noise)
+                if (y + 80) % 29 < 5:
+                    self.tiles[(x, y)] = 'FloorLowDesert'
+                elif n > 0.7:
                     self.tiles[(x, y)] = 'FloorDesert'
-                elif n < 0.18:
+                elif n < 0.2:
                     self.tiles[(x, y)] = 'FloorLowDesert'
                 else:
                     self.tiles[(x, y)] = tb.SAND
-        # гряда скал на востоке (как SP_RIDGE у космодрома Terminus)
-        for x in range(tb.X1 - 22, tb.X1 - 2):
-            for y in range(tb.Y0 + 8, tb.Y1 - 8):
-                if tb.noise(x, y, 7, 77) > 0.55 and (x, y) not in self.res:
+        # Rock ridge along NORTH edge (was east) — silhouette change
+        for y in range(tb.Y1 - 18, tb.Y1 - 2):
+            for x in range(tb.X0 + 8, tb.X1 - 8):
+                if tb.noise(x, y, 9, 91) > 0.52 and (x, y) not in self.res:
                     self.ent(tb.ROCK, x, y)
 
     def nature(self):
@@ -111,18 +143,17 @@ class SpaceportMap(t3.Map3):
     # ---------- дороги и тоннели ----------
 
     def roads(self):
-        # Service ring on apron (local only) + short W asphalt to MB tunnel. No N/S/E highways.
+        # Service ring on E–W apron + short W asphalt to MB tunnel only.
         x0, y0, x1, y1 = PAD
         self.rect(x0 - 2, y1 + 1, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x0 - 2, y0 - 3, x0 - 1, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x1 + 1, y0 - 3, x1 + 2, y1 + 3, 'RMCFloorAsphalt')
         self.rect(x0 - 2, y0 - 3, x1 + 2, y0 - 1, 'RMCFloorAsphalt')
-        # Short west approach aligned to MB E mouth (y≈-26)
         self.rect(tb.X0 + 16, -30, x0 - 2, -22, 'RMCFloorAsphalt')
-        # Bright runway centerline (overview-visible FloorDark stripe)
-        self.rect((x0 + x1) // 2 - 3, y0 + 4, (x0 + x1) // 2 + 3, y1 - 4, 'FloorDark')
-        for y in range(y0, y1, 18):
-            self.post(x0 - 1, y)
+        # Runway centerline E–W (overview: dark stripe through apron)
+        self.rect(x0 + 4, (y0 + y1) // 2 - 2, x1 - 4, (y0 + y1) // 2 + 2, 'FloorDark')
+        for x in range(x0, x1, 20):
+            self.post(x, y1 + 2)
 
     def tunnel(self, edge, neighbor, center):
         """Коридор 10 тайлов + маркеры стыка. Тоннель только на Z0."""
@@ -200,133 +231,152 @@ class SpaceportMap(t3.Map3):
         x0, y0, x1, y1 = PAD
         self.rect(x0, y0, x1, y1, 'FloorConcreteMono')
         zx, zy = ZP3
-        self.rect(zx - 8, zy - 8, zx + 8, zy + 8, 'FloorDark')
-        self.rect(zx - 6, zy - 6, zx + 6, zy + 6, 'FloorSteelMono')
+        self.rect(zx - 10, zy - 8, zx + 10, zy + 8, 'FloorDark')
+        self.rect(zx - 8, zy - 6, zx + 8, zy + 6, 'FloorSteelMono')
         self.lz(zx, zy, 'ЗП-3 Космодром')
-        # вторичные площадки ( transient LZ для Империи при разрушении основной)
-        for cx, cy, name in ((x0 + 12, y0 + 10, 'ЗП-3A Запад'), (x1 - 12, y0 + 10, 'ЗП-3B Восток')):
-            self.rect(cx - 5, cy - 5, cx + 5, cy + 5, 'FloorDark')
+        for cx, cy, name in ((x0 + 20, zy, 'ЗП-3A Запад'), (x1 - 20, zy, 'ЗП-3B Восток')):
+            self.rect(cx - 6, cy - 5, cx + 6, cy + 5, 'FloorDark')
             self.ent('DHLandingZoneTemporary', cx, cy, name=name)
-            for i in range(-5, 6, 2):
+            for i in range(-6, 7, 2):
                 self.decal('WarnLineGreyscaleN', cx + i, cy - 5, '#E0C060C0')
-        for x in range(x0, x1 + 1, 10):
+        for x in range(x0, x1 + 1, 12):
             self.post(x, y1 + 1)
             self.post(x, y0 - 1)
-        self.decal('burnt1', x0 + 14, y0 + 16)
-        self.decal('burnt3', x0 + 15, y0 + 17)
 
     def terminal(self):
+        """Multi-room Hybrisa terminal with real RuCM furniture interiors."""
         x0, y0, x1, y1 = TERMINAL
-        wall = 'RMCWallHybrisaSpacePortReinforced' if 'RMCWallHybrisaSpacePortReinforced' in self.known else 'WallReinforced'
-        win = 'RMCWindowHybrisaSpacePort' if 'RMCWindowHybrisaSpacePort' in self.known else 'ReinforcedWindow'
+        wall = self._wall('RMCWallHybrisaSpacePortReinforced', 'RMCWallHybrisaSpacePort')
+        win = self._win('RMCWindowHybrisaSpacePort', 'RMCWindowHybrisaReinforced')
         self.building(x0, y0, x1, y1, wall, 'FloorSteel',
-                      doors=[((x0 + x1) // 2, y0, 'AirlockGlass'), ((x0 + x1) // 2 + 1, y0, 'AirlockGlass'),
-                             (x1, (y0 + y1) // 2, 'AirlockGlass'), ((x0 + x1) // 2 - 6, y1, 'AirlockGlass')],
-                      windows=[(x, y0) for x in range(x0 + 2, x1, 3)
-                               if x not in ((x0 + x1) // 2, (x0 + x1) // 2 + 1)] +
-                              [(x, y1) for x in range(x0 + 2, x1, 3)],
+                      doors=[(0, y0, 'AirlockGlass'), (1, y0, 'AirlockGlass'),
+                             (x1, 40, 'AirlockGlass'), (-20, y1, 'AirlockGlass'), (20, y1, 'AirlockGlass')],
+                      windows=[(x, y0) for x in range(x0 + 3, x1 - 2, 4) if x not in (0, 1)] +
+                              [(x, y1) for x in range(x0 + 3, x1 - 2, 4)],
                       window=win)
-        self.scatter(['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCBarrelBlack', 'Chair'],
-                     x0 + 2, y0 + 2, x1 - 2, y1 - 2, 18)
+        # Internal partitions → departure hall / security / lounge / ops
         mid = (x0 + x1) // 2
-        for x in range(x0 + 3, x1 - 2, 4):
-            for y in (y0 + 3, y0 + 6, y0 + 9):
-                self.ent('Chair', x, y, tb.R180)
-                self.ent('Chair', x + 1, y, tb.R180)
-        for x in range(x0 + 4, x1 - 4, 2):
-            self.ent('TableCounterMetal', x, y1 - 6)
+        for y in range(y0 + 1, y1):
+            if y not in (40, 41):
+                self.ent(wall, mid, y, free=True)
+        for x in range(x0 + 1, mid):
+            if x not in (-20, -19):
+                self.ent(wall, x, 48, free=True)
+        for x in range(mid + 1, x1):
+            if x not in (20, 21):
+                self.ent(wall, x, 48, free=True)
+        # Floors per room (overview-readable)
+        self.rect(x0 + 1, y0 + 1, mid - 1, 47, 'FloorWhite')          # departure
+        self.rect(mid + 1, y0 + 1, x1 - 1, 47, 'FloorDark')            # security/ops
+        self.rect(x0 + 1, 49, mid - 1, y1 - 1, 'FloorWood')            # lounge
+        self.rect(mid + 1, 49, x1 - 1, y1 - 1, 'FloorSteel')           # back office
+        # RuCM interiors
+        self.furnish(x0 + 2, y0 + 2, mid - 2, 46,
+                     ['CMChair', 'CMChairComfy', 'RMCBenchLeft', 'RMCBenchRight', 'RMCSofa',
+                      'RMCWaterCooler', 'RMCPlanter', 'RMCCarpetBeige1'], 48)
+        self.furnish(mid + 2, y0 + 2, x1 - 2, 46,
+                     ['RMCMachinePropBig1', 'RMCMachinePropBig2', 'CMChairOfficeDark', 'ChairOfficeDark',
+                      'ComputerRadar', 'RMCStool'], 32)
+        self.furnish(x0 + 2, 50, mid - 2, y1 - 2,
+                     ['RMCCouchMid', 'RMCCouchEnd', 'RMCSofaBlack', 'CMChairComfyBlue', 'RMCBeerCooler',
+                      'RMCPlanter', 'RMCCarpetBlue1'], 36)
+        self.furnish(mid + 2, 50, x1 - 2, y1 - 2,
+                     ['RMCBedBunk', 'RMCBedBunkBlue', 'RMCRackBrown', 'RMCWaterCooler', 'CrateGenericSteel'], 26)
+        for x in range(x0 + 4, mid - 2, 3):
+            self.ent('TableCounterMetal', x, 44)
         for i, p in enumerate(('VendingMachineCoffee', 'VendingMachineSnack', 'VendingMachineCola')):
-            self.grid(p, x0 + 2 + i, y1 - 1)
-        self.ent('PottedPlantRandom', x0 + 2, y0 + 1)
-        self.ent('PottedPlantRandom', x1 - 1, y0 + 1)
-        # эстакада +1 над залом ожидания
-        self.ladder(mid - 8, y0 + 4, 0, 1)
-        self.lv_building(1, x0 + 2, y0 + 2, x1 - 2, y1 - 2, 'WallReinforced', 'FloorDark',
-                         windows=[(x, y1 - 2) for x in range(x0 + 4, x1 - 2, 3)])
-        for x in range(x0 + 6, x1 - 4, 5):
-            self.lv_ent(1, 'ChairOfficeDark', x, y0 + 8)
-            self.lv_ent(1, 'Table', x, y0 + 10)
-        # спавн защитников терминала (не основной гарнизон — тот в MilitaryBase)
-        for i in range(4):
-            self.ent('DHSpawnPointRepublicInfantry', x0 + 6 + i * 3, y0 + 12, free=True)
+            self.grid(p, x0 + 3 + i, y1 - 2)
+        self.ent('RMCConcreteStatue', mid - 4, 52, free=True)
+        self.ladder(mid - 10, y0 + 6, 0, 1)
+        self.lv_building(1, x0 + 2, y0 + 2, x1 - 2, y1 - 2, wall, 'FloorDark',
+                         windows=[(x, y1 - 2) for x in range(x0 + 6, x1 - 4, 4)])
+        for x in range(x0 + 8, x1 - 6, 5):
+            self.lv_ent(1, 'CMChairComfy' if 'CMChairComfy' in self.known else 'ChairOfficeDark', x, y0 + 10)
+            self.lv_ent(1, 'Table', x, y0 + 12)
+        for i in range(6):
+            self.ent('DHSpawnPointRepublicInfantry', x0 + 8 + i * 4, y0 + 16, free=True)
 
     def tower(self):
         x0, y0, x1, y1 = TOWER
-        self.building(x0, y0, x1, y1, 'WallReinforced', 'FloorDark',
+        wall = self._wall('RMCWallHybrisaSpacePortReinforced', 'RMCWallHybrisaHull')
+        win = self._win('RMCWindowHybrisaSpacePort', 'RMCWindowHybrisaReinforced')
+        self.building(x0, y0, x1, y1, wall, 'FloorDark',
                       doors=[((x0 + x1) // 2, y0, 'AirlockGlass')],
-                      windows=[(x0 + 2, y1), (x0 + 5, y1), (x0 + 8, y1), (x1, y0 + 4), (x0, y0 + 4)],
-                      window='ReinforcedWindow')
-        for x, p in ((x0 + 2, 'ComputerAlert'), (x0 + 5, 'ComputerPowerMonitoring'), (x0 + 8, 'ComputerRadar')):
+                      windows=[(x0 + 3, y1), (x0 + 8, y1), (x0 + 13, y1), (x1, y0 + 6), (x0, y0 + 6)],
+                      window=win)
+        self.furnish(x0 + 2, y0 + 2, x1 - 2, y1 - 2,
+                     ['ComputerRadar', 'ComputerAlert', 'ChairOfficeDark', 'RMCMachinePropBig3', 'CMChairOfficeDark'], 18)
+        for x, p in ((x0 + 3, 'ComputerAlert'), (x0 + 8, 'ComputerPowerMonitoring'), (x0 + 13, 'ComputerRadar')):
             self.grid(p, x, y1 - 1)
             self.ent('ChairOfficeDark', x, y1 - 2)
-        # КП космопорта у башни (очки сектора позже — через захват)
         self.ent('DHControlPointSpaceport', (x0 + x1) // 2, y0 - 2)
-        self.ladder(x0 + 2, y0 + 5, 0, 3)
+        self.ladder(x0 + 3, y0 + 6, 0, 3)
         for z in (1, 2, 3):
-            self.lv_building(z, x0, y0, x1, y1, 'WallReinforced', 'FloorDark',
-                             windows=[(x0 + i, y1) for i in range(1, x1 - x0)] +
-                                     [(x1, y0 + i) for i in range(1, y1 - y0)])
+            self.lv_building(z, x0, y0, x1, y1, wall, 'FloorDark',
+                             windows=[(x0 + i, y1) for i in range(2, x1 - x0 - 1, 2)])
         for i, p in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
-            self.lv_ent(2, p, x1 - 1, y0 + 2 + i * 2)
-            self.lv_ent(2, 'ChairOfficeDark', x1 - 2, y0 + 2 + i * 2)
-        # +3 cupola — open observation with railings / long-range radar
+            self.lv_ent(2, p, x1 - 2, y0 + 3 + i * 3)
+            self.lv_ent(2, 'ChairOfficeDark', x1 - 3, y0 + 3 + i * 3)
         for i, p in enumerate(('ComputerRadar', 'ComputerAlert', 'ComputerRadar')):
-            self.lv_ent(3, p, x0 + 2 + i * 3, y1 - 2)
-            self.lv_ent(3, 'ChairOfficeDark', x0 + 2 + i * 3, y1 - 3)
-        self.ent('DHSpawnPointRepublicCommand', (x0 + x1) // 2, y0 + 3, free=True)
+            self.lv_ent(3, p, x0 + 4 + i * 4, y1 - 3)
+            self.lv_ent(3, 'ChairOfficeDark', x0 + 4 + i * 4, y1 - 4)
+        self.ent('DHSpawnPointRepublicCommand', (x0 + x1) // 2, y0 + 4, free=True)
 
     def hangars(self):
+        wall = self._wall('RMCWallHybrisaEngiReinforced', 'RMCWallHybrisaEngi')
         for (hx0, hy0, hx1, hy1) in (HANGAR_A, HANGAR_B):
-            self.building(hx0, hy0, hx1, hy1, 'WallSolid', 'FloorSteel',
-                          skip=[(x, hy0) for x in range(hx0 + 2, hx1 - 1)], light_step=6)
-            self.ent('RMCPropVehicleLoaderTruckWhiteFilled', hx0 + 3, hy0 + 6,
-                     foot=[(hx0 + 3 + i, hy0 + 6 + j) for i in range(3) for j in range(2)])
-            self.ent('RMCPropVehicleSmallTruckBlueCargo', hx0 + 3, hy0 + 12,
-                     foot=[(hx0 + 3, hy0 + 12), (hx0 + 4, hy0 + 12)])
-            for y in range(hy0 + 3, hy1 - 1, 3):
-                self.ent('Rack', hx1 - 1, y)
-                self.ent('CrateGenericSteel', hx1 - 2, y)
-            # +1 мостки над ангаром
-            self.ladder(hx0 + 2, hy1 - 2, 0, 1)
+            self.building(hx0, hy0, hx1, hy1, wall, 'FloorSteel',
+                          skip=[(hx0, y) for y in range(hy0 + 2, hy1 - 1)], light_step=6)
+            self.furnish(hx0 + 2, hy0 + 2, hx1 - 2, hy1 - 2,
+                         ['RMCMachinePropBig4', 'RMCMachinePropBig5', 'RMCBarrelBlack', 'RMCBarrelYellow',
+                          'RMCRackBrown', 'CrateGenericSteel', 'RMCPropFactoryConveyer'], 20)
+            self.ent('RMCPropVehicleLoaderTruckWhiteFilled', hx0 + 6, hy0 + 8,
+                     foot=[(hx0 + 6 + i, hy0 + 8 + j) for i in range(3) for j in range(2)])
+            self.ent('RMCPropVehicleSmallTruckBlueCargo', hx0 + 6, hy0 + 16,
+                     foot=[(hx0 + 6, hy0 + 16), (hx0 + 7, hy0 + 16)])
+            self.ladder(hx0 + 3, hy1 - 3, 0, 1)
             self.lv_rect(1, hx0 + 1, hy0 + 1, hx1 - 1, hy1 - 1, 'FloorSteelDirty')
             for x in range(hx0 + 1, hx1):
                 for y in (hy0 + 1, hy1 - 1):
                     self.lv_ent(1, 'Railing', x, y)
-            self.scatter(['CrateGenericSteel', 'RMCBarrelBlack'], hx0 + 2, hy0 + 2, hx1 - 3, hy1 - 3, 4)
 
     def fuel_and_cargo(self):
         fx0, fy0, fx1, fy1 = FUEL_YARD
-        self.fence_rect(fx0, fy0, fx1, fy1, gates=[(fx1, (fy0 + fy1) // 2), (fx1, (fy0 + fy1) // 2 + 1)])
+        wall = self._wall('RMCWallHybrisaEngi', 'WallReinforced')
+        self.fence_rect(fx0, fy0, fx1, fy1, gates=[(fx0, (fy0 + fy1) // 2), (fx0, (fy0 + fy1) // 2 + 1)])
         self.rect(fx0 + 1, fy0 + 1, fx1 - 1, fy1 - 1, 'FloorConcrete')
-        for y in range(fy0 + 3, fy1 - 2, 4):
-            self.ent('RMCFiltrationMachineSoloTankWaste', fx0 + 3, y)
-        self.scatter(['RMCBarrelRed', 'RMCBarrelYellow', 'RMCBarrelBlack', 'RMCBarrelFire'],
-                     fx0 + 5, fy0 + 2, fx1 - 2, fy1 - 2, 12)
-        # −1 топливный склад
+        self.building(fx0 + 2, fy0 + 2, fx0 + 18, fy1 - 2, wall, 'FloorDark',
+                      doors=[(fx0 + 2, (fy0 + fy1) // 2, 'AirlockEngineeringGlass')])
+        self.furnish(fx0 + 3, fy0 + 3, fx0 + 17, fy1 - 3,
+                     ['RMCFiltrationMachineSoloTankWaste', 'RMCMachinePropBig6', 'RMCBarrelRed',
+                      'RMCBarrelYellow', 'RMCBarrelFire'], 18)
+        for y in range(fy0 + 4, fy1 - 3, 3):
+            self.ent('RMCFiltrationMachineSoloTankWaste', fx1 - 4, y)
         bx0, by0, bx1, by1 = FUEL_BUNKER
-        self.lv_building(-1, bx0, by0, bx1, by1, 'WallReinforced', 'Plating', lights='Poweredlight')
-        for x in range(bx0 + 3, bx1 - 2, 4):
+        self.lv_building(-1, bx0, by0, bx1, by1, wall, 'Plating', lights='Poweredlight')
+        for x in range(bx0 + 3, bx1 - 2, 3):
             self.lv_ent(-1, 'RMCFiltrationMachineSoloTankWaste', x, by1 - 3)
             self.lv_ent(-1, 'RMCBarrelYellow', x, by0 + 3)
+            self.lv_ent(-1, 'RMCMachinePropBig7' if 'RMCMachinePropBig7' in self.known else 'RMCBarrelBlack',
+                        x, (by0 + by1) // 2)
         self.ladder(bx0 + 2, by0 + 2, -1, 0)
         self.ladder(bx1 - 2, by1 - 2, -1, 0)
-        # грузовой двор
         cx0, cy0, cx1, cy1 = CARGO
         self.rect(cx0, cy0, cx1, cy1, 'FloorConcrete')
         brands = ['WeYa', 'Trijent', 'Novaris', 'Blue', 'Green', 'Red', 'Ferret', 'SPP', 'Avant']
         for y in range(cy0 + 2, cy1 - 2, 3):
             for x in range(cx0 + 2, cx1 - 6, 6):
-                if self.rng.random() < 0.8:
+                if self.rng.random() < 0.85:
                     self.container(x, y, self.rng.choice(brands))
-        self.ent('RMCPropVehicleCargoCrane', cx1 - 3, (cy0 + cy1) // 2,
-                 foot=[(cx1 - 4 + i, (cy0 + cy1) // 2 - 1 + j) for i in range(3) for j in range(3)])
+        self.ent('RMCPropVehicleCargoCrane', cx1 - 4, (cy0 + cy1) // 2,
+                 foot=[(cx1 - 5 + i, (cy0 + cy1) // 2 - 1 + j) for i in range(3) for j in range(3)])
 
     def parking(self):
-        x0, _, x1, y1 = TERMINAL
-        self.rect(x0, y1 + 1, x1, y1 + 3, 'RMCFloorAsphalt')
-        for x in range(x0 + 2, x1 - 2, 3):
-            if self.rng.random() < 0.6:
-                self.car(x, y1 + 2)
+        x0, y0, x1, y1 = TERMINAL
+        self.rect(x0, y0 - 6, x1, y0 - 2, 'RMCFloorAsphalt')
+        for x in range(x0 + 2, x1 - 2, 4):
+            if self.rng.random() < 0.65:
+                self.car(x, y0 - 4)
 
     def markers(self):
         zx, zy = ZP3
@@ -404,13 +454,23 @@ def main():
     args = ap.parse_args()
 
     known, tiles = tb.known_protos()
-    # маркер тоннеля может появиться только в этом PR — не ругаться до записи прототипа
     known.add('DHSectorTunnelConnector')
     known.add('DHWarpPointSpaceport')
+    known |= set(RMC_INTERIOR)
+    known |= {
+        'RMCWallHybrisaSpacePort', 'RMCWallHybrisaSpacePortReinforced', 'RMCWallHybrisaEngi',
+        'RMCWallHybrisaEngiReinforced', 'RMCWallHybrisaHull', 'RMCWindowHybrisaSpacePort',
+        'RMCWindowHybrisaReinforced', 'RMCBeerCooler', 'RMCConcreteStatue',
+        'RMCMachinePropBig5', 'RMCMachinePropBig6', 'RMCMachinePropBig7',
+        'RMCPropFactoryConveyer', 'RMCPropVehicleLoaderTruckWhiteFilled',
+        'RMCPropVehicleSmallTruckBlueCargo', 'RMCPropVehicleCargoCrane',
+        'RMCFiltrationMachineSoloTankWaste',
+    }
     tb.KNOWN_TILES.update(tiles)
     m = build(known)
-    if m.missing - {'DHSectorTunnelConnector', 'DHWarpPointSpaceport'}:
-        print('НЕТ ПРОТОТИПОВ (пропущены):', sorted(m.missing - {'DHSectorTunnelConnector', 'DHWarpPointSpaceport'}))
+    skip = {'DHSectorTunnelConnector', 'DHWarpPointSpaceport'} | set(RMC_INTERIOR)
+    if m.missing - skip:
+        print('НЕТ ПРОТОТИПОВ (пропущены):', sorted(m.missing - skip))
 
     os.makedirs(OUT, exist_ok=True)
     surface = os.path.join(OUT, 'spaceport.yml')
