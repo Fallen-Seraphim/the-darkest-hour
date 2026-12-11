@@ -421,6 +421,28 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
 
+# Military Base map greeting (current Siege home sector)
+dh-assault-briefing-military-base-republic = You are the garrison of the Military Base on REP-27-7.
+    Objective: do not give up the experimental sample — it is in the vault on the lowest tier of the bunker under the base. The Imperial carrier will tear a rift in about {$minutes} min.
+    Hold the base and the neighbouring sectors — dam, oil terminal, village, spaceport — and the mountain anti-orbital, anti-air and radar posts: without them the carrier and dropships act freely.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here. Reinforcements come by truck along the highway from the west and the east.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-military-base-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: land on REP-27-7, take the Military Base and bring the experimental sample from the lowest tier of its bunker aboard.
+    Landing zones: LZ-1 in the mountains, LZ-2 on the tanker by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. Knock out the anti-orbital, anti-air and radar posts that cover the base.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Spaceport sector greeting (LZ-3)
+dh-assault-briefing-spaceport-republic = You are the Republic garrison at the Spaceport on REP-27-7.
+    Objective: hold LZ-3 and the spaceport flagpole. The Imperial carrier will tear a rift in about {$minutes} min — expect dropships and a push inland toward the Military Base.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-spaceport-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: drop on LZ-3 at the Spaceport, take the flagpole, then push inland toward the Military Base and the experimental sample.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
 # Remaining Siege planet sectors (multi-map stubs / generators)
 dh-sector-coast-dam-desc = Coastal sector with the river dam crossing and 10-tile road tunnels.
 dh-sector-oil-rig-desc = Offshore platform and tanker (LZ-2) with shore terminal.
