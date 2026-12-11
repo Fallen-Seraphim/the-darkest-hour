@@ -704,7 +704,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     }
 
     /// <summary>
-    /// Можно ли провести выстрел вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
+    /// Можно ли провести выстрел/удар вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
     /// через проёмы (без сплошного пола на пути). Лестничная шахта с полом под лестницей этим не покрывается —
     /// для look используйте <see cref="NearVerticalLadder"/>.
     /// </summary>
@@ -721,127 +721,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     }
 
     /// <summary>
-    /// Куда уходит выстрел вниз через проём в <paramref name="xy"/> (RuCM/CMU): не глубже
-    /// <paramref name="aimLevel"/>, останавливается на первом полу ниже проёма. Сквозь сплошной пол — нельзя.
-    /// </summary>
-    public bool TryResolveFireDownMap(MapId fromMapId, DHZLevelComponent shooterLevel, Vector2 xy, int aimLevel,
-        out EntityUid destMap)
-    {
-        destMap = default;
-
-        if (aimLevel >= shooterLevel.Level)
-            return false;
-
-        // Точка прицела на уровне стрелка должна быть проёмом — иначе это огонь по своему полу.
-        if (HasFloor(new MapCoordinates(xy, fromMapId)))
-            return false;
-
-        var currentMap = _map.GetMapOrInvalid(fromMapId);
-
-        while (TryGetAdjacentMap(currentMap, -1, out var lowerMap) &&
-               TryComp(lowerMap, out DHZLevelComponent? lower))
-        {
-            currentMap = lowerMap;
-            var point = new MapCoordinates(xy, Transform(lowerMap).MapID);
-
-            // Первый пол ниже проёма — сюда вылет; дальше сквозь бетон нельзя.
-            // Либо достигли уровня наведения (даже без пола — край/воздух).
-            if (HasFloor(point) || lower.Level <= aimLevel)
-            {
-                destMap = lowerMap;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Можно ли провести выстрел/удар вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
-    /// через проёмы (без сплошного пола на пути).
-    /// </summary>
-    public bool CanFireDownThrough(MapId fromMapId, MapId toMapId, Vector2 xy)
-    {
-        if (!TryGetLevel(fromMapId, out var fromLevel) || !TryGetLevel(toMapId, out var toLevel) ||
-            fromLevel.Stack != toLevel.Stack || toLevel.Level >= fromLevel.Level)
-        {
-            return false;
-        }
-
-        return TryResolveFireDownMap(fromMapId, fromLevel, xy, toLevel.Level, out var dest) &&
-               Transform(dest).MapID == toMapId;
-    }
-
-    /// <summary>
-    /// Куда уходит выстрел/удар вниз через проём в <paramref name="xy"/>: не глубже
-    /// <paramref name="aimLevel"/>, останавливается на первом полу ниже проёма. Сквозь сплошной пол — нельзя.
-    /// </summary>
-    public bool TryResolveFireDownMap(MapId fromMapId, DHZLevelComponent shooterLevel, Vector2 xy, int aimLevel,
-        out EntityUid destMap)
-    {
-        destMap = default;
-
-        if (aimLevel >= shooterLevel.Level)
-            return false;
-
-        // Точка на уровне стрелка должна быть проёмом — иначе это удар по своему полу.
-        if (HasFloor(new MapCoordinates(xy, fromMapId)))
-            return false;
-
-        var currentMap = _map.GetMapOrInvalid(fromMapId);
-
-        while (TryGetAdjacentMap(currentMap, -1, out var lowerMap) &&
-               TryComp(lowerMap, out DHZLevelComponent? lower))
-        {
-            currentMap = lowerMap;
-            var point = new MapCoordinates(xy, Transform(lowerMap).MapID);
-
-            // Первый пол ниже проёма — сюда удар; дальше сквозь бетон нельзя.
-            // Либо достигли уровня наведения (даже без пола — край/воздух).
-            if (HasFloor(point) || lower.Level <= aimLevel)
-            {
-                destMap = lowerMap;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Точка разрыва снаряда прямой наводки: если под ней проём (нет пола), удар уходит на первый пол ниже;
-    /// сквозь сплошной пол — нельзя. Для попаданий в сущность на своей карте вызывающий не должен проваливать удар.
-    /// </summary>
-    public MapCoordinates ResolveOpeningImpact(MapCoordinates at)
-    {
-        if (HasFloor(at) || !TryGetLevel(at.MapId, out var here))
-            return at;
-
-        // aimLevel ниже любого реального уровня → останавливаемся только на первом полу.
-        if (!TryResolveFireDownMap(at.MapId, here, at.Position, int.MinValue, out var dest))
-            return at;
-
-        return new MapCoordinates(at.Position, Transform(dest).MapID);
-    }
-
-    /// <summary>
-    /// Можно ли провести выстрел/удар вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
-    /// через проёмы (без сплошного пола на пути).
-    /// </summary>
-    public bool CanFireDownThrough(MapId fromMapId, MapId toMapId, Vector2 xy)
-    {
-        if (!TryGetLevel(fromMapId, out var fromLevel) || !TryGetLevel(toMapId, out var toLevel) ||
-            fromLevel.Stack != toLevel.Stack || toLevel.Level >= fromLevel.Level)
-        {
-            return false;
-        }
-
-        return TryResolveFireDownMap(fromMapId, fromLevel, xy, toLevel.Level, out var dest) &&
-               Transform(dest).MapID == toMapId;
-    }
-
-    /// <summary>
-    /// Куда уходит выстрел/удар вниз через проём в <paramref name="xy"/>: не глубже
+    /// Куда уходит выстрел/удар вниз через проём в <paramref name="xy"/> (RuCM/CMU): не глубже
     /// <paramref name="aimLevel"/>, останавливается на первом полу ниже проёма. Сквозь сплошной пол — нельзя.
     /// </summary>
     public bool TryResolveFireDownMap(MapId fromMapId, DHZLevelComponent shooterLevel, Vector2 xy, int aimLevel,
@@ -880,6 +760,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// Точка разрыва снаряда прямой наводки: если под ней проём (нет пола), удар уходит на первый пол ниже
     /// (или не глубже <paramref name="maxDepth"/> уровней). Сквозь сплошной пол — нельзя.
     /// <paramref name="maxDepth"/> 0 — остаёмся на карте удара; без лимита — как CMU «первый пол».
+    /// Для попаданий в сущность на своей карте вызывающий не должен проваливать удар.
     /// </summary>
     public MapCoordinates ResolveOpeningImpact(MapCoordinates at, int maxDepth = int.MaxValue)
     {

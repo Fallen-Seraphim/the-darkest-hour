@@ -118,12 +118,12 @@ public sealed partial class DHAircraftSystem
             run = end - position;
         var heading = HeadingOf(Vector2.Normalize(run));
         ent.Comp.Heading = heading;
-        ent.Comp.PassSurface = surface;
+        ent.Comp.PassSurface = passSurface;
         ent.Comp.PassStart = position;
         // Высота настоящая: самолёт — на уровне воздуха над поверхностью, на земле — его тень.
-        _transform.SetCoordinates(ent, new EntityCoordinates(AirMap(surface, ent.Comp.Altitude) ?? surface, position));
+        _transform.SetCoordinates(ent, new EntityCoordinates(AirMap(passSurface, ent.Comp.Altitude) ?? passSurface, position));
         _transform.SetWorldRotation(ent, heading);
-        SpawnShadow(ent, surface, position);
+        SpawnShadow(ent, passSurface, position);
         ent.Comp.State = DHAircraftState.Pass;
         ent.Comp.NextBurst = _timing.CurTime;
         Dirty(ent);

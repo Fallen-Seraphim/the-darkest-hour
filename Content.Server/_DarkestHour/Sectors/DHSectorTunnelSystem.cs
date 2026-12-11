@@ -1,7 +1,7 @@
 using System.Numerics;
 using Content.Server._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Assault;
-using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Movement.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Events;
@@ -13,7 +13,7 @@ namespace Content.Server._DarkestHour.Sectors;
 /// Дорожный тоннель 10 тайлов по <see cref="DHSectorTunnelStubComponent"/> (#21):
 /// столкновение → map-hop на парный stub с сохранением поперечного смещения.
 /// </summary>
-public sealed class DHSectorTunnelSystem : EntitySystem
+public sealed partial class DHSectorTunnelSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

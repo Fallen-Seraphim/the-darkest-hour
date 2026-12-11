@@ -257,7 +257,7 @@ public sealed partial class DHRastarSystem
         _actionBlocker.UpdateCanMove(ent);
 
         if (HasComp<KnockedDownComponent>(ent) || _mobState.IsIncapacitated(ent))
-            _standing.Down(ent, changeCollision: true);
+            _standing.Down(ent);
     }
 
     private void OnNestedPreventCollide(Entity<DHRastarNestedComponent> ent, ref PreventCollideEvent args) =>

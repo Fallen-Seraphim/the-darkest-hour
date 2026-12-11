@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
+using Content.Server._DarkestHour.Recon;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Aviation;
@@ -469,7 +470,8 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 
             // Скрытого маскировкой (поле, модуль брони) приборы не видят, а глаза — только вблизи (мерцающий силуэт).
             var camo = HasComp<DHCamoHiddenComponent>(uid);
-            var byRadar = !camo && SeenByEyes(eyes, position, out var noisy);
+            var noisy = false;
+            var byRadar = !camo && SeenByEyes(eyes, position, out noisy);
             if (!lit && !byRadar &&
                 (hidden || !SeenBySight(sight, uid, xform.MapUid, position, camo ? CamoSightRange - SightRange : 0f)))
             {
@@ -502,7 +504,8 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             var camo = HasComp<DHCamoHiddenComponent>(uid) || !vehicle.EngineRunning; // и заглушённая — РЛС не берёт
             var lit = Lit(lasers, xform.MapUid, position) || _fieldRoles.IsMarked(uid, faction);
             var sightBonus = HasComp<DHCamoHiddenComponent>(uid) ? CamoSightRange - SightRange : VehicleSightRange - SightRange;
-            var byRadar = !camo && SeenByEyes(eyes, position, out var noisy);
+            var noisy = false;
+            var byRadar = !camo && SeenByEyes(eyes, position, out noisy);
             if (!lit && !byRadar &&
                 !SeenBySight(sight, uid, xform.MapUid, position, sightBonus))
             {

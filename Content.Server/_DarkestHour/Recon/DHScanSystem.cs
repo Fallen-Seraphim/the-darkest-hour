@@ -841,7 +841,9 @@ public sealed partial class DHScanSystem : EntitySystem
                     break;
                 }
 
-                if (where.Side is not { } faction || !Spend(ent, comp.JamCost))
+                var tier = comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier;
+                var jamCost = JamCostOf(comp, tier);
+                if (where.Side is not { } faction || !Spend(ent, jamCost))
                     break;
 
                 _ew.AddJam(faction, ground, point, comp.JamRadius, comp.JamTime, tier);

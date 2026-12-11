@@ -18,7 +18,7 @@ namespace Content.Server._DarkestHour.Carrier;
 /// Манёвровые и маршевые двигатели авианосца: консоли, трастеры, питание и глушение через
 /// <see cref="DHCarrierDamageSystem"/>. Орбиту двигает только <see cref="DHCarrierOrbitSystem"/>.
 /// </summary>
-public sealed class DHCarrierEngineSystem : EntitySystem
+public sealed partial class DHCarrierEngineSystem : EntitySystem
 {
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private DHCarrierDecksSystem _decks = default!;

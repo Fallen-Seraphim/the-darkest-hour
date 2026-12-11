@@ -10,7 +10,7 @@ namespace Content.Server._DarkestHour.Assault;
 /// Орбита авианосца Осады на <see cref="DHPlanetCampaignStateComponent"/>:
 /// тик AngularRate, API двигателей (TDH-28), покрытие для ОБ/ПКО/РЭБ, оверлей карты разрыва.
 /// </summary>
-public sealed class DHCarrierOrbitSystem : EntitySystem
+public sealed partial class DHCarrierOrbitSystem : EntitySystem
 {
     [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private IGameTiming _timing = default!;

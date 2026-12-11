@@ -46,6 +46,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHShipShieldSystem _shipShield = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;

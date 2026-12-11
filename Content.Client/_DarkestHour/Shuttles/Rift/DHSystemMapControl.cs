@@ -32,10 +32,8 @@ public sealed class DHSystemMapControl : Control
     public List<DHRiftNavGrid> Grids = new();
     public Vector2? Target;
 
-    /// <summary>Живые снаряды ОБ / ПКО / турелей (предсказанные следы в координатах системы).</summary>
-    public List<DHSystemMapShell> Shells = new();
-
-    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
+    /// <summary>Пунктирная орбита авианосца Осады (с консоли разрыва).</summary>
+    public DHRiftNavOrbitOverlay? CarrierOrbit;
 
     /// <summary>Живые снаряды ОБ / ПКО / турелей (предсказанные следы в координатах системы).</summary>
     public List<DHSystemMapShell> Shells = new();

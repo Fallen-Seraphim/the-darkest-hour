@@ -53,7 +53,7 @@ public sealed partial class DHRepublicDestroyerCommand : LocalizedEntityCommands
             return;
         }
 
-        if (!TryComp<MapComponent>(systemMap, out var mapComp))
+        if (!EntityManager.TryGetComponent<MapComponent>(systemMap, out var mapComp))
         {
             shell.WriteError(Loc.GetString("cmd-dhrepublicdestroyer-no-system"));
             return;
@@ -72,8 +72,8 @@ public sealed partial class DHRepublicDestroyerCommand : LocalizedEntityCommands
         // Верхняя палуба (*_deck.yml) — тот же механизм, что у авианосца.
         _carrierDecks.LoadDecks(grid.Value, HullPath, station: null);
 
-        if (!HasComp<ShuttleComponent>(grid.Value))
-            EnsureComp<ShuttleComponent>(grid.Value);
+        if (!EntityManager.HasComponent<ShuttleComponent>(grid.Value))
+            EntityManager.EnsureComponent<ShuttleComponent>(grid.Value);
 
         shell.WriteLine(Loc.GetString("cmd-dhrepublicdestroyer-done",
             ("name", name),
@@ -128,7 +128,7 @@ public sealed partial class DHRepublicDestroyerCommand : LocalizedEntityCommands
         var decks = EntityManager.EntityQueryEnumerator<DHCarrierDecksComponent, TransformComponent>();
         while (decks.MoveNext(out var hull, out _, out var xform))
         {
-            if (xform.MapUid != systemMap || HasComp<DHCarrierDeckComponent>(hull))
+            if (xform.MapUid != systemMap || EntityManager.HasComponent<DHCarrierDeckComponent>(hull))
                 continue;
 
             var pos = _transform.GetWorldPosition(xform);

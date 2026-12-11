@@ -125,10 +125,11 @@ public static class DHCarrierOpsZone
             if (!byId.TryGetValue(cell.Id, out var sector))
                 continue;
 
-            sector.OpsX = cell.OpsX;
-            sector.OpsY = cell.OpsY;
-            sector.LayoutX = cell.OpsX;
-            sector.LayoutY = cell.OpsY;
+            // Entry/UI lattice is −1…+1; belt cells are 0…2.
+            sector.OpsX = (sbyte)(cell.OpsX - 1);
+            sector.OpsY = (sbyte)(cell.OpsY - 1);
+            sector.LayoutX = cell.OpsX - 1;
+            sector.LayoutY = cell.OpsY - 1;
             sector.CenterAngle = CellCenterAngle(i);
             sector.HalfWidth = CellHalfWidth;
             if (sector.OrbitSlots.Count == 0)
@@ -147,10 +148,10 @@ public static class DHCarrierOpsZone
             Id = cell.Id,
             Name = name,
             Neighbors = n != null ? new List<string>(n) : [],
-            OpsX = cell.OpsX,
-            OpsY = cell.OpsY,
-            LayoutX = cell.OpsX,
-            LayoutY = cell.OpsY,
+            OpsX = (sbyte)(cell.OpsX - 1),
+            OpsY = (sbyte)(cell.OpsY - 1),
+            LayoutX = cell.OpsX - 1,
+            LayoutY = cell.OpsY - 1,
             OrbitSlots = [cell.Id],
             CenterAngle = CellCenterAngle(index),
             HalfWidth = CellHalfWidth,
