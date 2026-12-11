@@ -367,8 +367,8 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         }
 
         // Empty raise: bring riders back up when the hold has no selected cargo.
-        var emptyRaise = args.Cargo == NetEntity.Invalid || !TryGetEntity(args.Cargo, out var cargo);
-        if (emptyRaise)
+        // Keep TryGetEntity in the if so cargo is definitely assigned on the cargo path (CS0165).
+        if (args.Cargo == NetEntity.Invalid || !TryGetEntity(args.Cargo, out var cargo))
         {
             if (!lift.Comp.Riders.Any(Exists))
                 return;
@@ -382,7 +382,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             return;
         }
 
-        if (!lift.Comp.Stored.Contains(cargo!.Value))
+        if (!lift.Comp.Stored.Contains(cargo.Value))
             return;
 
         // Техника, закрытая древом командования (самолёты и т.п. — ветка equipment).

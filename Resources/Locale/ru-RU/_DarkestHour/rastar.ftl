@@ -200,8 +200,9 @@ dh-rastar-unlock-requires = Сначала откройте предыдущий
 dh-rastar-unlock-locked = { $name } — закрыто
 dh-rastar-unlock-done = Открыто: { $name }. Биомасса: { $points }.
 dh-rastar-announce-sender = Слово сознания
-dh-rastar-announce-wrap = [font size=14][color=#8fb35a][bold]{ $sender }[/bold][/color][/font]
-    [font size=12][color=#c5d99a]{ $message }[/color][/font]
+# Keep markup on the first Fluent line — a continuation starting with [ is parsed as a select.
+dh-rastar-announce-wrap = [font size=14][color=#8fb35a][bold]{ $sender }[/bold][/color][/font][font size=12][color=#c5d99a]
+    { $message }[/color][/font]
 dh-rastar-unlock-broadcast = Сознание открыло { $name }.
 dh-rastar-unlock-caste-announce = В биомассе открывается новая каста: { $name }. Теперь можно выращивать тела этой формы.
 dh-rastar-unlock-form-announce = Биомасса открывает { $name }. Поражённые могут зреть в эту форму.
