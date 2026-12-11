@@ -200,7 +200,7 @@
   name: dh-sector-forest
   description: dh-sector-forest-desc
   mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
-  neighbors: [ MilitaryBase, OilRig, Mountains ]
+  neighbors: [ OilRig, MilitaryBase, Mountains ]
   stationProto: DHStationForest
 
 - type: entity
