@@ -48,7 +48,7 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
     private const float TransitMaxSeconds = 1800f;
 
     /// <summary>Пределы маршевой ротации, °/с.</summary>
-    private const float MaxCruiseRateDeg = 8f;
+    private const float MaxCruiseRateDeg = DHCarrierOverflight.MaxCruiseRateDegPerSec;
 
     private static readonly TimeSpan UiInterval = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextUi;
@@ -455,6 +455,9 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var evading = false;
         var evasionLeft = 0f;
         string status;
+        string? overflightSector = null;
+        string? overflightPath = null;
+        string? overflightTiming = null;
 
         if (_orbit.TryGetCampaign(out var campaignEnt))
         {
@@ -469,6 +472,10 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
                 evading = evasionLeft > 0f;
                 evasionLeft = MathF.Max(0f, evasionLeft);
             }
+
+            overflightSector = DHCarrierOverflight.FormatSectorLabel(over, DHCarrierOverflight.LocalizeSectorId);
+            overflightPath = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+            overflightTiming = DHCarrierOverflight.FormatTiming(orbit.OrbitAngle, orbit.AngularRate);
 
             status = silenced
                 ? Loc.GetString("dh-carrier-engine-status-silenced")
@@ -485,7 +492,7 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
 
         _ui.SetUiState(uid, DHCarrierManeuverUiKey.Key,
             new DHCarrierManeuverState(longitude, mode, over, busy, silenced, powered, evading, evasionLeft, working,
-                total, status));
+                total, status, overflightSector, overflightPath, overflightTiming));
     }
 
     #endregion
@@ -677,6 +684,10 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var grids = new List<DHRiftNavGrid>();
         var path = new List<Vector2>();
         string status;
+        string? overflightSector = null;
+        string? overflightPath = null;
+        string? overflightTiming = null;
+        DHRiftNavOrbitOverlay? orbitOverlay = null;
 
         if (_orbit.TryGetCampaign(out var campaignEnt))
         {
@@ -694,6 +705,10 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
             busy = orbit.CruiseBusy;
             path = systemId == campaign.System ? new List<Vector2>(orbit.TransitPath) : new List<Vector2>();
 
+            overflightSector = DHCarrierOverflight.FormatSectorLabel(over, DHCarrierOverflight.LocalizeSectorId);
+            overflightPath = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+            overflightTiming = DHCarrierOverflight.FormatTiming(orbit.OrbitAngle, orbit.AngularRate);
+
             if (_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
             {
                 foreach (var body in system.Bodies)
@@ -707,6 +722,8 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
                 {
                     CollectGrids(map, origin, campaign.CarrierHull, grids);
                 }
+
+                orbitOverlay = _orbit.BuildNavOverlay(system, systemId);
             }
 
             status = silenced
@@ -724,7 +741,8 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
 
         _ui.SetUiState(uid, DHCarrierCruiseUiKey.Key,
             new DHCarrierCruiseState(longitude, rateDeg, mode, over, systemId, bodyId, busy, silenced, powered,
-                working, total, bodies, grids, path, status));
+                working, total, bodies, grids, path, status, overflightSector, overflightPath, overflightTiming,
+                orbitOverlay));
     }
 
     /// <summary>
