@@ -48,11 +48,12 @@ BASE_ROAD_X = (-16, -12)
 BASE_ROAD_Y = (-2, 2)
 BUNKER_CORRIDOR = (0, 5)
 
-# Cardinal tunnel mouths → neighbor sector ids (dhPlanetSector).
+# Cardinal tunnel mouths → neighbor sector ids (ops-adjacent sparse graph).
+# Ops (1,1): S CoastDam, W Forest, E Spaceport, N FoothillsPko.
 TUNNELS = {
-    'S': ('Spaceport', 0, tb.Y0 + 1),      # approach from south
+    'S': ('CoastDam', 0, tb.Y0 + 1),
     'W': ('Forest', tb.X0 + 1, 0),
-    'E': ('DesertRls', tb.X1 - 1, 0),
+    'E': ('Spaceport', tb.X1 - 1, 0),
     'N': ('FoothillsPko', 0, tb.Y1 - 1),
 }
 

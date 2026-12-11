@@ -3,6 +3,7 @@ namespace Content.Shared._DarkestHour.Assault;
 /// <summary>
 /// Каноническая 3×3 ops-решётка Осады (docs/siege-ops-zone-3x3.md): Military Base в центре.
 /// Ids совпадают с <c>DHSiegeSectorGraph</c> / sectors.yml (#23). UI и atmo-slice читают OpsX/OpsY.
+/// Runtime индексы −1…+1 (центр 0,0); прототипы/пояса хранят 0…2 (MilitaryBase = 1,1).
 /// </summary>
 public static class DHSiegeOpsLattice
 {
@@ -11,6 +12,7 @@ public static class DHSiegeOpsLattice
 
     /// <summary>
     /// Ячейки: OpsX −1…+1 (W→E), OpsY −1…+1 (S→N). Центр (0,0) = MilitaryBase.
+    /// Южный ряд (user lock): OilRig | CoastDam | FieldVillage.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (sbyte X, sbyte Y)> Cells =
         new Dictionary<string, (sbyte, sbyte)>
@@ -24,24 +26,26 @@ public static class DHSiegeOpsLattice
             ["MilitaryBase"] = (0, 0),
             ["Spaceport"] = (1, 0),
             // SW / S / SE
-            ["CoastDam"] = (-1, -1),
-            ["FieldVillage"] = (0, -1),
-            ["OilRig"] = (1, -1),
+            ["OilRig"] = (-1, -1),
+            ["CoastDam"] = (0, -1),
+            ["FieldVillage"] = (1, -1),
         };
 
-    /// <summary>Соседи по рёбрам 3×3 (не диагонали) — согласовано с кольцом вокруг базы + побережье.</summary>
+    /// <summary>
+    /// Соседи по рёбрам 3×3 (не диагонали) — sparse: не каждый бордюр обязан иметь тоннель.
+    /// </summary>
     public static readonly IReadOnlyDictionary<string, string[]> CardinalNeighbors =
         new Dictionary<string, string[]>
         {
             ["Mountains"] = ["FoothillsPko", "Forest"],
             ["FoothillsPko"] = ["Mountains", "DesertRls", "MilitaryBase"],
             ["DesertRls"] = ["FoothillsPko", "Spaceport"],
-            ["Forest"] = ["Mountains", "MilitaryBase", "CoastDam"],
-            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "FieldVillage", "Forest"],
-            ["Spaceport"] = ["DesertRls", "MilitaryBase", "OilRig"],
-            ["CoastDam"] = ["Forest", "FieldVillage"],
-            ["FieldVillage"] = ["CoastDam", "MilitaryBase", "OilRig"],
-            ["OilRig"] = ["FieldVillage", "Spaceport"],
+            ["Forest"] = ["Mountains", "MilitaryBase", "OilRig"],
+            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "CoastDam", "Forest"],
+            ["Spaceport"] = ["DesertRls", "MilitaryBase", "FieldVillage"],
+            ["OilRig"] = ["Forest", "CoastDam"],
+            ["CoastDam"] = ["OilRig", "FieldVillage", "MilitaryBase"],
+            ["FieldVillage"] = ["CoastDam", "Spaceport"],
         };
 
     public static bool TryGetCell(string sectorId, out sbyte opsX, out sbyte opsY)

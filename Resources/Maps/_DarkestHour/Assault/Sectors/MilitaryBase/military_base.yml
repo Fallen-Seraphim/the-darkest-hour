@@ -7478,12 +7478,12 @@ entities:
   - uid: 1192
     components:
     - type: MetaData
-      name: Tunnel → Spaceport
+      name: Tunnel → CoastDam
     - type: Transform
       parent: 1
       pos: -0.5,-124.5
     - type: DHSectorTunnelStub
-      neighbor: Spaceport
+      neighbor: CoastDam
       direction: S
   - uid: 1193
     components:
@@ -7498,12 +7498,12 @@ entities:
   - uid: 1194
     components:
     - type: MetaData
-      name: Tunnel → DesertRls
+      name: Tunnel → Spaceport
     - type: Transform
       parent: 1
       pos: 124.5,-0.5
     - type: DHSectorTunnelStub
-      neighbor: DesertRls
+      neighbor: Spaceport
       direction: E
   - uid: 1195
     components:

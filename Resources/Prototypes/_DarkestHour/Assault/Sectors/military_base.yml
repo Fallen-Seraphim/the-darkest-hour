@@ -62,7 +62,7 @@
   neighbors:
   - Spaceport
   - Forest
-  - DesertRls
+  - CoastDam
   - FoothillsPko
   republicHome: true
   stationProto: DHStationMilitaryBase

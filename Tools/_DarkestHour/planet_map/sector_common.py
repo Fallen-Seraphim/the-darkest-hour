@@ -110,15 +110,46 @@ class SectorMap(t3.Map3):
         self.reserve(tb.X0 + 2, -3, tb.X1 - 2, 3)
         self.reserve(-3, tb.Y0 + 2, 3, tb.Y1 - 2)
 
-    def tunnel(self, edge, neighbor, center, approach_to=None):
+    def country_roads(self, hub=(-4, -4, 4, 4), arms=('E', 'W', 'N', 'S'), tile=None):
+        """Sparse dirt country roads — not every arm, not always to map edge/center."""
+        tile = tile or tb.DIRT
+        hx0, hy0, hx1, hy1 = hub
+        self.rect(hx0, hy0, hx1, hy1, tile)
+        # Offset from true center so mouths aren't always dead-center.
+        ox, oy = 6, -10
+        if 'E' in arms:
+            self.rect(hx1, hy0 + 1 + oy // 4, min(tb.X1 - 18, hx1 + 72), hy1 - 1 + oy // 4, tile)
+        if 'W' in arms:
+            self.rect(max(tb.X0 + 18, hx0 - 72), hy0 + 1 - oy // 6, hx0, hy1 - 1 - oy // 6, tile)
+        if 'N' in arms:
+            self.rect(hx0 + 1 + ox // 3, hy1, hx1 - 1 + ox // 3, min(tb.Y1 - 18, hy1 + 64), tile)
+        if 'S' in arms:
+            self.rect(hx0 + 1 - ox // 4, max(tb.Y0 + 18, hy0 - 64), hx1 - 1 - ox // 4, hy0, tile)
+        self.reserve(hx0 - 2, hy0 - 2, hx1 + 2, hy1 + 2)
+
+    def mountain_trails(self, width=2):
+        """Short narrow dirt trails only — no full-map highways."""
+        half = max(1, width // 2)
+        # Local trails around ЗП-1 plateau (offset), plus short spurs E/S.
+        self.rect(-10, -6, 16, -4, tb.DIRT)
+        self.rect(2, -8, 4, 20, tb.DIRT)
+        self.rect(4, 10, 48, 12, tb.DIRT)   # toward Foothills (E)
+        self.rect(0, -48, 2, -6, tb.DIRT)   # toward Forest (S)
+        self.reserve(-11, -9, 17, 21)
+
+    def tunnel(self, edge, neighbor, center, approach_to=None, approach_tile=None, approach_len=None):
         half = TUNNEL_W // 2
+        road = approach_tile or ASPHALT
         if edge == 'W':
             x_end = tb.X0 + 1
             x_inner = x_end + TUNNEL_DEPTH
             y0, y1 = center - half, center + half - 1
             self.rect(x_end, y0, x_inner, y1, 'FloorConcreteMono')
-            ax1 = approach_to if approach_to is not None else -4
-            self.rect(x_inner, y0, ax1, y1, ASPHALT)
+            if approach_len is not None:
+                ax1 = x_inner + approach_len
+            else:
+                ax1 = approach_to if approach_to is not None else -4
+            self.rect(x_inner, y0, ax1, y1, road)
             for y in (y0 - 1, y1 + 1):
                 for x in range(x_end, x_inner + 1):
                     self.ent('WallReinforced', x, y, free=True)
@@ -129,8 +160,11 @@ class SectorMap(t3.Map3):
             x_inner = x_end - TUNNEL_DEPTH
             y0, y1 = center - half, center + half - 1
             self.rect(x_inner, y0, x_end, y1, 'FloorConcreteMono')
-            ax0 = approach_to if approach_to is not None else 4
-            self.rect(ax0, y0, x_inner, y1, ASPHALT)
+            if approach_len is not None:
+                ax0 = x_inner - approach_len
+            else:
+                ax0 = approach_to if approach_to is not None else 4
+            self.rect(ax0, y0, x_inner, y1, road)
             for y in (y0 - 1, y1 + 1):
                 for x in range(x_inner, x_end + 1):
                     self.ent('WallReinforced', x, y, free=True)
@@ -141,8 +175,11 @@ class SectorMap(t3.Map3):
             y_inner = y_end - TUNNEL_DEPTH
             x0, x1 = center - half, center + half - 1
             self.rect(x0, y_inner, x1, y_end, 'FloorConcreteMono')
-            ay0 = approach_to if approach_to is not None else 4
-            self.rect(x0, ay0, x1, y_inner, ASPHALT)
+            if approach_len is not None:
+                ay0 = y_inner - approach_len
+            else:
+                ay0 = approach_to if approach_to is not None else 4
+            self.rect(x0, ay0, x1, y_inner, road)
             for x in (x0 - 1, x1 + 1):
                 for y in range(y_inner, y_end + 1):
                     self.ent('WallReinforced', x, y, free=True)
@@ -153,8 +190,11 @@ class SectorMap(t3.Map3):
             y_inner = y_end + TUNNEL_DEPTH
             x0, x1 = center - half, center + half - 1
             self.rect(x0, y_end, x1, y_inner, 'FloorConcreteMono')
-            ay1 = approach_to if approach_to is not None else -4
-            self.rect(x0, y_inner, x1, ay1, ASPHALT)
+            if approach_len is not None:
+                ay1 = y_inner + approach_len
+            else:
+                ay1 = approach_to if approach_to is not None else -4
+            self.rect(x0, y_inner, x1, ay1, road)
             for x in (x0 - 1, x1 + 1):
                 for y in range(y_end, y_inner + 1):
                     self.ent('WallReinforced', x, y, free=True)
@@ -170,9 +210,9 @@ class SectorMap(t3.Map3):
         place(sign_x, sign_y, approach=True)
         self.ent('SignDanger', sign_x, sign_y + (1 if edge in ('W', 'E') else 0), free=True)
 
-    def tunnels(self, specs):
+    def tunnels(self, specs, approach_tile=None, approach_len=None):
         for edge, neighbor, center in specs:
-            self.tunnel(edge, neighbor, center)
+            self.tunnel(edge, neighbor, center, approach_tile=approach_tile, approach_len=approach_len)
 
     def edge(self):
         for x in range(tb.X0, tb.X1 + 1):
