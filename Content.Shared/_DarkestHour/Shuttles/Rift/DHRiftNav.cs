@@ -64,6 +64,27 @@ public sealed class DHSystemMapShell(
     public readonly bool Friendly = friendly;
 }
 
+/// <summary>
+/// Снаряд в координатах звёздной системы для оверлея карты: клиент интерполирует позицию по FiredAt→ImpactAt
+/// (предсказанный след, не entity Transform).
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class DHSystemMapShell(
+    int id,
+    Vector2 origin,
+    Vector2 target,
+    TimeSpan firedAt,
+    TimeSpan impactAt,
+    bool friendly)
+{
+    public readonly int Id = id;
+    public readonly Vector2 Origin = origin;
+    public readonly Vector2 Target = target;
+    public readonly TimeSpan FiredAt = firedAt;
+    public readonly TimeSpan ImpactAt = impactAt;
+    public readonly bool Friendly = friendly;
+}
+
 [Serializable, NetSerializable]
 public sealed class DHRiftNavState(
     List<DHRiftNavSystemEntry> systems,
@@ -72,6 +93,7 @@ public sealed class DHRiftNavState(
     string status,
     bool canJump,
     bool rift,
+    DHRiftNavOrbitOverlay? orbit = null,
     List<DHSystemMapShell>? shells = null) : BoundUserInterfaceState
 {
     public readonly List<DHRiftNavSystemEntry> Systems = systems;
@@ -88,6 +110,9 @@ public sealed class DHRiftNavState(
 
     /// <summary>Прыжок в показанную систему пойдёт через разрыв.</summary>
     public readonly bool Rift = rift;
+
+    /// <summary>Пунктирная орбита / путь авианосца Осады, если смотрим целевую систему.</summary>
+    public readonly DHRiftNavOrbitOverlay? Orbit = orbit;
 
     /// <summary>Живые снаряды ОБ / ПКО / турелей в координатах системы.</summary>
     public readonly List<DHSystemMapShell> Shells = shells ?? new();

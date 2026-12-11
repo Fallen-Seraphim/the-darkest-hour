@@ -37,6 +37,11 @@ public sealed class DHSystemMapControl : Control
 
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
 
+    /// <summary>Живые снаряды ОБ / ПКО / турелей (предсказанные следы в координатах системы).</summary>
+    public List<DHSystemMapShell> Shells = new();
+
+    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
+
     /// <summary>
     /// Квадрат с половиной стороны ZoneHalfSize вокруг начала координат: зона, в которой можно выбрать точку
     /// (зона посадки). 0 — без ограничений.
@@ -228,6 +233,7 @@ public sealed class DHSystemMapControl : Control
         if (ZoneHalfSize > 0f)
             DrawZone(handle);
 
+        DrawCarrierOrbit(handle, size);
         DrawShells(handle);
         DrawGrids(handle);
         DrawTarget(handle);
@@ -235,6 +241,34 @@ public sealed class DHSystemMapControl : Control
     }
 
     private void DrawShells(DrawingHandleScreen handle)
+    {
+        if (Shells.Count == 0)
+            return;
+
+        var now = _timing.CurTime;
+        foreach (var shell in Shells)
+        {
+            var duration = shell.ImpactAt - shell.FiredAt;
+            if (duration <= TimeSpan.Zero || now >= shell.ImpactAt)
+                continue;
+
+            var t = (float) ((now - shell.FiredAt) / duration);
+            t = Math.Clamp(t, 0f, 1f);
+            var position = Vector2.Lerp(shell.Origin, shell.Target, t);
+            var color = shell.Friendly ? FriendlyShellColor : HostileShellColor;
+
+            // Полная траектория (пунктир) + хвост уже пройденного участка сплошной линией.
+            var full = new List<Vector2> { ToPixel(shell.Origin), ToPixel(shell.Target) };
+            DHCelestialDraw.DashedPolyline(handle, full, color.WithAlpha(0.45f), dashPixels: 6f, gapPixels: 5f);
+            handle.DrawLine(ToPixel(shell.Origin), ToPixel(position), color.WithAlpha(0.85f));
+
+            var p = ToPixel(position);
+            handle.DrawCircle(p, 4.5f, color);
+            handle.DrawCircle(p, 4.5f, Color.White.WithAlpha(0.7f), false);
+        }
+    }
+
+    private void DrawCarrierOrbit(DrawingHandleScreen handle, Vector2 size)
     {
         if (Shells.Count == 0)
             return;

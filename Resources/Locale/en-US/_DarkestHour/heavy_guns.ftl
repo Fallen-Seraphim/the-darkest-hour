@@ -175,14 +175,9 @@ dh-field-gun-ui-map-range = {$distance} m — out of range (up to {$max} m).
 dh-field-gun-ui-map-solution = {$distance} m: traverse {$azimuth}°, elevation {$elevation}°.
 
 ## System-map shell overlay (siege carrier)
-cmd-dhmapshell-desc = Spawns a predicted shell + trajectory on the system / jump map (test fire; no damage).
-cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Stand on a star-system map or have one loaded.
-cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav to see the trail.
-cmd-dhmapshell-no-system = No star-system map available to aim from.
-cmd-dhmapshell-no-body = Star system has no celestial body to aim at.
-
-cmd-dhrepublicdestroyer-desc = Spawns the two-level Republic test destroyer (RAO-400/700 space turrets) near the Imperial carrier on the star-system map.
-cmd-dhrepublicdestroyer-help = Usage: dhrepublicdestroyer [offsetMeters] (default 350, range 50–5000). Needs a loaded star-system map; prefers offset from the Assault carrier.
-cmd-dhrepublicdestroyer-done = Spawned {$name} at ({$x}, {$y}) in {$system}, ~{$offset} m from the carrier/reference.
-cmd-dhrepublicdestroyer-no-system = No star-system map available to spawn the destroyer.
-cmd-dhrepublicdestroyer-load-failed = Failed to load destroyer map {$path}.
+cmd-dhmapshell-desc = Spawns a predicted shell + trajectory on the system / jump / cruise map (test fire; no damage).
+cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Requires an active Siege campaign orbit.
+cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav or cruise map to see the trail.
+cmd-dhmapshell-no-campaign = No active Siege campaign orbit to aim from.
+cmd-dhmapshell-no-system = Campaign star system prototype is missing.
+cmd-dhmapshell-no-body = Campaign has no celestial body to aim at.
