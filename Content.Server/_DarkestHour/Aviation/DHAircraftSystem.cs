@@ -121,6 +121,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
             subs.Event<DHAircraftStartPassMessage>(OnStartPass);
             subs.Event<DHAircraftFlaresMessage>(OnFlaresMessage);
             subs.Event<DHAircraftOpenWeaponsMessage>(OnOpenWeapons);
+            subs.Event<DHAircraftClimbMessage>(OnClimbMessage);
+            subs.Event<DHAircraftDescendMessage>(OnDescendMessage);
         });
 
         // Управление вооружением (решение автора 2026-11-13): подвески, цель, огонь, баллистический вычислитель.
@@ -1147,10 +1149,13 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return "dh-aircraft-blocker-fuel";
         if (ent.Comp.Integrity < MinLaunchIntegrity)
             return "dh-aircraft-blocker-damage";
-        // Палубы авианосца — отдельные карты над картой корпуса: атмосфера — у карты корпуса.
-        if (!HasComp<DHPlanetAtmosphereMapComponent>(_carrierDecks.BaseMap(Transform(ent).MapUid)))
-            return "dh-aircraft-blocker-orbit";
-        return null;
+        // Палубы авианосца — отдельные карты над картой корпуса: атмосфера или (для тяжёлого) космос системы.
+        var baseMap = _carrierDecks.BaseMap(Transform(ent).MapUid);
+        if (HasComp<DHPlanetAtmosphereMapComponent>(baseMap))
+            return null;
+        if (ent.Comp.CanSpace && HasComp<DHStarSystemMapComponent>(baseMap))
+            return null;
+        return "dh-aircraft-blocker-orbit";
     }
 
     private void OnLaunchMessage(Entity<DHAircraftComponent> ent, ref DHAircraftLaunchMessage args)
@@ -1182,7 +1187,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         if (!IsPilot(ent, args.Actor))
             return;
 
-        if (ent.Comp.State == DHAircraftState.Airborne)
+        if (ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Space)
         {
             if (ApproachPoint(ent) == null)
             {
@@ -1195,7 +1200,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         }
         else if (ent.Comp.State == DHAircraftState.Returning)
         {
-            ent.Comp.State = DHAircraftState.Airborne;
+            ent.Comp.State = CruiseStateForMap(Transform(ent).MapUid);
             Notify(ent, Loc.GetString("dh-aircraft-return-cancelled"));
         }
 
@@ -1210,7 +1215,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         var aircraft = ent.Comp;
         var plane = ent;
-        if (aircraft.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass))
+        if (aircraft.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+                or DHAircraftState.Space))
         {
             Notify(plane, Loc.GetString("dh-aircraft-flares-ground"));
             return;
@@ -1248,7 +1254,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (aircraft.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass)
+        if (aircraft.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+            or DHAircraftState.Space)
             Crash((ent.Comp.Aircraft, aircraft), ejected: true);
         else
             StartExit((ent.Comp.Aircraft, aircraft), ent); // на палубе — просто вылезти (по таймеру)
@@ -1263,8 +1270,11 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         var fuel = GetFuel(ent, out var max);
         var blocker = LaunchBlocker(ent);
-        var airborne = ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass;
+        var airborne = ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+            or DHAircraftState.Space;
         var passBlocker = PassBlocker(ent);
+        var climbBlocker = ClimbBlocker(ent);
+        var descendBlocker = DescendBlocker(ent);
         var xform = Transform(ent);
         var state = new DHAircraftBuiState
         {
@@ -1303,6 +1313,12 @@ public sealed partial class DHAircraftSystem : EntitySystem
             TargetInfantry = ent.Comp.TargetIsInfantry,
             LaunchRange = ent.Comp.LaunchRange,
             Signatures = new List<DHAircraftSignature>(ent.Comp.Signatures),
+            CanSpace = ent.Comp.CanSpace,
+            InSpace = IsSpaceborne(ent),
+            CanClimb = climbBlocker == null,
+            ClimbBlocker = climbBlocker,
+            CanDescend = descendBlocker == null,
+            DescendBlocker = descendBlocker,
         };
 
         // Оба окна читают одно состояние: каждое берёт своё.
@@ -1388,6 +1404,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
                     break;
                 case DHAircraftState.Airborne:
                 case DHAircraftState.Returning:
+                case DHAircraftState.Space:
                     UpdateFlight(ent, frameTime, now);
                     break;
                 case DHAircraftState.Landing:
@@ -1426,8 +1443,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         if (ent.Comp.Progress < 1f)
             return;
 
-        // Конец ВПП: самолёт уходит с палубы в слой атмосферы над полем боя (с полётной палубы — на карту самого
-        // авианосца, а не на карту уровня над ним).
+        // Конец ВПП: с полётной палубы — на карту корпуса (атмосфера или звёздная система).
         if (_carrierDecks.BaseMap(xform.MapUid) is not { } map)
             return;
 
@@ -1436,10 +1452,32 @@ public sealed partial class DHAircraftSystem : EntitySystem
         _transform.SetWorldRotation(ent, rotation);
         _physics.SetCanCollide(ent, false);
         ent.Comp.Heading = rotation;
-        ent.Comp.State = DHAircraftState.Airborne;
+        var intoSpace = HasComp<DHStarSystemMapComponent>(map);
+        ent.Comp.State = intoSpace ? DHAircraftState.Space : DHAircraftState.Airborne;
+        if (intoSpace && _celestial.TryGetSystem(map, out var system, out var origin))
+        {
+            ent.Comp.SpaceSystem = system.ID;
+            // Ближайшее посадочное тело — запасной ориентир для спуска.
+            DHCelestialBody? nearest = null;
+            var best = float.MaxValue;
+            foreach (var body in system.Bodies)
+            {
+                if (!body.Landable)
+                    continue;
+                var alt = Vector2.Distance(position - origin, body.Position) - body.Radius;
+                if (alt >= best)
+                    continue;
+                best = alt;
+                nearest = body;
+            }
+
+            if (nearest != null)
+                ent.Comp.SpaceBody = nearest.Id;
+        }
+
         Dirty(ent);
         SetControl(ent, true);
-        Notify(ent, Loc.GetString("dh-aircraft-airborne"));
+        Notify(ent, Loc.GetString(intoSpace ? "dh-aircraft-spaceborne" : "dh-aircraft-airborne"));
     }
 
     /// <summary>Кто стоит на ВПП перед разгоняющимся самолётом — сбит с ног и ранен.</summary>
@@ -1484,7 +1522,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         {
             if (ApproachPoint(ent) is not { } approach)
             {
-                comp.State = DHAircraftState.Airborne;
+                comp.State = CruiseStateForMap(xform.MapUid);
                 Dirty(ent);
                 Notify(ent, Loc.GetString("dh-aircraft-no-carrier"), true);
                 return;
@@ -1521,6 +1559,11 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
             speed = comp.MinSpeed + (comp.MaxSpeed - comp.MinSpeed) * comp.Speed;
         }
+
+        // В космосе намеренно медленнее (рассинхрон карт системы).
+        if (comp.State is DHAircraftState.Space ||
+            (comp.State == DHAircraftState.Returning && IsSpaceborne(comp, xform.MapUid)))
+            speed *= comp.SpaceSpeedFactor;
 
         if (desired is { } want)
         {
@@ -1595,7 +1638,9 @@ public sealed partial class DHAircraftSystem : EntitySystem
         var query = EntityQueryEnumerator<DHAircraftComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning) || xform.MapUid != sky ||
+            if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning) ||
+                IsSpaceborne(comp, xform.MapUid) ||
+                xform.MapUid != sky ||
                 now < comp.FlaresUntil || Vector2.Distance(_transform.GetWorldPosition(xform), position) > range)
             {
                 continue;
