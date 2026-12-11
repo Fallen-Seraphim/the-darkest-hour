@@ -23,13 +23,6 @@
   - type: WarpPoint
     location: dh-warp-coast-dam
 
-- type: dhPlanetSector
-  id: CoastDam
-  name: dh-sector-coast-dam
-  description: dh-sector-coast-dam-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
-  neighbors: [ Forest, OilRig, FieldVillage ]
-  stationProto: DHStationCoastDam
 
 - type: entity
   id: DHStationCoastDam
@@ -99,13 +92,6 @@
     pointDescription: dh-control-point-terminal-desc
     radius: 18
 
-- type: dhPlanetSector
-  id: OilRig
-  name: dh-sector-oil-rig
-  description: dh-sector-oil-rig-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
-  neighbors: [ CoastDam, FieldVillage, Forest ]
-  stationProto: DHStationOilRig
 
 - type: entity
   id: DHStationOilRig
@@ -184,13 +170,6 @@
     pointDescription: dh-control-point-forest-desc
     radius: 16
 
-- type: dhPlanetSector
-  id: Forest
-  name: dh-sector-forest
-  description: dh-sector-forest-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
-  neighbors: [ MilitaryBase, CoastDam, FieldVillage, FoothillsPko ]
-  stationProto: DHStationForest
 
 - type: entity
   id: DHStationForest
@@ -248,13 +227,6 @@
   - type: WarpPoint
     location: dh-warp-field-village
 
-- type: dhPlanetSector
-  id: FieldVillage
-  name: dh-sector-field-village
-  description: dh-sector-field-village-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
-  neighbors: [ Spaceport, Forest, OilRig, CoastDam ]
-  stationProto: DHStationFieldVillage
 
 - type: entity
   id: DHStationFieldVillage
@@ -311,14 +283,6 @@
   - type: WarpPoint
     location: dh-warp-desert-rls
 
-- type: dhPlanetSector
-  id: DesertRls
-  name: dh-sector-desert-rls
-  description: dh-sector-desert-rls-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
-  neighbors: [ MilitaryBase, Spaceport, Mountains, FoothillsPko ]
-  # N mouth → FoothillsPko; E → Mountains (pairs MilitaryBase E stub).
-  stationProto: DHStationDesertRls
 
 - type: entity
   id: DHStationDesertRls
@@ -385,13 +349,6 @@
   - type: WarpPoint
     location: dh-warp-foothills-pko
 
-- type: dhPlanetSector
-  id: FoothillsPko
-  name: dh-sector-foothills-pko
-  description: dh-sector-foothills-pko-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
-  neighbors: [ MilitaryBase, DesertRls, Forest, Mountains ]
-  stationProto: DHStationFoothillsPko
 
 - type: entity
   id: DHStationFoothillsPko
@@ -469,13 +426,6 @@
     pointDescription: dh-control-point-mountains-desc
     radius: 16
 
-- type: dhPlanetSector
-  id: Mountains
-  name: dh-sector-mountains
-  description: dh-sector-mountains-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
-  neighbors: [ Spaceport, DesertRls, FoothillsPko ]
-  stationProto: DHStationMountains
 
 - type: entity
   id: DHStationMountains

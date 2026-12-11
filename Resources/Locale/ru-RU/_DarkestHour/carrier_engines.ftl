@@ -46,5 +46,3 @@ dh-carrier-orbit-mode-atmospherehover = зависание в атмосфере
 dh-carrier-orbit-mode-transit = транзит
 dh-carrier-orbit-mode-parkedexternal = парковка
 
-dh-carrier-compartment-maneuver = Машинный зал манёвра
-dh-carrier-compartment-cruise = Машинный зал марша
