@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "RAO-400 twin: Republic spptank turret + railgun barrels kitbash for The Darkest Hour (Siege)",
+    "size": {
+        "x": 168,
+        "y": 168
+    },
+    "states": [
+        {
+            "name": "turret",
+            "directions": 4
+        }
+    ]
+}
