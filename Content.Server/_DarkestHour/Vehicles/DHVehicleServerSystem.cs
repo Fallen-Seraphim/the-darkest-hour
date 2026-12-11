@@ -85,6 +85,7 @@ public sealed partial class DHVehicleServerSystem : EntitySystem
         InitializeFuel();
         InitializeDelivery();
         InitializeBoats();
+        InitializeEw();
     }
 
     #region Появление: отсек и орудия
