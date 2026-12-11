@@ -204,8 +204,8 @@ public sealed partial class DHDropshipComponent : Component
     public float TurnRate = 40f;
 
     /// <summary>
-    /// Инерция ручного круиза (и автопилота на том же шаге): скорость набирается к курсу WASD / waypoint
-    /// и выбегает при отпускании — тот же momentum / coasting, что у самолёта (<see cref="Content.Shared._DarkestHour.Aviation.DHAviationInertia"/>).
+    /// Инерция ручного круиза Midway (и автопилота на том же шаге): скорость набирается к курсу WASD / waypoint
+    /// и выбегает при отпускании (<see cref="Content.Shared._DarkestHour.Aviation.DHAviationInertia"/>).
     /// </summary>
     [ViewVariables]
     public Vector2 Velocity;

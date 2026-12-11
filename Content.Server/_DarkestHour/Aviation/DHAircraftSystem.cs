@@ -1450,12 +1450,6 @@ public sealed partial class DHAircraftSystem : EntitySystem
                 ent.Comp.SpaceBody = nearest.Id;
         }
 
-        // Катапульта даёт начальный импульс — дальше инерция круиза.
-        var launchSpeed = ent.Comp.MinSpeed + (ent.Comp.MaxSpeed - ent.Comp.MinSpeed) * ent.Comp.Speed;
-        if (intoSpace)
-            launchSpeed *= ent.Comp.SpaceSpeedFactor;
-        ent.Comp.Velocity = rotation.RotateVec(Vector2.UnitY) * launchSpeed;
-
         Dirty(ent);
         SetControl(ent, true);
         Notify(ent, Loc.GetString(intoSpace ? "dh-aircraft-spaceborne" : "dh-aircraft-airborne"));
@@ -1555,14 +1549,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
             comp.Heading = new Angle(comp.Heading.Theta + Math.Clamp(diff, -maxTurn, maxTurn));
         }
 
-        // Инерция как у челнока: тяга вдоль курса набирает скорость, при развороте вектор выбегает.
         var nose = comp.Heading.RotateVec(Vector2.UnitY);
-        var spaceborne = comp.State is DHAircraftState.Space ||
-                         (comp.State == DHAircraftState.Returning && IsSpaceborne(comp, xform.MapUid));
-        var accel = spaceborne ? comp.SpaceAcceleration : comp.Acceleration;
-        var coast = spaceborne ? comp.SpaceCoastDeceleration : comp.CoastDeceleration;
-        comp.Velocity = DHAviationInertia.Integrate(comp.Velocity, nose, speed, accel, coast, frameTime);
-        _transform.SetWorldPosition(ent, position + comp.Velocity * frameTime);
+        _transform.SetWorldPosition(ent, position + nose * speed * frameTime);
         _transform.SetWorldRotation(ent, comp.Heading);
     }
 
@@ -1591,7 +1579,6 @@ public sealed partial class DHAircraftSystem : EntitySystem
         ent.Comp.PathStart = liftXform.LocalPosition + direction * liftComp.RunwayLength;
         ent.Comp.PathEnd = liftXform.LocalPosition;
         ent.Comp.Progress = 0f;
-        ent.Comp.Velocity = Vector2.Zero;
         _transform.SetCoordinates(ent, new EntityCoordinates(liftXform.ParentUid, ent.Comp.PathStart));
         _transform.SetLocalRotation(ent, liftXform.LocalRotation + Angle.FromDegrees(180));
         _physics.SetCanCollide(ent, true); // снова на палубе — твёрдый
@@ -1672,7 +1659,6 @@ public sealed partial class DHAircraftSystem : EntitySystem
         // Итоги раунда «Осады» (план п. 6): потерянные штурмовики.
         RaiseLocalEvent(new Content.Server._DarkestHour.Assault.DHAircraftLostEvent(ent));
 
-        ent.Comp.Velocity = Vector2.Zero;
         var xform = Transform(ent);
         var position = _transform.GetWorldPosition(xform);
         var pilot = Pilot(ent.Comp);
