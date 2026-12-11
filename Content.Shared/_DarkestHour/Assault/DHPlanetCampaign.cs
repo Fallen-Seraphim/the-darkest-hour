@@ -1,34 +1,15 @@
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Assault;
 
 /// <summary>
 /// Состояние планетарной кампании Осады (сектора + орбита авианосца).
-/// Имена совпадают с docs/planet-sectors-siege-update-proposals.md;
-/// tacmap читает снимок <see cref="DHOperationMapState"/>. Граф заполняет sector-graph PR.
+/// Имена совпадают с docs/planet-sectors-siege-update-proposals.md — граф секторов заполнит отдельный PR;
+/// tacmap читает снимок <see cref="DHOperationMapState"/>.
 /// </summary>
 [RegisterComponent]
 public sealed partial class DHPlanetCampaignStateComponent : Component
 {
-    /// <summary>Id графа секторов (<see cref="DHPlanetSectorGraphPrototype"/>).</summary>
-    [DataField]
-    public ProtoId<DHPlanetSectorGraphPrototype> Graph = "DHSiegeSectorGraph";
-
-    /// <summary>Звёздная система / тело поверхности.</summary>
-    [DataField]
-    public string System = string.Empty;
-
-    [DataField]
-    public string Body = string.Empty;
-
-    /// <summary>true после загрузки сектора(ов); очки командования — только с секторных флагштоков.</summary>
-    [DataField]
-    public bool SectorScoring = true;
-
-    [ViewVariables]
-    public bool Loaded;
-
     /// <summary>Секторы операции (id → данные). Пусто — tacmap строит stub из контрольных точек.</summary>
     [DataField]
     public List<DHPlanetSectorEntry> Sectors = new();
