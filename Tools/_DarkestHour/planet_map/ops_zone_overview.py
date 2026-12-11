@@ -11,13 +11,20 @@ Layout (OpsX → east, OpsY → north), MilitaryBase center:
 Run from repo root:
   python3 Tools/_DarkestHour/planet_map/ops_zone_overview.py \\
     --out /cursor/stores/.../media/ops-zone
+
+Each run writes a uniquely named snapshot (never overwrite prior renders in chat):
+  ops-zone-full-YYYYMMDD-HHMM[.tag].png
+and also refreshes the stable alias ops-zone-full.png (latest only).
 """
 from __future__ import annotations
 
 import argparse
 import math
 import os
+import re
+import shutil
 import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terminus_build as tb  # noqa: E402
@@ -108,9 +115,10 @@ def build_remaining(name, known):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', required=True, help='Output directory for ops-zone-full.png + sector-*.png')
+    ap.add_argument('--out', required=True, help='Output directory for ops-zone-full*.png + sector-*.png')
     ap.add_argument('--scale', type=int, default=2)
     ap.add_argument('--gap', type=int, default=8, help='Pixel gap between cells')
+    ap.add_argument('--tag', default='', help='Optional suffix for unique snapshot (e.g. sp-mb)')
     args = ap.parse_args()
 
     from PIL import Image, ImageDraw, ImageFont
@@ -160,9 +168,20 @@ def main():
             draw.text((x + 4, y + 4), sid, fill=(230, 220, 200), font=font)
             full.paste(tiles_img[sid], (x, y + label_h))
 
-    out_full = os.path.join(args.out, 'ops-zone-full.png')
-    full.save(out_full)
-    print('wrote', out_full, full.size)
+    # Unique snapshot first (chat/history must not collide on the same path),
+    # then refresh stable alias ops-zone-full.png = latest.
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')
+    tag = re.sub(r'[^A-Za-z0-9._-]+', '-', (args.tag or '').strip()).strip('-')
+    unique_name = f'ops-zone-full-{stamp}' + (f'-{tag}' if tag else '') + '.png'
+    out_unique = os.path.join(args.out, unique_name)
+    out_latest = os.path.join(args.out, 'ops-zone-full.png')
+    full.save(out_unique)
+    # Atomic-ish refresh of latest alias
+    tmp = out_latest + '.new.png'
+    full.save(tmp)
+    os.replace(tmp, out_latest)
+    print('wrote', out_unique, full.size)
+    print('wrote', out_latest, '(latest alias)', full.size)
 
 
 if __name__ == '__main__':
