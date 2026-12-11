@@ -1865,6 +1865,7 @@ entities:
     - type: DHSectorTunnelStub
       neighbor: MilitaryBase
       direction: S
+      width: 10
   - uid: 103
     components:
     - type: MetaData
@@ -1875,6 +1876,7 @@ entities:
     - type: DHSectorTunnelStub
       neighbor: MilitaryBase
       direction: S
+      width: 10
 - proto: DHSpawnPointRepublicAntiAir
   entities:
   - uid: 104

@@ -1989,6 +1989,7 @@ entities:
     - type: DHSectorTunnelStub
       neighbor: MilitaryBase
       direction: W
+      width: 10
   - uid: 120
     components:
     - type: MetaData
@@ -1999,6 +2000,7 @@ entities:
     - type: DHSectorTunnelStub
       neighbor: MilitaryBase
       direction: W
+      width: 10
 - proto: DHSpawnPointRepublicInfantry
   entities:
   - uid: 121

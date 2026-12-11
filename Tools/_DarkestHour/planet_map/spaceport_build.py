@@ -204,14 +204,20 @@ class SpaceportMap(t3.Map3):
             mouth_x, mouth_y = center, y_end + 2
             sign_x, sign_y = center, y_inner - 1
 
-        # парные маркеры: у края карты и у выхода на дорогу (граф секторов / map-hop).
-        # Имя: tunnel:<sector>:<neighbor>:<edge>:<width>[:approach] — Sector graph читает MetaData.
-        def mouth(name_suffix, x, y, approach=False):
+        # MUST be DHSectorTunnelStub (pairs with MilitaryBase stubs via Neighbor/FromSector).
+        # MetaData name: tunnel:<sector>:<neighbor>:<edge>:<width>[:approach]
+        def mouth(x, y, approach=False):
             label = f'tunnel:Spaceport:{neighbor}:{edge}:{TUNNEL_WIDTH}' + (':approach' if approach else '')
-            self.ent('DHSectorTunnelConnector', x, y, name=label, free=True)
+            comps = [
+                '    - type: DHSectorTunnelStub',
+                f'      neighbor: {neighbor}',
+                f'      direction: {edge}',
+                f'      width: {TUNNEL_WIDTH}',
+            ]
+            self.ent('DHSectorTunnelStub', x, y, name=label, comps=comps, free=True)
 
-        mouth('', mouth_x, mouth_y)
-        mouth(' approach', sign_x, sign_y, approach=True)
+        mouth(mouth_x, mouth_y)
+        mouth(sign_x, sign_y, approach=True)
         # указатель у подхода (SignDanger есть всегда; направление — в имени маркера)
         self.ent('SignDanger', sign_x, sign_y + (1 if edge in ('W', 'E') else 0), free=True)
         if edge in ('N', 'S'):
@@ -454,7 +460,7 @@ def main():
     args = ap.parse_args()
 
     known, tiles = tb.known_protos()
-    known.add('DHSectorTunnelConnector')
+    known.add('DHSectorTunnelStub')
     known.add('DHWarpPointSpaceport')
     known |= set(RMC_INTERIOR)
     known |= {
@@ -468,7 +474,7 @@ def main():
     }
     tb.KNOWN_TILES.update(tiles)
     m = build(known)
-    skip = {'DHSectorTunnelConnector', 'DHWarpPointSpaceport'} | set(RMC_INTERIOR)
+    skip = {'DHSectorTunnelStub', 'DHWarpPointSpaceport'} | set(RMC_INTERIOR)
     if m.missing - skip:
         print('НЕТ ПРОТОТИПОВ (пропущены):', sorted(m.missing - skip))
 
@@ -481,7 +487,7 @@ def main():
         used |= tz
     if args.preview:
         preview(m, args.preview)
-    bad = sorted(p for p in protos if p not in known and p not in ('DHSectorTunnelConnector', 'DHWarpPointSpaceport'))
+    bad = sorted(p for p in protos if p not in known and p not in ('DHSectorTunnelStub', 'DHWarpPointSpaceport'))
     badt = sorted(x for x in used if x not in tiles and x != 'Space')
     if bad or badt:
         sys.exit(f'ОШИБКИ: прототипы {bad}, тайлы {badt}')

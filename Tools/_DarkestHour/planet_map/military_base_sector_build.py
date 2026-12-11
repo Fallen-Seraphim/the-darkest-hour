@@ -131,6 +131,7 @@ def tunnel_comps(neighbor, direction):
         '    - type: DHSectorTunnelStub',
         f'      neighbor: {neighbor}',
         f'      direction: {direction}',
+        f'      width: {TUNNEL_W}',
     ]
 
 
@@ -236,8 +237,25 @@ class SectorWorld(tb.World):
             self.rect(BASE[2], y0, x0, y1, ASPHALT)
             mx, my = x1 - 2, (y0 + y1) // 2
         self.reserve(x0 - 2, y0 - 2, x1 + 2, y1 + 2)
-        self.ent('DHSectorTunnelStub', mx, my, name=f'Tunnel → {neighbor}',
-                 comps=tunnel_comps(neighbor, direction), free=True)
+        # Pairable stub + approach (same Neighbor/Direction as Desert/Foothills/Spaceport).
+        # Approach sits inward so LinkTunnelPairs prefers the edge mouth when both exist.
+        if direction == 'N':
+            ax, ay = mx, y0 + 2
+        elif direction == 'S':
+            ax, ay = mx, y1 - 2
+        elif direction == 'W':
+            ax, ay = x1 - 2, my
+        else:
+            ax, ay = x0 + 2, my
+
+        def place_stub(x, y, approach=False):
+            label = f'tunnel:MilitaryBase:{neighbor}:{direction}:{TUNNEL_W}' + (
+                ':approach' if approach else '')
+            self.ent('DHSectorTunnelStub', x, y, name=label,
+                     comps=tunnel_comps(neighbor, direction), free=True)
+
+        place_stub(mx, my)
+        place_stub(ax, ay, approach=True)
         # Signage / sandbags at the mouth toward the base
         if direction in ('S', 'N'):
             for x in range(x0, x1 + 1):

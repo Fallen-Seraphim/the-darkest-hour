@@ -28,11 +28,12 @@ def setup_bounds(w: int, h: int):
     tb.Y0, tb.Y1 = -h // 2, h // 2 - 1
 
 
-def tunnel_comps(neighbor: str, direction: str):
+def tunnel_comps(neighbor: str, direction: str, width: int = TUNNEL_W):
     return [
         '    - type: DHSectorTunnelStub',
         f'      neighbor: {neighbor}',
         f'      direction: {direction}',
+        f'      width: {width}',
     ]
 
 

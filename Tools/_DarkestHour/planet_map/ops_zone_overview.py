@@ -127,8 +127,7 @@ def main():
     known |= rem.EXTRA_KNOWN
     known |= {
         'DHSectorTunnelStub', 'DHSectorMilitaryBase', 'DHControlPointMilitaryBase',
-        'DHWarpPointMilitaryBase', 'SpawnPointAnyJob', 'DHSectorTunnelConnector',
-        'DHWarpPointSpaceport',
+        'DHWarpPointMilitaryBase', 'SpawnPointAnyJob', 'DHWarpPointSpaceport',
     }
     tb.KNOWN_TILES.update(tiles)
 

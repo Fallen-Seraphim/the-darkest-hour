@@ -2587,7 +2587,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 61.5,27.5
-- proto: DHSectorTunnelConnector
+- proto: DHSectorTunnelStub
   entities:
   - uid: 199
     components:
@@ -2596,6 +2596,10 @@ entities:
     - type: Transform
       parent: 1
       pos: -124.5,-25.5
+    - type: DHSectorTunnelStub
+      neighbor: MilitaryBase
+      direction: W
+      width: 10
   - uid: 200
     components:
     - type: MetaData
@@ -2603,6 +2607,10 @@ entities:
     - type: Transform
       parent: 1
       pos: -113.5,-25.5
+    - type: DHSectorTunnelStub
+      neighbor: MilitaryBase
+      direction: W
+      width: 10
 - proto: DHSpawnPointRepublicCommand
   entities:
   - uid: 201

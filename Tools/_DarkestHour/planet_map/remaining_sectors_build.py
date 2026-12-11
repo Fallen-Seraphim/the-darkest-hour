@@ -303,64 +303,56 @@ class OilRig(BaseSector):
         1: ('oil_rig_p1.yml', 'Oil Rig +1'),
         2: ('oil_rig_p2.yml', 'Oil Rig +2'),
     }
-    seed = 202612213  # bump: multi-room plant interiors
+    seed = 202612214  # bump: mid-ocean only (no mainland/islet)
     ambient = '#C8A060FF'
+    fill_tile = tb.SAND
 
     def ground(self):
-        # Proper water → мелководье → sand кромка → platform/land (NOT a deep-water cliff).
-        # Radial bands from platform core (-22, -12); NE islet is dry hinterland.
+        # Mid-ocean ONLY: deep water everywhere. Platforms + thin shallows/кромка come later.
+        # NO mainland, NO NE islet, NO desert hinterland.
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
-                # dry NE hinterland with shoreline кромка toward water
-                if x > 16 and y > 14:
-                    n = tb.noise(x, y, 14, 21)
-                    # soft shore belt where hinterland meets water shelf
-                    if x < 28 or y < 26:
-                        self.tiles[(x, y)] = 'FloorAsteroidSand'
-                        if self.rng.random() < 0.35:
-                            self.decal(self.rng.choice(['Rock01', 'Rock02', 'DirtMedium']), x, y)
+                self.water[(x, y)] = True  # deep
+                self.tiles[(x, y)] = tb.SAND
+
+    def shore_rings(self, boxes, shallow=7, kromka=2):
+        """мелководье + thin sand кромка around steel footprints only (not a landmass)."""
+        for x in range(tb.X0 + 1, tb.X1):
+            for y in range(tb.Y0 + 1, tb.Y1):
+                if (x, y) not in self.water:
+                    continue  # already dry under steel
+                best = 10**9
+                for x0, y0, x1, y1 in boxes:
+                    if x0 <= x <= x1:
+                        dx = 0
+                    elif x < x0:
+                        dx = x0 - x
                     else:
-                        self.tiles[(x, y)] = 'FloorDesert' if n > 0.55 else tb.SAND
+                        dx = x - x1
+                    if y0 <= y <= y1:
+                        dy = 0
+                    elif y < y0:
+                        dy = y0 - y
+                    else:
+                        dy = y - y1
+                    best = min(best, max(dx, dy) if (dx or dy) else 0)
+                if best == 0:
                     continue
-                # distance from new cross-deck core (−28, −8)
-                dx, dy = x + 28, y + 8
-                r2 = dx * dx + dy * dy
-                # also pull shallows around east tanker (22, -10)
-                dx2, dy2 = x - 22, y + 10
-                r2b = dx2 * dx2 + dy2 * dy2
-                near = min(r2, r2b)
-                if near < 480:
-                    self.tiles[(x, y)] = tb.SAND
-                elif near < 720:
+                if best <= kromka:
+                    self.water.pop((x, y), None)
                     self.tiles[(x, y)] = 'FloorAsteroidSand'
-                    if self.rng.random() < 0.4:
-                        self.decal(self.rng.choice(['Rock01', 'DirtLight', 'DirtMedium']), x, y)
-                elif near < 1400:
-                    self.water[(x, y)] = False
-                    self.tiles[(x, y)] = tb.SAND if (x + y) % 2 else 'FloorAsteroidSand'
-                elif near < 2200 or (x > 6 and y > -6):
-                    self.water[(x, y)] = False
-                    self.tiles[(x, y)] = 'FloorAsteroidSand'
-                    if self.rng.random() < 0.12:
-                        self.decal('DirtLight', x, y)
-                else:
-                    self.water[(x, y)] = True
-                    self.tiles[(x, y)] = tb.SAND
-        for x in range(10, 40):
-            for y in range(6, 32):
-                if (x, y) in self.water:
-                    continue
-                if self.tiles.get((x, y)) in (tb.SAND, 'FloorAsteroidSand', 'FloorDesert'):
-                    if self.rng.random() < 0.25:
-                        self.tiles[(x, y)] = 'FloorAsteroidSand'
-                        self.decal(self.rng.choice(['Rock01', 'DirtMedium', 'Rock02']), x, y)
+                    if self.rng.random() < 0.2:
+                        self.decal(self.rng.choice(['Rock01', 'DirtLight', 'Rock02']), x, y)
+                elif best <= shallow:
+                    self.water[(x, y)] = False  # мелководье
+                    self.tiles[(x, y)] = 'FloorAsteroidSand' if (x + y) % 2 else tb.SAND
 
     def platform_and_tanker(self):
-        # Cross-shaped main deck + multi-room Hybrisa plant interiors (not wall-only props).
+        # Cross-shaped main deck + tanker pontoon in open ocean (no islet / mainland).
         px0, py0, px1, py1 = -52, -18, -4, 12
         wall = 'RMCWallHybrisaEngiReinforced'
         hull = 'RMCWallHybrisaHull'
-        self.dry(px0 - 3, py0 - 3, px1 + 3, py1 + 3)
+        self.dry(px0 - 1, py0 - 1, px1 + 1, py1 + 1)
         self.rect(px0, py0, px1, py1, 'FloorSteel')
         self.dry(-38, -44, -18, py0)
         self.rect(-36, -42, -20, py0, 'FloorSteel')
@@ -467,34 +459,21 @@ class OilRig(BaseSector):
                 self.lv_ent(2, 'Railing', x, y)
         crane = 'RMCPropVehicleCargoCrane'
         self.lv_ent(2, crane if crane in self.known else 'MachineFrame', -28, -33)
-        # NE islet barracks — partitioned bunk / mess
-        self.dry(28, 32, 58, 58)
-        self.rect(30, 34, 56, 56, CONCRETE)
-        for x in range(tx1, 30):
-            self.dry(x, 10, x, 12)
-            self.tile(x, 10, 'FloorWood')
-            self.tile(x, 11, 'FloorWood')
-        self.rmc_building(32, 36, 54, 54, 'RMCWallHybrisaOffice', 'FloorWood',
-                          doors=[(42, 36, 'AirlockCargoGlass')], roof=True,
-                          windows=[(36, 54), (42, 54), (48, 54)])
-        for y in range(37, 54):
-            if y not in (44, 45):
-                self.ent('RMCWallHybrisaOffice', 43, y, free=True)
-        self.rect(33, 37, 42, 53, 'FloorWood')
-        self.rect(44, 37, 53, 53, 'FloorWhite')
-        self.scatter(['RMCBedBunk', 'RMCBedBunkBlue', 'CMChair', 'RMCWaterCooler'],
-                     34, 38, 41, 52, 18)
-        self.scatter(['RMCSofa', 'RMCCouchMid', 'CMChairComfy', 'RMCBeerCooler', 'RMCPlanter', 'Table'],
-                     45, 38, 52, 52, 16)
-        self.ent('DHSpawnPointRepublicInfantry', 36, 42, free=True)
-        self.ent('DHSpawnPointRepublicInfantry', 48, 42, free=True)
+        # Crew bunks stay ON the main deck locker room (no islet / mainland).
+        self.ent('DHSpawnPointRepublicInfantry', mid_x + 4, mid_y + 4, free=True)
+        self.ent('DHSpawnPointRepublicInfantry', mid_x + 8, mid_y + 4, free=True)
+        # Thin shallows + кромка only around steel (still mid-ocean).
+        self.shore_rings([
+            (px0, py0, px1, py1),
+            (-36, -42, -20, py0),
+            (tx0, ty0, tx1, ty1),
+        ], shallow=8, kromka=2)
 
     def build(self):
         self.ground()
-        # NO roads, NO tunnels — shuttle LZ only.
+        # NO roads, NO tunnels — shuttle LZ only. Mid-ocean platform(s) only.
         self.platform_and_tanker()
         self.markers_common('DHWarpPointOilRig', 'DHSectorOilRig', -20, -10)
-        self.scrub_desert(n=60)
         self.place_water()
         self.edge()
 
