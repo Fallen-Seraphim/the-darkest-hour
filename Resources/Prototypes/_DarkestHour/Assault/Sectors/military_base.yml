@@ -61,7 +61,6 @@
   mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
   neighbors:
   - Spaceport
-  - Forest
   - DesertRls
   - FoothillsPko
   republicHome: true

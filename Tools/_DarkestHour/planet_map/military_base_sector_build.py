@@ -35,26 +35,27 @@ ASPHALT = 'RMCFloorAsphalt'
 CONCRETE = 'FloorConcrete'
 TUNNEL_W = 10  # tile-wide connector stubs (planet-sectors proposals)
 
-# Base footprint (same composition as Terminus garrison base), centered.
-BASE = (-40, -22, 40, 24)
-CARGO = (-38, -20, -18, -5)
-HANGARS = (-10, -20, 22, -5)
-POWER = (26, -20, 38, -9)
-KOMEND = (-38, 2, -18, 18)
-ARSENAL = (-10, 2, 10, 18)
-BLOCKHOUSE = (14, 2, 26, 14)
-BUNKER = (-40, -21, 40, 23)
-BASE_ROAD_X = (-16, -12)
-BASE_ROAD_Y = (-2, 2)
-BUNKER_CORRIDOR = (0, 5)
+# HARD silhouette shift: compound deep SW; large N hospital apron (FloorWhite);
+# hangars SE; asphalt only N/E spines.
+BASE = (-72, -48, 8, 8)
+CARGO = (-70, -46, -48, -28)
+HANGARS = (-40, -46, -8, -28)
+POWER = (-4, -46, 6, -32)
+KOMEND = (-70, -20, -48, 0)
+ARSENAL = (-40, -20, -16, 0)
+BLOCKHOUSE = (-10, -20, 4, -4)
+BUNKER = (-72, -47, 8, 7)
+BASE_ROAD_X = (-36, -32)   # N spine only (→ Foothills)
+BASE_ROAD_Y = (-28, -24)   # E spine only (→ Spaceport)
+BUNKER_CORRIDOR = (-24, -16)
 
-# Cardinal tunnel mouths → neighbor sector ids (dhPlanetSector).
-TUNNELS = {
-    'S': ('Spaceport', 0, tb.Y0 + 1),      # approach from south
-    'W': ('Forest', tb.X0 + 1, 0),
-    'E': ('DesertRls', tb.X1 - 1, 0),
-    'N': ('FoothillsPko', 0, tb.Y1 - 1),
-}
+# Road/tunnel policy (ZERO exceptions): ONLY N→Foothills, E→Spaceport, E→DesertRls.
+# NO south spur (Coast). NO west spur (Forest).
+TUNNELS = [
+    ('N', 'FoothillsPko', -34, tb.Y1 - 1),
+    ('E', 'Spaceport', tb.X1 - 1, -26),
+    ('E', 'DesertRls', tb.X1 - 1, 56),
+]
 
 
 def apply_layout():
@@ -130,6 +131,7 @@ def tunnel_comps(neighbor, direction):
         '    - type: DHSectorTunnelStub',
         f'      neighbor: {neighbor}',
         f'      direction: {direction}',
+        f'      width: {TUNNEL_W}',
     ]
 
 
@@ -137,41 +139,59 @@ class SectorWorld(tb.World):
     def __init__(self, known):
         super().__init__(known)
         self.levels = {-2: Level(), -1: Level(), 1: Level()}
-        self.rng = random.Random(20261210)
+        self.rng = random.Random(20261231)  # bump: overview-visible terrain + SE pool
 
     def terrain(self):
-        """Solid ground everywhere (no void) — sand with dirt roads and scrub."""
+        """Solid ground — diagonal dirt bands (overview-distinct from old isotropic fbm)."""
         for x in range(tb.X0, tb.X1 + 1):
             for y in range(tb.Y0, tb.Y1 + 1):
                 n = tb.fbm(x, y, 3)
-                if n > 0.62:
+                # NW–SE dirt stripes so MB cell reads differently at overview scale
+                if (x + y + 40) % 37 < 7:
                     self.tiles[(x, y)] = DIRT
-                elif n > 0.48:
+                elif n > 0.58:
                     self.tiles[(x, y)] = 'FloorDesert'
+                elif n < 0.22:
+                    self.tiles[(x, y)] = 'FloorLowDesert'
                 else:
                     self.tiles[(x, y)] = SAND
-                self.temperate_edge[y] = tb.X0  # desert storms OK outside base roofs
-        # Soft hills NE (foothills feel toward PKO neighbor)
-        for x in range(60, tb.X1):
-            for y in range(40, tb.Y1):
-                if tb.fbm(x, y, 11) > 0.55:
-                    self.tiles[(x, y)] = 'FloorDesert'
-                    if tb.fbm(x, y, 17) > 0.72 and (x, y) not in self.occ:
-                        self.ent('WallRockSand' if 'WallRockSand' in self.known else 'AsteroidRock', x, y)
+                self.temperate_edge[y] = tb.X0
+        # Rock ridge along EAST edge (was NE hills) — silhouette change toward Spaceport
+        for x in range(tb.X1 - 22, tb.X1 - 2):
+            for y in range(tb.Y0 + 10, tb.Y1 - 10):
+                if tb.fbm(x, y, 19) > 0.5 and (x, y) not in self.occ:
+                    self.ent('WallRockSand' if 'WallRockSand' in self.known else 'AsteroidRock', x, y)
 
     def approach_roads(self):
+        # ONLY N→Foothills + E→Spaceport + NE→Desert. Never S or W asphalt.
         rx0, rx1 = BASE_ROAD_X
         ry0, ry1 = BASE_ROAD_Y
-        # North–south spine through gates
-        self.rect(rx0, tb.Y0 + 2, rx1, tb.Y1 - 2, ASPHALT)
-        # East–west spine through compound
-        self.rect(tb.X0 + 2, ry0, tb.X1 - 2, ry1, ASPHALT)
-        # Spur to eastern service gate
-        self.rect(BASE[2], ry0, tb.X1 - 2, ry1, ASPHALT)
-        # Spur west from cargo
-        self.rect(tb.X0 + 2, ry0, BASE[0], ry1, ASPHALT)
-        self.reserve(rx0 - 2, tb.Y0 + 2, rx1 + 2, tb.Y1 - 2)
-        self.reserve(tb.X0 + 2, ry0 - 2, tb.X1 - 2, ry1 + 2)
+        self.rect(rx0, BASE[3], rx1, tb.Y1 - 16, ASPHALT)            # north → Foothills
+        self.rect(BASE[2], ry0, tb.X1 - 16, ry1, ASPHALT)             # east → Spaceport
+        self.rect(BASE[2] - 2, 52, tb.X1 - 16, 60, ASPHALT)           # NE → Desert only
+        # Large motor-pool / hospital apron N of compound (overview: FloorWhite mass)
+        self.rect(BASE[0] + 4, BASE[3] + 6, BASE[2] + 50, BASE[3] + 40, CONCRETE)
+        self.rect(BASE[0] + 8, BASE[3] + 10, BASE[2] + 46, BASE[3] + 36, 'FloorWhite')
+        # SE vehicle park — dark chevron apron (overview-visible new mass SE of compound)
+        self.rect(BASE[2] + 4, BASE[1] - 8, BASE[2] + 70, BASE[3] - 4, CONCRETE)
+        self.rect(BASE[2] + 8, BASE[1] - 4, BASE[2] + 66, BASE[3] - 8, 'FloorDark')
+        for i in range(0, 56, 8):
+            self.rect(BASE[2] + 10 + i, BASE[1], BASE[2] + 14 + i, BASE[3] - 10, 'FloorSteelMono')
+        self.reserve(rx0 - 2, BASE[3], rx1 + 2, tb.Y1 - 16)
+        self.reserve(BASE[2], ry0 - 2, tb.X1 - 16, 60)
+
+    def strip_forbidden_asphalt(self):
+        """Hard kill: no asphalt south of south wall or west of west wall (Coast/Forest)."""
+        bx0, by0, bx1, by1 = BASE
+        for (x, y), t in list(self.tiles.items()):
+            if t != ASPHALT:
+                continue
+            if y < by0 or x < bx0:
+                # LZ dirt pad south of gate; sand elsewhere
+                if by0 - 36 <= y < by0 and bx0 - 4 <= x <= bx1 + 4:
+                    self.tiles[(x, y)] = DIRT
+                else:
+                    self.tiles[(x, y)] = SAND
 
     def tunnel_stub(self, direction, neighbor, cx, cy):
         """10-tile-wide stub corridor into the map edge with connector markers."""
@@ -213,11 +233,29 @@ class SectorWorld(tb.World):
             for y in (y0 - 1, y1 + 1):
                 for x in range(x0, x1 + 1):
                     self.ent(wall, x, y, free=True)
-            self.rect(BASE[2], BASE_ROAD_Y[0], x0, BASE_ROAD_Y[1], ASPHALT)
+            # Short asphalt to this mouth only (not full E–W highway)
+            self.rect(BASE[2], y0, x0, y1, ASPHALT)
             mx, my = x1 - 2, (y0 + y1) // 2
         self.reserve(x0 - 2, y0 - 2, x1 + 2, y1 + 2)
-        self.ent('DHSectorTunnelStub', mx, my, name=f'Tunnel → {neighbor}',
-                 comps=tunnel_comps(neighbor, direction), free=True)
+        # Pairable stub + approach (same Neighbor/Direction as Desert/Foothills/Spaceport).
+        # Approach sits inward so LinkTunnelPairs prefers the edge mouth when both exist.
+        if direction == 'N':
+            ax, ay = mx, y0 + 2
+        elif direction == 'S':
+            ax, ay = mx, y1 - 2
+        elif direction == 'W':
+            ax, ay = x1 - 2, my
+        else:
+            ax, ay = x0 + 2, my
+
+        def place_stub(x, y, approach=False):
+            label = f'tunnel:MilitaryBase:{neighbor}:{direction}:{TUNNEL_W}' + (
+                ':approach' if approach else '')
+            self.ent('DHSectorTunnelStub', x, y, name=label,
+                     comps=tunnel_comps(neighbor, direction), free=True)
+
+        place_stub(mx, my)
+        place_stub(ax, ay, approach=True)
         # Signage / sandbags at the mouth toward the base
         if direction in ('S', 'N'):
             for x in range(x0, x1 + 1):
@@ -229,49 +267,76 @@ class SectorWorld(tb.World):
                     self.ent('DHSandbagBarricade', x1 if direction == 'W' else x0, y, free=True)
 
     def expand_north_yard(self):
-        """Extra barracks + field hospital north of the classic compound (large base)."""
+        """Hybrisa barracks + medical wing with real RuCM bunk/seat interiors."""
         X0, Y0, X1, Y1 = BASE
-        # Outer compound extends past the classic BASE east wall so hospital fits.
-        outer_x1 = X1 + 36
+        outer_x1 = X1 + 48
         ny0 = Y1 + 4
-        self.rect(X0 + 2, Y1 + 1, outer_x1 - 2, ny0 + 18, CONCRETE, reserve=False)
-        for i, bx in enumerate(range(X0 + 4, X0 + 70, 22)):
-            if bx + 18 > X1 - 2:
+        wall = 'RMCWallHybrisaOffice' if 'RMCWallHybrisaOffice' in self.known else 'WallSolid'
+        med_wall = 'RMCWallHybrisaMedical' if 'RMCWallHybrisaMedical' in self.known else 'WallSolid'
+        self.rect(X0 + 2, Y1 + 1, outer_x1 - 2, ny0 + 28, CONCRETE, reserve=False)
+        self.rect(X0 + 4, ny0, outer_x1 - 4, ny0 + 26, 'FloorWhite')
+        for i, bx in enumerate(range(X0 + 6, X0 + 90, 24)):
+            if bx + 20 > outer_x1 - 4:
                 break
-            self.building(bx, ny0, bx + 18, ny0 + 12, 'WallSolid', 'FloorSteel',
-                          doors=[(bx + 9, ny0, 'DHAirlockRepublic')],
-                          windows=[(bx + 4, ny0), (bx + 14, ny0), (bx + 4, ny0 + 12), (bx + 14, ny0 + 12)])
-            for x in range(bx + 2, bx + 17, 3):
+            self.building(bx, ny0 + 2, bx + 20, ny0 + 16, wall, 'FloorWood',
+                          doors=[(bx + 10, ny0 + 2, 'DHAirlockRepublic')],
+                          windows=[(bx + 4, ny0 + 16), (bx + 16, ny0 + 16)])
+            for x in range(bx + 2, bx + 19, 3):
                 bed = 'RMCBedBunk' if 'RMCBedBunk' in self.known else 'Bed'
-                self.ent(bed, x, ny0 + 10)
-                self.ent(bed, x, ny0 + 7)
+                self.ent(bed, x, ny0 + 14)
+                self.ent(bed, x, ny0 + 11)
+                if 'CMChair' in self.known:
+                    self.ent('CMChair', x, ny0 + 8)
                 if i == 0:
-                    self.spawns('DHSpawnPointRepublicInfantry', [(x, ny0 + 9)])
-        hx0 = X1 + 4
-        self.building(hx0, ny0, hx0 + 26, ny0 + 16, 'WallSolid', 'FloorWhite',
-                      doors=[(hx0 + 13, ny0, 'AirlockGlass')],
-                      windows=[(hx0 + 5, ny0), (hx0 + 21, ny0)])
-        for x in range(hx0 + 3, hx0 + 24, 4):
-            bed = 'RMCMedicalBed' if 'RMCMedicalBed' in self.known else 'MedicalBed'
-            self.ent(bed, x, ny0 + 13)
-        self.ent('CrateMedicalSupplies', hx0 + 2, ny0 + 2)
-        self.spawns('DHSpawnPointRepublicMedic', [(hx0 + 4, ny0 + 3), (hx0 + 6, ny0 + 3),
-                                                  (hx0 + 8, ny0 + 3), (hx0 + 10, ny0 + 3)])
-        # Outer reinforced wall with south/east/north gates
+                    self.spawns('DHSpawnPointRepublicInfantry', [(x, ny0 + 12)])
+            if 'RMCWaterCooler' in self.known:
+                self.ent('RMCWaterCooler', bx + 3, ny0 + 4)
+        hx0 = X1 + 6
+        self.building(hx0, ny0 + 2, hx0 + 34, ny0 + 24, med_wall, 'FloorWhite',
+                      doors=[(hx0 + 17, ny0 + 2, 'AirlockGlass')],
+                      windows=[(hx0 + 8, ny0 + 24), (hx0 + 17, ny0 + 24), (hx0 + 26, ny0 + 24)])
+        for x in range(hx0 + 3, hx0 + 32, 3):
+            bed = 'RMCBedPsych' if 'RMCBedPsych' in self.known else (
+                'RMCMedicalBed' if 'RMCMedicalBed' in self.known else 'MedicalBed')
+            self.ent(bed, x, ny0 + 20)
+            if 'CMChair' in self.known:
+                self.ent('CMChair', x, ny0 + 16)
+        self.ent('CrateMedicalSupplies', hx0 + 2, ny0 + 4)
+        if 'RMCMachinePropBig1' in self.known:
+            self.ent('RMCMachinePropBig1', hx0 + 28, ny0 + 6)
+        self.spawns('DHSpawnPointRepublicMedic', [(hx0 + 4, ny0 + 5), (hx0 + 6, ny0 + 5),
+                                                  (hx0 + 8, ny0 + 5), (hx0 + 10, ny0 + 5)])
         gate_s = {(x, Y0) for x in range(BASE_ROAD_X[0], BASE_ROAD_X[1] + 1)}
         gate_e = {(outer_x1, y) for y in range(BASE_ROAD_Y[0], BASE_ROAD_Y[1] + 1)}
-        gate_n = {(x, ny0 + 18) for x in range(BASE_ROAD_X[0], BASE_ROAD_X[1] + 1)}
+        gate_n = {(x, ny0 + 28) for x in range(BASE_ROAD_X[0], BASE_ROAD_X[1] + 1)}
         for x in range(X0, outer_x1 + 1):
-            for y in (Y0, ny0 + 18):
+            for y in (Y0, ny0 + 28):
                 if (x, y) not in gate_s | gate_n:
                     self.ent('WallReinforced', x, y, free=True)
-        for y in range(Y0 + 1, ny0 + 18):
+        for y in range(Y0 + 1, ny0 + 28):
             for x in (X0, outer_x1):
                 if (x, y) not in gate_e:
                     self.ent('WallReinforced', x, y, free=True)
-        for x, y in ((X0 + 1, Y0 + 1), (outer_x1 - 3, Y0 + 1), (X0 + 1, ny0 + 15), (outer_x1 - 3, ny0 + 15)):
+        for x, y in ((X0 + 1, Y0 + 1), (outer_x1 - 3, Y0 + 1), (X0 + 1, ny0 + 24), (outer_x1 - 3, ny0 + 24)):
             self.tower(x, y)
-        self.reserve(X0 - 3, Y0 - 8, outer_x1 + 6, ny0 + 20)
+        self.reserve(X0 - 3, Y0 - 8, outer_x1 + 6, ny0 + 30)
+
+    def furnish_compound_rmc(self):
+        """Pack RuCM furniture into classic compound rooms (hangars/cargo/komend/arsenal)."""
+        kits = {
+            HANGARS: ['RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCBarrelBlack', 'RMCBarrelYellow',
+                      'RMCRackBrown', 'RMCPropFactoryConveyer'],
+            CARGO: ['RMCBarrelBlack', 'RMCBarrelBrown', 'RMCRackBrown', 'CrateGenericSteel',
+                    'RMCMachinePropBig3'],
+            KOMEND: ['CMChair', 'CMChairComfy', 'RMCSofa', 'RMCWaterCooler', 'RMCPlanter', 'ChairOfficeDark'],
+            ARSENAL: ['RMCRackBrown', 'RMCBarrelBlack', 'CrateGenericSteel', 'RMCMachinePropBig4'],
+            BLOCKHOUSE: ['RMCBedBunk', 'CMChair', 'RMCWaterCooler', 'RMCBedBunkBlue', 'RMCStool'],
+        }
+        for (x0, y0, x1, y1), kit in kits.items():
+            have = [p for p in kit if p in self.known]
+            if have:
+                self.scatter(have, x0 + 2, y0 + 2, x1 - 2, y1 - 2,
+                             max(8, (x1 - x0) * (y1 - y0) // 14))
 
     def sector_markers(self):
         bx0, by0, bx1, by1 = BASE
@@ -349,11 +414,13 @@ class SectorWorld(tb.World):
         apply_layout()
         self.terrain()
         self.approach_roads()
-        for direction, (neighbor, cx, cy) in TUNNELS.items():
+        for direction, neighbor, cx, cy in TUNNELS:
             self.tunnel_stub(direction, neighbor, cx, cy)
-        self.base()  # classic compound + bunker + spawns
+        self.base()  # compound + bunker + spawns
         self.expand_north_yard()
+        self.furnish_compound_rmc()
         self.sector_markers()
+        self.strip_forbidden_asphalt()  # ZERO S/W asphalt after all draws
         self.scrub()
         self.edge()
         self.move_sample_to_m2()
@@ -413,6 +480,11 @@ def main():
     known |= {
         'DHSectorTunnelStub', 'DHSectorMilitaryBase', 'DHControlPointMilitaryBase',
         'DHWarpPointMilitaryBase', 'SpawnPointAnyJob',
+        'RMCWallHybrisaOffice', 'RMCWallHybrisaMedical', 'RMCBedBunk', 'RMCBedBunkBlue',
+        'RMCBedPsych', 'CMChair', 'CMChairComfy', 'RMCSofa', 'RMCWaterCooler', 'RMCPlanter',
+        'RMCStool', 'RMCRackBrown', 'RMCBarrelBlack', 'RMCBarrelYellow', 'RMCBarrelBrown',
+        'RMCMachinePropBig1', 'RMCMachinePropBig2', 'RMCMachinePropBig3', 'RMCMachinePropBig4',
+        'RMCPropFactoryConveyer',
     }
 
     w = SectorWorld(known)
