@@ -38,14 +38,14 @@ public sealed class DHCarrierEngineSystem : EntitySystem
     private static readonly TimeSpan DodgeDuration = TimeSpan.FromSeconds(8);
 
     /// <summary>
-    /// Транзит: длительность от длины пути (маркер орбиты → парковка у цели) в координатах системы.
-    /// Скорость занижена относительно старых фиксированных 45 с: ближние прыжки ≥90 с, дальние до 12 мин.
+    /// Транзит: длительность и физическое движение гридов по длине пути в координатах системы.
+    /// Скорость намеренно низкая (десинк); ближние hops ≥90 с, дальние до 30 мин.
     /// </summary>
-    private const float TransitSpeedMetersPerSecond = 350f;
+    private const float TransitSpeedMetersPerSecond = 80f;
 
     private const float TransitMinSeconds = 90f;
 
-    private const float TransitMaxSeconds = 720f;
+    private const float TransitMaxSeconds = 1800f;
 
     /// <summary>Пределы маршевой ротации, °/с.</summary>
     private const float MaxCruiseRateDeg = 8f;
@@ -140,12 +140,101 @@ public sealed class DHCarrierEngineSystem : EntitySystem
             else
             {
                 orbit.CruiseBusy = true;
+                MoveCarrierAlongTransit(campaignEnt, now, progress: null);
             }
         }
         else if (orbit.CruiseBusy && orbit.TransitPath.Count == 0)
         {
             orbit.CruiseBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Двигает корпус и все палубы вдоль <see cref="DHCarrierOrbitState.TransitPath"/> (координаты системы).
+    /// Палубы — через <see cref="DHCarrierDecksSystem.SetGroupWorldPosition"/>, без разъезда стопки.
+    /// </summary>
+    private void MoveCarrierAlongTransit(Entity<DHPlanetCampaignStateComponent> campaignEnt, TimeSpan now,
+        float? progress)
+    {
+        var orbit = campaignEnt.Comp.Orbit;
+        if (orbit.TransitPath.Count < 2 || campaignEnt.Comp.CarrierHull is not { } hull || !Exists(hull))
+            return;
+
+        if (!TryGetSystemOrigin(campaignEnt.Comp, out var origin, out var systemMap))
+            return;
+
+        var hullMap = _decks.BaseMap(Transform(hull).MapUid);
+        if (hullMap != systemMap)
+            return;
+
+        float t;
+        if (progress is { } forced)
+        {
+            t = Math.Clamp(forced, 0f, 1f);
+        }
+        else if (orbit.CruiseUntil is { } until)
+        {
+            var duration = TransitDurationForPath(orbit.TransitPath);
+            if (duration <= TimeSpan.Zero)
+                return;
+
+            var start = until - duration;
+            t = Math.Clamp((float) ((now - start).TotalSeconds / duration.TotalSeconds), 0f, 1f);
+        }
+        else
+        {
+            return;
+        }
+
+        var local = PointAlongPath(orbit.TransitPath, t);
+        _decks.SetGroupWorldPosition(hull, origin + local);
+    }
+
+    private bool TryGetSystemOrigin(DHPlanetCampaignStateComponent campaign, out Vector2 origin,
+        out EntityUid systemMap)
+    {
+        origin = default;
+        systemMap = default;
+        if (_celestial.GetSystemMap(campaign.System) is not { } map ||
+            !_celestial.TryGetSystem(map, out _, out origin))
+        {
+            return false;
+        }
+
+        systemMap = map;
+        return true;
+    }
+
+    /// <summary>Точка на полилинии по нормированному прогрессу 0…1 (по длине сегментов).</summary>
+    public static Vector2 PointAlongPath(IReadOnlyList<Vector2> path, float t)
+    {
+        if (path.Count == 0)
+            return Vector2.Zero;
+        if (path.Count == 1 || t <= 0f)
+            return path[0];
+        if (t >= 1f)
+            return path[^1];
+
+        var total = PathLength(path);
+        if (total <= 1e-3f)
+            return path[^1];
+
+        var remain = total * t;
+        for (var i = 1; i < path.Count; i++)
+        {
+            var a = path[i - 1];
+            var b = path[i];
+            var seg = (b - a).Length();
+            if (seg <= 1e-6f)
+                continue;
+
+            if (remain <= seg)
+                return a + (b - a) * (remain / seg);
+
+            remain -= seg;
+        }
+
+        return path[^1];
     }
 
     private void AbortManeuver(Entity<DHPlanetCampaignStateComponent> campaignEnt)
@@ -166,6 +255,11 @@ public sealed class DHCarrierEngineSystem : EntitySystem
     private void FinishTransit(Entity<DHPlanetCampaignStateComponent> campaignEnt)
     {
         var orbit = campaignEnt.Comp.Orbit;
+        // Сначала snap на конец пути (пока TransitPath ещё жив), потом сброс state.
+        MoveCarrierAlongTransit(campaignEnt, _timing.CurTime, progress: 1f);
+        if (orbit.TransitPath.Count > 0)
+            orbit.OrbitAngle = 0f; // парковка у цели строилась на λ=0
+
         orbit.CruiseUntil = null;
         orbit.CruiseBusy = false;
         _orbit.ClearTransitPath(campaignEnt, campaignEnt.Comp);
@@ -464,6 +558,14 @@ public sealed class DHCarrierEngineSystem : EntitySystem
         var currentBody = system.Bodies.Find(b => b.Id == campaignEnt.Comp.Body) ?? body;
         var from = DHCarrierOrbitMath.OrbitMarkerPosition(currentBody.Position, currentBody.Radius,
             orbit.DisplayOrbitAltitude, orbit.OrbitAngle);
+        // Физический старт — с реальной позиции корпуса, без рывка к абстрактному маркеру орбиты.
+        if (campaignEnt.Comp.CarrierHull is { } hull && Exists(hull) &&
+            TryGetSystemOrigin(campaignEnt.Comp, out var origin, out var systemMap) &&
+            _decks.BaseMap(Transform(hull).MapUid) == systemMap)
+        {
+            from = _xform.GetWorldPosition(hull) - origin;
+        }
+
         var to = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude, 0f);
         var mid = (from + to) / 2f;
         var path = new List<Vector2> { from, mid, to };
@@ -474,6 +576,7 @@ public sealed class DHCarrierEngineSystem : EntitySystem
         _orbit.SetTransitPath(campaignEnt, path, campaignEnt.Comp);
         orbit.CruiseBusy = true;
         orbit.CruiseUntil = _timing.CurTime + duration;
+        MoveCarrierAlongTransit(campaignEnt, _timing.CurTime, progress: 0f);
         UpdateCruiseUi(ent);
     }
 
