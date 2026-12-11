@@ -404,7 +404,7 @@
   - type: Sprite
     sprite: Markers/cross.rsi
     layers:
-    - state: red
+    - state: timed
 
 - type: entity
   parent: WarpPoint
