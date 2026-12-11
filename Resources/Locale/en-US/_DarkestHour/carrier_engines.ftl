@@ -46,5 +46,3 @@ dh-carrier-orbit-mode-atmospherehover = atmosphere hover
 dh-carrier-orbit-mode-transit = transit
 dh-carrier-orbit-mode-parkedexternal = parked
 
-dh-carrier-compartment-maneuver = Maneuver engine hall
-dh-carrier-compartment-cruise = Cruise engine hall

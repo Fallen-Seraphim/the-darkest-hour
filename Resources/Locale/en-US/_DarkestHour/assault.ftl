@@ -422,19 +422,12 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
 
 # Remaining Siege planet sectors (multi-map stubs / generators)
-dh-sector-coast-dam = Coast + Dam
 dh-sector-coast-dam-desc = Coastal sector with the river dam crossing and 10-tile road tunnels.
-dh-sector-oil-rig = Oil Rig
 dh-sector-oil-rig-desc = Offshore platform and tanker (LZ-2) with shore terminal.
-dh-sector-forest = Forest
 dh-sector-forest-desc = Temperate forest approaches west of the Military Base.
-dh-sector-field-village = Field + Village
 dh-sector-field-village-desc = Fields, village, and crash site west of the Spaceport.
-dh-sector-desert-rls = Desert RLS
 dh-sector-desert-rls-desc = Desert radar/comms post with mast pre-deploy pad.
-dh-sector-foothills-pko = Foothills PKO
 dh-sector-foothills-pko-desc = Foothills anti-orbital battery with mast pre-deploy pad.
-dh-sector-mountains = Mountains
 dh-sector-mountains-desc = Mountain paths, LZ-1 plateau, and multi-level observation posts.
 
 dh-assault-briefing-coast-dam-republic = Hold the dam crossing and the coastal outpost. Road tunnels link to Forest, Oil Rig, and Field Village.

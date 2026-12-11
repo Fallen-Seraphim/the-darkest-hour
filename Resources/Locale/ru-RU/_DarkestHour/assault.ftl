@@ -425,19 +425,12 @@ dh-assault-briefing-terminus-empire = Вы — имперская морская
     Берегите авианосец — это единственный путь домой. Подробнее о войне и сторонах — в гайдбуке, раздел «Лор».
 
 # Оставшиеся сектора планеты Осады (multi-map stubs / generators)
-dh-sector-coast-dam = Побережье + дамба
 dh-sector-coast-dam-desc = Береговой сектор с дамбой через реку и дорожными тоннелями 10 тайлов.
-dh-sector-oil-rig = Нефтевышка
 dh-sector-oil-rig-desc = Платформа и танкер (ЗП-2) с береговым терминалом.
-dh-sector-forest = Лес
 dh-sector-forest-desc = Лесные подходы к западу от Военной Базы.
-dh-sector-field-village = Поле + деревня
 dh-sector-field-village-desc = Поля, деревня и место падения к западу от Космопорта.
-dh-sector-desert-rls = Пустыня / РЛС
 dh-sector-desert-rls-desc = Пустынный пост РЛС/связи с площадкой под мачту.
-dh-sector-foothills-pko = Предгорья / ПКО
 dh-sector-foothills-pko-desc = Батарея ПКО в предгорьях с площадкой под мачту.
-dh-sector-mountains = Горы
 dh-sector-mountains-desc = Горные тропы, плато ЗП-1 и многоуровневые посты наблюдения.
 
 dh-assault-briefing-coast-dam-republic = Удержите дамбу и береговой пост. Тоннели ведут в Лес, к Нефтевышке и в Поле/деревню.

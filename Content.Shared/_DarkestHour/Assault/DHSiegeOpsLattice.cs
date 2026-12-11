@@ -30,18 +30,19 @@ public static class DHSiegeOpsLattice
         };
 
     /// <summary>Соседи по рёбрам 3×3 (не диагонали) — согласовано с кольцом вокруг базы + побережье.</summary>
+    // new[] — not collection expressions: client ModLoader sandbox / ILVerify rejects those.
     public static readonly IReadOnlyDictionary<string, string[]> CardinalNeighbors =
         new Dictionary<string, string[]>
         {
-            ["Mountains"] = ["FoothillsPko", "Forest"],
-            ["FoothillsPko"] = ["Mountains", "DesertRls", "MilitaryBase"],
-            ["DesertRls"] = ["FoothillsPko", "Spaceport"],
-            ["Forest"] = ["Mountains", "MilitaryBase", "CoastDam"],
-            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "FieldVillage", "Forest"],
-            ["Spaceport"] = ["DesertRls", "MilitaryBase", "OilRig"],
-            ["CoastDam"] = ["Forest", "FieldVillage"],
-            ["FieldVillage"] = ["CoastDam", "MilitaryBase", "OilRig"],
-            ["OilRig"] = ["FieldVillage", "Spaceport"],
+            ["Mountains"] = new[] { "FoothillsPko", "Forest" },
+            ["FoothillsPko"] = new[] { "Mountains", "DesertRls", "MilitaryBase" },
+            ["DesertRls"] = new[] { "FoothillsPko", "Spaceport" },
+            ["Forest"] = new[] { "Mountains", "MilitaryBase", "CoastDam" },
+            ["MilitaryBase"] = new[] { "FoothillsPko", "Spaceport", "FieldVillage", "Forest" },
+            ["Spaceport"] = new[] { "DesertRls", "MilitaryBase", "OilRig" },
+            ["CoastDam"] = new[] { "Forest", "FieldVillage" },
+            ["FieldVillage"] = new[] { "CoastDam", "MilitaryBase", "OilRig" },
+            ["OilRig"] = new[] { "FieldVillage", "Spaceport" },
         };
 
     public static bool TryGetCell(string sectorId, out sbyte opsX, out sbyte opsY)
