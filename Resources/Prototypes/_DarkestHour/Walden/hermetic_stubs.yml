@@ -1,0 +1,48 @@
+# Walden sector hermetic ~5k-tile map stubs (siege overhaul phase C).
+# Empty sealed boxes for the author to map — NOT in DHAssaultMapPool yet.
+# Generator: Tools/_DarkestHour/planet_map/walden_hermetic_build.py
+
+- type: entity
+  id: DHStationWaldenHermetic
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+
+- type: gameMap
+  id: DHWaldenVal18E
+  mapName: VAL-18-E (Hermetic Stub)
+  mapPath: /Maps/_DarkestHour/Walden/val18e_hermetic.yml
+  minPlayers: 0
+  stations:
+    WaldenVal18E:
+      stationProto: DHStationWaldenHermetic
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "VAL-18-E"
+
+- type: gameMap
+  id: DHWaldenVal7B
+  mapName: VAL-7-B (Hermetic Stub)
+  mapPath: /Maps/_DarkestHour/Walden/val7b_hermetic.yml
+  minPlayers: 0
+  stations:
+    WaldenVal7B:
+      stationProto: DHStationWaldenHermetic
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "VAL-7-B"
+
+- type: gameMap
+  id: DHWaldenVal242F
+  mapName: VAL-24-2f (Hermetic Stub)
+  mapPath: /Maps/_DarkestHour/Walden/val242f_hermetic.yml
+  minPlayers: 0
+  stations:
+    WaldenVal242F:
+      stationProto: DHStationWaldenHermetic
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "VAL-24-2f"

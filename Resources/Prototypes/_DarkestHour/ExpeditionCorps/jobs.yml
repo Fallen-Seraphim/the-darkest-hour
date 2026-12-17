@@ -52,6 +52,7 @@
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsCarrier
 
 - type: playTimeTracker
   id: JobDHEKPlatoonCommander
@@ -106,6 +107,7 @@
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsCarrier
 
 - type: playTimeTracker
   id: JobDHEKSergeant
@@ -418,6 +420,7 @@
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  - DHExpeditionCorpsSupply
   - DHExpeditionCorpsCommand
 
 - type: playTimeTracker
@@ -470,6 +473,8 @@
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  - DHExpeditionCorpsCarrier
+  - DHExpeditionCorpsTransport
 
 - type: playTimeTracker
   id: JobDHEKPilot

@@ -338,7 +338,10 @@ dh-department-republic-command = Republic Command
 dh-department-republic-command-description = The command of Terminus Military Base: the base commander and his officers. They start in the commandant's office.
 dh-department-imperial-command = Imperial Command
 dh-department-imperial-command-description = The command of the Imperial landing operation: the operation commander, the carrier captain, the landing force commander and the support officer. They start in their cabins.
+id-card-access-level-dh-imperial = Imperial Marines
 id-card-access-level-dh-imperial-command = Imperial Operation Command
+id-card-access-level-dh-imperial-carrier = Imperial Carrier
+id-card-access-level-dh-imperial-transport = Imperial Transport
 dh-chat-radio-imperial-skat = SKAT
 dh-chat-radio-imperial-supply = Imperial Supply
 
