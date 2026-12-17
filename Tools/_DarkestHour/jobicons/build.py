@@ -3,15 +3,24 @@
 Every icon is a badge in the department colour with a 6x6 glyph. Rank is shown by the frame:
 heads of department get a brass frame, leads a light frame, trainees a dashed frame, everyone else a dark one.
 
+Faction cues (2026-12-17 redraw):
+  Empire   — Ve-Yu / ИТМ: near-black fill, pale glyph, sparse yellow accent pip
+  Republic — USMC / CBRN: woodland olive fill, khaki glyph
+  (ONC / EK icons live in Tools/_DarkestHour/distress/ek_icons.py)
+
 Run from the repository root:  python3 Tools/_DarkestHour/jobicons/build.py
 Writes Resources/Textures/_DarkestHour/Interface/Misc/job_icons.rsi and preview.png next to this script
-(the preview is not committed)."""
+(the preview is not committed). Optional: DH_JOB_PREVIEW_DIR for Project media copies."""
 import json
 import os
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Interface/Misc/job_icons.rsi')
+PREVIEW_DIR = os.environ.get(
+    'DH_JOB_PREVIEW_DIR',
+    '/cursor/stores/bc-3d9201c7-a773-4196-8995-8cea85d383d9/media/faction-resprites/squad-icons',
+)
 
 
 def hexc(h):
@@ -32,13 +41,16 @@ DEPT = {
     'silicon': (hexc('275e57'), hexc('b8f5e6')),
     # Metall Armed response team: dark graphite with beige
     'metallarmed': (hexc('2b2d31'), hexc('d9cba8')),
-    # Imperial Marine Corps: imperial black with white
-    'imperial': (hexc('141416'), hexc('ece6d6')),
+    # Empire Ve-Yu / ИТМ: black undersuit cue, sparse yellow accent via pip
+    'imperial': (hexc('121214'), hexc('f0ebe0')),
     # faction badge of the Imperial Marine Corps: white with a black crown
     'imperialfaction': (hexc('ece6d6'), hexc('141416')),
-    # Republic sweep team: republic green with khaki
-    'republic': (hexc('35502f'), hexc('ddd1a0')),
+    # Republic USMC / CBRN: woodland olive + khaki
+    'republic': (hexc('3a5232'), hexc('d6c89a')),
 }
+
+# Ve-Yu / ИТМ yellow accent (sparse — one pip, not dotted all over)
+IMPERIAL_ACCENT = hexc('e8c84a')
 
 FRAME = {
     'head': hexc('9a7630'),     # dark brass
@@ -208,6 +220,9 @@ def icon(dept, rank, glyph):
         for i, ch in enumerate(row):
             if ch == '#':
                 px[1 + i, 1 + j] = ink + (255,)
+    # Empire: single yellow accent pip (Ve-Yu / ИТМ), bottom-right inner corner
+    if dept in ('imperial', 'imperialfaction'):
+        px[6, 6] = IMPERIAL_ACCENT + (255,)
     return img
 
 
@@ -220,7 +235,7 @@ def main():
     meta = {
         'version': 1,
         'license': 'CC-BY-SA-3.0',
-        'copyright': 'Made for The Darkest Hour (Tools/_DarkestHour/jobicons/build.py), layout after the job icons of /tg/station',
+        'copyright': 'Made for The Darkest Hour (Tools/_DarkestHour/jobicons/build.py); Emp Ve-Yu/ITM, Rep USMC/CBRN cues',
         'size': {'x': 8, 'y': 8},
         'states': states,
     }
@@ -240,6 +255,24 @@ def main():
             im = Image.open(os.path.join(OUT, n + '.png')).resize((80, 80), Image.NEAREST)
             prev.alpha_composite(im, (8 + i * cell, 8 + j * cell))
     prev.save(os.path.join(os.path.dirname(__file__), 'preview.png'))
+
+    # Faction strips for Project media
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+    for label, depts in (('empire', ('imperial', 'imperialfaction')),
+                         ('republic', ('republic',))):
+        names = [n for n, d, _, _ in ICONS if d in depts]
+        if not names:
+            continue
+        scale = 10
+        cell_f = 8 * scale + 6
+        cols = min(8, len(names))
+        rows_n = (len(names) + cols - 1) // cols
+        sheet = Image.new('RGBA', (cols * cell_f + 8, rows_n * cell_f + 8), (28, 30, 34, 255))
+        for i, n in enumerate(names):
+            im = Image.open(os.path.join(OUT, n + '.png')).resize((8 * scale, 8 * scale), Image.NEAREST)
+            sheet.alpha_composite(im, (8 + (i % cols) * cell_f, 8 + (i // cols) * cell_f))
+        sheet.save(os.path.join(PREVIEW_DIR, f'role-icons-{label}.png'))
+    prev.save(os.path.join(PREVIEW_DIR, 'role-icons-all.png'))
 
 
 if __name__ == '__main__':

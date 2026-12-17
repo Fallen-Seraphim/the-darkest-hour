@@ -52,20 +52,6 @@
 
 - type: statusIcon
   parent: DHSquadIconBase
-  id: DHSquadIconDelta
-  icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
-    state: Delta
-
-- type: statusIcon
-  parent: DHSquadIconBase
-  id: DHSquadIconDeltaLeader
-  icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
-    state: DeltaLeader
-
-- type: statusIcon
-  parent: DHSquadIconBase
   id: DHSquadIconTau
   icon:
     sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
@@ -105,3 +91,45 @@
   icon:
     sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
     state: OmegaLeader
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconFoxtrot
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: Foxtrot
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconFoxtrotLeader
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: FoxtrotLeader
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconOmicron
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: Omicron
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconOmicronLeader
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: OmicronLeader
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconGolf
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: Golf
+
+- type: statusIcon
+  parent: DHSquadIconBase
+  id: DHSquadIconGolfLeader
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/squad_icons.rsi
+    state: GolfLeader
