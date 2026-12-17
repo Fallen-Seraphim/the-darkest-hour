@@ -365,7 +365,7 @@
   - type: Clothing
     sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
 
-# --- Republic US CBRN mask (CMU USCMC) ---
+# --- Republic US CBRN / USMC webbing (CMU USCMC + RMC marine) ---
 
 - type: entity
   parent: ClothingMaskGas
@@ -377,3 +377,51 @@
     sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
   - type: Clothing
     sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: DHRepublicClothingOuterMagazineWebbing
+  name: "Republican magazine webbing"
+  description: "USMC-pattern chest webbing for rifle magazines."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/USCMC/magazinewebbing.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/USCMC/magazinewebbing.rsi
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: DHRepublicClothingOuterCorpsmanWebbing
+  name: "Republican corpsman webbing"
+  description: "USMC corpsman chest webbing with medical pouches."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/USCMC/corpsmanwebbing.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/USCMC/corpsmanwebbing.rsi
+
+# --- Empire Ve-Yu / ИТМ extra Royal belts ---
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: DHImperialClothingBeltRcm
+  name: "Imperial RCM general belt"
+  description: "A Three Worlds Shock / Royal-pattern general purpose belt."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_belt.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_belt.rsi
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbingMedFilled
+  id: DHImperialClothingBeltRcmMedic
+  name: "Imperial RCM medical belt"
+  description: "A Royal-pattern medical belt of the Imperial Marines."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_medic_belt.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_medic_belt.rsi

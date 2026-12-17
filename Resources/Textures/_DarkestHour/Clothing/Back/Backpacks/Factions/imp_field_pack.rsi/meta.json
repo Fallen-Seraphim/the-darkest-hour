@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Drawn for The Darkest Hour faction loadouts (V4)",
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Sprites by github noctyrnal",
   "size": {
     "x": 32,
     "y": 32
@@ -13,6 +13,12 @@
     {
       "name": "equipped-BACKPACK",
       "directions": 4
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "closed"
     }
   ]
 }

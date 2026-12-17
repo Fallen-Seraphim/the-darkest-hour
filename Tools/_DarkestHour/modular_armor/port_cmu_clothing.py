@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Port CMU Prodigy / USCM / TWE clothing RSI into TDH textures.
+"""Port CMU/RMC belts, webbing, pouches for Empire + Republic only.
 
-Sources (RussianCM checkout, override with CMU_ROOT):
-  ONC  ← PRODIGY_REDUX (helmet, gasmask, urban uniform, backpack, belts)
-  Emp  ← TWE black fatigues + HAZOPS M40 (Ve-Yu / ИТМ lean)
-  Rep  ← already on _RMC14 USCM jungle; also copy USCMC CBRN mask if present
+Empire (Ve-Yu / ИТМ): RMC PMC + Royal Marine belts/backpacks.
+Republic (USMC / CBRN): RMC marine jungle belts/packs + CMU USCMC webbing.
+
+ONC Prodigy soft gear (helmet/gasmask/uniform) may be refreshed, but ONC
+Factions belts/packs are left alone — already done.
 
 Run from repo root:
   CMU_ROOT=/tmp/RussianCM/Content.CMU/Resources/Textures/CMU14 \\
@@ -18,39 +19,56 @@ CMU = os.environ.get(
     'CMU_ROOT',
     '/tmp/RussianCM/Content.CMU/Resources/Textures/CMU14',
 )
+RMC = os.path.join(ROOT, 'Resources/Textures/_RMC14')
 OUT_CMU = os.path.join(ROOT, 'Resources/Textures/_CMU14/Clothing')
 OUT_DH = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Clothing')
 
-# (src relative under CMU, dest under OUT_CMU or absolute under ROOT)
 PORTS = [
-    # ONC / Prodigy
-    ('Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/helmet.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/helmet.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/masks/gasmask.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/gasmask.rsi')),
-    ('Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/urban_uniform.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/backpacks/backpack.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/backpack.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/backpacks/medicalsatchel.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/medical_satchel.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/belts/standardbelt.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/standard_belt.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/belts/medicalbelt.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/medical_belt.rsi')),
-    ('Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyexternalwebbing.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/external_webbing.rsi')),
-    ('Objects/Clothing/Prodigy/greyjumpsuit.rsi',
-     os.path.join(OUT_CMU, 'PRODIGY_REDUX/grey_jumpsuit.rsi')),
-    # Emp lean — TWE black fatigues already partially present; ensure copy
-    ('Clothing/TWE/blackjumpsuit.rsi',
-     os.path.join(OUT_CMU, 'TWE/blackjumpsuit.rsi')),
-    # Rep CBRN mask from USCMC if available
-    ('Clothing/USCMC/Mask/cbrn.rsi',
-     os.path.join(OUT_CMU, 'USCMC/cbrn_mask.rsi')),
-    ('Clothing/HAZOPS/cbrnarmor.rsi',
-     os.path.join(OUT_CMU, 'HAZOPS/cbrnarmor.rsi')),
+    # Emp Ve-Yu / ИТМ
+    (f'{RMC}/Objects/Clothing/Belt/pmc.rsi',
+     f'{OUT_DH}/Belt/Factions/imp_webbing.rsi'),
+    (f'{RMC}/Objects/Clothing/Belt/medicbag_pmc.rsi',
+     f'{OUT_DH}/Belt/Factions/imp_medic_belt.rsi'),
+    (f'{RMC}/Objects/Clothing/Belt/rcm_general.rsi',
+     f'{OUT_DH}/Belt/Factions/imp_rcm_belt.rsi'),
+    (f'{RMC}/Objects/Clothing/Belt/rcm_medical.rsi',
+     f'{OUT_DH}/Belt/Factions/imp_rcm_medic_belt.rsi'),
+    (f'{RMC}/Objects/Clothing/Back/Backpacks/PMC/standard.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/imp_field_pack.rsi'),
+    (f'{RMC}/Objects/Clothing/Back/Backpacks/PMC/commando.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/imp_medic_pack.rsi'),
+    (f'{RMC}/Objects/Clothing/Back/Backpacks/RCM/medium.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/imp_rcm_pack.rsi'),
+    (f'{RMC}/Objects/Clothing/Back/Backpacks/RCM/medic.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/imp_rcm_medic_pack.rsi'),
+    # Rep USMC
+    (f'{RMC}/Objects/Clothing/Belt/marine/jungle-classic.rsi',
+     f'{OUT_DH}/Belt/Factions/rep_webbing.rsi'),
+    (f'{RMC}/Objects/Clothing/Belt/medicbag/jungle-classic.rsi',
+     f'{OUT_DH}/Belt/Factions/rep_medic_belt.rsi'),
+    # USCMC garb webbing (pouches) for Rep
+    (f'{CMU}/Clothing/USCMC/Garb/magazinewebbing.rsi',
+     f'{OUT_CMU}/USCMC/magazinewebbing.rsi'),
+    (f'{CMU}/Clothing/USCMC/Garb/corpsmanwebbing.rsi',
+     f'{OUT_CMU}/USCMC/corpsmanwebbing.rsi'),
+    (f'{CMU}/Clothing/USCMC/Garb/grenadewebbing.rsi',
+     f'{OUT_CMU}/USCMC/grenadewebbing.rsi'),
+    (f'{CMU}/Clothing/USCMC/Garb/shellwebbing.rsi',
+     f'{OUT_CMU}/USCMC/shellwebbing.rsi'),
+    (f'{CMU}/Clothing/USCMC/Mask/cbrn.rsi',
+     f'{OUT_CMU}/USCMC/cbrn_mask.rsi'),
 ]
+
+
+def pick_marine_pack(kind):
+    d = os.path.join(RMC, 'Objects/Clothing/Back/Backpacks/Marines', kind)
+    if not os.path.isdir(d):
+        return None
+    kids = sorted(os.listdir(d))
+    for c in kids:
+        if 'jungle' in c.lower():
+            return os.path.join(d, c)
+    return os.path.join(d, kids[0]) if kids else None
 
 
 def copy_rsi(src, dst):
@@ -61,23 +79,21 @@ def copy_rsi(src, dst):
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     shutil.copytree(src, dst)
-    print('ported', os.path.relpath(dst, ROOT))
+    print('ported', os.path.relpath(dst, ROOT), '←', os.path.basename(src))
     return True
 
 
 def main():
-    if not os.path.isdir(CMU):
-        raise SystemExit(f'CMU_ROOT not found: {CMU}')
     n = 0
-    for rel, dst in PORTS:
-        src = os.path.join(CMU, rel) if not rel.startswith('/') else rel
-        # CMU paths in PORTS already include Clothing/… under CMU14 root
-        # Fix: CMU env points at …/Textures/CMU14, but some entries start with Clothing/
-        if rel.startswith('Clothing/') or rel.startswith('Objects/'):
-            src = os.path.join(CMU, rel)
+    for src, dst in PORTS:
         if copy_rsi(src, dst):
             n += 1
-    print(f'done {n}/{len(PORTS)}')
+    for kind, name in [('standard', 'rep_field_pack'), ('medic', 'rep_medic_pack')]:
+        src = pick_marine_pack(kind)
+        if src:
+            if copy_rsi(src, f'{OUT_DH}/Back/Backpacks/Factions/{name}.rsi'):
+                n += 1
+    print(f'done {n} ports (Emp+Rep only; ONC Factions untouched)')
 
 
 if __name__ == '__main__':
