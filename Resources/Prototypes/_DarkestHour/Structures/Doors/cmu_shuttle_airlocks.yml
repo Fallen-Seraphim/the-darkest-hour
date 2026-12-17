@@ -1,0 +1,109 @@
+# CMU Midway/Mohawk dropship hatch look for carrier/transport shuttle airlocks.
+# Sprites: Textures/_CMU14/.../midway/dropship_door.rsi. Sounds: Audio/_RMC14/Machines (same as Midway copy).
+
+- type: entity
+  abstract: true
+  parent: AirlockShuttle
+  id: DHAirlockCMUShuttle
+  suffix: CMU
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/dropship_door.rsi
+    snapCardinals: false
+    layers:
+    - state: door_closed
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: door_closed
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: welded
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: door_locked
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: door_spark
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: panel_open
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/dropship_door.rsi
+    state: door_closed
+  - type: Door
+    openSpriteState: door_open
+    closedSpriteState: door_closed
+    openingSpriteState: door_opening
+    closingSpriteState: door_closing
+    openSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    closeSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    denySound:
+      path: /Audio/_RMC14/Machines/buzz_two.ogg
+  - type: Airlock
+    openSpriteState: door_open
+    closedSpriteState: door_closed
+    openingSpriteState: door_opening
+    closingSpriteState: door_closing
+    denySpriteState: door_deny
+    animatePanel: false
+  - type: Paintable
+    group: null
+
+- type: entity
+  abstract: true
+  parent: AirlockGlassShuttle
+  id: DHAirlockCMUShuttleGlass
+  suffix: CMU, Glass
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/dropship_door.rsi
+    snapCardinals: false
+    layers:
+    - state: door_closed
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: door_closed
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: welded
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: door_locked
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: door_spark
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: panel_open
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/dropship_door.rsi
+    state: door_closed
+  - type: Door
+    openSpriteState: door_open
+    closedSpriteState: door_closed
+    openingSpriteState: door_opening
+    closingSpriteState: door_closing
+    occludes: false
+    openSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    closeSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    denySound:
+      path: /Audio/_RMC14/Machines/buzz_two.ogg
+  - type: Airlock
+    openSpriteState: door_open
+    closedSpriteState: door_closed
+    openingSpriteState: door_opening
+    closingSpriteState: door_closing
+    denySpriteState: door_deny
+    animatePanel: false
+  - type: Paintable
+    group: null

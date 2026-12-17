@@ -1181,7 +1181,7 @@
     access: [["DHRepublicCommand"]]
 
 - type: entity
-  parent: DHAirlockRepublic
+  parent: DHAirlockRMCCommand
   id: DHAirlockRepublicCommandLocked
   suffix: Republic Command, Locked
   components:
