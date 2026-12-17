@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._DarkestHour.CCVar;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared.Parallax;
 using Robust.Shared.Configuration;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
@@ -76,6 +77,12 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
     public double DebugCacheAgeMilliseconds => HasCachedVisibility
         ? Math.Max(0, (_timing.RealTime - _cachedAt).TotalMilliseconds)
         : 0;
+
+    /// <summary>
+    /// Main pass above already-drawn lower Z: skip this level's parallax so stars/sky do not paint over
+    /// look-through. Decks/roofs with their own <see cref="ParallaxComponent"/> still draw in a single pass.
+    /// </summary>
+    public bool SuppressUpperParallax { get; set; }
 
     public override void Initialize()
     {
@@ -165,6 +172,15 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         _debugPlannedLowerPasses = passes.Count;
         _debugFog = _cachedFog;
         if (passes.Count == 0 && !_cachedFog)
+        {
+            _debugReason = DHZRenderDebugReason.NoVisibleOpening;
+            return false;
+        }
+
+        // Hole to void with no floor below, but map owns space/sky — normal frame with parallax
+        // (carrier decks, atmosphere), not Lost Angeles gray fog.
+        if (passes.Count == 0 && _cachedFog &&
+            HasComp<ParallaxComponent>(_map.GetMapOrInvalid(at.MapId)))
         {
             _debugReason = DHZRenderDebugReason.NoVisibleOpening;
             return false;

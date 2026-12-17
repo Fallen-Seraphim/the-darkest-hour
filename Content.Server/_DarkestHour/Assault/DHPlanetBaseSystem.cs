@@ -12,6 +12,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Maps;
+using Content.Shared.Parallax;
 using Content.Shared.Parallax.Biomes;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
@@ -81,6 +82,10 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         else if (body.Biome != null && _proto.TryIndex(body.Biome.Value, out var biome))
         {
             _biome.EnsurePlanet(map, biome, mapLight: body.SurfaceLight);
+            // EnsurePlanet leaves Default (stars); ops/surface atmosphere uses DHSky.
+            var biomeParallax = EnsureComp<ParallaxComponent>(map);
+            biomeParallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+            Dirty(map, biomeParallax);
         }
         else
         {
@@ -149,6 +154,11 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         gravity.Enabled = true;
         gravity.Inherent = true;
         Dirty(map, gravity);
+
+        // Ops-zone / mapped surface: same atmosphere sky as hover layer (body.Sky or DHSky).
+        var parallax = EnsureComp<ParallaxComponent>(map);
+        parallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+        Dirty(map, parallax);
 
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = body.SurfaceLight;
@@ -281,6 +291,14 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         }
 
         _atmos.SetMapAtmosphere(mapUid, body.SurfaceGases.Count == 0, new GasMixture(moles, body.SurfaceTemperature));
+
+        // +Z roofs/floors share surface sky; underground maps keep no parallax (look-through / dark).
+        if (!underground)
+        {
+            var levelParallax = EnsureComp<ParallaxComponent>(mapUid);
+            levelParallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+            Dirty(mapUid, levelParallax);
+        }
 
         var light = EnsureComp<MapLightComponent>(mapUid);
         light.AmbientLightColor = underground ? ent.Comp.UndergroundLight : body.SurfaceLight;

@@ -654,6 +654,15 @@ public sealed partial class DHZTransitSystem : EntitySystem
         if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(ground, out var air))
             _atmos.SetMapAtmosphere(map, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
 
+        // Copy sky/space parallax onto +Z empty levels (carrier decks, roofs). Underground: no parallax.
+        if (level > 0 &&
+            TryComp<Content.Shared.Parallax.ParallaxComponent>(ground, out var groundParallax))
+        {
+            var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(map);
+            parallax.Parallax = groundParallax.Parallax;
+            Dirty(map, parallax);
+        }
+
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = level < 0
             ? Color.FromHex("#0d0c0b")
