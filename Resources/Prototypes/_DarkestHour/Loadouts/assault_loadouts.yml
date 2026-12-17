@@ -592,6 +592,19 @@
   - DHLoadoutRepublicCommand
 
 - type: roleLoadout
+  id: JobDHGarrisonQuartermaster
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutRepublicHead
+  - DHLoadoutEyewear
+  - DHLoadoutRepublicMask
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+  - DHLoadoutRepublicCommand
+
+- type: roleLoadout
   id: JobDHGarrisonRifleman
   dhAfterStartingGear: true
   groups:
@@ -881,6 +894,19 @@
 
 - type: roleLoadout
   id: JobDHCarrierTechnician
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutImperialHead
+  - DHLoadoutEyewear
+  - DHLoadoutImperialMask
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+  - DHLoadoutRiftJump
+
+- type: roleLoadout
+  id: JobDHImperialQuartermaster
   dhAfterStartingGear: true
   groups:
   - DHLoadoutImperialHead

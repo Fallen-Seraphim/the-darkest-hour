@@ -314,6 +314,12 @@ dh-department-imperial-command-description = Командование импер
 id-card-access-level-dh-imperial-command = Командование имперской операции
 dh-chat-radio-imperial-skat = СКАТ
 dh-chat-radio-imperial-supply = Имперские поставки
+dh-job-imperial-quartermaster-name = Интендант
+dh-job-imperial-quartermaster-desc = Ведите склад авианосца: одобряйте заявки, загружайте лифт и снабжайте десант.
+dh-job-abbrev-imperial-quartermaster = Инт.
+dh-job-garrison-quartermaster-name = Интендант
+dh-job-garrison-quartermaster-desc = Ведите склад гарнизона: одобряйте заявки и держите базу в запасах.
+dh-job-abbrev-garrison-quartermaster = Инт.
 
 ## Сокращения должностей в рации (решение автора 2026-11-19)
 dh-job-abbrev-garrison-commander = КБ

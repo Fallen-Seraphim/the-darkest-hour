@@ -15,10 +15,12 @@
     allowedGroups: [ DHExpeditionCorps ]
     announcementChannel: DHExpeditionCorps
   - type: AccessReader
-    access: [ [ DHExpeditionCorpsCommand ] ]
+    access: [ [ DHExpeditionCorpsCommand ], [ DHExpeditionCorpsSupply ] ]
   - type: ActiveRadio
     channels:
     - DHExpeditionCorps
+    - DHExpeditionCorpsSupply
+    - DHExpeditionCorpsCommand
 
 # Грузовой лифт мини-карго (решение автора 2026-12-04): одобренные заказы поднимаются из трюма авианосца на платформу.
 # Механика — ванильный телепад (нужно питание); облик — лифт снабжения RMC.

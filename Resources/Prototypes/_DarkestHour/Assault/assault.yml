@@ -1313,6 +1313,7 @@
       DHCarrierOperationCommander: [ 1, 1 ]
       DHCarrierSupportOfficer: [ 1, 1 ]
       DHCarrierEWOfficer: [ 1, 1 ] # офицер РЭР (решение автора 2026-12-03)
+      DHImperialQuartermaster: [ 1, 1 ] # интендант / поставки (2026-12-17)
       DHCarrierPilot: [ 3, 3 ]
       DHCarrierAttackPilot: [ 1, 1 ]
       DHCarrierArtillerist: [ 3, 3 ]
@@ -1384,6 +1385,7 @@
           DHGarrisonCommander: [ 1, 1 ]
           DHGarrisonOfficer: [ 4, 4 ] # по офицеру на отряд (решение автора 2026-11-19)
           DHGarrisonArtilleryOfficer: [ 1, 1 ]
+          DHGarrisonQuartermaster: [ 1, 1 ] # интендант / поставки (2026-12-17)
           DHGarrisonRifleman: [ 14, 14 ]
           DHGarrisonMachinegunner: [ 3, 3 ]
           DHGarrisonSniper: [ 2, 2 ]

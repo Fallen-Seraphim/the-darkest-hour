@@ -27,6 +27,7 @@
   access:
   - DHRepublic
   - DHRepublicCommand
+  - DHRepublicSupply
   # ranks: build_ranks.py
   ranks:
     DHRankRepublicColonel:
@@ -62,6 +63,7 @@
   access:
   - DHRepublic
   - DHRepublicCommand
+  - DHRepublicSupply
   # ranks: build_ranks.py
   ranks:
     DHRankRepublicFirstLieutenant:
@@ -327,6 +329,7 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  - DHImperialSupply
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCaptain1:
@@ -495,6 +498,7 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  - DHImperialSupply
   # ranks: build_ranks.py
   ranks:
     DHRankImperialFlagCaptain:
@@ -701,6 +705,7 @@
   access:
   - DHRepublic
   - DHRepublicCommand
+  - DHRepublicSupply
   # ranks: build_ranks.py
   ranks:
     DHRankRepublicCaptain:
@@ -964,6 +969,7 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  - DHImperialSupply
   # ranks: build_ranks.py
   ranks:
     DHRankImperialFlagMajor:
@@ -997,6 +1003,7 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  - DHImperialSupply
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCaptain3:
@@ -1030,6 +1037,7 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  - DHImperialSupply
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCaptain3:
@@ -1059,6 +1067,7 @@
   access:
   - DHRepublic
   - DHRepublicCommand
+  - DHRepublicSupply
   # ranks: build_ranks.py
   ranks:
     DHRankRepublicSergeant:
@@ -1323,6 +1332,7 @@
   - DHGarrisonCommander
   - DHGarrisonOfficer
   - DHGarrisonArtilleryOfficer
+  - DHGarrisonQuartermaster
 
 - type: department
   id: DHImperialCommandStaff
@@ -1341,6 +1351,7 @@
   - DHCarrierCaptain
   - DHMarineCommander
   - DHCarrierSupportOfficer
+  - DHImperialQuartermaster
 
 - type: department
   id: DHRepublicGarrison

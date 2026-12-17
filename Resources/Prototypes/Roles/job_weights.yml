@@ -55,7 +55,9 @@
     DHMarineCommander: 30
     DHCarrierSupportOfficer: 25
     DHCarrierEWOfficer: 15 # офицер РЭР (2026-12-03)
+    DHImperialQuartermaster: 22 # интендант / поставки (2026-12-17)
     DHGarrisonCommander: 40
     DHGarrisonOfficer: 30
     DHGarrisonArtilleryOfficer: 25
+    DHGarrisonQuartermaster: 22 # интендант / поставки (2026-12-17)
     DHMarineSquadLeader: 20 # раздаётся раньше стрелков: командир на каждый отряд
