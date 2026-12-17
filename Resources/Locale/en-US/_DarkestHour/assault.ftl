@@ -13,6 +13,7 @@ id-card-access-level-dh-republic-command = Republican Garrison Command
 
 dh-assault-sender-republic = Republican Army Corps
 dh-assault-sender-empire = Imperial Fleet Command
+dh-assault-sender-expedition = Colonial Expeditionary Corps
 dh-assault-outcome-sender = Battle report
 
 ## Брифинги
@@ -544,3 +545,63 @@ dh-dropship-ui-ramp-lower = LOWER THE RAMP
 dh-dropship-ui-ramp-raise = RAISE THE RAMP
 id-card-access-level-dh-imperial-supply = Imperial Depot
 id-card-access-level-dh-republic-supply = Republican Depot
+
+## Lobby departments (total overhaul §15)
+dh-department-republic-support = RAC Support
+dh-department-republic-support-description = Tanks, APCs, mortars and infantry guns of the Republican Army Corps.
+dh-department-imperial-support = IMC Support
+dh-department-imperial-support-description = Tanks, APCs, mortars and infantry guns of the Imperial Marine Corps.
+
+## New Republic roles
+dh-job-garrison-infantry-officer-name = Infantry Officer
+dh-job-abbrev-garrison-infantry-officer = IO
+dh-job-garrison-infantry-officer-desc = Coordinate garrison infantry under the base commander.
+dh-job-garrison-engineering-officer-name = Engineering Officer
+dh-job-abbrev-garrison-engineering-officer = EO
+dh-job-garrison-engineering-officer-desc = Lead fortification, sappers and engineering support for the defence.
+dh-job-garrison-scout-officer-name = Scout Officer
+dh-job-abbrev-garrison-scout-officer = SO
+dh-job-garrison-scout-officer-desc = Run reconnaissance: sector map, target markers, points for scouted objectives.
+dh-job-garrison-ew-officer-name = EW Officer
+dh-job-abbrev-garrison-ew-officer = EW
+dh-job-garrison-ew-officer-desc = Run electronic warfare and signals intelligence at the base.
+dh-job-garrison-support-officer-name = Support Officer
+dh-job-abbrev-garrison-support-officer = SpO
+dh-job-garrison-support-officer-desc = Coordinate tanks, APCs, mortars and infantry guns.
+
+## New Empire roles
+dh-job-carrier-scout-officer-name = Scout Officer
+dh-job-abbrev-carrier-scout-officer = SO
+dh-job-carrier-scout-officer-desc = Run the operation's reconnaissance from the carrier: scans, markers, recon points.
+dh-job-marine-combat-engineer-name = Combat Engineer
+dh-job-abbrev-marine-combat-engineer = CE
+dh-job-marine-combat-engineer-desc = Fortify the landing, breach defences and repair vehicles.
+
+## Walden conflict vote (VAL-18-E / VAL-7-B / VAL-24-2f)
+dh-walden-conflict-vote-title = Walden sector — choose the conflict
+dh-walden-conflict-vote-win = Walden conflict: { $winner }
+dh-walden-conflict-vote-tie = Walden conflict tied — selected { $picked }
+dh-walden-conflict-val18-name = VAL-18-E
+dh-walden-conflict-val18-desc = ONC EC defends; Empire attacks (Coronada).
+dh-walden-conflict-val7-name = VAL-7-B
+dh-walden-conflict-val7-desc = Republic defends; Empire attacks (snow lab).
+dh-walden-conflict-val24-name = VAL-24-2f
+dh-walden-conflict-val24-desc = Republic defends; ONC attacks (chronite moon).
+dh-vehicle-lift-tank-key-spawned = A tank key appeared by the raised vehicle.
+
+## Faction AI wake (Black Queen / S.A.L.I.Z.A.I.N. / M.A.R.S.) — in-universe only
+dh-wake-sender-black-queen = Black Queen
+dh-wake-sender-salizain = S.A.L.I.Z.A.I.N.
+dh-wake-sender-mars = M.A.R.S.
+
+# VAL-18-E — Empire attacks, ONC defends (Eden colony / Coronada)
+dh-wake-empire-val18 = Black Queen online. Attention, Imperial Marines. Target: VAL-18-E. The Colonial Expeditionary Corps holds the former Eden colony. Coronada has completed rift insertion. Secure the surface. Neutralize Colonial resistance. The Emperor expects results.
+dh-wake-onc-val18 = M.A.R.S. online. Expeditionary Corps — stand to. VAL-18-E is under Imperial attack. Coronada has exited rift in-system. Defend the colony. The Free Colonies do not abandon Eden a second time.
+
+# VAL-7-B — Empire attacks, Republic defends (snow lab)
+dh-wake-empire-val7 = Black Queen online. Attention, Imperial Marines. Target: VAL-7-B. Republican Army Corps garrison and a pre-Collapse materials laboratory. Coronada stands ready for jump. Seize the facility. Secure all research assets. Leave nothing for the Republic.
+dh-wake-republic-val7 = S.A.L.I.Z.A.I.N. online. Garrison of the United Republic — stand to. VAL-7-B: materials laboratory and Army Corps base under Imperial threat. Dig in. Hold the labs. Deny the Empire every sample and every meter of snow.
+
+# VAL-24-2f — ONC attacks, Republic defends (chronite moon / Burny)
+dh-wake-onc-val24 = M.A.R.S. online. Expeditionary Corps — stand ready. Objective: VAL-24-2f. Chronite-uranium moon, Republican outpost. Transport Burny will deliver you. Seize the deposits. Clear the Army Corps from the surface.
+dh-wake-republic-val24 = S.A.L.I.Z.A.I.N. online. Outpost VAL-24-2f — chronite and uranium under Colonial assault. Radiation protocols in effect. Hold the moon. Colonial transport Burny is inbound. You will not yield the deposit.

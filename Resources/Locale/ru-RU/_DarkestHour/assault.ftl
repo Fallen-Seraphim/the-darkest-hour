@@ -13,6 +13,7 @@ id-card-access-level-dh-republic-command = Командование гарниз
 
 dh-assault-sender-republic = Республиканский армейский корпус
 dh-assault-sender-empire = Командование имперского флота
+dh-assault-sender-expedition = Колониальный экспедиционный корпус
 dh-assault-outcome-sender = Боевое донесение
 
 ## Брифинги
@@ -547,3 +548,64 @@ dh-dropship-ui-ramp-lower = ОПУСТИТЬ РАМПУ
 dh-dropship-ui-ramp-raise = ПОДНЯТЬ РАМПУ
 id-card-access-level-dh-imperial-supply = Склад имперской операции
 id-card-access-level-dh-republic-supply = Склад гарнизона Республики
+
+## Отделы лобби (тотальная переработка §15)
+dh-department-republic-support = Вспомогательная поддержка КРА
+dh-department-republic-support-description = Танки, БТР, миномёты и пехотные пушки Республиканского армейского корпуса.
+dh-department-imperial-support = Вспомогательная поддержка ИМП
+dh-department-imperial-support-description = Танки, БТР, миномёты и пехотные пушки Имперской морской пехоты.
+
+## Новые роли Республики
+dh-job-garrison-infantry-officer-name = Пехотный офицер
+dh-job-abbrev-garrison-infantry-officer = ПО
+dh-job-garrison-infantry-officer-desc = Координируйте пехоту гарнизона под началом командира базы.
+dh-job-garrison-engineering-officer-name = Инженерный офицер
+dh-job-abbrev-garrison-engineering-officer = ИО
+dh-job-garrison-engineering-officer-desc = Руководите фортификацией, сапёрами и инженерным обеспечением обороны.
+dh-job-garrison-scout-officer-name = Офицер разведки
+dh-job-abbrev-garrison-scout-officer = ОР
+dh-job-garrison-scout-officer-desc = Ведите разведку: секторная карта, маркеры целей, очки за разведанные объекты.
+dh-job-garrison-ew-officer-name = Офицер РЭБ
+dh-job-abbrev-garrison-ew-officer = РЭБ
+dh-job-garrison-ew-officer-desc = Ведите радиоэлектронную борьбу и разведку на базе.
+dh-job-garrison-support-officer-name = Офицер вспомогательной поддержки
+dh-job-abbrev-garrison-support-officer = ОВП
+dh-job-garrison-support-officer-desc = Координируйте танки, БТР, миномёты и пехотные пушки.
+
+## Новые роли Империи
+dh-job-carrier-scout-officer-name = Офицер разведки
+dh-job-abbrev-carrier-scout-officer = ОР
+dh-job-carrier-scout-officer-desc = Ведите разведку операции с авианосца: сканы, маркеры, очки за разведку.
+dh-job-marine-combat-engineer-name = Боевой инженер
+dh-job-abbrev-marine-combat-engineer = БИ
+dh-job-marine-combat-engineer-desc = Укрепляйте позиции десанта, пробивайте оборону и чините технику.
+
+## Вальден (stub)
+## Голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f)
+dh-walden-conflict-vote-title = Сектор Вальден — выберите конфликт
+dh-walden-conflict-vote-win = Конфликт Вальдена: { $winner }
+dh-walden-conflict-vote-tie = Ничья по конфликту Вальдена — выбран { $picked }
+dh-walden-conflict-val18-name = VAL-18-E
+dh-walden-conflict-val18-desc = ЭК ОНК обороняет; Империя атакует (Коронада).
+dh-walden-conflict-val7-name = VAL-7-B
+dh-walden-conflict-val7-desc = Республика обороняет; Империя атакует (снежная лаборатория).
+dh-walden-conflict-val24-name = VAL-24-2f
+dh-walden-conflict-val24-desc = Республика обороняет; ОНК атакует (хронитный спутник).
+dh-vehicle-lift-tank-key-spawned = Ключ танка появился у поднятой машины.
+
+## ИИ сторон на подъёме (Чёрная Королева / S.A.L.I.Z.A.I.N. / M.A.R.S.) — только в мире
+dh-wake-sender-black-queen = Чёрная Королева
+dh-wake-sender-salizain = S.A.L.I.Z.A.I.N.
+dh-wake-sender-mars = M.A.R.S.
+
+# VAL-18-E — Империя атакует, ОНК обороняет (Эдем / Коронада)
+dh-wake-empire-val18 = Чёрная Королева на связи. Внимание, имперская морская пехота. Цель: VAL-18-E. Колониальный экспедиционный корпус удерживает бывшую колонию Эдем. «Коронада» завершила выход из разрыва. Закрепитесь на поверхности. Подавите колониальное сопротивление. Император ждёт результата.
+dh-wake-onc-val18 = M.A.R.S. на связи. Экспедиционный корпус — к бою. VAL-18-E под имперским ударом. «Коронада» вышла из разрыва в системе. Держите колонию. Свободные Колонии не бросают Эдем во второй раз.
+
+# VAL-7-B — Империя атакует, Республика обороняет (снежная лаборатория)
+dh-wake-empire-val7 = Чёрная Королева на связи. Внимание, имперская морская пехота. Цель: VAL-7-B. Гарнизон Республиканского армейского корпуса и доколлапсная лаборатория материалов. «Коронада» готова к прыжку. Захватите объект. Обеспечьте все исследовательские активы. Республике ничего не оставить.
+dh-wake-republic-val7 = S.A.L.I.Z.A.I.N. на связи. Гарнизон Соединённой Республики — к бою. VAL-7-B: лаборатория материалов и база КРА под угрозой Империи. Окапывайтесь. Держите лаборатории. Не отдайте Империи ни образца, ни метра снега.
+
+# VAL-24-2f — ОНК атакует, Республика обороняет (хронитный спутник / Бурный)
+dh-wake-onc-val24 = M.A.R.S. на связи. Экспедиционный корпус — готовность. Цель: VAL-24-2f. Спутник с хронитом и ураном, аванпост Республики. Транспортник «Бурный» доставит вас. Захватите месторождения. Выбейте армейский корпус с поверхности.
+dh-wake-republic-val24 = S.A.L.I.Z.A.I.N. на связи. Аванпост VAL-24-2f — хронит и уран под колониальным штурмом. Радиационные протоколы активны. Держите спутник. Колониальный транспортник «Бурный» на подходе. Месторождение не сдавать.

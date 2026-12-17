@@ -114,6 +114,9 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             rule.Comp1.NextWave[faction] = now + interval;
         }
 
+        // Apply Walden lobby vote (or VAL-7 default) for lore Atk/Def slot mapping.
+        EntityManager.System<DHWaldenConflictSystem>().ApplyPendingOrDefault(rule.Owner);
+
         // Правило добавили посреди раунда — карты систем уже есть.
         if (GameTicker.RunLevel == GameRunLevel.InRound)
             SetupCarrier((rule.Owner, rule.Comp1));
@@ -878,7 +881,12 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
     private static string SenderOf(DHAssaultFaction faction)
     {
-        return faction == DHAssaultFaction.Republic ? "dh-assault-sender-republic" : "dh-assault-sender-empire";
+        return faction switch
+        {
+            DHAssaultFaction.Republic => "dh-assault-sender-republic",
+            DHAssaultFaction.Expedition => "dh-assault-sender-expedition",
+            _ => "dh-assault-sender-empire",
+        };
     }
 
     private static Color FactionColor(DHAssaultFaction faction)

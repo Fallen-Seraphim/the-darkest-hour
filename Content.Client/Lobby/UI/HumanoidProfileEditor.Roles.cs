@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Loadouts;
 using Content.Client.Lobby.UI.Roles;
+using Content.Shared._DarkestHour.Roles;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -58,7 +59,6 @@ public sealed partial class HumanoidProfileEditor
             mode.Tabs.AddChild(scroll);
             mode.Tabs.SetTabTitle(mode.Tabs.ChildCount - 1, Loc.GetString(sideKey));
             mode.Sides[sideKey] = list;
-            DHAddSquadSelector(list, sideKey);
         }
 
         return list;
@@ -299,6 +299,8 @@ public sealed partial class HumanoidProfileEditor
                     var selectedJobPrio = (JobPriority)selectedPrio;
                     Profile = Profile?.WithJobPriority(job.ID, selectedJobPrio);
 
+                    // DarkestHour: demote other Highs only within the same subdivision.
+                    var selectedGroup = DHJobPriorityGroups.GetGroup(job.ID, _prototypeManager);
                     foreach (var (jobId, other) in _jobPriorities)
                     {
                         // Sync other selectors with the same job in case of multiple department jobs
@@ -311,7 +313,9 @@ public sealed partial class HumanoidProfileEditor
                         if (selectedJobPrio != JobPriority.High || (JobPriority)other.Selected != JobPriority.High)
                             continue;
 
-                        // Lower any other high priorities to medium.
+                        if (!DHJobPriorityGroups.SameGroup(jobId, selectedGroup, _prototypeManager))
+                            continue;
+
                         other.Select((int)JobPriority.Medium);
                         Profile = Profile?.WithJobPriority(jobId, JobPriority.Medium);
                     }
