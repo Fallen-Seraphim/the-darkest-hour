@@ -306,6 +306,7 @@
   components:
   - type: DHDistressRule
 
+# Hidden from lobby vote / DefaultMapPool (2026-12-17): mode + maps kept for admin/forced rounds.
 - type: gamePreset
   id: DHDistressSignal
   alias:
@@ -314,7 +315,7 @@
   - rastar
   name: dh-distress-title
   description: dh-distress-description
-  showInVote: true
+  showInVote: false
   minPlayers: 0
   supportedMaps: DHDistressMapPool
   rules:
