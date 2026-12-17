@@ -23,17 +23,17 @@
   parent: ClothingBeltBase
   id: ClothingBeltStorageBase
   components:
-  # DarkestHour (2026-12-17): CMU/RMC 1-row slot strip + fixed 1×1 cells (was vertical tetris strip).
+  # DarkestHour: CMU/RMC 2-row slot board + fixed 1×1 cells (was vertical tetris strip).
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,7,0
+    - 0,0,3,1 # 4×2 = 8 slots
   - type: DHFixedItemSizeStorage
     size: 1,1
   - type: Item
     size: Ginormous
     shape:
-    - 0,0,7,0
+    - 0,0,3,1
   - type: ContainerContainer
     containers:
       storagebase: !type:Container

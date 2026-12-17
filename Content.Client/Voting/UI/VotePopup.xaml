@@ -1,21 +1,34 @@
 <!-- DarkestHour: CMU-style vote popup — dark framed option cards + per-option vote progress. -->
 <Control xmlns="https://spacestation14.io"
          xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-         MinWidth="340" MaxWidth="440">
+         MinWidth="280" MaxWidth="440">
     <PanelContainer>
         <PanelContainer.PanelOverride>
             <gfx:StyleBoxFlat BackgroundColor="#0B0D0FF2" BorderColor="#5A6470" BorderThickness="2" />
         </PanelContainer.PanelOverride>
         <BoxContainer Margin="10 10" Orientation="Vertical" SeparationOverride="8">
-            <Label Name="VoteCaller" FontColorOverride="#9AA0A8" />
-            <RichTextLabel Name="VoteTitle" />
-            <Button Margin="0 2" Name="FollowVoteTarget" Text="{Loc 'ui-vote-follow-button-popup'}" Visible="False" />
+            <!-- Compact bar when minimized so the map stays usable -->
+            <BoxContainer Name="MinimizedBar" Orientation="Horizontal" SeparationOverride="8" Visible="False">
+                <Label Name="MinimizedTitle" HorizontalExpand="True" ClipText="True" FontColorOverride="#E8E6E3" />
+                <Label Name="MinimizedTime" FontColorOverride="#E3A440" MinWidth="44" />
+                <Button Name="RestoreButton" Text="{Loc 'ui-vote-restore-button'}" MinWidth="72" />
+            </BoxContainer>
 
-            <BoxContainer Orientation="Vertical" Name="VoteOptionsContainer" SeparationOverride="6" />
+            <BoxContainer Name="ExpandedContent" Orientation="Vertical" SeparationOverride="8">
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <Label Name="VoteCaller" FontColorOverride="#9AA0A8" HorizontalExpand="True" ClipText="True" />
+                    <Button Name="MinimizeButton" Text="{Loc 'ui-vote-minimize-button'}"
+                            ToolTip="{Loc 'ui-vote-minimize-tooltip'}" MinWidth="72" />
+                </BoxContainer>
+                <RichTextLabel Name="VoteTitle" />
+                <Button Margin="0 2" Name="FollowVoteTarget" Text="{Loc 'ui-vote-follow-button-popup'}" Visible="False" />
 
-            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
-                <ProgressBar Margin="0" HorizontalExpand="True" Name="TimeLeftBar" MinValue="0" MaxValue="1" MinHeight="14" />
-                <Label Name="TimeLeftText" FontColorOverride="#E3A440" MinWidth="44" />
+                <BoxContainer Orientation="Vertical" Name="VoteOptionsContainer" SeparationOverride="6" />
+
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <ProgressBar Margin="0" HorizontalExpand="True" Name="TimeLeftBar" MinValue="0" MaxValue="1" MinHeight="14" />
+                    <Label Name="TimeLeftText" FontColorOverride="#E3A440" MinWidth="44" />
+                </BoxContainer>
             </BoxContainer>
         </BoxContainer>
     </PanelContainer>

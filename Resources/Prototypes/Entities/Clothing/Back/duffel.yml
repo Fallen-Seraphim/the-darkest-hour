@@ -8,9 +8,9 @@
     sprite: Clothing/Back/Duffels/duffel.rsi
   - type: Storage
     maxItemSize: Huge
-    # DarkestHour (2026-12-17): CMU slot strip (same area as old 8×5 tetris grid).
+    # DarkestHour: CMU/RMC 2-row slot board (same area as old 8×5 tetris grid).
     grid:
-    - 0,0,39,0
+    - 0,0,19,1 # 20×2 = 40 slots
   - type: DHFixedItemSizeStorage
     size: 1,1
   - type: ClothingSpeedModifier
@@ -177,7 +177,7 @@
     damageCoefficient: 0.1
   - type: Storage
     grid:
-    - 0,0,44,0 # was 9×5 tetris; CMU slot strip
+    - 0,0,21,1 # 22×2 = 44 slots (was 9×5 tetris / single-row strip)
   - type: DHFixedItemSizeStorage
     size: 1,1
 

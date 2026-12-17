@@ -49,7 +49,6 @@ dh-job-rank-line = • { $rank }
 dh-job-rank-line-time = • { $rank } — от { $hours } ч на должности
 dh-squad-name-sigma = Сигма
 dh-chat-radio-squad-sigma = Отряд «Сигма»
-dh-squad-name-golf = Гольф
-dh-chat-radio-squad-golf = Отряд «Гольф»
+# dh-squad-name-golf / dh-chat-radio-squad-golf — выше (блок Foxtrot/Omicron/Golf)
 dh-squad-name-hotel = Хоутел
 dh-chat-radio-squad-hotel = Отряд «Хоутел»

@@ -676,5 +676,4 @@ ent-DHMidwayWeaponHardpointLeftae395dc899 = внешняя обшивка кор
 ent-DHMidwayWeaponHardpointRight9e7cacfb7e = внешняя обшивка корпуса
     .desc = Бронированная обшивка челнока класса «Мидуэй».
 
-ent-DHDropshipHangarMidway = место стоянки челнока
-    .desc = { "" }
+# ent-DHDropshipHangarMidway — Assault/dropships.ftl (полное описание + суффикс)

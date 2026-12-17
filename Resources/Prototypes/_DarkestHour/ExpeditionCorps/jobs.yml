@@ -31,10 +31,7 @@
   id: DHExpeditionCorpsCommand
   name: dh-access-expedition-corps-command
 
-# Склад / заявки: командование и интендант (preference 2026-12-17).
-- type: accessLevel
-  id: DHExpeditionCorpsSupply
-  name: dh-access-expedition-corps-supply
+# DHExpeditionCorpsSupply — в access.yml (двери/электроника склада).
 
 - type: job
   id: DHEKPlatoonCommander

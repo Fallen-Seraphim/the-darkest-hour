@@ -49,7 +49,6 @@ dh-job-rank-line = • { $rank }
 dh-job-rank-line-time = • { $rank } — from { $hours } h on the job
 dh-squad-name-sigma = Sigma
 dh-chat-radio-squad-sigma = Sigma Squad
-dh-squad-name-golf = Golf
-dh-chat-radio-squad-golf = Golf Squad
+# dh-squad-name-golf / dh-chat-radio-squad-golf — above (Foxtrot/Omicron/Golf block)
 dh-squad-name-hotel = Hotel
 dh-chat-radio-squad-hotel = Hotel Squad

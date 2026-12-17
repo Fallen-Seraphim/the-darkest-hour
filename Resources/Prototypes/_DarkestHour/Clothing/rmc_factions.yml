@@ -77,6 +77,7 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/brown.rsi
 
+# DarkestHour: CMU/RMC open-bag chrome — 2-row slot board, FixedItemSize, open/closed flap layers.
 - type: entity
   parent: ClothingBackpackMerc
   id: DHRepublicClothingBackpack
@@ -85,8 +86,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_field_pack.rsi
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_field_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,6,1 # 7×2 = 14 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -96,8 +115,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_medic_pack.rsi
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_medic_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,1 # 8×2 = 16 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -110,6 +147,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/rep_webbing.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1 # 4×2 = 8 slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -122,6 +165,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/rep_medic_belt.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 # --- Империя ---
 
@@ -230,9 +279,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_field_pack.rsi
-    state: icon
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_field_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,6,1 # 7×2 = 14 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicate
@@ -242,9 +308,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_medic_pack.rsi
-    state: icon
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_medic_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,1 # 8×2 = 16 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -257,6 +340,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/imp_webbing.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1 # 4×2 = 8 slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -269,6 +358,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 # --- ONC (Prodigy CMU belts/packs/webbing ports) ---
 
@@ -280,8 +375,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_field_pack.rsi
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_field_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,6,1 # 7×2 = 14 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -291,8 +404,26 @@
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_medic_pack.rsi
+    layers:
+    - state: icon
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: closed
+      map: [ "closedLayer" ]
+      visible: false
   - type: Clothing
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_medic_pack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,1 # 8×2 = 16 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Appearance
+  - type: DHStorageVisualizer
+    storageOpen: openLayer
+    storageClosed: closedLayer
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -305,6 +436,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/onk_webbing.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1 # 4×2 = 8 slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -317,6 +454,12 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 # --- ONC Prodigy ports (CMU PRODIGY_REDUX) ---
 
