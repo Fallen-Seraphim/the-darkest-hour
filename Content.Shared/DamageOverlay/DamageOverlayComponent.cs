@@ -18,12 +18,14 @@ public sealed partial class DamageOverlayComponent : Component
 
     /// <summary>
     /// Controls the red vignette around the screen, which closes in as you take damage.
+    /// DarkestHour: past a severe-wound threshold this also drives the bloody eye-veil film.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float PainLevel;
 
     /// <summary>
     /// Controls the white vignette around the screen, which closes the closer you are to death.
+    /// DarkestHour: also drives the bloody eye-veil while critical.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float CritLevel;
