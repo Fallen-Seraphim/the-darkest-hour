@@ -235,7 +235,6 @@
     - DHSquadAlpha
     - DHSquadBravo
     - DHSquadCharlie
-    - DHSquadDelta
 
 - type: entity
   parent: DHVehicleAPCBase

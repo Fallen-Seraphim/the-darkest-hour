@@ -611,7 +611,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
             ticker.MakeJoinGame(session, rule.CarrierStationUid.Value, "DHEKSergeant", silent: true);
             var leader = SEntMan.GetComponent<DHSquadMemberComponent>(session.AttachedEntity!.Value);
             Assert.That(leader.Leader, Is.True);
-            Assert.That(leader.Squad.Id, Is.AnyOf("Foxtrot", "Omicron"));
+            Assert.That(leader.Squad.Id, Is.AnyOf("Foxtrot", "Omicron", "Golf"));
             Server.System<DHRastarSystem>().MakeStricken(late);
             Assert.That(SEntMan.HasComponent<DHSquadMemberComponent>(late), Is.False);
             Assert.That(holder.KeyContainer.ContainedEntities.Any(key =>

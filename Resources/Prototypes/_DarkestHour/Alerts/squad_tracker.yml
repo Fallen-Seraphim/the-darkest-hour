@@ -93,35 +93,6 @@
   maxSeverity: 9
 
 - type: alert
-  id: DHSquadTrackerDelta
-  category: DHSquadTracker
-  icons:
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackoff
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-direct_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-south_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-southeast_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-east_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-northeast_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-north_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-northwest_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-west_fosl
-  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
-    state: trackon-southwest_fosl
-  name: dh-alert-squad-tracker-name
-  description: dh-alert-squad-tracker-desc
-  minSeverity: 0
-  maxSeverity: 9
-
-- type: alert
   id: DHSquadTrackerTau
   category: DHSquadTracker
   icons:
@@ -203,6 +174,94 @@
     state: trackon-west_bsl
   - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
     state: trackon-southwest_bsl
+  name: dh-alert-squad-tracker-name
+  description: dh-alert-squad-tracker-desc
+  minSeverity: 0
+  maxSeverity: 9
+
+# ONC / Expedition — Foxtrot / Omicron / Golf (sprite sets reused from CM tracker palette)
+- type: alert
+  id: DHSquadTrackerFoxtrot
+  category: DHSquadTracker
+  icons:
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackoff
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-direct_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-south_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southeast_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-east_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northeast_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-north_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northwest_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-west_fsl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southwest_fsl
+  name: dh-alert-squad-tracker-name
+  description: dh-alert-squad-tracker-desc
+  minSeverity: 0
+  maxSeverity: 9
+
+- type: alert
+  id: DHSquadTrackerOmicron
+  category: DHSquadTracker
+  icons:
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackoff
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-direct_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-south_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southeast_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-east_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northeast_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-north_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northwest_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-west_fosl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southwest_fosl
+  name: dh-alert-squad-tracker-name
+  description: dh-alert-squad-tracker-desc
+  minSeverity: 0
+  maxSeverity: 9
+
+- type: alert
+  id: DHSquadTrackerGolf
+  category: DHSquadTracker
+  icons:
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackoff
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-direct_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-south_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southeast_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-east_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northeast_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-north_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-northwest_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-west_csl
+  - sprite: /Textures/_DarkestHour/Interface/Alerts/squad_tracker.rsi
+    state: trackon-southwest_csl
   name: dh-alert-squad-tracker-name
   description: dh-alert-squad-tracker-desc
   minSeverity: 0

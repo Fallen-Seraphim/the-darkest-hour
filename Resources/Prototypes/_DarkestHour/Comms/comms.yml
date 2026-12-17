@@ -199,7 +199,6 @@
     - DHSquadAlpha
     - DHSquadBravo
     - DHSquadCharlie
-    - DHSquadDelta
 
 - type: entity
   parent: DHCommsRelayBase
