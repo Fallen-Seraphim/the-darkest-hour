@@ -22,7 +22,8 @@ Geometry and map-editor placeables for colony / ship / ops maps. Clothing and we
 - **Hybrisa city pack** under `Prototypes/_RMC14/`: walls, windows, tiles, fences (`CMFence`, `RMCFenceHybrisa*`, overgrown/SPP), furniture, props, signs, decals, lighting.
 - **Fortifications** under `_DarkestHour/Fortifications/`: `DHSandbagBarricade`, `DHBarricadeMetal`, `DHBarricadePlasteel`, folding/upgrades, barbed wire, tents.
 - **Carrier Almayer lookalikes**: `DHCarrierWall*`, `DHCarrierWindow`, `DHCarrier*` tiles.
-- **RMC airlocks (reskinned)**: `DHAirlockRMCColony*`, Engineering, Security, Republic, CargoGlass — `Structures/Doors/rmc_airlocks.yml`.
+- **RMC airlocks (reskinned)**: `DHAirlockRMCColony*`, Engineering, Security, Republic, CargoGlass, Command — `Structures/Doors/rmc_airlocks.yml`. Faction IDs (`DHAirlockImperial*`, `DHAirlockExpeditionCorps*`, Rep supply/command) parent these for the same RSI + `/Audio/_RMC14/Machines/` open/close/deny.
+- **CMU shuttle airlocks**: `DHAirlockCMUShuttle*` → Midway `dropship_door.rsi`; used by faction carrier/transport locked airlocks (`*Carrier*`, `*Transport*`).
 - **CMU Z**: `DHZUniversalLadder*`, `DHZUniversalHatchDown`, `DHZUniversalManhole*` → `_CMU14/Structures/{ladders,hatches}.rsi`.
 - **Midway-only** hull pieces remain under `Shuttles/Midway/` (use `DHCMURailing*` for general mapping).
 
