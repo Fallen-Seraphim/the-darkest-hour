@@ -241,14 +241,22 @@ def write_gun_pngs(gid, faction, src_rel):
                 bp[x, y] = (max(0, p[0] - 40), max(0, p[1] - 40), max(0, p[2] - 40), 255)
                 break
     bolt.save(os.path.join(rsi, 'bolt-open.png'))
+    # Prefer remapped RMC mag-0 on the same canvas as the body (not a solid rect).
     if os.path.exists(os.path.join(rsi, 'mag-0.png')):
-        mag = blank_like(size)
-        mp = mag.load()
-        bx0, by0 = size[0] // 3, size[1] // 2 + 2
-        for y in range(by0, min(size[1], by0 + 8)):
-            for x in range(bx0, bx0 + 4):
-                mp[x, y] = PAL[faction]['metal_lo']
-        mag.save(os.path.join(rsi, 'mag-0.png'))
+        src_dir = os.path.dirname(path)
+        rmc_mag = os.path.join(src_dir, 'mag-0.png')
+        if os.path.exists(rmc_mag):
+            rem_mag = remap(Image.open(rmc_mag).convert('RGBA'), faction, yellow_trim=False)
+            if size[0] >= 48 and rem_mag.width == 32:
+                mag = Image.new('RGBA', size, (0, 0, 0, 0))
+                x0 = 4 if size[0] == 48 else 8
+                mag.alpha_composite(rem_mag, (x0, (size[1] - rem_mag.height) // 2))
+            else:
+                mag = fit_to_canvas(rem_mag, size)
+            mag.save(os.path.join(rsi, 'mag-0.png'))
+        else:
+            # Fallback: empty transparent overlay (attachments/fix script redraws properly)
+            blank_like(size).save(os.path.join(rsi, 'mag-0.png'))
     return True
 
 

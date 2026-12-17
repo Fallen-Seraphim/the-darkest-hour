@@ -42,6 +42,30 @@
     },
     {
       "name": "optic8x"
+    },
+    {
+      "name": "bipod"
+    },
+    {
+      "name": "handstop"
+    },
+    {
+      "name": "laser"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "longbarrel"
+    },
+    {
+      "name": "muzzlebrake"
+    },
+    {
+      "name": "optic3x"
+    },
+    {
+      "name": "opticholo"
     }
   ]
 }
