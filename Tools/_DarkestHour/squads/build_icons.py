@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 """DarkestHour: значки отрядов в худе (8x8) и нашивка отряда на рукаве.
 
-<<<<<<< HEAD
-CMU/RuCM-стиль (2026-12-11): не плоская «плашка с буквой», а военный squad HUD-маркер —
-цветной шеврон/щиток с буквой отряда, тёмный контур и яркая заливка (как hudsquad CM).
-У командира — латунная окантовка и точка ранга.
-
-Нашивка — белый лоскут на левом плече, клиент красит его в цвет отряда (DHSquadVisualsSystem).
-Запуск из корня репозитория: python3 Tools/_DarkestHour/squads/build_icons.py
-=======
 CMU/RuCM-стиль: военный squad HUD-маркер — цветной щиток с шевронным остриём,
 тёмная буква отряда; у командира — латунная окантовка и точка ранга.
 
@@ -19,7 +11,6 @@ CMU/RuCM-стиль: военный squad HUD-маркер — цветной щ
 
 Нашивка — белый лоскут на левом плече (DHSquadVisualsSystem красит в цвет отряда).
 Запуск из корня: python3 Tools/_DarkestHour/squads/build_icons.py
->>>>>>> origin/cursor/squad-icons-three-ef7c
 """
 import json
 import os
@@ -28,16 +19,9 @@ from PIL import Image, ImageDraw
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 ICONS = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Interface/Misc/squad_icons.rsi')
 PATCH = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Mobs/squad_patch.rsi')
-<<<<<<< HEAD
-# Превью для Project media (не в RSI).
-PREVIEW = os.environ.get(
-    'DH_SQUAD_PREVIEW_DIR',
-    '/cursor/stores/bc-3d9201c7-a773-4196-8995-8cea85d383d9/media/cmu-polish',
-=======
 PREVIEW = os.environ.get(
     'DH_SQUAD_PREVIEW_DIR',
     '/cursor/stores/bc-3d9201c7-a773-4196-8995-8cea85d383d9/media/faction-resprites/squad-icons',
->>>>>>> origin/cursor/squad-icons-three-ef7c
 )
 
 # отряд: (цвет hex, буква 5x5)
@@ -77,11 +61,8 @@ def icon(color, glyph, leader):
     img = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
     px = img.load()
 
-<<<<<<< HEAD
     # Shield silhouette (military HUD marker, not a flat plate).
     # Rows y=0..7: taper at bottom like a chevron tip.
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
     solid = {
         0: range(1, 7),
         1: range(0, 8),
@@ -94,10 +75,7 @@ def icon(color, glyph, leader):
     }
     for y, xs in solid.items():
         for x in xs:
-<<<<<<< HEAD
             # Outer rim
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
             edge_here = (
                 x == xs.start or x == xs.stop - 1 or
                 y == 0 or y == 7 or
@@ -111,19 +89,13 @@ def icon(color, glyph, leader):
             else:
                 px[x, y] = fill
 
-<<<<<<< HEAD
     # Letter (5x5) centered in upper body
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
     for j, row in enumerate(glyph):
         for i, ch in enumerate(row):
             if ch == '#':
                 px[1 + i, 1 + j] = INK
 
-<<<<<<< HEAD
     # Squad leader: brass rank pip at tip
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
     if leader:
         px[3, 7] = BRASS
         px[4, 7] = BRASS
@@ -150,28 +122,16 @@ def patch():
 
 
 def write_preview(icons):
-<<<<<<< HEAD
-    """Большой лист превью для Project media/cmu-polish/."""
-    os.makedirs(PREVIEW, exist_ok=True)
-    # 7 squads × 2 (member/leader), 8×8 → scale ×8 with gap
-    scale = 8
-    gap = 4
-    cols = 7
-=======
     os.makedirs(PREVIEW, exist_ok=True)
     scale = 8
     gap = 4
     names = list(SQUADS.keys())
     cols = len(names)
->>>>>>> origin/cursor/squad-icons-three-ef7c
     rows = 2
     cell = 8 * scale + gap
     sheet = Image.new('RGBA', (cols * cell + gap, rows * cell + gap + 20), (24, 26, 30, 255))
     draw = ImageDraw.Draw(sheet)
-<<<<<<< HEAD
     names = list(SQUADS.keys())
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
     for col, name in enumerate(names):
         for row, leader in enumerate((False, True)):
             src = icons[(name, leader)]
@@ -179,28 +139,17 @@ def write_preview(icons):
             x = gap + col * cell
             y = gap + row * cell
             sheet.paste(big, (x, y), big)
-<<<<<<< HEAD
-            label = name + (' SL' if leader else '')
-            draw.text((x, y + 8 * scale + 1), label, fill=(200, 200, 205, 255))
-    path = os.path.join(PREVIEW, 'squad-icons-preview.png')
-    sheet.save(path)
-    # Individual large previews for a couple of squads
-    for name in ('Alpha', 'Tau', 'Omega'):
-=======
             draw.text((x, y + 8 * scale + 1), name + (' SL' if leader else ''), fill=(200, 200, 205, 255))
     path = os.path.join(PREVIEW, 'squad-icons-preview.png')
     sheet.save(path)
 
     # Per-squad large previews + color swatches
     for name, (color, _) in SQUADS.items():
->>>>>>> origin/cursor/squad-icons-three-ef7c
         for leader in (False, True):
             src = icons[(name, leader)]
             big = src.resize((8 * 16, 8 * 16), Image.NEAREST)
             tag = name.lower() + ('-leader' if leader else '')
             big.save(os.path.join(PREVIEW, f'squad-icon-{tag}.png'))
-<<<<<<< HEAD
-=======
         swatch = Image.new('RGBA', (64, 64), hexc(color))
         swatch.save(os.path.join(PREVIEW, f'squad-color-{name.lower()}.png'))
 
@@ -243,7 +192,6 @@ def write_preview(icons):
     lines.append('')
     with open(os.path.join(PREVIEW, 'README.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
->>>>>>> origin/cursor/squad-icons-three-ef7c
     return path
 
 
