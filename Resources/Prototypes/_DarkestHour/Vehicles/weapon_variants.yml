@@ -181,6 +181,7 @@
         maxDistance: 50
   - type: DHVehicleGun
     muzzleOffset: 2.6
+    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleSlugRailgun
     capacity: 3
@@ -320,6 +321,7 @@
     muzzleOffset: 2.6
     turret: false
     arc: 60
+    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleShellIM30
     capacity: 6
@@ -826,15 +828,20 @@
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoRailgun
-  name: railgun slug crate
-  description: Three slugs for the tank railgun. Load it into the vehicle's ammunition loader.
+  name: railgun slug
+  description: One slug for the tank railgun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    state: ltbcannon_1
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
+    state: shell_ap
+    scale: 1.1, 1.1
+  - type: Item
+    size: Huge
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleSlugRailgun
-    amount: 3
-    loadTime: 4
+    amount: 1
+    loadTime: 2
 
 - type: entity
   parent: DHVehicleAmmoBase
