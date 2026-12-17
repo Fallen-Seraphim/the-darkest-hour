@@ -142,7 +142,7 @@ PAL = {
 }
 
 
-def remap(src: Image.Image, faction: str) -> Image.Image:
+def remap(src: Image.Image, faction: str, yellow_trim: bool = True) -> Image.Image:
     pal = PAL[faction]
     out = Image.new('RGBA', src.size, (0, 0, 0, 0))
     sp, op = src.load(), out.load()
@@ -167,10 +167,9 @@ def remap(src: Image.Image, faction: str) -> Image.Image:
             else:
                 c = pal[kind]
             op[x, y] = c
-    # Empire: yellow ONLY as rare trim — 2–3 accent pixels, not a dotted band
-    if faction == 'emp':
+    # Empire: yellow ONLY as rare trim — 2–3 accent pixels on icon-scale art
+    if faction == 'emp' and yellow_trim and src.width <= 64 and src.height <= 32:
         marks = 0
-        # Prefer mid-upper receiver: first opaque metal-ish pixel near center-top
         cx = (x0 + x1) // 2
         for yy in range(y0 + 1, min(y1, y0 + 6)):
             for xx in (cx, cx + 1, cx - 1, cx + 3):
@@ -253,22 +252,94 @@ def write_gun_pngs(gid, faction, src_rel):
     return True
 
 
-def rebuild_inhands(ids):
-    """Rebuild inhand RSI from guns.py definitions (silhouette approx) — keep functional worn sprites."""
-    build.SLOTS.update(gf.SLOTS)
-    tmp = tempfile.mkdtemp()
-    body_s, body_n = build.body_mask(ROOT), build.body_mask(ROOT, 32, 0)
-    for gid in ids:
-        if gid not in build.GUNS:
+WORN_CANDIDATES = [
+    'inhand-left.png', 'inhand-right.png',
+    'wielded-inhand-left.png', 'wielded-inhand-right.png',
+    'equipped-BACKPACK.png', 'equipped-SUITSTORAGE.png',
+    'equipped-BELT.png', 'equipped-BACK.png',
+]
+
+
+def rsi_dir_for(src_rel):
+    """Resolve RMC .rsi directory from an icon/base path."""
+    path = os.path.join(RMC, src_rel)
+    if not os.path.exists(path):
+        path = os.path.join(RMC, src_rel.replace('/classic.rsi', '.rsi'))
+    return os.path.dirname(path)
+
+
+def write_worn(gid, faction, src_rel):
+    """Bake worn/inhand RSI from matching RMC states (same craft + faction remap)."""
+    src_dir = rsi_dir_for(src_rel)
+    dst = os.path.join(OUT, gid + '_inhands.rsi')
+    if not os.path.isdir(dst):
+        os.makedirs(dst, exist_ok=True)
+    # Keep existing meta state list if present; else build from what we find
+    meta_path = os.path.join(dst, 'meta.json')
+    if os.path.exists(meta_path):
+        meta = json.load(open(meta_path))
+        wanted = [s['name'] + '.png' for s in meta['states']]
+    else:
+        wanted = list(WORN_CANDIDATES)
+        meta = {
+            'version': 1, 'license': 'CC-BY-SA-3.0',
+            'copyright': 'RMC-14 craft remapped for The Darkest Hour',
+            'size': {'x': 32, 'y': 32}, 'states': [],
+        }
+
+    written = []
+    backpack = None
+    for name in WORN_CANDIDATES:
+        src_png = os.path.join(src_dir, name)
+        if not os.path.exists(src_png):
             continue
-        build.build_gun(build.GUNS[gid], tmp, body_s, body_n)
-        src = os.path.join(tmp, gid + '_inhands.rsi')
-        dst = os.path.join(OUT, gid + '_inhands.rsi')
-        if os.path.isdir(src) and os.path.isdir(dst):
-            for f in os.listdir(src):
-                if f.endswith('.png') or f == 'meta.json':
-                    shutil.copy(os.path.join(src, f), os.path.join(dst, f))
-    shutil.rmtree(tmp)
+        rem = remap(Image.open(src_png).convert('RGBA'), faction, yellow_trim=False)
+        # Normalize to 64x64 sheet (2x2 of 32)
+        if rem.size != (64, 64):
+            sheet = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+            if rem.width == 32 and rem.height == 32:
+                for i in range(4):
+                    sheet.alpha_composite(rem, ((i % 2) * 32, (i // 2) * 32))
+            else:
+                sheet.alpha_composite(rem.resize((64, 64), Image.NEAREST))
+            rem = sheet
+        rem.save(os.path.join(dst, name))
+        written.append(name)
+        if name == 'equipped-BACKPACK.png':
+            backpack = rem
+
+    # Fill missing equipped slots DH expects
+    if 'equipped-SUITSTORAGE.png' in wanted and not os.path.exists(os.path.join(dst, 'equipped-SUITSTORAGE.png')):
+        if backpack is not None:
+            backpack.save(os.path.join(dst, 'equipped-SUITSTORAGE.png'))
+            written.append('equipped-SUITSTORAGE.png')
+    if 'equipped-BELT.png' in wanted and not os.path.exists(os.path.join(dst, 'equipped-BELT.png')):
+        # pistols: reuse inhand-left sheet as belt stand-in if needed
+        ih = os.path.join(dst, 'inhand-left.png')
+        if os.path.exists(ih):
+            shutil.copy(ih, os.path.join(dst, 'equipped-BELT.png'))
+            written.append('equipped-BELT.png')
+
+    # Rebuild meta states from written + prior names that still exist
+    states = []
+    seen = set()
+    for s in meta.get('states', []):
+        png = s['name'] + '.png'
+        if os.path.exists(os.path.join(dst, png)):
+            states.append({'name': s['name'], 'directions': 4})
+            seen.add(s['name'])
+    for png in written:
+        name = png[:-4]
+        if name not in seen and os.path.exists(os.path.join(dst, png)):
+            states.append({'name': name, 'directions': 4})
+            seen.add(name)
+    meta['states'] = states
+    meta['size'] = {'x': 32, 'y': 32}
+    meta['copyright'] = 'RMC-14 craft remapped for The Darkest Hour (V4)'
+    with open(meta_path, 'w') as fh:
+        json.dump(meta, fh, indent=2)
+        fh.write('\n')
+    return bool(written)
 
 
 def main():
@@ -276,9 +347,9 @@ def main():
     done = []
     for gid, (rel, fac) in MAP.items():
         if write_gun_pngs(gid, fac, rel):
+            worn_ok = write_worn(gid, fac, rel)
             done.append(gid)
-            print('cmu-v4', gid, '←', rel, fac)
-    rebuild_inhands(done)
+            print('cmu-v4', gid, '←', rel, fac, 'worn' if worn_ok else 'worn-MISS')
     print('done', len(done))
 
 
