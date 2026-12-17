@@ -18,6 +18,7 @@
     jobs:
     - DHGarrisonOfficer
     - DHGarrisonArtilleryOfficer
+    - DHGarrisonQuartermaster
     - DHGarrisonRadioTechnician # пост РЭР — в бункере под комендатурой
   - type: Sprite
     layers:
@@ -229,6 +230,8 @@
   - type: SpawnPoint
     spawn_type: Job
     job_id: DHCarrierTechnician
+    jobs:
+    - DHImperialQuartermaster
   - type: Sprite
     layers:
     - state: green

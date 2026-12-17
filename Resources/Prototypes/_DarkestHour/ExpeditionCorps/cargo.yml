@@ -1,53 +1,47 @@
-# Снабжение ЭК ОНК: DHSupply (каталог DHSupplyExpedition) + древо штаба. Консоль и лифт на карте
-# сохраняют id DHEK* для совместимости карт. Ящики ниже.
+# Мини-карго ЭК ОНК (решение автора 2026-12-04): интендант на корвете заказывает с консоли корпуса — только каталог
+# DHExpeditionCorps, оплата — очки командования за каждый заказ. Доставка — ванильный телепад.
 
 - type: cargoMarket
   id: DHExpeditionCorps
 
 - type: entity
-  parent: DHComputerSupplyExpedition
+  parent: ComputerCargoOrders
   id: DHEKComputerCargoOrders
   name: corps supply console
-  description: The quartermaster's console of the Expeditionary Corps. Stocked crates and category restocks for command points; the cargo elevator delivers from the hold.
+  description: The quartermaster's console of the Expeditionary Corps. Approved orders from the corps catalogue come up from the hold on the cargo elevator.
+  components:
+  - type: DHExpeditionSupplyConsole
+  - type: CargoOrderConsole
+    allowedGroups: [ DHExpeditionCorps ]
+    announcementChannel: DHExpeditionCorps
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ], [ DHExpeditionCorpsSupply ] ]
+  - type: ActiveRadio
+    channels:
+    - DHExpeditionCorps
+    - DHExpeditionCorpsSupply
+    - DHExpeditionCorpsCommand
 
+# Грузовой лифт мини-карго (решение автора 2026-12-04): одобренные заказы поднимаются из трюма авианосца на платформу.
+# Механика — ванильный телепад (нужно питание); облик — лифт снабжения RMC.
 - type: entity
-  parent: DHSupplyElevatorExpedition
+  parent: CargoTelepad
   id: DHEKCargoLift
   name: corps cargo elevator
-  description: The supply elevator from the carrier's holds. Corps requisitions come up on its platform.
-
-# Лифты техники ОНК: ОБТ и БТР со старта в трюме (не через позднее открытие древа).
-- type: entity
-  parent: DHVehicleLift
-  id: DHEKVehicleLift
-  name: corps vehicle elevator
-  description: The Expeditionary Corps heavy vehicle elevator. Brings the Colonial MBT up from the hold.
+  description: The supply elevator from the carrier's holds. Approved orders of the corps come up on its platform.
   components:
-  - type: DHVehicleLift
-    faction: Expedition
-    kind: Heavy
-    allowPallet: true
-    starting:
-    - DHVehicleDropPalletTankExpedition
-
-- type: entity
-  parent: DHVehicleLiftLight
-  id: DHEKVehicleLiftLight
-  name: corps light vehicle elevator
-  description: The Expeditionary Corps light vehicle elevator. Brings the Colonial APC up from the hold.
-  components:
-  - type: DHVehicleLift
-    faction: Expedition
-    kind: Light
-    allowPallet: true
-    starting:
-    - DHVehicleDropPalletAPCExpedition
-
-- type: entity
-  parent: DHComputerVehicleLift
-  id: DHEKComputerVehicleLift
-  name: corps vehicle elevator console
-  description: Drives the Expeditionary Corps vehicle elevators. Raise vehicles from the hold or lower the platform.
+  - type: Sprite
+    sprite: Structures/cargo_telepad.rsi
+    drawdepth: LowFloors
+    layers:
+    - sprite: _RMC14/Effects/elevator.rsi
+      state: supply_elevator_raised
+    - state: offline
+      visible: false
+    - state: idle
+      map: [ "enum.CargoTelepadLayers.Beam" ]
+      shader: unshaded
+      visible: false
 
 # ---------------------------------------------------------------- ящики
 
@@ -440,19 +434,6 @@
       amount: 2
     - id: DHFoldingBarricade
       amount: 4
-
-- type: entity
-  parent: CrateGenericSteel
-  id: DHEKCrateAfvPamphlets
-  name: AFV training pamphlets crate
-  description: Armoured fighting vehicle brochures for Colonial MBT crews — enough to certify drivers and gunners — plus tank keys.
-  components:
-  - type: StorageFill
-    contents:
-    - id: DHSkillPamphletVehicles
-      amount: 4
-    - id: DHVehicleKeyTankExpedition
-      amount: 2
 
 - type: entity
   parent: CrateGenericSteel

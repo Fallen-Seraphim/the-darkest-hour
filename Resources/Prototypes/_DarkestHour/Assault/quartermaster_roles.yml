@@ -1,0 +1,149 @@
+# Интендант / Quartermaster — все стороны осады (preference 2026-12-17).
+# Доступ склада: Command + Quartermaster. Паттерн ролей как в #78 overhaul_roles.
+
+- type: job
+  id: DHImperialQuartermaster
+  name: dh-job-imperial-quartermaster-name
+  dhAbbreviation: dh-job-abbrev-imperial-quartermaster
+  description: dh-job-imperial-quartermaster-desc
+  playTimeTracker: JobDHImperialQuartermaster
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 1
+  startingGear: DHImperialQuartermasterGear
+  icon: JobIconDHImperialQuartermaster
+  supervisors: dh-job-empire-supervisors
+  accessGroups:
+  - AllAccess
+  access:
+  - NuclearOperative
+  - SyndicateAgent
+  - DHImperialSupply
+
+- type: playTimeTracker
+  id: JobDHImperialQuartermaster
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHImperialQuartermaster
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
+    state: Quartermaster
+  jobName: dh-job-imperial-quartermaster-name
+
+- type: job
+  id: DHGarrisonQuartermaster
+  name: dh-job-garrison-quartermaster-name
+  dhAbbreviation: dh-job-abbrev-garrison-quartermaster
+  description: dh-job-garrison-quartermaster-desc
+  playTimeTracker: JobDHGarrisonQuartermaster
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 1
+  startingGear: DHGarrisonQuartermasterGear
+  icon: JobIconDHGarrisonQuartermaster
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicSupply
+
+- type: playTimeTracker
+  id: JobDHGarrisonQuartermaster
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonQuartermaster
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
+    state: Quartermaster
+  jobName: dh-job-garrison-quartermaster-name
+
+- type: startingGear
+  parent: DHCarrierCrewGearBase
+  id: DHImperialQuartermasterGear
+  equipment:
+    id: DHDogtagsImperialQuartermaster
+    outerClothing: DHImperialClothingOuterVestDeckYellow
+    ears: DHClothingHeadsetAltImperialSupply
+    belt: BoxFolderClipboardThreePapers
+    pocket1: AppraisalTool
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - DHIFAKFilled
+    - Flash
+
+- type: startingGear
+  parent: DHRepublicCommandGearBase
+  id: DHGarrisonQuartermasterGear
+  equipment:
+    id: DHDogtagsGarrisonQuartermaster
+    jumpsuit: DHRepublicClothingUniformStaff
+    outerClothing: DHRepublicClothingOuterTunic
+    head: DHRepublicClothingHeadCapOfficer
+    ears: DHClothingHeadsetAltRepublicSupply
+    belt: BoxFolderClipboardThreePapers
+    pocket1: AppraisalTool
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - DHMagazine10x24ShortE
+    - DHMagazine10x24ShortE
+    - Flash
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsImperialQuartermaster
+  suffix: Imperial Quartermaster
+  components:
+  - type: PresetIdCard
+    job: DHImperialQuartermaster
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsGarrisonQuartermaster
+  suffix: Garrison Quartermaster
+  components:
+  - type: PresetIdCard
+    job: DHGarrisonQuartermaster
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: DHSpawnPointImperialQuartermaster
+  name: imperial quartermaster spawn point
+  components:
+  - type: SpawnPoint
+    spawn_type: Job
+    job_id: DHImperialQuartermaster
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
+      state: Quartermaster
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: DHSpawnPointGarrisonQuartermaster
+  name: garrison quartermaster spawn point
+  components:
+  - type: SpawnPoint
+    spawn_type: Job
+    job_id: DHGarrisonQuartermaster
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
+      state: Quartermaster

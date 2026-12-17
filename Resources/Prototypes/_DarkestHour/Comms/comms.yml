@@ -1,8 +1,8 @@
 # Связь «Штурма» (решение автора 2026-10-25). Механика — DHCommsSystem.
-# Каналы сторон: Республика — DHRepublic (:п) и командный DHRepublicCommand (:ш); Империя — бывший Синдиката
-# Syndicate (:и), командный DHImperialCommand (:л), авиации «СКАТ» DHImperialSkat (:й) и снабжения
-# DHImperialSupply (:з, решение автора 2026-11-13). Между картами (орбита — атмосфера — поверхность — бункер) каналы
-# стороны идут только через её ретранслятор: узел связи базы и антенну авианосца.
+# Стандарт наборов стороны (2026-12-17): Command, Intel/Разведка, отряды, Supply/Поставки,
+# Auxiliary Support/Вспомогательная поддержка (+ общий канал стороны). Империя дополнительно держит
+# авиасеть «СКАТ». Новые каналы — Radio/faction_nets.yml. Между картами каналы стороны идут только
+# через её ретранслятор: узел связи базы и антенну авианосца.
 
 - type: radioChannel
   id: DHRepublicCommand
@@ -102,28 +102,37 @@
   parent: DHClothingHeadsetAltRepublic
   id: DHClothingHeadsetAltRepublicCommand
   name: Republican command headset
-  description: A rugged over-ear headset of the Republican Army Corps with the command net.
+  description: A rugged over-ear headset of the Republican Army Corps with command, intel, supply and auxiliary nets.
   components:
+  - type: EncryptionKeyHolder
+    keySlots: 8
   - type: ContainerFill
     containers:
       key_slots:
       - DHEncryptionKeyRepublic
       - DHEncryptionKeyRepublicCommand
+      - DHEncryptionKeyRepublicIntel
+      - DHEncryptionKeyRepublicSupply
+      - DHEncryptionKeyRepublicAux
       - EncryptionKeyCommon
 
 - type: entity
   parent: ClothingHeadsetAltSyndicate
   id: DHClothingHeadsetAltImperialCommand
   name: imperial command headset
-  description: A modular Imperial Marine Corps intercom with the command net.
+  description: A modular Imperial Marine Corps intercom with command, intel, SKAT, supply and auxiliary nets.
   components:
+  - type: EncryptionKeyHolder
+    keySlots: 8
   - type: ContainerFill
     containers:
       key_slots:
       - EncryptionKeySyndie
       - DHEncryptionKeyImperialCommand
+      - DHEncryptionKeyImperialIntel
       - DHEncryptionKeyImperialSkat
       - DHEncryptionKeyImperialSupply
+      - DHEncryptionKeyImperialAux
 
 # Пилоты: общая сеть, «СКАТ» и поставки (челноки возят грузы).
 - type: entity
@@ -138,8 +147,9 @@
       - EncryptionKeySyndie
       - DHEncryptionKeyImperialSkat
       - DHEncryptionKeyImperialSupply
+      - DHEncryptionKeyImperialAux
 
-# Техники авианосца: общая сеть и поставки (грузовой лифт, карго).
+# Техники / интендант: общая сеть и поставки (грузовой лифт, карго).
 - type: entity
   parent: ClothingHeadsetAltSyndicate
   id: DHClothingHeadsetAltImperialSupply
@@ -151,6 +161,7 @@
       key_slots:
       - EncryptionKeySyndie
       - DHEncryptionKeyImperialSupply
+      - DHEncryptionKeyImperialAux
 
 # --- Ретрансляторы ---
 
@@ -196,6 +207,9 @@
     channels:
     - DHRepublic
     - DHRepublicCommand
+    - DHRepublicIntel
+    - DHRepublicSupply
+    - DHRepublicAux
     - DHSquadAlpha
     - DHSquadBravo
     - DHSquadCharlie
@@ -225,8 +239,10 @@
     channels:
     - Syndicate
     - DHImperialCommand
+    - DHImperialIntel
     - DHImperialSkat
     - DHImperialSupply
+    - DHImperialAux
     - DHSquadTau
     - DHSquadEpsilon
     - DHSquadOmega
@@ -283,8 +299,10 @@
     channels:
     - Syndicate
     - DHImperialCommand
+    - DHImperialIntel
     - DHImperialSkat
     - DHImperialSupply
+    - DHImperialAux
     - DHSquadTau
     - DHSquadEpsilon
     - DHSquadOmega

@@ -5,7 +5,7 @@
   id: DHEKGearBase
   equipment:
     jumpsuit: DHEKClothingUniform
-    shoes: DHOncClothingShoesBoots
+    shoes: DHEKClothingBoots
     gloves: ClothingHandsGlovesCombat
     ears: DHEKClothingHeadset
     back: ClothingBackpackDuffel
@@ -18,8 +18,8 @@
   id: DHEKPlatoonCommanderGear
   equipment:
     id: DHEKDogtagsPlatoonCommander
-    outerClothing: DHClothingOuterModularOnkStandardComms
-    head: DHClothingHeadHelmetMB4Onk
+    ears: DHEKClothingHeadsetCommand
+    outerClothing: DHEKClothingOuterVestPadded
     mask: DHEKClothingMaskGasOfficer
     pocket2: DHWeaponPistolABZ9
   storage:
@@ -34,8 +34,8 @@
   id: DHEKSergeantGear
   equipment:
     id: DHEKDogtagsSergeant
-    outerClothing: DHClothingOuterModularOnkStandardComms
-    head: DHClothingHeadHelmetMB4Onk
+    ears: DHEKClothingHeadsetCommand
+    outerClothing: DHEKClothingOuterVestPadded
   storage:
     back:
     - DHIFAKFilled
@@ -45,8 +45,7 @@
   id: DHEKRiflemanGear
   equipment:
     id: DHEKDogtagsRifleman
-    outerClothing: DHClothingOuterModularOnkStandardAutoMed
-    head: DHClothingHeadHelmetMB4Onk
+    outerClothing: DHEKClothingOuterVest
   storage:
     back:
     - DHIFAKFilled
@@ -56,8 +55,7 @@
   id: DHEKMachinegunnerGear
   equipment:
     id: DHEKDogtagsMachinegunner
-    outerClothing: DHClothingOuterModularOnkHeavyAutoMed
-    head: DHClothingHeadHelmetMB4TOnk
+    outerClothing: DHEKClothingOuterVestHeavy
     pocket2: DHWeaponPistolABZ9
   storage:
     back:
@@ -69,8 +67,7 @@
   id: DHEKMedicGear
   equipment:
     id: DHEKDogtagsMedic
-    # Support: Prodigy soft vest + plates (class 1) while modular plates stay on the armour rack.
-    outerClothing: DHClothingOuterVestOnc
+    outerClothing: DHEKClothingOuterVestLight
     belt: ClothingBeltMedical
   storage:
     back:
@@ -84,8 +81,7 @@
   id: DHEKFlamerGear
   equipment:
     id: DHEKDogtagsFlamer
-    outerClothing: DHClothingOuterModularOnkLightFlamer
-    head: DHClothingHeadHelmetMB4LOnk
+    outerClothing: DHEKClothingOuterCBRN
     mask: DHEKClothingMaskGasFlamer
     pocket2: DHWeaponPistolABZ9
   storage:
@@ -98,8 +94,7 @@
   id: DHEKEngineerGear
   equipment:
     id: DHEKDogtagsEngineer
-    outerClothing: DHClothingOuterModularOnkLightAutoMed
-    head: DHClothingHeadHelmetMB4LOnk
+    outerClothing: DHEKClothingOuterVestLight
     belt: ClothingBeltUtilityEngineering
   storage:
     back:
@@ -112,7 +107,8 @@
   id: DHEKQuartermasterGear
   equipment:
     id: DHEKDogtagsQuartermaster
-    outerClothing: DHClothingOuterVestOnc
+    ears: DHEKClothingHeadsetSupply
+    outerClothing: DHEKClothingOuterVestLight
     pocket2: DHWeaponPistolABZ9
   storage:
     back:
@@ -125,8 +121,7 @@
   id: DHEKPilotGear
   equipment:
     id: DHEKDogtagsPilot
-    outerClothing: DHClothingOuterModularOnkPilot
-    head: DHClothingHeadHelmetMB4KPOnk
+    outerClothing: DHEKClothingOuterVestLight
     pocket2: DHWeaponPistolABZ9
   storage:
     back:

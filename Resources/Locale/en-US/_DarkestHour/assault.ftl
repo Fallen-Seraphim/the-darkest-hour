@@ -344,6 +344,12 @@ dh-department-imperial-command-description = The command of the Imperial landing
 id-card-access-level-dh-imperial-command = Imperial Operation Command
 dh-chat-radio-imperial-skat = SKAT
 dh-chat-radio-imperial-supply = Imperial Supply
+dh-job-imperial-quartermaster-name = Quartermaster
+dh-job-imperial-quartermaster-desc = Run the carrier depot: approve requisitions, stock the elevator and keep the landing force supplied.
+dh-job-abbrev-imperial-quartermaster = QM
+dh-job-garrison-quartermaster-name = Quartermaster
+dh-job-garrison-quartermaster-desc = Run the garrison depot: approve requisitions and keep the base stocked.
+dh-job-abbrev-garrison-quartermaster = QM
 
 ## Job tags on the radio
 dh-job-abbrev-garrison-commander = BC
