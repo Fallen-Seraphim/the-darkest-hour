@@ -535,84 +535,92 @@ def write_walden_previews(states: dict[str, Image.Image], out_dir: str) -> None:
     )
     print(os.path.join(out_dir, "bodies-overview.png"))
 
-    # Dense per-system layouts (many planets, moons, belt rocks)
+    # Dense per-system layouts — star always at orbital center (0,0)
     make_system_preview(
         os.path.join(out_dir, "val18-overview.png"),
         "VAL-18 — Frontier Eden (dense)",
-        "ONC Eden · many worlds · outer gas giant moons · inner asteroid belt · Coronada nearby",
+        "Star at center · ONC Eden · asteroid belt · gas-giant moons · Coronada nearby",
         [
-            ("VAL-18", states["val18_star"], 0.34, (-0.85, -0.55), "star"),
-            ("A", states["scorched"], 0.12, (-0.55, -0.15), "scorched"),
-            ("B", states["volcanic"], 0.14, (-0.38, 0.28), "volcanic"),
-            ("belt", states["asteroid"], 0.08, (-0.12, -0.42), ""),
-            ("", states["asteroid"], 0.07, (-0.02, -0.28), ""),
-            ("", states["asteroid"], 0.06, (0.08, -0.48), "belt"),
-            ("D", states["ocean"], 0.18, (0.05, 0.35), "ocean"),
-            ("E", states["val18_e"], 0.36, (0.32, -0.02), "eden LARGE"),
-            ("E1", states["moon"], 0.08, (0.48, -0.22), "moon"),
-            ("E2", states["moon"], 0.07, (0.42, 0.22), "moon"),
-            ("F", states["val18_f"], 0.28, (0.72, 0.38), "gas giant"),
-            ("F1", states["moon"], 0.07, (0.88, 0.22), ""),
-            ("F2", states["moon"], 0.06, (0.92, 0.48), "moons"),
-            ("G", states["moon"], 0.1, (0.95, -0.55), "outer ice"),
+            ("VAL-18", states["val18_star"], 0.28, (0.0, 0.0), "star · center"),
+            ("A", states["scorched"], 0.1, (0.32, 0.0), "scorched"),
+            ("B", states["volcanic"], 0.12, (0.1, 0.42), "volcanic"),
+            ("belt", states["asteroid"], 0.07, (0.48, 0.12), ""),
+            ("", states["asteroid"], 0.06, (0.38, 0.35), ""),
+            ("", states["asteroid"], 0.07, (0.18, 0.52), "belt"),
+            ("", states["asteroid"], 0.05, (-0.08, 0.55), ""),
+            ("D", states["ocean"], 0.16, (-0.42, 0.42), "ocean"),
+            ("E", states["val18_e"], 0.32, (-0.62, 0.08), "eden LARGE"),
+            ("E1", states["moon"], 0.07, (-0.52, -0.05), "moon"),
+            ("E2", states["moon"], 0.06, (-0.72, 0.18), "moon"),
+            ("F", states["val18_f"], 0.26, (-0.35, -0.58), "gas giant"),
+            ("F1", states["moon"], 0.06, (-0.22, -0.48), ""),
+            ("F2", states["moon"], 0.06, (-0.48, -0.48), "moons"),
+            ("F3", states["moon"], 0.05, (-0.28, -0.7), ""),
+            ("G", states["moon"], 0.09, (0.55, -0.62), "outer ice"),
         ],
     )
     make_system_preview(
         os.path.join(out_dir, "val7-overview.png"),
         "VAL-7 — Snow research (dense)",
-        "Rep garrison · ice belt · snow world moons · cold ice giant + moons · Coronada jump prep",
+        "Star at center · ice belt · snow+moons · ice giant moons · Coronada jump prep",
         [
-            ("VAL-7", states["val7_star"], 0.32, (-0.82, 0.5), "cool star"),
-            ("A", states["moon"], 0.1, (-0.55, 0.05), "barren"),
-            ("belt", states["asteroid"], 0.07, (-0.28, -0.35), ""),
-            ("", states["asteroid"], 0.06, (-0.18, -0.18), ""),
-            ("", states["asteroid"], 0.08, (-0.08, -0.42), "ice belt"),
-            ("B", states["val7_b"], 0.38, (0.12, -0.05), "snow LARGE"),
-            ("B1", states["moon"], 0.08, (0.28, -0.28), "moon"),
-            ("B2", states["moon"], 0.07, (0.32, 0.18), "moon"),
-            ("C", states["moon"], 0.12, (0.48, 0.45), "ice moon"),
-            ("D", states["val7_d"], 0.3, (0.72, -0.25), "ice giant"),
-            ("D1", states["moon"], 0.07, (0.9, -0.4), ""),
-            ("D2", states["moon"], 0.06, (0.95, -0.12), "moons"),
-            ("D3", states["moon"], 0.06, (0.88, 0.05), ""),
-            ("E", states["moon"], 0.09, (0.98, 0.55), "kuiper"),
+            ("VAL-7", states["val7_star"], 0.26, (0.0, 0.0), "cool star · center"),
+            ("A", states["moon"], 0.09, (0.3, 0.05), "barren"),
+            ("belt", states["asteroid"], 0.06, (0.48, 0.15), ""),
+            ("", states["asteroid"], 0.07, (0.38, 0.35), ""),
+            ("", states["asteroid"], 0.06, (0.2, 0.5), "ice belt"),
+            ("", states["asteroid"], 0.05, (-0.05, 0.52), ""),
+            ("", states["asteroid"], 0.06, (-0.28, 0.45), ""),
+            ("B", states["val7_b"], 0.34, (-0.55, 0.15), "snow LARGE"),
+            ("B1", states["moon"], 0.07, (-0.45, 0.0), "moon"),
+            ("B2", states["moon"], 0.06, (-0.65, 0.25), "moon"),
+            ("C", states["moon"], 0.11, (-0.4, -0.45), "ice moon"),
+            ("D", states["val7_d"], 0.28, (0.25, -0.58), "ice giant"),
+            ("D1", states["moon"], 0.06, (0.4, -0.5), ""),
+            ("D2", states["moon"], 0.05, (0.12, -0.5), "moons"),
+            ("D3", states["moon"], 0.05, (0.38, -0.7), ""),
+            ("E", states["moon"], 0.08, (0.72, 0.35), "kuiper"),
         ],
     )
     make_system_preview(
         os.path.join(out_dir, "val24-overview.png"),
         "VAL-24 — Radiation belts (dense)",
-        "Chronite belt · gas giant with many moons · outer ice giant · Buriy vs Rep on 2f",
+        "Star at center · chronite belt · gas giant+moons · ice giant · Buriy vs Rep on 2f",
         [
-            ("VAL-24", states["val24_star"], 0.3, (-0.88, -0.4), "hot star"),
-            ("1", states["scorched"], 0.11, (-0.58, 0.15), "scorched"),
-            ("belt", states["asteroid"], 0.07, (-0.32, -0.35), ""),
-            ("", states["asteroid"], 0.08, (-0.22, -0.18), ""),
-            ("", states["asteroid"], 0.06, (-0.12, -0.42), "chronite belt"),
-            ("2", states["val24_2"], 0.4, (0.05, 0.02), "gas giant"),
-            ("2a", states["moon"], 0.06, (-0.05, -0.28), ""),
-            ("2b", states["moon"], 0.07, (0.22, -0.32), ""),
-            ("2c", states["moon"], 0.06, (0.28, 0.25), ""),
-            ("2d", states["moon"], 0.07, (-0.12, 0.32), "moons"),
-            ("2e", states["moon"], 0.06, (0.18, 0.38), ""),
-            ("2f", states["val24_2f"], 0.22, (0.42, -0.08), "LARGE landable"),
-            ("2g", states["moon"], 0.06, (0.48, 0.22), ""),
-            ("3", states["val24_3"], 0.24, (0.78, 0.4), "ice giant"),
-            ("3a", states["moon"], 0.06, (0.95, 0.28), "moons"),
-            ("3b", states["moon"], 0.06, (0.92, 0.55), ""),
-            ("4", states["moon"], 0.08, (0.98, -0.55), "dwarf"),
+            ("VAL-24", states["val24_star"], 0.26, (0.0, 0.0), "hot star · center"),
+            ("1", states["scorched"], 0.1, (0.32, 0.0), "scorched"),
+            ("belt", states["asteroid"], 0.06, (0.5, 0.12), ""),
+            ("", states["asteroid"], 0.07, (0.4, 0.35), ""),
+            ("", states["asteroid"], 0.06, (0.2, 0.52), "chronite belt"),
+            ("", states["asteroid"], 0.05, (-0.08, 0.55), ""),
+            ("", states["asteroid"], 0.06, (-0.3, 0.48), ""),
+            ("2", states["val24_2"], 0.36, (-0.55, 0.08), "gas giant"),
+            ("2a", states["moon"], 0.05, (-0.68, 0.0), ""),
+            ("2b", states["moon"], 0.06, (-0.42, 0.0), ""),
+            ("2c", states["moon"], 0.05, (-0.48, 0.22), ""),
+            ("2d", states["moon"], 0.06, (-0.7, 0.2), "moons"),
+            ("2e", states["moon"], 0.05, (-0.4, 0.18), ""),
+            ("2f", states["val24_2f"], 0.2, (-0.38, 0.22), "LARGE landable"),
+            ("2g", states["moon"], 0.05, (-0.62, -0.12), ""),
+            ("3", states["val24_3"], 0.22, (0.18, -0.62), "ice giant"),
+            ("3a", states["moon"], 0.05, (0.32, -0.7), "moons"),
+            ("3b", states["moon"], 0.05, (0.05, -0.52), ""),
+            ("4", states["moon"], 0.08, (0.72, 0.38), "dwarf"),
         ],
     )
 
-    # Sector strip overview
+    # Sector strip overview (+ uniquely named copy so chat versions stay distinguishable)
+    from datetime import datetime, timezone
+
     sector = Image.new("RGB", (1280, 520), (3, 4, 7))
     draw = ImageDraw.Draw(sector)
     font = _font(22)
     font_s = _font(14)
-    draw.text((24, 16), "Walden sector — diverse star systems", fill=(235, 240, 245), font=font)
+    draw.text((24, 16), "Walden sector — star-centered systems", fill=(235, 240, 245), font=font)
     panels = [
-        ("val18-overview.png", "VAL-18", "planets · belt · giant moons"),
-        ("val7-overview.png", "VAL-7", "ice belt · ice giant moons"),
-        ("val24-overview.png", "VAL-24", "chronite belt · many moons"),
+        ("val18-overview.png", "VAL-18", "star center · belt · giant moons"),
+        ("val7-overview.png", "VAL-7", "star center · ice belt · moons"),
+        ("val24-overview.png", "VAL-24", "star center · chronite belt"),
     ]
     for i, (fname, label, note) in enumerate(panels):
         img = Image.open(os.path.join(out_dir, fname)).convert("RGB")
@@ -624,19 +632,25 @@ def write_walden_previews(states: dict[str, Image.Image], out_dir: str) -> None:
     sector_path = os.path.join(out_dir, "overview.png")
     sector.save(sector_path, optimize=True)
     print(sector_path)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+    unique = os.path.join(out_dir, f"overview-star-centered-{stamp}.png")
+    sector.save(unique, optimize=True)
+    print(unique)
 
     readme = os.path.join(out_dir, "README.md")
     with open(readme, "w", encoding="utf-8") as f:
         f.write(
             "# Walden sector star systems\n\n"
             "Dense Monolith-style **LARGE** in-world celestial disks for VAL-18 / VAL-7 / VAL-24 — "
-            "many planets, gas-giant moon systems, and asteroid belts.\n\n"
+            "many planets, gas-giant moon systems, and asteroid belts. "
+            "**Star is always at the system / diagram center.**\n\n"
             "| File | Content |\n"
             "| --- | --- |\n"
             "| `overview.png` | Sector strip (all three systems) |\n"
-            "| `val18-overview.png` | VAL-18 dense layout |\n"
-            "| `val7-overview.png` | VAL-7 dense layout |\n"
-            "| `val24-overview.png` | VAL-24 dense layout |\n"
+            "| `overview-star-centered-*.png` | Timestamped copy of overview |\n"
+            "| `val18-overview.png` | VAL-18 star-centered layout |\n"
+            "| `val7-overview.png` | VAL-7 star-centered layout |\n"
+            "| `val24-overview.png` | VAL-24 star-centered layout |\n"
             "| `bodies-overview.png` | Character + diversity body plates |\n\n"
             "Sprites bake into `Resources/Textures/_DarkestHour/Effects/celestial_bodies.rsi`.\n\n"
             "Regenerate: `python3 Tools/_DarkestHour/celestial_bodies/build.py "

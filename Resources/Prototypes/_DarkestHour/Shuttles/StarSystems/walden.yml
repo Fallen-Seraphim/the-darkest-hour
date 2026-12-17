@@ -1,10 +1,11 @@
 # Walden sector — dense star systems (siege overhaul).
-# LARGE Monolith-style in-world disks via celestial_bodies.rsi (sprite + visualRadius).
-# Playable: VAL-18-E, VAL-7-B, VAL-24-2f. Asteroid belts = clusters of Asteroid bodies.
+# Star is always at system origin (0,0); other bodies orbit around it.
+# LARGE Monolith-style disks via celestial_bodies.rsi. Playable: VAL-18-E, VAL-7-B, VAL-24-2f.
+# Asteroid belts = clusters of Asteroid bodies. Landables sit outside star radiation falloff.
 
 # =============================================================================
 # VAL-18 — Frontier Eden; ONC held since 2317 EC; Imperial Coronada exits rift nearby
-# Inner scorched → volcanic → asteroid belt → ocean → Eden (+moons) → gas giant (+moons) → ice
+# Star center → scorched → volcanic → asteroid belt → ocean → Eden (+moons) → gas giant (+moons) → ice
 # =============================================================================
 - type: dhStarSystem
   id: DHSystemVAL18
@@ -14,7 +15,7 @@
     name: dh-celestial-val18
     description: dh-celestial-val18-desc
     kind: Star
-    position: -420000, 220000
+    position: 0, 0
     radius: 55000
     visualRadius: 62000
     color: "#FFD27A"
@@ -28,7 +29,7 @@
     name: dh-celestial-val18-a
     description: dh-celestial-val18-a-desc
     kind: Planet
-    position: -280000, 220000
+    position: 130000, 0
     radius: 2800
     visualRadius: 3600
     color: "#B54520"
@@ -41,7 +42,7 @@
     name: dh-celestial-val18-b
     description: dh-celestial-val18-b-desc
     kind: Planet
-    position: -160000, 80000
+    position: 40000, 195000
     radius: 3500
     visualRadius: 4200
     color: "#8A7040"
@@ -50,12 +51,12 @@
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
       state: volcanic
 
-  # Inner asteroid belt (between B and D)
+  # Asteroid belt (~240–260 km)
   - id: Belt1
     name: dh-celestial-val18-belt1
     description: dh-celestial-val18-belt-desc
     kind: Asteroid
-    position: -90000, 160000
+    position: 240000, 40000
     radius: 900
     visualRadius: 1600
     color: "#9A8A70"
@@ -68,7 +69,7 @@
     name: dh-celestial-val18-belt2
     description: dh-celestial-val18-belt-desc
     kind: Asteroid
-    position: -70000, 40000
+    position: 180000, 160000
     radius: 700
     visualRadius: 1400
     color: "#8A7A65"
@@ -81,7 +82,7 @@
     name: dh-celestial-val18-belt3
     description: dh-celestial-val18-belt-desc
     kind: Asteroid
-    position: -40000, 120000
+    position: 80000, 230000
     radius: 1100
     visualRadius: 1800
     color: "#A09078"
@@ -94,7 +95,7 @@
     name: dh-celestial-val18-belt4
     description: dh-celestial-val18-belt-desc
     kind: Asteroid
-    position: -55000, -20000
+    position: -40000, 245000
     radius: 600
     visualRadius: 1200
     color: "#7A6A58"
@@ -107,7 +108,7 @@
     name: dh-celestial-val18-d
     description: dh-celestial-val18-d-desc
     kind: Planet
-    position: -10000, -90000
+    position: -220000, 220000
     radius: 5200
     visualRadius: 6500
     color: "#3A7AB0"
@@ -116,12 +117,12 @@
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
       state: ocean
 
-  # Playable Eden — LARGE
+  # Playable Eden — LARGE (outside star radiation falloff)
   - id: E
     name: dh-celestial-val18-e
     description: dh-celestial-val18-e-desc
     kind: Planet
-    position: 28000, -8000
+    position: -360000, 40000
     radius: 9000
     visualRadius: 11000
     color: "#4FA86A"
@@ -141,7 +142,7 @@
     name: dh-celestial-val18-e1
     description: dh-celestial-val18-e1-desc
     kind: Moon
-    position: 52000, -28000
+    position: -340000, 20000
     radius: 1800
     visualRadius: 2400
     color: "#A89F91"
@@ -154,7 +155,7 @@
     name: dh-celestial-val18-e2
     description: dh-celestial-val18-e2-desc
     kind: Moon
-    position: 8000, 22000
+    position: -380000, 60000
     radius: 1400
     visualRadius: 2000
     color: "#9C8E7A"
@@ -167,7 +168,7 @@
     name: dh-celestial-val18-f
     description: dh-celestial-val18-f-desc
     kind: GasGiant
-    position: 180000, 90000
+    position: -200000, -320000
     radius: 32000
     visualRadius: 36000
     color: "#6BA878"
@@ -192,7 +193,7 @@
     name: dh-celestial-val18-f1
     description: dh-celestial-val18-f1-desc
     kind: Moon
-    position: 210000, 70000
+    position: -170000, -300000
     radius: 2100
     visualRadius: 2800
     color: "#8A9A7A"
@@ -205,7 +206,7 @@
     name: dh-celestial-val18-f2
     description: dh-celestial-val18-f2-desc
     kind: Moon
-    position: 155000, 115000
+    position: -230000, -295000
     radius: 1600
     visualRadius: 2200
     color: "#7A8A6A"
@@ -218,7 +219,7 @@
     name: dh-celestial-val18-f3
     description: dh-celestial-val18-f3-desc
     kind: Moon
-    position: 220000, 120000
+    position: -185000, -350000
     radius: 1200
     visualRadius: 1800
     color: "#B3B3A1"
@@ -231,7 +232,7 @@
     name: dh-celestial-val18-g
     description: dh-celestial-val18-g-desc
     kind: Planet
-    position: 320000, -140000
+    position: 280000, -380000
     radius: 2400
     visualRadius: 3200
     color: "#C8D8E8"
@@ -242,7 +243,7 @@
 
 # =============================================================================
 # VAL-7 — Snow research; Republic garrison + CRA lab; Coronada prepares jump
-# Barren → ice belt → snow world (+moons) → ice moon → ice giant (+moons) → kuiper
+# Star center → barren → ice belt → snow (+moons) → ice world → ice giant (+moons) → kuiper
 # =============================================================================
 - type: dhStarSystem
   id: DHSystemVAL7
@@ -252,7 +253,7 @@
     name: dh-celestial-val7
     description: dh-celestial-val7-desc
     kind: Star
-    position: 360000, -280000
+    position: 0, 0
     radius: 48000
     visualRadius: 54000
     color: "#C8D8FF"
@@ -266,7 +267,7 @@
     name: dh-celestial-val7-a
     description: dh-celestial-val7-a-desc
     kind: Planet
-    position: 220000, -200000
+    position: 120000, 20000
     radius: 2200
     visualRadius: 3000
     color: "#8E8577"
@@ -275,12 +276,12 @@
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
       state: moon
 
-  # Ice / rock asteroid belt
+  # Ice / rock asteroid belt (~200–220 km)
   - id: Belt1
     name: dh-celestial-val7-belt1
     description: dh-celestial-val7-belt-desc
     kind: Asteroid
-    position: 140000, -120000
+    position: 200000, 60000
     radius: 800
     visualRadius: 1500
     color: "#A8B4C0"
@@ -293,7 +294,7 @@
     name: dh-celestial-val7-belt2
     description: dh-celestial-val7-belt-desc
     kind: Asteroid
-    position: 100000, -180000
+    position: 160000, 140000
     radius: 650
     visualRadius: 1300
     color: "#98A4B0"
@@ -306,7 +307,7 @@
     name: dh-celestial-val7-belt3
     description: dh-celestial-val7-belt-desc
     kind: Asteroid
-    position: 160000, -90000
+    position: 80000, 195000
     radius: 950
     visualRadius: 1700
     color: "#B0BCC8"
@@ -319,7 +320,7 @@
     name: dh-celestial-val7-belt4
     description: dh-celestial-val7-belt-desc
     kind: Asteroid
-    position: 80000, -140000
+    position: -20000, 210000
     radius: 550
     visualRadius: 1100
     color: "#8894A0"
@@ -332,7 +333,7 @@
     name: dh-celestial-val7-belt5
     description: dh-celestial-val7-belt-desc
     kind: Asteroid
-    position: 120000, -50000
+    position: -100000, 180000
     radius: 700
     visualRadius: 1400
     color: "#9AA8B4"
@@ -346,7 +347,7 @@
     name: dh-celestial-val7-b
     description: dh-celestial-val7-b-desc
     kind: Planet
-    position: -8000, 16000
+    position: -280000, 80000
     radius: 8500
     visualRadius: 10500
     color: "#CFE6F2"
@@ -367,7 +368,7 @@
     name: dh-celestial-val7-b1
     description: dh-celestial-val7-b1-desc
     kind: Moon
-    position: 18000, -12000
+    position: -260000, 60000
     radius: 1600
     visualRadius: 2200
     color: "#B8C4D0"
@@ -380,7 +381,7 @@
     name: dh-celestial-val7-b2
     description: dh-celestial-val7-b2-desc
     kind: Moon
-    position: -28000, 32000
+    position: -300000, 100000
     radius: 1200
     visualRadius: 1800
     color: "#A8B4C0"
@@ -393,7 +394,7 @@
     name: dh-celestial-val7-c
     description: dh-celestial-val7-c-desc
     kind: Planet
-    position: 70000, 90000
+    position: -200000, -220000
     radius: 3200
     visualRadius: 4000
     color: "#D0E0F0"
@@ -406,7 +407,7 @@
     name: dh-celestial-val7-d
     description: dh-celestial-val7-d-desc
     kind: GasGiant
-    position: 160000, -40000
+    position: 120000, -340000
     radius: 28000
     visualRadius: 32000
     color: "#7AA8C8"
@@ -434,7 +435,7 @@
     name: dh-celestial-val7-d1
     description: dh-celestial-val7-d1-desc
     kind: Moon
-    position: 195000, -65000
+    position: 150000, -320000
     radius: 1900
     visualRadius: 2600
     color: "#C0D0E0"
@@ -447,7 +448,7 @@
     name: dh-celestial-val7-d2
     description: dh-celestial-val7-d2-desc
     kind: Moon
-    position: 130000, -10000
+    position: 90000, -315000
     radius: 1500
     visualRadius: 2100
     color: "#A8B8C8"
@@ -460,7 +461,7 @@
     name: dh-celestial-val7-d3
     description: dh-celestial-val7-d3-desc
     kind: Moon
-    position: 185000, 5000
+    position: 145000, -370000
     radius: 1100
     visualRadius: 1700
     color: "#98A8B8"
@@ -473,7 +474,7 @@
     name: dh-celestial-val7-d4
     description: dh-celestial-val7-d4-desc
     kind: Moon
-    position: 145000, -70000
+    position: 95000, -365000
     radius: 900
     visualRadius: 1500
     color: "#B0C0D0"
@@ -486,7 +487,7 @@
     name: dh-celestial-val7-e
     description: dh-celestial-val7-e-desc
     kind: Planet
-    position: 280000, 120000
+    position: 380000, 160000
     radius: 1800
     visualRadius: 2600
     color: "#D8E4F0"
@@ -497,7 +498,7 @@
 
 # =============================================================================
 # VAL-24 — Radiation / chronite; gas-giant moon VAL-24-2f; ONC Buriy vs Republic
-# Scorched → chronite belt → gas giant (+many moons incl. 2f) → ice giant (+moons) → dwarf
+# Star center → scorched → chronite belt → gas giant (+many moons) → ice giant (+moons) → dwarf
 # =============================================================================
 - type: dhStarSystem
   id: DHSystemVAL24
@@ -507,7 +508,7 @@
     name: dh-celestial-val24
     description: dh-celestial-val24-desc
     kind: Star
-    position: 480000, 300000
+    position: 0, 0
     radius: 52000
     visualRadius: 58000
     color: "#FF8A55"
@@ -521,7 +522,7 @@
     name: dh-celestial-val24-1
     description: dh-celestial-val24-1-desc
     kind: Planet
-    position: 300000, 300000
+    position: 140000, 0
     radius: 2600
     visualRadius: 3400
     color: "#B54520"
@@ -530,12 +531,12 @@
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
       state: scorched
 
-  # Chronite-tainted asteroid belt
+  # Chronite-tainted asteroid belt (~240–260 km)
   - id: Belt1
     name: dh-celestial-val24-belt1
     description: dh-celestial-val24-belt-desc
     kind: Asteroid
-    position: 180000, 220000
+    position: 240000, 50000
     radius: 850
     visualRadius: 1600
     color: "#6A9A50"
@@ -550,7 +551,7 @@
     name: dh-celestial-val24-belt2
     description: dh-celestial-val24-belt-desc
     kind: Asteroid
-    position: 200000, 340000
+    position: 180000, 170000
     radius: 700
     visualRadius: 1400
     color: "#5A8A40"
@@ -565,7 +566,7 @@
     name: dh-celestial-val24-belt3
     description: dh-celestial-val24-belt-desc
     kind: Asteroid
-    position: 140000, 280000
+    position: 90000, 235000
     radius: 1100
     visualRadius: 1900
     color: "#7AAF58"
@@ -580,7 +581,7 @@
     name: dh-celestial-val24-belt4
     description: dh-celestial-val24-belt-desc
     kind: Asteroid
-    position: 220000, 180000
+    position: -30000, 250000
     radius: 600
     visualRadius: 1200
     color: "#4A7A38"
@@ -595,7 +596,7 @@
     name: dh-celestial-val24-belt5
     description: dh-celestial-val24-belt-desc
     kind: Asteroid
-    position: 160000, 160000
+    position: -120000, 210000
     radius: 750
     visualRadius: 1450
     color: "#68A048"
@@ -610,7 +611,7 @@
     name: dh-celestial-val24-2
     description: dh-celestial-val24-2-desc
     kind: GasGiant
-    position: 0, 28000
+    position: -320000, 40000
     radius: 38000
     visualRadius: 42000
     color: "#C98A4A"
@@ -638,7 +639,7 @@
     name: dh-celestial-val24-2a
     description: dh-celestial-val24-2a-desc
     kind: Moon
-    position: -28000, 8000
+    position: -348000, 20000
     radius: 1400
     visualRadius: 2000
     color: "#8A7A6A"
@@ -651,7 +652,7 @@
     name: dh-celestial-val24-2b
     description: dh-celestial-val24-2b-desc
     kind: Moon
-    position: 35000, -18000
+    position: -285000, 22000
     radius: 1700
     visualRadius: 2300
     color: "#9A8A70"
@@ -664,7 +665,7 @@
     name: dh-celestial-val24-2c
     description: dh-celestial-val24-2c-desc
     kind: Moon
-    position: 20000, 55000
+    position: -300000, 67000
     radius: 1200
     visualRadius: 1800
     color: "#7A6A58"
@@ -677,7 +678,7 @@
     name: dh-celestial-val24-2d
     description: dh-celestial-val24-2d-desc
     kind: Moon
-    position: -40000, 50000
+    position: -360000, 62000
     radius: 2000
     visualRadius: 2700
     color: "#A89880"
@@ -690,7 +691,7 @@
     name: dh-celestial-val24-2e
     description: dh-celestial-val24-2e-desc
     kind: Moon
-    position: 45000, 45000
+    position: -275000, 55000
     radius: 1100
     visualRadius: 1700
     color: "#6A5A4A"
@@ -704,7 +705,7 @@
     name: dh-celestial-val24-2f
     description: dh-celestial-val24-2f-desc
     kind: Moon
-    position: 52000, 48000
+    position: -268000, 60000
     radius: 6500
     visualRadius: 9000
     color: "#7CBF6A"
@@ -727,7 +728,7 @@
     name: dh-celestial-val24-2g
     description: dh-celestial-val24-2g-desc
     kind: Moon
-    position: -15000, -35000
+    position: -335000, -10000
     radius: 1000
     visualRadius: 1600
     color: "#5A4A3A"
@@ -740,7 +741,7 @@
     name: dh-celestial-val24-3
     description: dh-celestial-val24-3-desc
     kind: GasGiant
-    position: -120000, -160000
+    position: 80000, -360000
     radius: 24000
     visualRadius: 28000
     color: "#6A98B8"
@@ -767,7 +768,7 @@
     name: dh-celestial-val24-3a
     description: dh-celestial-val24-3a-desc
     kind: Moon
-    position: -95000, -180000
+    position: 105000, -380000
     radius: 1600
     visualRadius: 2200
     color: "#A8C0D0"
@@ -780,7 +781,7 @@
     name: dh-celestial-val24-3b
     description: dh-celestial-val24-3b-desc
     kind: Moon
-    position: -145000, -135000
+    position: 55000, -335000
     radius: 1300
     visualRadius: 1900
     color: "#98B0C0"
@@ -793,7 +794,7 @@
     name: dh-celestial-val24-3c
     description: dh-celestial-val24-3c-desc
     kind: Moon
-    position: -100000, -130000
+    position: 100000, -335000
     radius: 900
     visualRadius: 1500
     color: "#88A0B0"
@@ -806,7 +807,7 @@
     name: dh-celestial-val24-4
     description: dh-celestial-val24-4-desc
     kind: Planet
-    position: -220000, 80000
+    position: 400000, 180000
     radius: 2000
     visualRadius: 2800
     color: "#7D776C"
