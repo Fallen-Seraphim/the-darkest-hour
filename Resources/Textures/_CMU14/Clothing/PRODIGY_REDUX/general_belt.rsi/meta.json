@@ -1,24 +1,24 @@
 {
-  "version": 1,
-  "license": "CC-BY-NC-SA-3.0",
-  "copyright": "Made by PatoGrone",
-  "size": {
-    "x": 32,
-    "y": 32
-  },
-  "states": [
-    {
-      "name": "icon"
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "CMU/RMC port for ONC Prodigy \u2014 General belt",
+    "size": {
+        "x": 32,
+        "y": 32
     },
-    {
-      "name": "full"
-    },
-    {
-      "name": "half"
-    },
-    {
-      "name": "equipped-BELT",
-      "directions": 4
-    }
-  ]
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "full"
+        },
+        {
+            "name": "half"
+        },
+        {
+            "name": "equipped-BELT",
+            "directions": 4
+        }
+    ]
 }

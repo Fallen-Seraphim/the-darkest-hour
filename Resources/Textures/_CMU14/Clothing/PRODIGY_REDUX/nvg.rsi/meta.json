@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "CMU/RMC port for ONC Prodigy \u2014 NVGs",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "equipped",
+            "directions": 4
+        },
+        {
+            "name": "equipped-on",
+            "directions": 4
+        }
+    ]
+}
