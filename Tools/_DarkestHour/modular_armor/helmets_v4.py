@@ -29,12 +29,13 @@ SHELLS = {
 
 # Mild faction tints. Lenses stay glass-like (muted), not neon.
 FACTIONS = {
-    'imp': {  # Ve-Yu OD shell, amber glass
-        'shell_mul': (0.85, 0.95, 0.55),
-        'shell_add': (20, 25, 8),
-        'mask_mul': (0.95, 0.95, 1.0),
+    'imp': {  # Ve-Yu WHITE shell (not Pretorian black), amber glass
+        'white_shell': True,
+        'shell_mul': (1.55, 1.55, 1.58),
+        'shell_add': (55, 55, 58),
+        'mask_mul': (1.05, 1.05, 1.08),
         'lens': [(120, 95, 40), (95, 75, 30), (70, 55, 22)],  # muted amber glass
-        'filter_mul': (1.05, 1.0, 0.85),
+        'filter_mul': (1.15, 1.12, 1.1),
     },
     'onk': {  # Prodigy grey
         'shell_mul': (1.35, 1.32, 1.22),
@@ -130,6 +131,8 @@ def recolor_mask(src, fac):
 def recolor_shell(src, fac):
     out = Image.new('RGBA', src.size, (0, 0, 0, 0))
     sp, op = src.load(), out.load()
+    # Imp: map shell luminance onto a white polymer ramp (Ve-Yu, not Pretorian black)
+    imp_ramp = [(252, 252, 255), (236, 236, 242), (214, 214, 222), (180, 180, 190)]
     for y in range(32):
         for x in range(32):
             p = sp[x, y]
@@ -139,6 +142,18 @@ def recolor_shell(src, fac):
             # chin straps: darken toward mask tone
             if r > g + 25 and r > b + 25 and r > 50:
                 op[x, y] = (clamp(r * 0.35), clamp(g * 0.35), clamp(b * 0.35), a)
+                continue
+            if fac.get('white_shell'):
+                L = (r + g + b) / 3
+                if L > 140:
+                    c = imp_ramp[0]
+                elif L > 100:
+                    c = imp_ramp[1]
+                elif L > 60:
+                    c = imp_ramp[2]
+                else:
+                    c = imp_ramp[3]
+                op[x, y] = (*c, 255)
                 continue
             rgb = tint_rgb((r, g, b), fac['shell_mul'], fac['shell_add'])
             op[x, y] = (*rgb, 255)

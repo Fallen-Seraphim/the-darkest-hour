@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-V2 (2026-12-17): Imp Ve-Yu/ИТМ OD plates; ONC Prodigy dusty beige; Rep USMC/CBRN woodland.
+V2/V4: Imp Ve-Yu/ИТМ WHITE plates (black = Pretorian-only, not yet); ONC Prodigy dusty; Rep USMC woodland.
 V3 (2026-12-17): clean tank+gasmask helmets (TWE L1 + M40 read); weapons fully redrawn (not retints).
 
 Слои (каждый — свой state в RSI, все по 4 направления):
@@ -45,10 +45,11 @@ def rgb(h):
 
 # Палитра — от рисунка автора (кластеры его цветов).
 PALETTES = {
-    # Empire V2 — PMC Ve-Yu / Three Worlds Shock Corps (ИТМ): OD plates, black suit, amber lenses. NOT white clone.
+    # Empire — Ve-Yu / ИТМ: WHITE armor (plates + suit). Black reserved for Pretorian (not in yet). Amber lenses.
+    # Keep even "shadow" letters light so the suit reads white on dark floors, not mid-grey.
     'imp': {
-        'W': '#7a8468', 'w': '#687058', 'v': '#565e48', 'g': '#454c3a', 'G': '#343a2c',
-        'd': '#3a3a40', 'D': '#26262c', 'k': '#16161a', 'K': '#0a0a0c',
+        'W': '#ffffff', 'w': '#f8f8fc', 'v': '#f0f0f4', 'g': '#e6e6ec', 'G': '#d6d6de',
+        'd': '#f4f4f8', 'D': '#eaeaf0', 'k': '#dcdce4', 'K': '#c4c4ce',
         'Y': '#e8a820', 'Q': '#c88818', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
     # Republic V2 — USMC / US CBRN: woodland olive plates, coyote/khaki suit, green lenses.
