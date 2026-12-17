@@ -277,11 +277,12 @@ public sealed partial class DHVestPlateSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || GetPlate(ent) is not { } plate)
             return;
 
+        var user = args.User;
         args.Verbs.Add(new Verb
         {
             Text = Loc.GetString("dh-vest-plate-verb-remove", ("plate", Name(plate))),
             Category = VerbCategory.Eject,
-            Act = () => StartRemove(ent, args.User),
+            Act = () => StartRemove(ent, user),
             Priority = -1,
         });
     }

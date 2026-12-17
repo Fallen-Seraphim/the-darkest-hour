@@ -386,7 +386,7 @@ public sealed partial class DHPartArmorComponent : Component
 /// Жилет-носитель пластин классов 1–3 (осада 2026-12-17): без пластины своего класса броня = 0.
 /// Модульная броня уже требует модуль в слоте; здесь то же правило для мягких бронежилетов.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class DHVestPlateCarrierComponent : Component
 {
     /// <summary>Какой класс пластины нужен (1–3).</summary>

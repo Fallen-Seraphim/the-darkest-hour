@@ -13,11 +13,11 @@ namespace Content.Server._DarkestHour.Announcements;
 /// Pattern mirrors CM ARES online: faction-only radio + AI sting, in-universe text only.
 /// Fires once per participating faction when the first fighter of that side spawns.
 /// </summary>
-public sealed class DHFactionWakeAnnounceSystem : EntitySystem
+public sealed partial class DHFactionWakeAnnounceSystem : EntitySystem
 {
-    [Dependency] private readonly DHAssaultRuleSystem _assault = default!;
-    [Dependency] private readonly DHWaldenConflictSystem _walden = default!;
-    [Dependency] private readonly ServerGameTicker _ticker = default!;
+    [Dependency] private DHAssaultRuleSystem _assault = default!;
+    [Dependency] private DHWaldenConflictSystem _walden = default!;
+    [Dependency] private ServerGameTicker _ticker = default!;
 
     private static readonly SoundSpecifier BlackQueenSound =
         new SoundPathSpecifier("/Audio/_DarkestHour/Announcements/AI/black_queen_online.ogg");

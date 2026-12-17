@@ -441,7 +441,7 @@ public sealed class DHWaldenSectorMapControl : Control
         if (!_dragging)
             return;
 
-        if (args.Function is not (EngineKeyFunctions.UIClick or EngineKeyFunctions.UIRightClick))
+        if (args.Function != EngineKeyFunctions.UIClick && args.Function != EngineKeyFunctions.UIRightClick)
             return;
 
         var end = args.RelativePixelPosition;

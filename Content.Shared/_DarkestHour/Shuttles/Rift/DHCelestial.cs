@@ -270,7 +270,7 @@ public static class DHCelestial
 /// <summary>
 /// Маркер визуала небесного тела на карте звёздной системы: крупный диск в космосе у Origin+Position.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class DHCelestialVisualComponent : Component
 {
     [DataField, AutoNetworkedField]

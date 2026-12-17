@@ -1,3 +1,4 @@
+#nullable enable
 using Content.Shared._DarkestHour.Medical.Blood;
 using NUnit.Framework;
 

@@ -71,8 +71,8 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
     private readonly Button _publish;
     private readonly Button _clearLocal;
     private readonly Button _clearAll;
-    private readonly Button _reveal;
-    private readonly Button _clearMarkers;
+    private Button _reveal = default!;
+    private Button _clearMarkers = default!;
     private readonly BoxContainer _intelRail = new()
     {
         Orientation = BoxContainer.LayoutOrientation.Vertical,

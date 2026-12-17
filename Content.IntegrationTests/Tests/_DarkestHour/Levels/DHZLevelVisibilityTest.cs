@@ -993,9 +993,9 @@ public sealed class DHZLevelVisibilityTest : GameTest
 
             var createdLevel = entityManager.GetComponent<DHZLevelComponent>(created!.Value);
             Assert.That(createdLevel.Level, Is.EqualTo(1));
-            Assert.That(entityManager.TryGetComponent(created.Value, out Content.Shared.Parallax.ParallaxComponent? copied),
-                Is.True);
-            Assert.That(copied!.Parallax, Is.EqualTo("Sky"));
+            Assert.That(entityManager.HasComponent<Content.Shared.Parallax.ParallaxComponent>(created.Value), Is.True);
+            var copied = entityManager.GetComponent<Content.Shared.Parallax.ParallaxComponent>(created.Value);
+            Assert.That(copied.Parallax, Is.EqualTo("Sky"));
 
             Assert.That(DHZCreateCommandHelper.TryParseLevel("+1", created.Value, server.System<DHZLevelSystem>(),
                 out var fromRoof, out _), Is.True);

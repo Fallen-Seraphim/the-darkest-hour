@@ -80,6 +80,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
         SubscribeLocalEvent<DHZViewerComponent, MobStateChangedEvent>(OnViewerMobState);
         SubscribeLocalEvent<DHZViewerComponent, DHLookUpActionEvent>(OnLookUp);
         SubscribeLocalEvent<DHZViewerComponent, DHLookDownActionEvent>(OnLookDown);
+        SubscribeLocalEvent<DHZViewerComponent, DHAimDownActionEvent>(OnAimDown);
         SubscribeLocalEvent<DHZCameraComponent, ComponentShutdown>(OnCameraShutdown);
 
         SubscribeLocalEvent<DHZGhostMoverComponent, MapInitEvent>(OnGhostMapInit);
@@ -220,18 +221,23 @@ public sealed partial class DHZTransitSystem : EntitySystem
     private void OnViewerMapInit(Entity<DHZViewerComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent.Owner, ref ent.Comp.LookUpActionEntity, ent.Comp.LookUpAction);
-        _actions.AddAction(ent.Owner, ref ent.Comp.LookDownActionEntity, ent.Comp.LookDownAction);
+        // Глобальной кнопки «посмотреть вниз» больше нет — только verb на вертикальной лестнице.
+        _actions.AddAction(ent.Owner, ref ent.Comp.AimDownActionEntity, ent.Comp.AimDownAction);
     }
 
     private void OnViewerShutdown(Entity<DHZViewerComponent> ent, ref ComponentShutdown args)
     {
         StopViewing(ent, false);
+        ClearAim(ent, false);
     }
 
     private void OnViewerMobState(Entity<DHZViewerComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Alive)
+        {
             StopViewing(ent, false);
+            ClearAim(ent, false);
+        }
     }
 
     private void OnCameraShutdown(Entity<DHZCameraComponent> ent, ref ComponentShutdown args)
@@ -248,8 +254,15 @@ public sealed partial class DHZTransitSystem : EntitySystem
 
     private void OnLookDown(Entity<DHZViewerComponent> ent, ref DHLookDownActionEvent args)
     {
+        // Глобальная кнопка снята: если событие всё же пришло — требуем лестницу через Look().
         args.Handled = true;
         Look(ent, -1);
+    }
+
+    private void OnAimDown(Entity<DHZViewerComponent> ent, ref DHAimDownActionEvent args)
+    {
+        args.Handled = true;
+        AimDown(ent);
     }
 
     /// <summary>
@@ -265,6 +278,8 @@ public sealed partial class DHZTransitSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing"), ent, ent);
             return;
         }
+
+        ClearAim(ent, false);
 
         var viewing = ent.Comp.Camera != null;
         var currentMap = viewing && ent.Comp.Camera is { } camera && Exists(camera)
@@ -325,6 +340,59 @@ public sealed partial class DHZTransitSystem : EntitySystem
         }
 
         StartViewing(ent, targetMap, next, mapCoords.Position);
+    }
+
+    /// <summary>Боевое наведение вниз без переноса глаза (через проёмы).</summary>
+    public void AimDown(Entity<DHZViewerComponent> ent)
+    {
+        var mapCoords = _transform.GetMapCoordinates(ent);
+        if (!_z.TryGetLevel(mapCoords.MapId, out var own))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing"), ent, ent);
+            return;
+        }
+
+        StopViewing(ent, false);
+
+        if (ent.Comp.AimLevel is { } current)
+        {
+            var nextDepth = own.Level - current + 1;
+            if (nextDepth <= _z.SightDepth(ent) &&
+                _z.LevelMap(own.Stack, own.Level - nextDepth) is { } deeperMap &&
+                _z.TryGetLevel(deeperMap, out var deeper))
+            {
+                ent.Comp.AimLevel = deeper.Level;
+                Dirty(ent);
+                _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-start", ("level", LevelName(deeper.Level))), ent, ent);
+                return;
+            }
+
+            ClearAim(ent, true);
+            return;
+        }
+
+        if (_z.LevelMap(own.Stack, own.Level - 1) is not { } below || !_z.TryGetLevel(below, out var belowLevel))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing-down"), ent, ent);
+            return;
+        }
+
+        ent.Comp.AimLevel = belowLevel.Level;
+        Dirty(ent);
+        _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-start", ("level", LevelName(belowLevel.Level))), ent, ent);
+    }
+
+    public void ClearAim(Entity<DHZViewerComponent> ent, bool notify)
+    {
+        if (ent.Comp.AimLevel == null)
+            return;
+
+        ent.Comp.AimLevel = null;
+        if (!TerminatingOrDeleted(ent) && ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            Dirty(ent);
+
+        if (notify)
+            _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-stop"), ent, ent);
     }
 
     /// <summary>
@@ -651,17 +719,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
-        if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(ground, out var air))
-            _atmos.SetMapAtmosphere(map, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
-
-        // Copy sky/space parallax onto +Z empty levels (carrier decks, roofs). Underground: no parallax.
-        if (level > 0 &&
-            TryComp<Content.Shared.Parallax.ParallaxComponent>(ground, out var groundParallax))
-        {
-            var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(map);
-            parallax.Parallax = groundParallax.Parallax;
-            Dirty(map, parallax);
-        }
+        CopyZMapBackdrop(ground, map, copyParallax: level > 0);
 
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = level < 0
@@ -673,6 +731,29 @@ public sealed partial class DHZTransitSystem : EntitySystem
             EnsureComp<Content.Shared._DarkestHour.HeavyGuns.DHUndergroundMapComponent>(map);
 
         return map;
+    }
+
+    /// <summary>
+    /// Copy map atmosphere (always) and parallax (for +Z) from <paramref name="source"/> onto an existing or new
+    /// stack map. Used when creating empty levels and when carrier deck maps are reused so Default/DHSky stay in sync.
+    /// </summary>
+    public void CopyZMapBackdrop(EntityUid source, EntityUid target, bool copyParallax)
+    {
+        if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(source, out var air))
+            _atmos.SetMapAtmosphere(target, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
+
+        if (!copyParallax ||
+            !TryComp<Content.Shared.Parallax.ParallaxComponent>(source, out var sourceParallax))
+            return;
+
+        // Already present and matching — skip Dirty (LevelAbove calls this every Sync tick).
+        if (TryComp<Content.Shared.Parallax.ParallaxComponent>(target, out var existing) &&
+            existing.Parallax == sourceParallax.Parallax)
+            return;
+
+        var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(target);
+        parallax.Parallax = sourceParallax.Parallax;
+        Dirty(target, parallax);
     }
 
     #endregion

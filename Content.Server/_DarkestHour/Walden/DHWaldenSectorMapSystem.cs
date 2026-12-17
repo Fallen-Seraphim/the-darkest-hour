@@ -19,15 +19,15 @@ namespace Content.Server._DarkestHour.Walden;
 /// Настольная карта сектора Вальден: публикация линий/подписей, туман войны и маркеры разведки.
 /// Намеренно без Overwatch — только секторный холст, межсистемные связи и intel FOW.
 /// </summary>
-public sealed class DHWaldenSectorMapSystem : EntitySystem
+public sealed partial class DHWaldenSectorMapSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly DHCommandPointsSystem _commandPoints = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private DHCommandPointsSystem _commandPoints = default!;
 
     private readonly Dictionary<DHAssaultFaction, List<DHWaldenMapLine>> _lines = new();
     private readonly Dictionary<DHAssaultFaction, Dictionary<Vector2i, string>> _labels = new();
@@ -176,7 +176,8 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
         if (!_prototypes.TryIndex(ent.Comp.Sector, out DHWaldenSectorPrototype? sector))
             return;
 
-        var system = sector.Systems.FirstOrDefault(s => s.Id == args.SystemId);
+        var systemId = args.SystemId;
+        var system = sector.Systems.FirstOrDefault(s => s.Id == systemId);
         if (system == null)
             return;
 

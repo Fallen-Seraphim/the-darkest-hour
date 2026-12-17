@@ -224,7 +224,7 @@ public sealed partial class DHSpaceTurretLadderComponent : Component
     public EntityUid? Turret;
 }
 
-/// <summary>Ящик БК турели: сюда кладут снаряды калибра башни.</summary>
+/// <summary>Автомат заряжания турели: сюда кладут снаряды калибра башни (бывший ящик БК).</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHSpaceTurretAmmoCrateComponent : Component
 {
@@ -239,6 +239,28 @@ public sealed partial class DHSpaceTurretAmmoCrateComponent : Component
 
     [DataField]
     public TimeSpan LoadTime = TimeSpan.FromSeconds(3);
+
+    /// <summary>Sprite layer map key for fill / loading states.</summary>
+    [DataField]
+    public string Layer = "autoloader";
+
+    /// <summary>Fill RSI states <c>fill_0</c>…<c>fill_N</c> (N = FillSteps−1).</summary>
+    [DataField]
+    public int FillSteps = 5;
+
+    [DataField]
+    public string LoadingState = "loading";
+
+    [DataField]
+    public TimeSpan LoadingAnimTime = TimeSpan.FromSeconds(0.75);
+}
+
+/// <summary>Appearance keys for the turret autoloader.</summary>
+[Serializable, NetSerializable]
+public enum DHSpaceTurretAutoloaderVisuals : byte
+{
+    Fill,
+    LoadingCycle,
 }
 
 /// <summary>FCC — компьютер управления огнём.</summary>

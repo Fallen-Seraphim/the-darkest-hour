@@ -16,14 +16,14 @@ namespace Content.Server._DarkestHour.Assault;
 /// <summary>
 /// Walden sector conflict selection: lobby vote (VAL-18-E / VAL-7-B / VAL-24-2f) and lore Atk/Def lookup.
 /// </summary>
-public sealed class DHWaldenConflictSystem : EntitySystem
+public sealed partial class DHWaldenConflictSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IVoteManager _votes = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IVoteManager _votes = default!;
 
     /// <summary>Default conflict when no vote has run (VAL-7: Imp atk / Rep def — matches current Military Base).</summary>
     public static readonly ProtoId<DHWaldenConflictPrototype> DefaultConflict = "DHWaldenVAL7";
@@ -148,7 +148,7 @@ public sealed class DHWaldenConflictSystem : EntitySystem
         vote.OnCancelled += _ =>
         {
             // Leave Pending null so ApplyPendingOrDefault falls back to DefaultConflict.
-            _adminLogger.Add(LogType.Vote, LogImpact.Low, "Walden conflict vote cancelled");
+            _adminLogger.Add(LogType.Vote, LogImpact.Low, $"Walden conflict vote cancelled");
         };
 
         return true;
