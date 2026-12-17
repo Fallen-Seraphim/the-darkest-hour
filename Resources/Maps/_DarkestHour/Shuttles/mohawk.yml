@@ -5,7 +5,7 @@ meta:
   forkId: ''
   forkVersion: ''
   time: '2026-09-18T00:00:00'
-  entityCount: 339
+  entityCount: 348
 maps: []
 grids:
 - 1
@@ -2368,4 +2368,67 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,7.5
+- proto: DHMohawkRampCabin10
+  entities:
+  - uid: 991
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-3.5
+- proto: DHMohawkRampCabin11
+  entities:
+  - uid: 992
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-3.5
+- proto: DHMohawkRampCabin12
+  entities:
+  - uid: 993
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-3.5
+- proto: DHMohawkRampCabin7
+  entities:
+  - uid: 994
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-4.5
+- proto: DHMohawkRampCabin8
+  entities:
+  - uid: 995
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-4.5
+- proto: DHMohawkRampCabin9
+  entities:
+  - uid: 996
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-4.5
+- proto: DHMohawkRampCabin4
+  entities:
+  - uid: 997
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-5.5
+- proto: DHMohawkRampCabin5
+  entities:
+  - uid: 998
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-5.5
+- proto: DHMohawkRampCabin6
+  entities:
+  - uid: 999
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-5.5
 ...

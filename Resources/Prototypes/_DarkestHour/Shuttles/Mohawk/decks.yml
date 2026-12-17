@@ -238,6 +238,134 @@
       visible: false
       map: [ "ramp" ]
 
+# Cabin-facing lowered plates (Midway/Siege P2c): hazard-stripe cargo floor — hidden by default (closed).
+- type: entity
+  abstract: true
+  parent: DHMohawkHullBase
+  id: DHMohawkRampCabinBase
+  name: boarding ramp
+  description: The dropship's boarding ramp as seen from inside the cabin.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    drawdepth: HighFloorObjects
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHDropshipRampVisuals.Lowered:
+        ramp:
+          True: { visible: true }
+          False: { visible: false }
+  - type: DHDropshipRampSegment
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin4
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-4-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin5
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-5-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin6
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-6-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin7
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-7-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin8
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-8-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin9
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-9-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin10
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-10-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin11
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-11-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampCabinBase
+  id: DHMohawkRampCabin12
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-12-low
+      visible: false
+      map: [ "ramp" ]
+
 - type: entity
   parent: DHMohawkRampLoweredBase
   id: DHMohawkRampBulkhead

@@ -23,6 +23,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Dynamics.Joints;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -41,6 +42,12 @@ public sealed partial class DHDropshipComponent : Component
     /// <summary>Место стоянки в ангаре авианосца (<see cref="DHDropshipHangarComponent"/>), если челнок стоит в ангаре, а не у шлюза.</summary>
     [ViewVariables]
     public EntityUid? Hangar;
+
+    /// <summary>
+    /// Weld joint id pinning the cabin to the carrier while hangar-docked (RMC/CMU dock-to-bus style).
+    /// </summary>
+    [ViewVariables]
+    public string? HangarPinJointId;
 
     [ViewVariables]
     public DHDropshipState State = DHDropshipState.Docked;
@@ -274,6 +281,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedMoverController _mover = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedJointSystem _joints = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -288,6 +296,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
     [Dependency] private DHDropshipInputSystem _dropshipInput = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _proto = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
     private static readonly SoundSpecifier LaunchSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_begin.ogg");
     private static readonly SoundSpecifier LandSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_end.ogg");
@@ -367,9 +376,9 @@ public sealed partial class DHDropshipSystem : EntitySystem
                 var setup = SetupDropship(grid.Value, carrier, station, name);
                 setup.Hangar = hangar.Owner;
                 LoadDecks((grid.Value.Owner, setup), hangar.Comp.Map);
-                // Кабина в вырезе палубы — как ярусы: Pin, иначе Dynamic Shuttle расталкивает авианосец.
-                ParkIdle((grid.Value.Owner, setup));
+                // Hangar pin (weld + no collide) after decks are on the hangar floor so gear fixtures park too.
                 SyncDecks((grid.Value.Owner, setup));
+                ParkIdle((grid.Value.Owner, setup));
             }
 
             return;
@@ -451,14 +460,20 @@ public sealed partial class DHDropshipSystem : EntitySystem
     }
 
     /// <summary>
-    /// Стоянка / посадка: кабина не должна оставаться Dynamic Shuttle. В вырезе ангара (и над ЗП с ярусами)
-    /// перекрывающиеся гриды иначе дают микро-осцилляции и чуть сдвигают авианосец — тот же приём, что
-    /// <see cref="Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem.Pin"/> для палуб и ярусов (CMU/RuCM:
-    /// припаркованный dropship без thruster ticks). Обнуляет инерцию полёта и физическую скорость.
+    /// Стоянка / посадка: без thruster ticks и без расталкивания перекрывающихся гридов.
+    /// В ангаре — <see cref="PinHangar"/> (weld к авианосцу как RMC/CMU dock-to-bus + CanCollide off);
+    /// на ЗП — обычный <see cref="Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem.Pin"/>.
     /// </summary>
     private void ParkIdle(Entity<DHDropshipComponent> ship)
     {
         ship.Comp.Velocity = Vector2.Zero;
+
+        if (ship.Comp.State is (DHDropshipState.Docked or DHDropshipState.Departing) &&
+            ship.Comp.Hangar is { } hangar && Exists(hangar))
+        {
+            PinHangar(ship);
+            return;
+        }
 
         if (TryComp<PhysicsComponent>(ship, out var body) &&
             (body.BodyType != BodyType.Static || body.CanCollide ||
@@ -472,14 +487,119 @@ public sealed partial class DHDropshipSystem : EntitySystem
             shuttle.Enabled = false;
     }
 
+    /// <summary>
+    /// Hangar pin: cabin welded to the carrier (same idea as RMC docking weld / CMU warship bay),
+    /// thrusters off, grid-grid collide off so the hangar cutout cannot micro-nudge either hull.
+    /// Landing-gear fixtures on the underside are also collision-disabled while parked.
+    /// </summary>
+    private void PinHangar(Entity<DHDropshipComponent> ship)
+    {
+        if (TryComp<ShuttleComponent>(ship, out var shuttle))
+            shuttle.Enabled = false;
+
+        if (TryComp<MapGridComponent>(ship, out var mapGrid))
+            mapGrid.CanSplit = false;
+
+        if (TryComp<PhysicsComponent>(ship, out var body))
+        {
+            _physics.SetLinearVelocity(ship, Vector2.Zero, body: body);
+            _physics.SetAngularVelocity(ship, 0f, body: body);
+            // Dynamic + weld follows the carrier; Static would ignore the joint (FollowHangars alone).
+            if (body.BodyType != BodyType.Dynamic)
+                _physics.SetBodyType(ship, BodyType.Dynamic, body: body);
+            _physics.SetBodyStatus(ship, body, BodyStatus.OnGround);
+            _physics.SetFixedRotation(ship, true, body: body);
+            _physics.SetCanCollide(ship, false, body: body);
+        }
+
+        EnsureHangarWeld(ship);
+        ParkGearCollisions(ship, collide: false);
+    }
+
+    private void EnsureHangarWeld(Entity<DHDropshipComponent> ship)
+    {
+        if (ship.Comp.Carrier is not { } carrier || !Exists(carrier) ||
+            ship.Comp.Hangar is not { } hangarUid ||
+            !TryComp<DHDropshipHangarComponent>(hangarUid, out var hangar) ||
+            !_physicsQuery.TryComp(carrier, out var carrierBody) ||
+            !_physicsQuery.TryComp(ship, out var shipBody))
+        {
+            return;
+        }
+
+        var hangarXform = Transform(hangarUid);
+        // Marker must live on the carrier hull (or a deck of it).
+        if (hangarXform.GridUid is not { } hangarGrid ||
+            _carrierDecks.HullOf(hangarGrid) != _carrierDecks.HullOf(carrier))
+            return;
+
+        var jointId = ship.Comp.HangarPinJointId ??= $"dh-hangar-pin-{ship.Owner}";
+        var joint = _joints.GetOrCreateWeldJoint(carrier, ship.Owner, jointId);
+
+        SharedJointSystem.LinearStiffness(
+            2f,
+            0.7f,
+            carrierBody.Mass,
+            shipBody.Mass,
+            out var stiffness,
+            out var damping);
+
+        // Anchor A in carrier body space (hangar may sit on a deck grid — convert via world).
+        var hangarWorld = _transform.GetWorldPosition(hangarXform);
+        joint.LocalAnchorA = Vector2.Transform(hangarWorld, _transform.GetInvWorldMatrix(Transform(carrier)));
+        joint.LocalAnchorB = hangar.Anchor;
+        joint.ReferenceAngle = (float) (_transform.GetWorldRotation(Transform(ship)) -
+                                        _transform.GetWorldRotation(Transform(carrier)));
+        joint.CollideConnected = false;
+        joint.Stiffness = stiffness;
+        joint.Damping = damping;
+    }
+
+    private void ClearHangarWeld(Entity<DHDropshipComponent> ship)
+    {
+        if (ship.Comp.HangarPinJointId is not { } jointId)
+            return;
+
+        if (ship.Comp.Carrier is { } carrier && Exists(carrier))
+            _joints.RemoveJoint(carrier, jointId);
+        else
+            _joints.RemoveJoint(ship.Owner, jointId);
+
+        ship.Comp.HangarPinJointId = null;
+    }
+
+    /// <summary>
+    /// Underside landing-gear fixtures are separate Static bodies; with the underside on the hangar floor they
+    /// can still shove the Dynamic carrier even when the underside grid itself is Pin()'d.
+    /// </summary>
+    private void ParkGearCollisions(Entity<DHDropshipComponent> ship, bool collide)
+    {
+        if (ship.Comp.Underside is not { } underside || !Exists(underside))
+            return;
+
+        var children = Transform(underside).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!HasComp<DHDropshipGearComponent>(child) ||
+                !TryComp<PhysicsComponent>(child, out var physics))
+                continue;
+
+            if (physics.CanCollide != collide)
+                _physics.SetCanCollide(child, collide, body: physics);
+        }
+    }
+
     /// <summary>Снова Dynamic Shuttle перед взлётом / полётом (обратная операция к <see cref="ParkIdle"/>).</summary>
     private void ReleaseIdle(Entity<DHDropshipComponent> ship)
     {
         ship.Comp.Velocity = Vector2.Zero;
+        ClearHangarWeld(ship);
+        ParkGearCollisions(ship, collide: true);
+
         if (!TryComp<PhysicsComponent>(ship, out var physics))
             return;
 
-        // Pin выключает столкновения грида; Enable шаттла их сам не возвращает.
+        // Pin / hangar pin выключает столкновения грида; Enable шаттла их сам не возвращает.
         _physics.SetCanCollide(ship, true, body: physics);
         if (TryComp<ShuttleComponent>(ship, out var shuttle))
         {
@@ -861,8 +981,8 @@ public sealed partial class DHDropshipSystem : EntitySystem
     /// <summary>
     /// Челнок в ангаре — как ещё один уровень авианосца: каждый тик стоит точно на маркере стоянки, куда бы
     /// авианосец ни унесли прыжок, разрыв или спуск (и вместе с ним проходит через разрыв, а не догоняет потом).
-    /// Кабина при этом Pin'ится (<see cref="ParkIdle"/>): иначе остаточная скорость / thruster ticks сдвигают
-    /// и её, и родительский грид авианосца.
+    /// Кабина при этом на hangar pin (<see cref="PinHangar"/>): weld к авианосцу + без collide, иначе остаточный
+    /// Dynamic Shuttle / thruster / gear fixtures микро-сдвигают и её, и родительский грид.
     /// </summary>
     private void FollowHangars()
     {
@@ -898,6 +1018,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
             else
                 _transform.SetCoordinates(ship, xform, new EntityCoordinates(map, origin), rotation);
 
+            // Re-assert weld anchors after an absolute snap (map change / FTL).
             ParkIdle(ship);
             SyncDecks(ship);
         }
