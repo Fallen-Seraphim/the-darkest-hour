@@ -22,12 +22,12 @@ public sealed class DHTacticalMapControl : Control
     private static readonly Color EmpireColor = Color.FromHex("#e8604a");
     private static readonly Color NeutralColor = Color.FromHex("#d0d0d0");
     private static readonly Color ZoneColor = Color.FromHex("#f2d14a");
-    private static readonly Color MarkColor = Color.FromHex("#ff9a2e");
-    private static readonly Color ScanColor = Color.FromHex("#ff5fd2");
-    private static readonly Color RadarColor = Color.FromHex("#6fc3ff");
-    private static readonly Color JamColor = Color.FromHex("#b98cff");
-    private static readonly Color BeaconColor = Color.FromHex("#9fe0ff");
-    private static readonly Color SelfColor = Color.FromHex("#ffe066");
+    private static readonly Color MarkColor = DHNavalPlot.Amber;
+    private static readonly Color ScanColor = DHNavalPlot.Amber;
+    private static readonly Color RadarColor = DHNavalPlot.Cyan;
+    private static readonly Color JamColor = DHNavalPlot.Caution;
+    private static readonly Color BeaconColor = DHNavalPlot.Cyan;
+    private static readonly Color SelfColor = DHNavalPlot.Amber;
 
     /// <summary>Где ты (приложение «Карты»): точка с кольцом; null — не показывать.</summary>
     public Vector2? Self;
@@ -213,7 +213,7 @@ public sealed class DHTacticalMapControl : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
-        handle.DrawRect(PixelSizeBox, Color.FromHex("#0b0d0f"));
+        handle.DrawRect(PixelSizeBox, DHNavalPlot.VoidBlack);
 
         var ground = _terrain.Get(_state?.TacticalMap);
         if (ground != null)
@@ -424,11 +424,11 @@ public sealed class DHTacticalMapControl : Control
         if (Target is { } target)
         {
             var tp = ToPixel(target);
-            handle.DrawCircle(tp, 9f, Color.White, false);
-            handle.DrawLine(tp + new Vector2(-13, 0), tp + new Vector2(-5, 0), Color.White);
-            handle.DrawLine(tp + new Vector2(5, 0), tp + new Vector2(13, 0), Color.White);
-            handle.DrawLine(tp + new Vector2(0, -13), tp + new Vector2(0, -5), Color.White);
-            handle.DrawLine(tp + new Vector2(0, 5), tp + new Vector2(0, 13), Color.White);
+            handle.DrawCircle(tp, 9f, SelfColor, false);
+            handle.DrawLine(tp + new Vector2(-13, 0), tp + new Vector2(-5, 0), SelfColor);
+            handle.DrawLine(tp + new Vector2(5, 0), tp + new Vector2(13, 0), SelfColor);
+            handle.DrawLine(tp + new Vector2(0, -13), tp + new Vector2(0, -5), SelfColor);
+            handle.DrawLine(tp + new Vector2(0, 5), tp + new Vector2(0, 13), SelfColor);
         }
 
         if (PathStart is { } pathStart)

@@ -100,14 +100,14 @@ dh-tacmap-jam-zone = РЭБ
 dh-tacmap-bearing = ~{$distance} м
 
 ## Окно поста
-dh-ew-ui-hint = Правый клик по карте — точка для скана и действий.
-dh-ew-ui-power = Мощность
+dh-ew-ui-hint = Правый клик по планшету — точка для скана и действий.
+dh-ew-ui-power = МОЩНОСТЬ
 dh-ew-ui-power-value = {$power} / {$max} (+{$regen}/с)
-dh-ew-ui-target = Точка
+dh-ew-ui-target = ТОЧКА
 dh-ew-ui-target-point = ({$x}, {$y})
 dh-ew-ui-target-none = не выбрана
-dh-ew-ui-active = Сканирование
-dh-ew-ui-support = Поддержка
+dh-ew-ui-active = СКАНИРОВАНИЕ
+dh-ew-ui-support = ПОДДЕРЖКА
 dh-ew-ui-wide = Широкий скан ({$cost})
 dh-ew-ui-sector = Секторный скан ({$cost})
 dh-ew-ui-point = Точечный скан ({$cost})
@@ -118,5 +118,5 @@ dh-ew-ui-passive-off = Пассивный перехват: выкл
 dh-ew-ui-designate = Целеуказание ({$cost})
 dh-ew-ui-jam = РЭБ ({$cost})
 dh-ew-ui-decoy = Ложные цели ({$cost})
-dh-ew-ui-log = Журнал
+dh-ew-ui-log = ЖУРНАЛ
 dh-ew-ui-log-empty = Записей пока нет.

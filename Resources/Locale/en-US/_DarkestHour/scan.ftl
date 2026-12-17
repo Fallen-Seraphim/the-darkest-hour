@@ -99,15 +99,15 @@ dh-tacmap-scan-sector = Enemy scan: {$mode}
 dh-tacmap-jam-zone = Jamming
 dh-tacmap-bearing = ~{$distance} m
 
-## Post window
-dh-ew-ui-hint = Right-click the map to pick a point for scans and actions.
-dh-ew-ui-power = Power
+## Post window (Naval Plot chrome)
+dh-ew-ui-hint = Right-click the plot to set the action point.
+dh-ew-ui-power = POWER
 dh-ew-ui-power-value = {$power} / {$max} (+{$regen}/s)
-dh-ew-ui-target = Point
+dh-ew-ui-target = POINT
 dh-ew-ui-target-point = ({$x}, {$y})
 dh-ew-ui-target-none = none
-dh-ew-ui-active = Scanning
-dh-ew-ui-support = Support
+dh-ew-ui-active = SCANNING
+dh-ew-ui-support = SUPPORT
 dh-ew-ui-wide = Wide scan ({$cost})
 dh-ew-ui-sector = Sector scan ({$cost})
 dh-ew-ui-point = Pinpoint scan ({$cost})
@@ -118,5 +118,5 @@ dh-ew-ui-passive-off = Signals intercept: off
 dh-ew-ui-designate = Designate ({$cost})
 dh-ew-ui-jam = Jam ({$cost})
 dh-ew-ui-decoy = False targets ({$cost})
-dh-ew-ui-log = Log
+dh-ew-ui-log = LOG
 dh-ew-ui-log-empty = No entries yet.

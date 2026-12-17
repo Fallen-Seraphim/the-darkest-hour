@@ -11,31 +11,32 @@ using Robust.Shared.Utility;
 namespace Content.Client._DarkestHour.Recon;
 
 /// <summary>
-/// Пост РЭР (решения автора 2026-12-03). Слева — запас мощности, режимы и журнал; справа — тактическая карта стороны:
-/// правый клик — точка для секторного и точечного скана, целеуказания, РЭБ и ложных целей. Поверх карты — круги
-/// выбранного действия и идущего точечного скана.
+/// EW officer console in Naval Plot chrome: status strip, side rail (power / modes / log),
+/// Void Black tactical plot, footer target readout. Right-click plot sets the action point.
 /// </summary>
 public sealed partial class DHEWConsoleWindow : DefaultWindow
 {
-    private static readonly Color HeaderColor = Color.FromHex("#c9a26b");
-    private static readonly Color PointColor = Color.FromHex("#ff5fd2");
-    private static readonly Color SectorColor = Color.FromHex("#6fc3ff");
-    private static readonly Color JamColor = Color.FromHex("#b98cff");
+    // Overlay ranges: amber scan / cyan sector / caution jam (no purple neon).
+    private static readonly Color PointColor = DHNavalPlot.Amber;
+    private static readonly Color SectorColor = DHNavalPlot.Cyan;
+    private static readonly Color JamColor = DHNavalPlot.Caution;
 
     public event Action<DHEWAbility, Vector2>? OnAction;
     public event Action? OnStopPoint;
     public event Action<bool>? OnPassive;
     public event Action<NetEntity?>? OnLevelSelected;
 
-    private readonly Label _status = new();
-    private readonly ProgressBar _power = new() { MinValue = 0, MaxValue = 100, MinHeight = 18, HorizontalExpand = true };
+    private readonly PanelContainer _statusStrip = new() { HorizontalExpand = true };
+    private readonly Label _status = new() { HorizontalExpand = true };
+    private readonly ProgressBar _power = new() { MinValue = 0, MaxValue = 100, MinHeight = 14, HorizontalExpand = true };
     private readonly Label _powerText = new();
-    private readonly Label _target = new();
+    private readonly Label _target = new() { HorizontalExpand = true };
+    private readonly Label _footerHint = new();
     private readonly Button _wide = new() { HorizontalExpand = true };
     private readonly Button _sector = new() { HorizontalExpand = true };
     private readonly Button _point = new() { HorizontalExpand = true };
     private readonly Button _stopPoint = new() { HorizontalExpand = true };
-    private readonly Label _breach = new();
+    private readonly Label _breach = new() { FontColorOverride = DHNavalPlot.Caution };
     private readonly Button _passive = new() { HorizontalExpand = true, ToggleMode = true };
     private readonly Button _designate = new() { HorizontalExpand = true };
     private readonly Button _jam = new() { HorizontalExpand = true };
@@ -52,12 +53,12 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     {
         HorizontalExpand = true,
         VerticalExpand = true,
-        MinWidth = 420,
+        MinWidth = 480,
         MinHeight = 420,
     };
 
-    private readonly Label _activeHeader = Header("dh-ew-ui-active");
-    private readonly Label _supportHeader = Header("dh-ew-ui-support");
+    private readonly Label _activeHeader = DHNavalPlot.SectionHeader(string.Empty);
+    private readonly Label _supportHeader = DHNavalPlot.SectionHeader(string.Empty);
 
     private DHEWConsoleState? _state;
     private Vector2? _selected;
@@ -66,54 +67,125 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     public DHEWConsoleWindow()
     {
         DHFonts.RegisterTerminal(this);
-        MinSize = new Vector2(820, 560);
-        SetSize = new Vector2(1060, 720);
+        MinSize = new Vector2(900, 620);
+        SetSize = new Vector2(1080, 720);
 
-        var left = new BoxContainer
+        _activeHeader.Text = Loc.GetString("dh-ew-ui-active");
+        _supportHeader.Text = Loc.GetString("dh-ew-ui-support");
+        _footerHint.Text = Loc.GetString("dh-ew-ui-hint");
+        _footerHint.FontColorOverride = DHNavalPlot.Dim;
+        _stopPoint.Text = Loc.GetString("dh-ew-ui-point-stop");
+        _status.FontColorOverride = DHNavalPlot.Amber;
+        _powerText.FontColorOverride = DHNavalPlot.Cyan;
+        _target.FontColorOverride = DHNavalPlot.Amber;
+
+        _statusStrip.PanelOverride = DHNavalPlot.StatusStripBox(DHNavalPlot.Hairline);
+        _statusStrip.AddChild(_status);
+
+        var railInner = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 4,
-            MinWidth = 320,
-            MaxWidth = 360,
+            HorizontalExpand = true,
         };
 
-        left.AddChild(_status);
-        left.AddChild(Header("dh-ew-ui-power"));
-        left.AddChild(_power);
-        left.AddChild(_powerText);
-        left.AddChild(Header("dh-ew-ui-target"));
-        left.AddChild(_target);
+        railInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-ew-ui-power")));
+        railInner.AddChild(_power);
+        railInner.AddChild(_powerText);
 
-        left.AddChild(_activeHeader);
-        left.AddChild(_wide);
-        left.AddChild(_sector);
+        railInner.AddChild(_activeHeader);
+        railInner.AddChild(_wide);
+        railInner.AddChild(_sector);
         var point = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
         point.AddChild(_point);
         point.AddChild(_stopPoint);
-        left.AddChild(point);
-        left.AddChild(_breach);
-        left.AddChild(_passive);
+        railInner.AddChild(point);
+        railInner.AddChild(_breach);
+        railInner.AddChild(_passive);
 
-        left.AddChild(_supportHeader);
-        left.AddChild(_designate);
-        left.AddChild(_jam);
-        left.AddChild(_decoy);
+        railInner.AddChild(_supportHeader);
+        railInner.AddChild(_designate);
+        railInner.AddChild(_jam);
+        railInner.AddChild(_decoy);
 
-        left.AddChild(Header("dh-ew-ui-log"));
-        left.AddChild(_log);
+        railInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-ew-ui-log")));
+        railInner.AddChild(_log);
 
-        var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, MinWidth = 330 };
-        scroll.AddChild(left);
+        var railScroll = new ScrollContainer
+        {
+            HScrollEnabled = false,
+            VerticalExpand = true,
+            HorizontalExpand = true,
+        };
+        railScroll.AddChild(railInner);
 
-        var right = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, HorizontalExpand = true };
-        var hint = new Label { Text = Loc.GetString("dh-ew-ui-hint"), FontColorOverride = Color.Gray };
-        right.AddChild(hint);
-        right.AddChild(_levels);
-        right.AddChild(_map);
+        var rail = new PanelContainer
+        {
+            MinWidth = 240,
+            MaxWidth = 280,
+            HorizontalExpand = false,
+            VerticalExpand = true,
+            PanelOverride = DHNavalPlot.Well(),
+        };
+        rail.AddChild(railScroll);
 
-        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8, Margin = new Thickness(6) };
-        root.AddChild(scroll);
-        root.AddChild(right);
+        var plotInner = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        plotInner.AddChild(_levels);
+        plotInner.AddChild(_map);
+
+        var plot = new PanelContainer
+        {
+            HorizontalExpand = true,
+            VerticalExpand = true,
+            PanelOverride = DHNavalPlot.Well(voidBackdrop: true),
+        };
+        plot.AddChild(plotInner);
+
+        var body = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 8,
+            VerticalExpand = true,
+            HorizontalExpand = true,
+        };
+        body.AddChild(rail);
+        body.AddChild(plot);
+
+        var footer = new PanelContainer
+        {
+            HorizontalExpand = true,
+            PanelOverride = DHNavalPlot.Well(),
+        };
+        var footerRow = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 12,
+            HorizontalExpand = true,
+        };
+        var targetHeader = DHNavalPlot.SectionHeader(Loc.GetString("dh-ew-ui-target"));
+        targetHeader.Margin = new Thickness(0);
+        footerRow.AddChild(targetHeader);
+        footerRow.AddChild(_target);
+        footerRow.AddChild(_footerHint);
+        footer.AddChild(footerRow);
+
+        var root = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 6,
+            Margin = new Thickness(8),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        root.AddChild(_statusStrip);
+        root.AddChild(body);
+        root.AddChild(footer);
         Contents.AddChild(root);
 
         _map.OnWorldClick += world =>
@@ -132,18 +204,12 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         _designate.OnPressed += _ => Act(DHEWAbility.Designate);
         _jam.OnPressed += _ => Act(DHEWAbility.Jam);
         _decoy.OnPressed += _ => Act(DHEWAbility.Decoy);
-        _stopPoint.Text = Loc.GetString("dh-ew-ui-point-stop");
     }
 
     private void Act(DHEWAbility action)
     {
         if (_selected is { } point)
             OnAction?.Invoke(action, point);
-    }
-
-    private static Label Header(string loc)
-    {
-        return new Label { Text = Loc.GetString(loc), FontColorOverride = HeaderColor, Margin = new Thickness(0, 6, 0, 0) };
     }
 
     public void UpdateState(DHEWConsoleState state)
@@ -165,8 +231,13 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
 
         bool Has(DHEWAbility ability) => (state.Abilities & ability) != 0;
         var hasPoint = _selected != null;
+        var busy = state.Point != null || state.Passive;
 
         _status.Text = state.Status;
+        _status.FontColorOverride = DHNavalPlot.StatusColor(state.Working, busy);
+        _statusStrip.PanelOverride = DHNavalPlot.StatusStripBox(
+            state.Working ? (busy ? DHNavalPlot.Amber : DHNavalPlot.Ready) : DHNavalPlot.Caution);
+
         _power.MaxValue = state.MaxPower;
         _power.Value = state.Power;
         _powerText.Text = Loc.GetString("dh-ew-ui-power-value", ("power", (int) state.Power),
@@ -174,6 +245,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         _target.Text = _selected is { } selected
             ? Loc.GetString("dh-ew-ui-target-point", ("x", (int) MathF.Round(selected.X)), ("y", (int) MathF.Round(selected.Y)))
             : Loc.GetString("dh-ew-ui-target-none");
+        _target.FontColorOverride = hasPoint ? DHNavalPlot.Amber : DHNavalPlot.Dim;
 
         _activeHeader.Visible = Has(DHEWAbility.Wide) || Has(DHEWAbility.Sector) || Has(DHEWAbility.Point) ||
                                 Has(DHEWAbility.Passive);
@@ -199,7 +271,13 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
 
         _log.RemoveAllChildren();
         if (state.Log.Count == 0)
-            _log.AddChild(new Label { Text = Loc.GetString("dh-ew-ui-log-empty"), FontColorOverride = Color.Gray });
+        {
+            _log.AddChild(new Label
+            {
+                Text = Loc.GetString("dh-ew-ui-log-empty"),
+                FontColorOverride = DHNavalPlot.Dim,
+            });
+        }
 
         foreach (var line in state.Log)
         {
@@ -237,7 +315,11 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         if (levels.All(l => l.Level != _map.SelectedLevel))
             _map.SelectedLevel = 0;
 
-        _levels.AddChild(new Label { Text = Loc.GetString("dh-tacmap-level") });
+        _levels.AddChild(new Label
+        {
+            Text = Loc.GetString("dh-tacmap-level"),
+            FontColorOverride = DHNavalPlot.Cyan,
+        });
         var group = new ButtonGroup();
         foreach (var level in levels.OrderByDescending(l => l.Level))
         {
@@ -264,7 +346,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         }
     }
 
-    /// <summary>Круги поверх карты: идущий точечный скан и охват действий у выбранной точки.</summary>
+    /// <summary>Circles over the plot: active pinpoint scan and range rings at the selected point.</summary>
     private void DrawOverlay(DrawingHandleScreen handle)
     {
         if (_state is not { } state)
