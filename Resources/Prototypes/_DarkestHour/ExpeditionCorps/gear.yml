@@ -5,7 +5,7 @@
   id: DHEKGearBase
   equipment:
     jumpsuit: DHEKClothingUniform
-    shoes: DHEKClothingBoots
+    shoes: DHOncClothingShoesBoots
     gloves: ClothingHandsGlovesCombat
     ears: DHEKClothingHeadset
     back: ClothingBackpackDuffel

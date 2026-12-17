@@ -6,23 +6,23 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformService
   name: "Republican officer service uniform"
-  description: "A pressed service uniform of a Republican Army commanding officer."
+  description: "USMC-pattern senior dress blues of a Republican Army commanding officer."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/CO/service.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/CO/service.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformStaff
   name: "Republican staff uniform"
-  description: "A staff uniform of the Republican Army headquarters."
+  description: "USMC-pattern enlisted dress blues of Republican Army headquarters staff."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/operations.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/operations.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
 
 - type: entity
   parent: ClothingOuterBase

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Port / remap faction soft vests, uniforms, officer clothes, headwear.
+"""Port / remap faction soft clothing: vests, uniforms, officer, helmets, boots.
 
 Empire (Ve-Yu / ИТМ): OD + black + sparse ochre — kill white/yellow field gamma.
-Republic (USMC / CBRN): CMU JungleArmor three tiers + keep RMC jungle uniforms.
-ONC (Prodigy): PRODIGY_REDUX soft vests + officer/headwear.
+Republic (USMC / CBRN): CMU JungleArmor/Hats/boots + RMC jungle uniforms.
+ONC (Prodigy): PRODIGY_REDUX uniforms/helmets/boots/officer.
 
 Does NOT touch modular MB-4, IR-7, or Emp/Rep Factions belts/packs.
 
@@ -200,7 +200,59 @@ def main() -> None:
             stamp_meta(dst, 'CMU USCMC JungleArmor port for Republic (USMC / CBRN)')
             n += 1
 
-    # --- ONC Prodigy soft vests (3) + officer + headwear ---
+    # --- Empire uniform variants + soft helmet + boots (OD) ---
+    emp_more = [
+        (f'{RMC}/Objects/Clothing/Uniforms/PMC/standard.rsi',
+         f'{OUT_DH}/Uniforms/Imperial/pmc_standard.rsi',
+         'RMC PMC standard remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Uniforms/PMC/corporate.rsi',
+         f'{OUT_DH}/Uniforms/Imperial/pmc_corporate.rsi',
+         'RMC PMC corporate remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Uniforms/Marine/medic/jungle.rsi',
+         f'{OUT_DH}/Uniforms/Imperial/medic.rsi',
+         'RMC Marine medic remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Uniforms/Marine/engineer/jungle.rsi',
+         f'{OUT_DH}/Uniforms/Imperial/engineer.rsi',
+         'RMC Marine engineer remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Head/PMC/helmet.rsi',
+         f'{OUT_DH}/Head/Imperial/pmc_helmet.rsi',
+         'RMC PMC helmet remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Head/PMC/heavy.rsi',
+         f'{OUT_DH}/Head/Imperial/pmc_helmet_heavy.rsi',
+         'RMC PMC heavy helmet remapped OD (Ve-Yu / ИТМ)'),
+        (f'{RMC}/Objects/Clothing/Shoes/Boots/black.rsi',
+         f'{OUT_DH}/Shoes/Imperial/boots.rsi',
+         'RMC black boots remapped OD (Ve-Yu / ИТМ)'),
+    ]
+    for src, dst, copy in emp_more:
+        if port_and_od(src, dst, copy):
+            n += 1
+
+    # --- Republic: CMU JungleHats helmets + boots + Dress Blues (no gamma clash) ---
+    rep_more = [
+        (f'{CMU}/Clothing/JungleHats/m10helmet.rsi',
+         f'{OUT_CMU}/USCMC/m10_helmet.rsi'),
+        (f'{CMU}/Clothing/JungleHats/m10corpsmanhelmet.rsi',
+         f'{OUT_CMU}/USCMC/m10_corpsman_helmet.rsi'),
+        (f'{CMU}/Clothing/JungleHats/m11helmet.rsi',
+         f'{OUT_CMU}/USCMC/m11_helmet.rsi'),
+        (f'{CMU}/Clothing/JungleHats/booniehat.rsi',
+         f'{OUT_CMU}/USCMC/boonie.rsi'),
+        (f'{CMU}/Clothing/JungleHats/m30pilothelmet.rsi',
+         f'{OUT_CMU}/USCMC/m30_pilot_helmet.rsi'),
+        (f'{CMU}/Clothing/Shoes/jungleboots.rsi',
+         f'{OUT_CMU}/USCMC/jungle_boots.rsi'),
+        (f'{CMU}/Clothing/USCMC/Uniform/DressBlues/d_enlisted.rsi',
+         f'{OUT_CMU}/USCMC/dress_blues_enlisted.rsi'),
+        (f'{CMU}/Clothing/USCMC/Uniform/DressBlues/d_senior.rsi',
+         f'{OUT_CMU}/USCMC/dress_blues_senior.rsi'),
+    ]
+    for src, dst in rep_more:
+        if copy_rsi(src, dst):
+            stamp_meta(dst, 'CMU USCMC/JungleHats port for Republic (USMC / CBRN)')
+            n += 1
+
+    # --- ONC Prodigy soft vests + officer + uniforms + helmets + boots ---
     onc_ports = [
         (f'{CMU}/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyvest.rsi',
          f'{OUT_CMU}/PRODIGY_REDUX/soft_vest.rsi'),
@@ -220,6 +272,39 @@ def main() -> None:
          f'{OUT_CMU}/PRODIGY_REDUX/black_cap.rsi'),
         (f'{CMU}/Clothing/PRODIGY_REDUX/officers/CO/fancyclothes.rsi',
          f'{OUT_CMU}/PRODIGY_REDUX/officer_clothes.rsi'),
+        # Uniform variants
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/urban_uniform.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/desert/standarduniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/desert_uniform.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/jungle-woods/standarduniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/jungle_uniform.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/snow/standarduniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/snow_uniform.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/support personal/uniforms/khaki.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/khaki_uniform.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/support personal/uniforms/greyuniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/grey_jumpsuit.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/MPs/MPuniform.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/mp_uniform.rsi'),
+        # Soft / role helmets
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/helmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/helmet.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/medichelmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/medic_helmet.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/SLhelmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/sl_helmet.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/CThelmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/ct_helmet.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/pilots/blackpilothelmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/pilot_helmet.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/MPs/MPhelmet.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/mp_helmet.rsi'),
+        # Boots + gloves
+        (f'{CMU}/Clothing/PRODIGY_REDUX/FORALL/boot-gloves/shortboots.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/short_boots.rsi'),
+        (f'{CMU}/Clothing/PRODIGY_REDUX/FORALL/boot-gloves/tacticalgloves.rsi',
+         f'{OUT_CMU}/PRODIGY_REDUX/tactical_gloves.rsi'),
     ]
     for src, dst in onc_ports:
         if copy_rsi(src, dst):

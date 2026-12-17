@@ -98,6 +98,40 @@
     walkModifier: 0.85
     sprintModifier: 0.85
 
+# Faction soft combat boots (CMU / RMC ports) — also used when magboots are not required.
+- type: entity
+  parent: ClothingShoesBootsCombat
+  id: DHClothingShoesBootsImperial
+  name: Imperial combat boots
+  description: Ve-Yu / ИТМ olive-drab combat boots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Shoes/Imperial/boots.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Shoes/Imperial/boots.rsi
+
+- type: entity
+  parent: ClothingShoesBootsCombat
+  id: DHClothingShoesBootsRepublic
+  name: Republican jungle boots
+  description: USMC-pattern jungle combat boots.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/USCMC/jungle_boots.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/USCMC/jungle_boots.rsi
+
+- type: entity
+  parent: ClothingShoesBootsCombat
+  id: DHClothingShoesBootsOnc
+  name: ONC Prodigy boots
+  description: Prodigy short combat boots.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/short_boots.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/short_boots.rsi
+
 # --- Тяжёлые перчатки (решение автора 2026-11-01) ---
 # Кисти защищают перчатки: боевые и тактические — класс 1, тяжёлые (к тяжёлой броне) — класс 2, но действия с
 # задержкой (перевязка, установка, ремонт и т.п.) в них в 1,5 раза дольше.
