@@ -119,115 +119,165 @@
     layers:
     - state: "13,13"
 
+# Raised cabin ramp edging (Midway/Siege P2c parity): visible while stowed, hides row-by-row as RampStage advances.
+# Default closed state — these frames, NOT ramp-*-low hazard plates.
 - type: entity
+  abstract: true
   parent: DHMohawkHullBase
+  id: DHMohawkRampEdgingBase
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    drawdepth: HighFloorObjects
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHDropshipRampVisuals.Lowered:
+        ramp:
+          True: { visible: true }
+          False: { visible: false }
+
+- type: entity
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder007f701006c3
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2 # tip row — hides last while lowering
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "0,0"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder01bf0c46482d
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "1,0"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder0218059c512b
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "2,0"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder1005af785755
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 1
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "0,1"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder11bb6aeff949
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 1
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "2,1"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder206cff84cd98
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 0 # hinge row — hides first while lowering
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "0,2"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder21b4cb92ba9d
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 0
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
     offset: "0,0"
     layers:
     - state: "2,2"
+      map: [ "ramp" ]
 
+# Aft frame: stays during motion but MUST hide when fully lowered (RampStage=3).
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder300548053a52
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
-    offset: "0,0"
+    offset: "0,-1"
     layers:
     - state: "0,3"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder31ad136672f2
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
-    offset: "0,0"
+    offset: "0,-1"
     layers:
     - state: "1,3"
+      map: [ "ramp" ]
 
 - type: entity
-  parent: DHMohawkHullBase
+  parent: DHMohawkRampEdgingBase
   id: DHMohawkBorder32fcc8cff1cb
   name: boarding ramp edging
   components:
+  - type: DHDropshipRampSegment
+    raised: true
+    stage: 2
   - type: Sprite
-    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
-    offset: "0,0"
+    offset: "0,-1"
     layers:
     - state: "2,3"
+      map: [ "ramp" ]
 
 - type: entity
   parent: DHMohawkBulkheadBase
