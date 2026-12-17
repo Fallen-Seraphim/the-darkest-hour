@@ -26,6 +26,12 @@ public sealed partial class DamageOverlay : Overlay
     private readonly ShaderInstance _critShader;
     private readonly ShaderInstance _oxygenShader;
     private readonly ShaderInstance _bruteShader;
+    private readonly ShaderInstance _bloodVeilShader;
+
+    /// <summary>
+    /// PainLevel at which the bloody eye-veil starts (severe wounds). Below this, only the normal edge vignette.
+    /// </summary>
+    private const float SevereWoundThreshold = 0.45f;
 
     public MobState State = MobState.Alive;
 
@@ -52,6 +58,8 @@ public sealed partial class DamageOverlay : Overlay
 
     public float DeadLevel = 1f;
 
+    private float _oldBloodVeilLevel;
+
     public DamageOverlay()
     {
         // TODO: Replace
@@ -59,6 +67,7 @@ public sealed partial class DamageOverlay : Overlay
         _oxygenShader = _prototypeManager.Index(CircleMaskShader).InstanceUnique();
         _critShader = _prototypeManager.Index(CircleMaskShader).InstanceUnique();
         _bruteShader = _prototypeManager.Index(CircleMaskShader).InstanceUnique();
+        _bloodVeilShader = _prototypeManager.Index(CircleMaskShader).InstanceUnique();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -83,6 +92,8 @@ public sealed partial class DamageOverlay : Overlay
          * 2. There's 3 overlays, 1 for brute damage, 1 for oxygen damage (that also doubles as a crit overlay),
          * and a white one during crit that closes in as you progress towards death. When you die it slowly disappears.
          * The crit overlay also occasionally reduces its alpha as a "blink"
+         * 3. DarkestHour: a bloody eye-veil (red film closing over the eyes) when in crit or with severe wounds,
+         *    intensifying with severity — same GradientCircleMask pattern as the pain/crit overlays.
          */
 
         var viewport = args.WorldAABB;
@@ -135,6 +146,25 @@ public sealed partial class DamageOverlay : Overlay
         else
         {
             _oldCritLevel = CritLevel;
+        }
+
+        // Bloody eye-veil: crit always; severe wounds while alive (PainLevel past threshold).
+        var targetBloodVeil = 0f;
+        if (State == MobState.Critical || _oldCritLevel > 0f)
+            targetBloodVeil = MathF.Max(0.55f, MathHelper.Clamp(_oldCritLevel, 0f, 1f));
+        else if (State == MobState.Alive && _oldPainLevel >= SevereWoundThreshold)
+            targetBloodVeil = MathHelper.Clamp((_oldPainLevel - SevereWoundThreshold) / (1f - SevereWoundThreshold), 0f, 1f);
+        else if (State == MobState.Dead)
+            targetBloodVeil = DeadLevel * 0.35f;
+
+        if (!MathHelper.CloseTo(_oldBloodVeilLevel, targetBloodVeil, 0.001f))
+        {
+            var diff = targetBloodVeil - _oldBloodVeilLevel;
+            _oldBloodVeilLevel += GetDiff(diff, lastFrameTime);
+        }
+        else
+        {
+            _oldBloodVeilLevel = targetBloodVeil;
         }
 
         /*
@@ -253,6 +283,34 @@ public sealed partial class DamageOverlay : Overlay
             _critShader.SetParameter("outerCircleMaxRadius", outerRadius + 0.2f * distance);
             handle.UseShader(_critShader);
             handle.DrawRect(viewport, Color.White);
+        }
+
+        // DarkestHour: bloody veil over the eyes — drawn last so it reads over the white crit tunnel.
+        // Closes in with severity (crit / severe wounds); same GradientCircleMask pattern as pain/crit.
+        if (_oldBloodVeilLevel > 0.01f)
+        {
+            var veil = _oldBloodVeilLevel;
+            float outerMaxLevel = 1.8f * distance;
+            float outerMinLevel = 0.55f * distance;
+            float innerMaxLevel = 0.55f * distance;
+            float innerMinLevel = 0.02f * distance;
+
+            var outerRadius = outerMaxLevel - veil * (outerMaxLevel - outerMinLevel);
+            var innerRadius = innerMaxLevel - veil * (innerMaxLevel - innerMinLevel);
+            var veilPulse = MathF.Max(0f, MathF.Sin(time * 2.2f)) * 0.35f;
+
+            _bloodVeilShader.SetParameter("time", veilPulse);
+            _bloodVeilShader.SetParameter("color", new Vector3(0.45f, 0.02f, 0.02f));
+            _bloodVeilShader.SetParameter("darknessAlphaOuter", MathHelper.Lerp(0.35f, 0.85f, veil));
+            _bloodVeilShader.SetParameter("outerCircleRadius", outerRadius);
+            _bloodVeilShader.SetParameter("outerCircleMaxRadius", outerRadius + 0.15f * distance);
+            _bloodVeilShader.SetParameter("innerCircleRadius", innerRadius);
+            _bloodVeilShader.SetParameter("innerCircleMaxRadius", innerRadius + 0.04f * distance);
+            handle.UseShader(_bloodVeilShader);
+            handle.DrawRect(viewport, Color.White);
+
+            handle.UseShader(null);
+            handle.DrawRect(viewport, Color.FromHex("#5A0505").WithAlpha(0.08f + 0.22f * veil));
         }
     }
 

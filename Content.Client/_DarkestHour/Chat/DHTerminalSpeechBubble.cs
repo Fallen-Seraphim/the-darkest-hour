@@ -19,7 +19,8 @@ namespace Content.Client._DarkestHour.Chat;
 /// Реплика над персонажем — «терминальная строка» (решение автора 2026-11-11, вместо облачков): моноширинный текст
 /// без фона, с чёрной обводкой и свечением цвета фракции говорящего (<see cref="DHSpeechColorComponent"/>).
 /// Метки: «›» речь, «!!» крик (крупнее, с дрожанием), «…» шёпот (мельче, бледнее), «*» действие; крик боли — красное
-/// «А-а-а!» или реплика крика из «…» («АРГХ!!!», «Я РАНЕН!!»). Текст набирается посимвольно (cvar <c>dh.speech_typewriter</c>), медленно поднимается и тает; длинная
+/// «А-а-а!» или реплика крика из «…» («АРГХ!!!», «Я РАНЕН!!»). Крик / вскрик от ранения / боевой клич — реплика
+/// трясётся (path/chat popup). Текст набирается посимвольно (cvar <c>dh.speech_typewriter</c>), медленно поднимается и тает; длинная
 /// фраза — не больше двух строк, остальное в чате. Если говорящий за краем игрового окна, реплика прижимается к краю
 /// окна со стрелкой в его сторону (корень реплик — контейнер вьюпорта, поэтому в раздельной раскладке это край
 /// игрового окна, а не экрана под чатом).
@@ -30,14 +31,20 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
     private const int EdgeChars = 22;
     private const float CharsPerSecond = 45f;
     private const float DriftPerSecond = 4f;
-    private static readonly TimeSpan ShakeTime = TimeSpan.FromSeconds(0.35);
+    /// <summary>Дрожание крика / вскрика / боевого клича — дольше, чем короткий «тик».</summary>
+    private static readonly TimeSpan ShakeTime = TimeSpan.FromSeconds(1.15f);
 
     private static readonly Color PainColor = Color.FromHex("#FF4A3A");
 
     private static readonly string[] PainWords =
-        ["крич", "вскрик", "вопит", "стонет", "воет", "scream", "cries out", "groan", "yell"];
+    [
+        "крич", "вскрик", "вопит", "стонет", "воет",
+        "scream", "cries out", "groan", "yell",
+    ];
 
     private BubbleText _text = default!;
+    private bool _shakeBubble;
+    private readonly Random _bubbleShake = new();
 
     public DHTerminalSpeechBubble(SpeechType type, ChatMessage message, EntityUid senderEntity)
         : base(message, senderEntity, type.ToString())
@@ -84,13 +91,15 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
         var lines = Wrap(text);
         var alpha = style == Style.Whisper ? 0.65f : style == Style.Emote ? 0.85f : 1f;
 
+        // Крик, вскрик от ранения и боевой клич — тряска плавающей path-текста.
+        _shakeBubble = style is Style.Shout or Style.Pain;
         _text = new BubbleText(
             DHFonts.Terminal(res, size, bold),
             prefix,
             lines,
             color.WithAlpha(alpha),
             style == Style.Emote ? Color.FromHex("#9A9A9A").WithAlpha(alpha) : color,
-            style == Style.Shout || style == Style.Pain,
+            _shakeBubble,
             cfg.GetCVar(DHCVars.SpeechTypewriter),
             text.Length > EdgeChars ? text[..EdgeChars] + "…" : text);
 
@@ -135,14 +144,26 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
             arrow = '▼';
 
         _text.EdgeArrow = arrow;
-        if (arrow == 0)
-            return;
+        if (arrow != 0)
+        {
+            pos = new Vector2(
+                Math.Clamp(pos.X, 4, MathF.Max(4, area.X - size.X - 4)),
+                Math.Clamp(pos.Y, 4, MathF.Max(4, area.Y - size.Y - 4)));
+            LayoutContainer.SetPosition(this, pos);
+            SetHeight = size.Y;
+        }
 
-        var clamped = new Vector2(
-            Math.Clamp(pos.X, 4, MathF.Max(4, area.X - size.X - 4)),
-            Math.Clamp(pos.Y, 4, MathF.Max(4, area.Y - size.Y - 4)));
-        LayoutContainer.SetPosition(this, clamped);
-        SetHeight = size.Y;
+        // Видимая тряска всей реплики (крик / вскрик / клич) — поверх позиции над головой.
+        if (_shakeBubble && _text.Elapsed < ShakeTime.TotalSeconds)
+        {
+            // Затухание к концу дрожания.
+            var falloff = 1f - (float) (_text.Elapsed / ShakeTime.TotalSeconds);
+            var amp = MathF.Max(1f, 5f * falloff);
+            var shake = new Vector2(
+                _bubbleShake.NextSingle() * 2f * amp - amp,
+                _bubbleShake.NextSingle() * 1.6f * amp - 0.8f * amp);
+            LayoutContainer.SetPosition(this, Position + shake);
+        }
     }
 
     private static readonly string[] WarcryWords = ["выкрикивает:", "bellows:"];
@@ -297,8 +318,13 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
         {
             var scale = UIScale;
             var origin = new Vector2(Pad, Pad) * scale;
+            // Дополнительное дрожание глифов поверх тряски всей реплики.
             if (_shake && Elapsed < ShakeTime.TotalSeconds)
-                origin += new Vector2(_random.Next(-2, 3), _random.Next(-1, 2)) * scale;
+            {
+                var falloff = 1f - (float) (Elapsed / ShakeTime.TotalSeconds);
+                var amp = MathF.Max(1, (int) MathF.Ceiling(3f * falloff));
+                origin += new Vector2(_random.Next(-amp, amp + 1), _random.Next(-amp, amp + 1)) * scale;
+            }
 
             if (EdgeArrow != 0)
             {
