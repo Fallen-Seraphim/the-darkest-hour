@@ -154,3 +154,41 @@
     state: blue
   - type: DHDropshipHangar
     map: /Maps/_DarkestHour/Shuttles/midway.yml
+
+# Стоянка с картой «Мохока» (CMU Omaha). Обычно не нужна на карте: консоль выбора
+# (DHComputerDropshipPick) меняет map у маркера Midway. Маркер — для маппинга/тестов.
+- type: entity
+  parent: DHDropshipHangarMidway
+  id: DHDropshipHangarMohawk
+  name: dropship hangar spot
+  suffix: Mohawk
+  components:
+  - type: DHDropshipHangar
+    map: /Maps/_DarkestHour/Shuttles/mohawk.yml
+
+# Консоль выбора корпуса челнока вторжения: Mohawk vs Midway (решение плана осады §4).
+- type: entity
+  parent: BaseComputer
+  id: DHComputerDropshipPick
+  name: dropship hull console
+  description: Selects which dropship hull to load into the hangar — Midway or Mohawk. Only works while the ship is docked.
+  components:
+  - type: ComputerVisuals
+    stateScreen: syndishuttle
+    stateKeys: syndie_key
+  - type: DHDropshipPickConsole
+  - type: ActivatableUI
+    key: enum.DHDropshipPickUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHDropshipPickUiKey.Key:
+        type: DHDropshipPickBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#e8b04a"
