@@ -5,6 +5,8 @@
 # поддоны техники в трюме), пассивные бонусы (incomeBonus, maxBonus, elevatorTime, discount). Со старта открыто только
 # базовое снабжение: всё, что указано в unlocks, закрыто до узла. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
 # Код — DHCommandPointsSystem.
+# Очки также: POI + сдача intel (CMU/RMC: папки/диски/парольные ПК) на DHComputerIntel* или DHHomeworldRelay*
+# (Империя/ОФСК) — DHIntelSystem.
 
 # --- Империя ---
 # Логистика
