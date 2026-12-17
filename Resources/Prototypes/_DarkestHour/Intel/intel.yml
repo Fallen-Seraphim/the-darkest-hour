@@ -1,0 +1,451 @@
+# Штабная разведка (CMU/RMC-паттерн): папки, диски, research-папки, парольные терминалы, intel-компьютер,
+# переносной homeworld-релей (Империя/ОФСК). Очки — DHIntelSystem → DHCommandPointsSystem.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: DHIntelBase
+  name: intel item
+  components:
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - DHIntelItem
+  - type: DHIntelItem
+    points: 15
+
+- type: entity
+  abstract: true
+  parent: DHIntelBase
+  id: DHIntelReadableBase
+  components:
+  - type: DHIntelReadable
+    delay: 3
+    submitAfterRead: true
+
+# --- Документы ---
+
+- type: entity
+  parent: DHIntelReadableBase
+  id: DHIntelPaperScrap
+  name: paper scrap
+  description: A scrap of paper. Some of the words might still be readable.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/paper.rsi
+    state: paper_words
+  - type: DHIntelItem
+    points: 10
+  - type: DHIntelReadable
+    delay: 2
+    clue: dh-intel-clue-generic
+
+- type: entity
+  parent: DHIntelReadableBase
+  id: DHIntelProgressReport
+  name: progress report
+  description: A written report for a supervisor about the status of some project.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/paper.rsi
+    state: paper_p_words
+  - type: DHIntelItem
+    points: 18
+  - type: DHIntelReadable
+    delay: 5
+    clue: dh-intel-clue-generic
+
+- type: entity
+  parent: DHIntelReadableBase
+  id: DHIntelFolder
+  name: intel folder
+  description: A folder with documents inside. Reading it may reveal a disk key or a terminal password.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/paper.rsi
+    layers:
+    - state: folder
+      map: [ "base" ]
+  - type: RandomSprite
+    available:
+    - base:
+        folder: ""
+        folder_black: ""
+        folder_blue: ""
+        folder_red: ""
+        folder_yellow: ""
+  - type: DHIntelItem
+    points: 22
+  - type: DHIntelReadable
+    delay: 4
+  - type: DHIntelFolder
+
+- type: entity
+  parent: DHIntelReadableBase
+  id: DHIntelResearchFolder
+  name: research folder
+  description: A colony research dossier. Bring it to the intel computer or a homeworld relay for command points.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/paper.rsi
+    layers:
+    - state: folder_blue
+      map: [ "base" ]
+  - type: DHIntelItem
+    points: 28
+  - type: DHIntelReadable
+    delay: 6
+    clue: dh-intel-clue-research
+  - type: DHIntelFolder
+    colorState: folder_blue
+    colorName: dh-intel-color-blue
+
+- type: entity
+  parent: DHIntelReadableBase
+  id: DHIntelTechnicalManual
+  name: technical manual
+  description: A highly specific technical manual. Useful once read and filed with command.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/book.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: DHIntelItem
+    points: 30
+  - type: DHIntelReadable
+    delay: 12
+    clue: dh-intel-clue-generic
+
+# --- Диски ---
+
+- type: entity
+  abstract: true
+  parent: DHIntelBase
+  id: DHIntelDiskBase
+  name: data disk
+  description: An encrypted data disk. A folder should have the decryption key; use a SIGINT terminal to unlock it.
+  components:
+  - type: DHIntelItem
+    points: 35
+    readyToSubmit: false
+  - type: DHIntelDisk
+
+- type: entity
+  parent: DHIntelDiskBase
+  id: DHIntelDisk1
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/computer_disks.rsi
+    state: disk1
+
+- type: entity
+  parent: DHIntelDiskBase
+  id: DHIntelDisk2
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/computer_disks.rsi
+    state: disk3
+
+- type: entity
+  parent: DHIntelDiskBase
+  id: DHIntelDisk3
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/computer_disks.rsi
+    state: disk6
+
+- type: entity
+  parent: DHIntelDiskBase
+  id: DHIntelDisk4
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/computer_disks.rsi
+    state: disk8
+
+- type: entity
+  parent: DHIntelDiskBase
+  id: DHIntelDisk5
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/computer_disks.rsi
+    state: disk11
+
+# --- Штабные машины (DH desktop computer frame; CMU/RMC item sprites above) ---
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerIntel
+  name: intel computer
+  description: Catalogues field intelligence. Insert a processed folder, report, manual or decrypted disk to earn command points.
+  components:
+  - type: ComputerVisuals
+    stateScreen: rdcomp
+    stateKeys: tech_key
+  - type: DHIntelComputer
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.4
+    energy: 1.4
+    color: "#7fc4e8"
+    enabled: true
+
+- type: entity
+  parent: DHComputerIntel
+  id: DHComputerIntelRepublic
+  suffix: Republic
+  components:
+  - type: DHIntelComputer
+    faction: Republic
+  - type: PointLight
+    color: "#8fd66b"
+
+- type: entity
+  parent: DHComputerIntel
+  id: DHComputerIntelEmpire
+  suffix: Empire
+  components:
+  - type: DHIntelComputer
+    faction: Empire
+  - type: ComputerVisuals
+    stateScreen: rdcomp
+    stateKeys: syndie_key
+  - type: PointLight
+    color: "#e8604a"
+
+- type: entity
+  parent: DHComputerIntel
+  id: DHComputerIntelExpedition
+  name: corps intel computer
+  suffix: ONC
+  description: Catalogues field intelligence for the Expeditionary Corps. Deposit processed intel for command points, or use a portable homeworld relay on the surface.
+  components:
+  - type: DHIntelComputer
+    faction: Expedition
+  - type: PointLight
+    color: "#c9a26b"
+
+- type: entity
+  parent: BaseComputer
+  id: DHSigintTerminal
+  name: SIGINT terminal
+  description: Uploads encrypted disks into the intelligence database. Insert a disk and enter the encryption key from a folder.
+  components:
+  - type: ComputerVisuals
+    stateScreen: medcomp
+    stateKeys: tech_key
+  - type: DHIntelComputer
+  - type: DHIntelDiskReader
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+      dh_intel_disk: !type:ContainerSlot
+  - type: UserInterface
+    interfaces:
+      enum.DHIntelPasswordUiKey.Key:
+        type: DHIntelPasswordBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.3
+    energy: 1.3
+    color: "#9ec8e8"
+    enabled: true
+
+# Активный парольный терминал на поверхности (маппить напрямую или через candidate).
+- type: entity
+  parent: BaseComputer
+  id: DHIntelDataTerminal
+  name: data terminal
+  description: A locked colony data terminal. Enter the password from a folder or decrypted disk to upload its data for command points.
+  suffix: Intel
+  components:
+  - type: ComputerVisuals
+    stateScreen: computer_disk_drive
+    stateKeys: tech_key
+  - type: DHIntelDataTerminalCandidate
+  - type: DHIntelDataTerminal
+    points: 45
+  - type: UserInterface
+    interfaces:
+      enum.DHIntelPasswordUiKey.Key:
+        type: DHIntelPasswordBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    enabled: true
+
+# Кандидат: часть активируется в DHIntelDataTerminal при старте раунда.
+- type: entity
+  parent: BaseComputer
+  id: DHIntelDataTerminalCandidate
+  name: data terminal
+  description: A colony data terminal. It may hold encrypted operational data.
+  suffix: Intel candidate
+  components:
+  - type: ComputerVisuals
+    stateScreen: computer_disk_drive
+    stateKeys: tech_key
+  - type: DHIntelDataTerminalCandidate
+  - type: UserInterface
+    interfaces:
+      enum.DHIntelPasswordUiKey.Key:
+        type: DHIntelPasswordBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    enabled: true
+
+# --- Homeworld relay (Империя / ОФСК) ---
+
+- type: entity
+  parent: BaseItem
+  id: DHHomeworldRelayEmpireFolded
+  name: portable homeworld relay (packed)
+  description: Packed Imperial uplink to the homeworld. Deploy it on the ground, then insert processed intel to send it home for command points. Heavy.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Objects/Radio/anprc117g.rsi
+    state: base_w
+  - type: Item
+    size: Huge
+    sprite: Objects/Devices/communication.rsi
+    heldPrefix: old-radio
+  - type: MultiHandedItem
+  - type: HeldSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: DHHomeworldRelayFolded
+    deployed: DHHomeworldRelayEmpire
+  - type: DHParadroppable
+    requiredParachutes: 1
+
+- type: entity
+  parent: BaseStructure
+  id: DHHomeworldRelayEmpire
+  name: portable homeworld relay
+  description: An Imperial field uplink to the homeworld. Insert processed intel to transmit it for command points. Fold with the alternative action.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Structures/communications_tower_dish.rsi
+    offset: 0,1
+    drawdepth: Overdoors
+    color: "#c8c4bc"
+    layers:
+    - state: comm_tower
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DHHomeworldRelay
+    folded: DHHomeworldRelayEmpireFolded
+    faction: Empire
+
+- type: entity
+  parent: DHHomeworldRelayEmpireFolded
+  id: DHHomeworldRelayExpeditionFolded
+  name: portable homeworld relay (packed)
+  description: Packed Expeditionary Corps uplink to the homeworld. Deploy it, then insert processed intel to send reports home for command points. Heavy.
+  suffix: ONC
+  components:
+  - type: Sprite
+    sprite: _CMU14/Objects/Radio/anprc117g.rsi
+    state: base_w
+    color: "#b0b8a8"
+  - type: DHHomeworldRelayFolded
+    deployed: DHHomeworldRelayExpedition
+
+- type: entity
+  parent: DHHomeworldRelayEmpire
+  id: DHHomeworldRelayExpedition
+  name: portable homeworld relay
+  description: An Expeditionary Corps field uplink to the homeworld. Insert processed intel to transmit it for command points. Fold with the alternative action.
+  suffix: ONC
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/communications_tower_dish.rsi
+    offset: 0,1
+    drawdepth: Overdoors
+    color: "#a8b49c"
+    layers:
+    - state: comm_tower
+  - type: DHHomeworldRelay
+    folded: DHHomeworldRelayExpeditionFolded
+    faction: Expedition
+
+# --- Спавнер для маппинга ---
+
+- type: entity
+  parent: MarkerBase
+  id: DHIntelSpawnerDocuments
+  name: intel spawner
+  suffix: Documents
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: EntityTableSpawner
+    table: !type:GroupSelector
+      children:
+      - id: DHIntelPaperScrap
+        weight: 3
+      - id: DHIntelProgressReport
+        weight: 2
+      - id: DHIntelFolder
+        weight: 2
+      - id: DHIntelResearchFolder
+        weight: 1
+      - id: DHIntelTechnicalManual
+        weight: 1
+
+- type: entity
+  parent: MarkerBase
+  id: DHIntelSpawnerDisk
+  name: intel spawner
+  suffix: Disk
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: EntityTableSpawner
+    table: !type:GroupSelector
+      children:
+      - id: DHIntelDisk1
+      - id: DHIntelDisk2
+      - id: DHIntelDisk3
+      - id: DHIntelDisk4
+      - id: DHIntelDisk5

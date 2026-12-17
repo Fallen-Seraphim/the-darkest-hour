@@ -52,23 +52,25 @@
   parent: DHSpaceTurretBase
   id: DHSpaceTurretMedium
   name: IG-570 twin space turret
-  description: A crewed twin 570 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells.
+  description: A crewed twin 570 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells. Surface strikes go through these turrets, not the old breech naval guns.
   components:
   - type: DHSpaceTurret
     caliber: 570
     barrels: 2
     shellsPerSalvo: 2
     interior: DHInteriorSpaceTurretMedium
+    defaultDomain: Ground
     reloadTime: 55
     flightTime: 12
     spread: 3
     autoSlewRate: 3.5
+    hullDamage: 40
 
 - type: entity
   parent: DHSpaceTurretBase
   id: DHSpaceTurretLight
   name: IG-300 triple space turret
-  description: A crewed triple 300 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells.
+  description: A crewed triple 300 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells. Surface strikes go through these turrets, not the old breech naval guns.
   components:
   - type: Sprite
     sprite: _DarkestHour/Structures/HeavyGuns/space_turret_light.rsi
@@ -82,10 +84,12 @@
     barrels: 3
     shellsPerSalvo: 3
     interior: DHInteriorSpaceTurretLight
+    defaultDomain: Ground
     reloadTime: 40
     flightTime: 10
     spread: 4
     autoSlewRate: 5
+    hullDamage: 15
 
 # --- интерьер: два люка (корпус / космос), кресло, FCC, TCC, ящик БК ---
 
@@ -134,6 +138,15 @@
   id: DHSpaceTurretHatchExterior
   name: hatch to exterior
   description: Ladder hatch out onto the vacuum roof beside the turret.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Exterior
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchGround
+  name: hatch to battery pad
+  description: Hatch back out onto the ground next to the surface battery.
   components:
   - type: DHSpaceTurretHatch
     destination: Exterior
@@ -265,11 +278,11 @@
   - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
   - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
   - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
-  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
-  # Wall-mounted viewports (not onWall) so plastitanium walls keep the airtight seal.
-  - { proto: DHInteriorViewport, pos: "2,5" }
-  - { proto: DHInteriorViewport, pos: "3,5" }
-  - { proto: DHInteriorViewport, pos: "4,5" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  # Wallmounts: onWall keeps plastitanium (Airtight). Bare viewport is NOT airtight.
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretLight
@@ -285,10 +298,10 @@
   - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
   - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
   - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
-  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
-  - { proto: DHInteriorViewport, pos: "2,5" }
-  - { proto: DHInteriorViewport, pos: "3,5" }
-  - { proto: DHInteriorViewport, pos: "4,5" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
 
 # --- Республика: ПКОшные калибры 400 / 700 (аналоги IG-300 / IG-570 для корабль-корабль) ---
 
@@ -310,12 +323,13 @@
     barrels: 2
     shellsPerSalvo: 2
     interior: DHInteriorSpaceTurretRepublicHeavy
+    defaultDomain: Space
     reloadTime: 60
     flightTime: 14
     spread: 2.5
     autoSlewRate: 3
     hitChance: 0.7
-    hullDamage: 12
+    hullDamage: 55
 
 - type: entity
   parent: DHSpaceTurretBase
@@ -335,12 +349,13 @@
     barrels: 3
     shellsPerSalvo: 3
     interior: DHInteriorSpaceTurretRepublicLight
+    defaultDomain: Space
     reloadTime: 45
     flightTime: 11
     spread: 3.5
     autoSlewRate: 4.5
     hitChance: 0.65
-    hullDamage: 9
+    hullDamage: 22
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretRepublicHeavy
@@ -356,10 +371,10 @@
   - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
   - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
   - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
-  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
-  - { proto: DHInteriorViewport, pos: "2,5" }
-  - { proto: DHInteriorViewport, pos: "3,5" }
-  - { proto: DHInteriorViewport, pos: "4,5" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretRepublicLight
@@ -375,7 +390,195 @@
   - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
   - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
   - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
-  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
-  - { proto: DHInteriorViewport, pos: "2,5" }
-  - { proto: DHInteriorViewport, pos: "3,5" }
-  - { proto: DHInteriorViewport, pos: "4,5" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+# --- ОНК: серые аналоги имперских 300 / 570 ---
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretOncMedium
+  name: OGC-570 twin space turret
+  description: A crewed twin 570 mm ONC orbital turret (Imperial IG-570 silhouette, colonial grey). Climb the ladder into the turret; FCC and TCC are inside. Each salvo spends two shells. Surface strikes go through these turrets.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_onc_medium.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 570
+    barrels: 2
+    shellsPerSalvo: 2
+    interior: DHInteriorSpaceTurretOncMedium
+    defaultDomain: Ground
+    reloadTime: 55
+    flightTime: 12
+    spread: 3
+    autoSlewRate: 3.5
+    hullDamage: 40
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretOncLight
+  name: OGC-300 triple space turret
+  description: A crewed triple 300 mm ONC orbital turret (Imperial IG-300 silhouette, colonial grey). Climb the ladder into the turret; FCC and TCC are inside. Each salvo spends three shells.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_onc_light.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 300
+    barrels: 3
+    shellsPerSalvo: 3
+    interior: DHInteriorSpaceTurretOncLight
+    defaultDomain: Ground
+    reloadTime: 40
+    flightTime: 10
+    spread: 4
+    autoSlewRate: 5
+    hullDamage: 15
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretOncMedium
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#9aa0a8"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretOncLight
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#a0a4ac"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+# --- Наземная батарея ПКО: как корабельные турели, но с поверхности по орбите ---
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSurfaceBatteryHeavy
+  name: 700 mm surface battery
+  description: A crewed twin 700 mm ground-to-orbit battery. Climb in; fire control is locked to space targets (ships in orbit or hovering). Needs radar cover for orbital tracks. Each salvo spends two shells.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_surface_heavy.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 700
+    barrels: 2
+    shellsPerSalvo: 2
+    interior: DHInteriorSurfaceBatteryHeavy
+    defaultDomain: Space
+    lockDomain: true
+    surfaceMount: true
+    elevation: 70
+    reloadTime: 60
+    flightTime: 14
+    spread: 2.5
+    autoSlewRate: 3
+    hitChance: 0.7
+    hullDamage: 55
+    orbitalRange: 20000
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSurfaceBatteryLight
+  name: 400 mm surface battery
+  description: A crewed triple 400 mm ground-to-orbit battery. Climb in; fire control is locked to space targets. Needs radar cover for orbital tracks. Each salvo spends three shells.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_surface_light.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 400
+    barrels: 3
+    shellsPerSalvo: 3
+    interior: DHInteriorSurfaceBatteryLight
+    defaultDomain: Space
+    lockDomain: true
+    surfaceMount: true
+    elevation: 70
+    reloadTime: 45
+    flightTime: 11
+    spread: 3.5
+    autoSlewRate: 4.5
+    hitChance: 0.65
+    hullDamage: 22
+    orbitalRange: 20000
+
+- type: dhVehicleInterior
+  id: DHInteriorSurfaceBatteryHeavy
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#8a8680"
+  entities:
+  - { proto: DHSpaceTurretHatchGround, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+- type: dhVehicleInterior
+  id: DHInteriorSurfaceBatteryLight
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#908c86"
+  entities:
+  - { proto: DHSpaceTurretHatchGround, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "6,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }

@@ -79,8 +79,8 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         : 0;
 
     /// <summary>
-    /// Основной проход поверх уже нарисованных нижних Z: не рисовать параллакс текущего уровня, иначе звёзды/небо
-    /// закрасят look-through. Палубы/крыши со своим <see cref="ParallaxComponent"/> рисуют фон в одиночном проходе.
+    /// Main pass above already-drawn lower Z: skip this level's parallax so stars/sky do not paint over
+    /// look-through. Decks/roofs with their own <see cref="ParallaxComponent"/> still draw in a single pass.
     /// </summary>
     public bool SuppressUpperParallax { get; set; }
 
@@ -177,8 +177,8 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
             return false;
         }
 
-        // Только «дыра в пустоту» без пола ниже, но у карты свой космос/небо — обычный кадр с параллаксом
-        // (палубы авианосца, атмосфера), а не серая дымка Lost Angeles.
+        // Hole to void with no floor below, but map owns space/sky — normal frame with parallax
+        // (carrier decks, atmosphere), not Lost Angeles gray fog.
         if (passes.Count == 0 && _cachedFog &&
             HasComp<ParallaxComponent>(_map.GetMapOrInvalid(at.MapId)))
         {
@@ -192,11 +192,20 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
 
         if (own.Level > 0)
         {
-            // Дымка — в тон свету карты: днём серая, в сумерках темнеет, ночью почти чёрная.
-            var light = TryComp<MapLightComponent>(_map.GetMapOrInvalid(at.MapId), out var mapLight)
-                ? mapLight.AmbientLightColor
-                : Color.White;
-            clear = new Color(FogColor.R * light.R, FogColor.G * light.G, FogColor.B * light.B, 1f);
+            var mapUid = _map.GetMapOrInvalid(at.MapId);
+            // Carrier/atmo +Z: black clear — L0 pass paints Default/DHSky; gray Lost Angeles haze is for planet floors.
+            if (HasComp<ParallaxComponent>(mapUid))
+            {
+                clear = Color.Black;
+            }
+            else
+            {
+                // Дымка — в тон свету карты: днём серая, в сумерках темнеет, ночью почти чёрная.
+                var light = TryComp<MapLightComponent>(mapUid, out var mapLight)
+                    ? mapLight.AmbientLightColor
+                    : Color.White;
+                clear = new Color(FogColor.R * light.R, FogColor.G * light.G, FogColor.B * light.B, 1f);
+            }
         }
 
         return true;

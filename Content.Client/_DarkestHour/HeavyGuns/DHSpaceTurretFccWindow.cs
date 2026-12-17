@@ -70,6 +70,8 @@ public sealed class DHSpaceTurretFccWindow : DefaultWindow
         _domain.AddItem(Loc.GetString("dh-space-turret-domain-space"), 1);
         _domain.OnItemSelected += args =>
         {
+            if (_state?.DomainLocked == true)
+                return;
             _domain.SelectId(args.Id);
             OnSetDomain?.Invoke(args.Id == 0 ? DHSpaceTurretDomain.Ground : DHSpaceTurretDomain.Space);
         };
@@ -206,6 +208,7 @@ public sealed class DHSpaceTurretFccWindow : DefaultWindow
             _code.Text = state.PlanetaryCode;
 
         _domain.SelectId(state.Domain == DHSpaceTurretDomain.Ground ? 0 : 1);
+        _domain.Disabled = state.DomainLocked;
         _fireSolution.SelectId(state.Solution switch
         {
             DHSpaceTurretSolution.Laser => 1,

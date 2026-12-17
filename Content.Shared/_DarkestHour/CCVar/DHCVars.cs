@@ -37,4 +37,15 @@ public sealed class DHCVars
     /// <summary>Через сколько секунд после открытия лобби запускать эти голосования (чтобы игроки успели зайти).</summary>
     public static readonly CVarDef<float> LobbyAutoVoteDelay =
         CVarDef.Create("dh.lobby_auto_vote_delay", 20f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Soft dark character rim (shader polish). Off disables the rim post-shader only;
+    /// AO / indoor falloff / space grain stay as their own paths.
+    /// </summary>
+    public static readonly CVarDef<bool> SoftCharacterRim =
+        CVarDef.Create("dh.soft_character_rim", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Slight film grain in open space / rift only (never hangar or ground ops).</summary>
+    public static readonly CVarDef<bool> SpaceFilmGrain =
+        CVarDef.Create("dh.space_film_grain", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

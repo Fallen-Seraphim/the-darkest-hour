@@ -81,7 +81,7 @@
   - type: ApcPowerReceiver
     needsPower: false
 
-# --- ОНК / Экспедиция: 1×1 лифт на месте телепада и компьютер снабжения ---
+# --- ОНК / Экспедиция: 1×1 лифт и компьютер снабжения (DHSupplyExpedition) ---
 - type: entity
   parent: DHSupplyElevator
   id: DHSupplyElevatorExpedition

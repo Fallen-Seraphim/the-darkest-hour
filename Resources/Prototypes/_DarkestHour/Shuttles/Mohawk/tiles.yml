@@ -1,0 +1,103 @@
+# Плитка пола «Мохока» (CMU Omaha / CM-SS13, CC-BY-SA-3.0).
+
+- type: tile
+  abstract: true
+  parent: CMTileBaseUnpryable
+  id: DHMohawkTileBase
+  name: tiles-dh-mohawk-floor
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTileInvisible
+  name: tiles-dh-mohawk-hull
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/invisible.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile059267c81f9c
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile059267c81f9c.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile096c9f86b758
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile096c9f86b758.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile3dbc884fe4dc
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile3dbc884fe4dc.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile519626d82c7b
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile519626d82c7b.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile6056f86f97f1
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile6056f86f97f1.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile6411e4fc22f3
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile6411e4fc22f3.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile8041ce49ad0c
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile8041ce49ad0c.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile8704467671d1
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile8704467671d1.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTile8afe3cc48d82
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTile8afe3cc48d82.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTileacf279fcb3f6
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTileacf279fcb3f6.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTilecea40b95fc6a
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTilecea40b95fc6a.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTiled8eadd6e6285
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTiled8eadd6e6285.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTilee41606b0bcdc
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTilee41606b0bcdc.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTileedc9fc65a00c
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTileedc9fc65a00c.png
+
+- type: tile
+  parent: DHMohawkTileBase
+  id: DHMohawkTilef668a7c58581
+  name: tiles-dh-mohawk-floor
+  sprite: /Textures/_CMU14/Dropships/Mohawk/tiles/CMUMohawkTilef668a7c58581.png

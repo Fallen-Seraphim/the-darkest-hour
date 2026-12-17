@@ -102,7 +102,25 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (!cartridge.Spent)
                     {
                         var uid = Spawn(cartridge.Prototype, fromEnt);
-                        CreateAndFireProjectiles(uid, cartridge);
+                        // DarkestHour: rail cartridges may spawn HitscanAmmo (Shenhen-style) instead of a projectile.
+                        if (HasComp<HitscanAmmoComponent>(uid))
+                        {
+                            var hitscanFromCartridge = new HitscanTraceEvent
+                            {
+                                FromCoordinates = fromCoordinates,
+                                ShotDirection = mapDirection.Normalized(),
+                                Gun = gun,
+                                Shooter = user,
+                                Target = gun.Comp.Target,
+                            };
+                            RaiseLocalEvent(uid, ref hitscanFromCartridge);
+                            Del(uid);
+                            Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
+                        }
+                        else
+                        {
+                            CreateAndFireProjectiles(uid, cartridge);
+                        }
 
                         RaiseLocalEvent(ent!.Value, new AmmoShotEvent()
                         {

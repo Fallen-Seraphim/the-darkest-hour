@@ -1,6 +1,7 @@
-# Отряды «Штурма» (решение автора 2026-11-05). Механика — DHSquadSystem: консоль отрядов (командование стороны)
+# Отряды «Штурма»: по 3 на сторону. Механика — DHSquadSystem: консоль отрядов (командование стороны)
 # назначает бойца в отряд, в его гарнитуре отрядный ключ меняется на ключ нового отряда (нет — добавляется).
-# Рации отрядов: Республика — :1 Альфа, :2 Браво, :3 Чарли, :4 Дельта; Империя — :5 Тау, :6 Эпсилон, :7 Омега.
+# Рации: Республика — :1 Альфа, :2 Браво, :3 Чарли; Империя — :5 Тау, :6 Эпсилон, :7 Омега;
+# ОНК/ЭК — :8 Фокстрот, :9 Омикрон, :0 Гольф.
 # Каналы отрядов, как и основные, работают только в зоне живого ретранслятора стороны (DHCommsSystem).
 
 - type: radioChannel
@@ -109,41 +110,6 @@
   leaderIcon: DHSquadIconCharlieLeader
 
 - type: radioChannel
-  id: DHSquadDelta
-  name: dh-chat-radio-squad-delta
-  keycode: '4'
-  frequency: 148.7
-  color: "#5fe07a"
-  longRange: true
-
-- type: entity
-  parent: [ EncryptionKey, BaseCentcommContraband ]
-  id: DHEncryptionKeySquadDelta
-  name: Delta squad encryption key
-  description: An encryption key for the Delta squad net. Squad keys are swapped by the squad console.
-  components:
-  - type: EncryptionKey
-    channels:
-    - DHSquadDelta
-    defaultChannel: DHSquadDelta
-  - type: Sprite
-    layers:
-    - state: crypt_rusted
-    - state: nano_label
-
-- type: dhSquad
-  id: Delta
-  name: dh-squad-name-delta
-  faction: Republic
-  channel: DHSquadDelta
-  key: DHEncryptionKeySquadDelta
-  color: "#5fe07a"
-  order: 3
-  trackerAlert: DHSquadTrackerDelta
-  icon: DHSquadIconDelta
-  leaderIcon: DHSquadIconDeltaLeader
-
-- type: radioChannel
   id: DHSquadTau
   name: dh-chat-radio-squad-tau
   keycode: '5'
@@ -248,6 +214,42 @@
   icon: DHSquadIconOmega
   leaderIcon: DHSquadIconOmegaLeader
 
+# Четвёртый отряд Империи (тотальная переработка §15). Иконки — плейсхолдер Omega до респрайта.
+- type: radioChannel
+  id: DHSquadSigma
+  name: dh-chat-radio-squad-sigma
+  keycode: '0'
+  frequency: 122.7
+  color: "#a0e84a"
+  longRange: true
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeySquadSigma
+  name: Sigma squad encryption key
+  description: An encryption key for the Sigma squad net. Squad keys are swapped by the squad console.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHSquadSigma
+    defaultChannel: DHSquadSigma
+  - type: Sprite
+    layers:
+    - state: crypt_red
+    - state: nano_label
+
+- type: dhSquad
+  id: Sigma
+  name: dh-squad-name-sigma
+  faction: Empire
+  channel: DHSquadSigma
+  key: DHEncryptionKeySquadSigma
+  color: "#a0e84a"
+  order: 3
+  trackerAlert: DHSquadTrackerOmega
+  icon: DHSquadIconOmega
+  leaderIcon: DHSquadIconOmegaLeader
+
 # --- Консоли отрядов ---
 
 - type: entity
@@ -275,7 +277,7 @@
   parent: DHComputerSquadsBase
   id: DHComputerSquadsRepublic
   name: garrison squad console
-  description: The garrison command's squad roster. Assign soldiers to the Alpha, Bravo, Charlie and Delta squads; their headsets get the squad key at once.
+  description: The garrison command's squad roster. Assign soldiers to the Alpha, Bravo and Charlie squads; their headsets get the squad key at once.
   components:
   - type: DHSquadConsole
     faction: Republic
@@ -292,7 +294,7 @@
   parent: DHComputerSquadsBase
   id: DHComputerSquadsEmpire
   name: landing force squad console
-  description: The Imperial Command's roster of landing force squads. Assign marines to the Tau, Epsilon and Omega squads; their headsets get the squad key at once.
+  description: The Imperial Command's roster of landing force squads. Assign marines to the Tau, Epsilon, Omega and Sigma squads; their headsets get the squad key at once.
   components:
   - type: DHSquadConsole
     faction: Empire
@@ -322,5 +324,5 @@
   id: Empire
   faction: Empire
   leaders: [ DHMarineSquadLeader ]
-  spread: [ DHMarineFieldMedic, DHMarineMachinegunner, DHMarineWeaponsSpecialist ]
+  spread: [ DHMarineFieldMedic, DHMarineMachinegunner, DHMarineWeaponsSpecialist, DHMarineCombatEngineer ]
   members: [ DHMarineRifleman ]

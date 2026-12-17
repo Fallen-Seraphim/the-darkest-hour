@@ -4,9 +4,9 @@ using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Carrier;
 using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Shuttles.Rift;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._DarkestHour.Assault;
-using Content.Shared._DarkestHour.Aviation;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Shuttles.Rift;
@@ -43,7 +43,6 @@ namespace Content.Server._DarkestHour.HeavyGuns;
 public sealed partial class DHSpaceTurretSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
-    [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
@@ -53,6 +52,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     [Dependency] private DHLandingSystem _landing = default!;
     [Dependency] private DHZLadderSystem _ladders = default!;
     [Dependency] private DHZTransitSystem _zTransit = default!;
+    [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private Robust.Shared.EntitySerialization.Systems.MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -162,7 +162,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     private void OnMapInit(Entity<DHSpaceTurretComponent> ent, ref MapInitEvent args)
     {
         CreateInterior(ent);
-        LinkAccess(ent);
+        if (!ent.Comp.SurfaceMount)
+            LinkAccess(ent);
     }
 
     private void CreateInterior(Entity<DHSpaceTurretComponent> ent)
@@ -204,10 +205,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             BuildBox(grid, layout);
         }
 
-        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid.Owner);
-        EnsureComp<GasTileOverlayComponent>(grid.Owner);
-        _atmos.RebuildGridAtmosphere((grid.Owner, gridAtmos, grid.Comp));
-
+        // Spawn airtight hatches / wallmounts BEFORE filling air — RebuildGridAtmosphere
+        // samples anchored Airtight on each tile; early rebuild left viewport holes as vents.
         foreach (var entry in layout.Entities)
         {
             if (!_proto.HasIndex(entry.Proto))
@@ -221,6 +220,12 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             if (entry.Rot != 0f)
                 _transform.SetLocalRotation(uid, Angle.FromDegrees(entry.Rot));
         }
+
+        SealPerimeter(grid, layout);
+
+        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid.Owner);
+        EnsureComp<GasTileOverlayComponent>(grid.Owner);
+        _atmos.RebuildGridAtmosphere((grid.Owner, gridAtmos, grid.Comp));
 
         var children = Transform(grid.Owner).ChildEnumerator;
         while (children.MoveNext(out var uid))
@@ -250,6 +255,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             if (TryComp<DHSpaceTurretFccComponent>(uid, out var fcc))
             {
                 fcc.Turret = ent;
+                fcc.Domain = ent.Comp.DefaultDomain;
                 Dirty(uid, fcc);
                 ent.Comp.Fcc = uid;
             }
@@ -283,6 +289,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
     private void BuildBox(Entity<MapGridComponent> grid, DHVehicleInteriorPrototype layout)
     {
+        // Floor only on the cabin footprint. Perimeter wall tiles still get floor under the
+        // wall entity (SS14 standard); no floor is placed outside Size.
         var floor = new Tile(((ContentTileDefinition) _tileDef[layout.Floor]).TileId);
         var tiles = new List<(Vector2i, Tile)>();
         for (var x = 0; x < layout.Size.X; x++)
@@ -293,6 +301,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
         _map.SetTiles(grid.Owner, grid.Comp, tiles);
 
+        // Wall-replacing entities (hatches without onWall) skip the plastitanium wall.
+        // Wallmounts (onWall) keep the airtight wall underneath.
         var occupied = new HashSet<Vector2i>();
         foreach (var entry in layout.Entities)
         {
@@ -309,6 +319,43 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
                 {
                     Spawn(layout.Wall, new EntityCoordinates(grid.Owner, x + 0.5f, y + 0.5f));
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Any perimeter tile without an airtight entity gets a wall. Catches layout mistakes
+    /// (e.g. non-airtight viewport replacing a wall) so the cabin cannot vent to map space.
+    /// </summary>
+    private void SealPerimeter(Entity<MapGridComponent> grid, DHVehicleInteriorPrototype layout)
+    {
+        if (layout.Size.X <= 0 || layout.Size.Y <= 0)
+            return;
+
+        for (var x = 0; x < layout.Size.X; x++)
+        {
+            for (var y = 0; y < layout.Size.Y; y++)
+            {
+                if (x != 0 && y != 0 && x != layout.Size.X - 1 && y != layout.Size.Y - 1)
+                    continue;
+
+                var indices = new Vector2i(x, y);
+                var sealedTile = false;
+                foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, indices))
+                {
+                    if (HasComp<AirtightComponent>(uid))
+                    {
+                        sealedTile = true;
+                        break;
+                    }
+                }
+
+                if (sealedTile)
+                    continue;
+
+                Log.Warning(
+                    $"Space turret interior {layout.ID}: perimeter {indices} lacked Airtight; spawning {layout.Wall}");
+                Spawn(layout.Wall, new EntityCoordinates(grid.Owner, x + 0.5f, y + 0.5f));
             }
         }
     }
@@ -787,23 +834,51 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         systemId = string.Empty;
         error = null;
 
-        if (!TryGetSystemPose(turret, out var systemMap, out var mapOrigin, out systemId))
+        if (!TryGetSystemPose(turret, out var systemMap, out var mapOrigin, out systemId, out var surfaceBody))
         {
             error = Loc.GetString("dh-space-turret-not-in-system");
             return false;
         }
 
-        if (!Exists(targetGrid) || !HasComp<MapGridComponent>(targetGrid) ||
-            Transform(targetGrid).MapUid != systemMap)
+        if (!Exists(targetGrid) || !HasComp<MapGridComponent>(targetGrid))
         {
             error = Loc.GetString("dh-heavy-gun-bad-target");
             return false;
         }
 
-        var turretPos = _transform.GetWorldPosition(turret);
-        var targetPos = _transform.GetWorldPosition(targetGrid);
-        var ownVel = GridVelocity(Transform(turret).GridUid);
-        var targetVel = GridVelocity(targetGrid);
+        var targetMap = Transform(targetGrid).MapUid;
+        var hovering = false;
+        if (surfaceBody is { } body)
+        {
+            var atmo = _landing.GetAtmosphere(systemId, body.Id);
+            hovering = atmo != null && targetMap == atmo;
+            if (!hovering && targetMap != systemMap)
+            {
+                error = Loc.GetString("dh-heavy-gun-bad-target");
+                return false;
+            }
+
+            if (!hovering && targetMap == systemMap && !_heavyGuns.RadarCovers(turret))
+            {
+                error = Loc.GetString("dh-heavy-gun-bad-target");
+                return false;
+            }
+        }
+        else if (targetMap != systemMap)
+        {
+            error = Loc.GetString("dh-heavy-gun-bad-target");
+            return false;
+        }
+
+        // С поверхности: «своя» точка на карте системы — центр тела; с корабля — мировая поза башни.
+        var turretPos = surfaceBody is { } sb
+            ? mapOrigin + sb.Position
+            : _transform.GetWorldPosition(turret);
+        var targetPos = hovering
+            ? turretPos + new Vector2(0f, MathF.Max(500f, DHLandingSystem.HoverAltitude))
+            : _transform.GetWorldPosition(targetGrid);
+        var ownVel = surfaceBody != null ? Vector2.Zero : GridVelocity(Transform(turret).GridUid);
+        var targetVel = hovering ? Vector2.Zero : GridVelocity(targetGrid);
         var flightSec = (float) turret.Comp.FlightTime.TotalSeconds;
 
         var aim = targetPos;
@@ -830,38 +905,95 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         }
 
         var delta = aim - turretPos;
-        var range = delta.Length();
-        if (range > turret.Comp.SpaceRange || range < 1f)
+        var maxRange = surfaceBody != null ? turret.Comp.OrbitalRange : turret.Comp.SpaceRange;
+        float range;
+        if (hovering)
+            range = DHLandingSystem.HoverAltitude;
+        else if (surfaceBody is { } rangeBody)
+            range = delta.Length() - rangeBody.Radius;
+        else
+            range = delta.Length();
+        if (range > maxRange || range < 1f)
         {
             error = Loc.GetString("dh-heavy-gun-bad-target");
             return false;
         }
 
-        // Traverse относительно мировой ориентации башни (нос = local +X после world rot).
-        var worldRot = _transform.GetWorldRotation(turret);
-        var local = (-worldRot).RotateVec(delta);
-        traverse = NormalizeDegrees(MathF.Atan2(local.Y, local.X) * 180f / MathF.PI);
-        // Elevation: ближе — ниже, дальше — выше (плоская карта; «высота» эмулируется дальностью).
-        elevation = Math.Clamp(20f + range / turret.Comp.SpaceRange * 50f, 10f, 80f);
+        if (hovering)
+        {
+            // Зенитный огонь по висящему кораблю: высокий угол, траверс оставляем текущим.
+            traverse = turret.Comp.Traverse;
+            elevation = 78f;
+        }
+        else
+        {
+            // Traverse относительно мировой ориентации башни (нос = local +X после world rot).
+            var worldRot = _transform.GetWorldRotation(turret);
+            var local = (-worldRot).RotateVec(delta);
+            traverse = NormalizeDegrees(MathF.Atan2(local.Y, local.X) * 180f / MathF.PI);
+            // Elevation: с поверхности в зенит выше; с корабля — по дальности на плоской карте.
+            elevation = surfaceBody != null
+                ? Math.Clamp(55f + range / maxRange * 30f, 50f, 85f)
+                : Math.Clamp(20f + range / maxRange * 50f, 10f, 80f);
+        }
 
         systemOrigin = turretPos - mapOrigin;
         systemTarget = aim - mapOrigin;
         return true;
     }
 
+    /// <summary>
+    /// Корабль на карте системы, либо наземная батарея → система через поверхность тела.
+    /// </summary>
     private bool TryGetSystemPose(Entity<DHSpaceTurretComponent> turret, out EntityUid systemMap, out Vector2 origin,
-        out string systemId)
+        out string systemId, out DHCelestialBody? surfaceBody)
     {
         systemMap = default;
         origin = default;
         systemId = string.Empty;
+        surfaceBody = null;
+
+        if (TryGetSurfaceBody(turret, out var system, out var body, out systemMap, out origin))
+        {
+            systemId = system.ID;
+            surfaceBody = body;
+            return true;
+        }
 
         var shipMap = _carrierDecks.BaseMap(Transform(turret).MapUid);
-        if (shipMap == null || !_celestial.TryGetSystem(shipMap.Value, out var system, out origin))
+        if (shipMap == null || !_celestial.TryGetSystem(shipMap.Value, out var spaceSystem, out origin))
             return false;
 
         systemMap = shipMap.Value;
-        systemId = system.ID;
+        systemId = spaceSystem.ID;
+        return true;
+    }
+
+    private bool TryGetSurfaceBody(EntityUid uid, out DHStarSystemPrototype system, out DHCelestialBody body,
+        out EntityUid systemMap, out Vector2 origin)
+    {
+        system = default!;
+        body = default!;
+        systemMap = default;
+        origin = default;
+
+        var map = Transform(uid).MapUid;
+        if (map is { } cm && _zLevels.TryGetLevel(cm, out var level))
+            map = _zLevels.LevelMap(level.Stack, 0) ?? cm;
+
+        if (!TryComp<DHPlanetSurfaceMapComponent>(map, out var surface) ||
+            _celestial.GetSystemMap(surface.System) is not { } sysMap ||
+            !_celestial.TryGetSystem(sysMap, out system, out origin))
+        {
+            return false;
+        }
+
+        var found = system.Bodies.Find(b => b.Id == surface.Body);
+        if (found == null)
+            return false;
+
+        body = found;
+        systemMap = sysMap;
         return true;
     }
 
@@ -966,6 +1098,14 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
     private void OnFccSetDomain(Entity<DHSpaceTurretFccComponent> ent, ref DHSpaceTurretFccSetDomainMessage args)
     {
+        if (ent.Comp.Turret is { } turret &&
+            TryComp<DHSpaceTurretComponent>(turret, out var turretComp) &&
+            turretComp.LockDomain)
+        {
+            UpdateFccUi(ent);
+            return;
+        }
+
         ent.Comp.Domain = args.Domain;
         Dirty(ent);
         UpdateFccUi(ent);
@@ -1291,8 +1431,47 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     private List<DHSpaceTurretShipEntry> SpaceTargets(Entity<DHSpaceTurretComponent> turret)
     {
         var result = new List<DHSpaceTurretShipEntry>();
-        if (!TryGetSystemPose(turret, out var systemMap, out var origin, out _))
+        if (!TryGetSystemPose(turret, out var systemMap, out var origin, out var systemId, out var surfaceBody))
             return result;
+
+        // Наземная батарея: корабли на орбите тела (нужна РЛС) + висящие в атмосфере.
+        if (surfaceBody is { } body)
+        {
+            var radar = _heavyGuns.RadarCovers(turret);
+            if (radar)
+            {
+                var orbital = EntityQueryEnumerator<ShuttleComponent, TransformComponent, MapGridComponent>();
+                while (orbital.MoveNext(out var uid, out _, out var xform, out _))
+                {
+                    if (xform.MapUid != systemMap)
+                        continue;
+
+                    var altitude = Vector2.Distance(_transform.GetWorldPosition(xform) - origin, body.Position) -
+                                   body.Radius;
+                    if (altitude > turret.Comp.OrbitalRange || altitude < 0f)
+                        continue;
+
+                    var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
+                    result.Add(new DHSpaceTurretShipEntry(GetNetEntity(uid), label, altitude));
+                }
+            }
+
+            if (_landing.GetAtmosphere(systemId, body.Id) is { } atmosphereMap)
+            {
+                var hovering = EntityQueryEnumerator<ShuttleComponent, TransformComponent, MapGridComponent>();
+                while (hovering.MoveNext(out var uid, out _, out var xform, out _))
+                {
+                    if (xform.MapUid != atmosphereMap)
+                        continue;
+
+                    var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
+                    result.Add(new DHSpaceTurretShipEntry(GetNetEntity(uid), label, DHLandingSystem.HoverAltitude));
+                }
+            }
+
+            result.Sort((a, b) => a.Range.CompareTo(b.Range));
+            return result;
+        }
 
         var selfGrid = Transform(turret).GridUid;
         var selfGroup = selfGrid != null
@@ -1306,10 +1485,6 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
             // Не целимся в собственные палубы авианосца.
             if (selfGroup != null && selfGroup.Contains(uid))
-                continue;
-
-            // Тяжёлый истребитель в космосе вне досягаемости ПКО / космических турелей.
-            if (TryComp<DHAircraftComponent>(uid, out var plane) && _aircraft.IsSpaceborne((uid, plane)))
                 continue;
 
             var delta = _transform.GetWorldPosition(xform) - _transform.GetWorldPosition(turret);
@@ -1415,6 +1590,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             ready,
             status,
             ent.Comp.Domain,
+            turretComp.LockDomain,
             ent.Comp.Solution,
             bodies,
             ent.Comp.SelectedBody,
@@ -1469,7 +1645,9 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushMarkup(Loc.GetString("dh-space-turret-examine",
+        args.PushMarkup(Loc.GetString(ent.Comp.SurfaceMount
+                ? "dh-surface-battery-examine"
+                : "dh-space-turret-examine",
             ("caliber", ent.Comp.Caliber),
             ("barrels", ent.Comp.Barrels),
             ("traverse", ent.Comp.Traverse.ToString("0.0")),

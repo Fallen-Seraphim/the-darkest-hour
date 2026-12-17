@@ -9,6 +9,7 @@ public static class ContentPostShaderIds
     public const string TargetOutline = "target-outline";
     public const string DragDropOutline = "drag-drop-outline";
     public const string WaterSubmersion = "water-submersion"; // DarkestHour: погружение в воду (RMC-14)
+    public const string SoftCharacterRim = "dh-soft-character-rim"; // DarkestHour: soft dark rim on mobs
 
     public static readonly string[] BeforeOutlines =
     {

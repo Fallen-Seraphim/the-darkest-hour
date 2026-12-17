@@ -3,7 +3,7 @@
   name: dh-chat-radio-squad-foxtrot
   keycode: '8'
   frequency: 149.7
-  color: "#5fb0ff"
+  color: "#8eb4c8"
   longRange: true
 
 - type: radioChannel
@@ -11,7 +11,31 @@
   name: dh-chat-radio-squad-omicron
   keycode: '9'
   frequency: 149.9
-  color: "#ffb347"
+  color: "#c9a05a"
+  longRange: true
+
+- type: radioChannel
+  id: DHSquadGolf
+  name: dh-chat-radio-squad-golf
+  keycode: '0'
+  frequency: 150.1
+  color: "#7a9e6e"
+  longRange: true
+
+- type: radioChannel
+  id: DHSquadGolf
+  name: dh-chat-radio-squad-golf
+  keycode: 'G'
+  frequency: 150.1
+  color: "#c77dff"
+  longRange: true
+
+- type: radioChannel
+  id: DHSquadHotel
+  name: dh-chat-radio-squad-hotel
+  keycode: 'H'
+  frequency: 150.3
+  color: "#5fe07a"
   longRange: true
 
 - type: entity
@@ -32,15 +56,38 @@
     channels: [ DHSquadOmicron ]
     defaultChannel: DHSquadOmicron
 
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadGolf
+  name: Golf squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadGolf ]
+    defaultChannel: DHSquadGolf
+
+<<<<<<< HEAD
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadHotel
+  name: Hotel squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadHotel ]
+    defaultChannel: DHSquadHotel
+
+=======
+>>>>>>> origin/cursor/squad-icons-three-ef7c
 - type: dhSquad
   id: Foxtrot
   name: dh-squad-name-foxtrot
   faction: Expedition
   channel: DHSquadFoxtrot
   key: DHEncryptionKeySquadFoxtrot
-  color: "#5fb0ff"
+  color: "#8eb4c8"
   order: 0
-  trackerAlert: DHSquadTrackerAlpha
+  trackerAlert: DHSquadTrackerFoxtrot
+  icon: DHSquadIconFoxtrot
+  leaderIcon: DHSquadIconFoxtrotLeader
 
 - type: dhSquad
   id: Omicron
@@ -48,21 +95,56 @@
   faction: Expedition
   channel: DHSquadOmicron
   key: DHEncryptionKeySquadOmicron
-  color: "#ffb347"
+  color: "#c9a05a"
   order: 1
-  trackerAlert: DHSquadTrackerBravo
+  trackerAlert: DHSquadTrackerOmicron
+  icon: DHSquadIconOmicron
+  leaderIcon: DHSquadIconOmicronLeader
+
+- type: dhSquad
+  id: Golf
+  name: dh-squad-name-golf
+  faction: Expedition
+  channel: DHSquadGolf
+  key: DHEncryptionKeySquadGolf
+  color: "#7a9e6e"
+  order: 2
+  trackerAlert: DHSquadTrackerGolf
+  icon: DHSquadIconGolf
+  leaderIcon: DHSquadIconGolfLeader
+
+- type: dhSquad
+  id: Golf
+  name: dh-squad-name-golf
+  faction: Expedition
+  channel: DHSquadGolf
+  key: DHEncryptionKeySquadGolf
+  color: "#c77dff"
+  order: 2
+  trackerAlert: DHSquadTrackerCharlie
+
+- type: dhSquad
+  id: Hotel
+  name: dh-squad-name-hotel
+  faction: Expedition
+  channel: DHSquadHotel
+  key: DHEncryptionKeySquadHotel
+  color: "#5fe07a"
+  order: 3
+  trackerAlert: DHSquadTrackerDelta
 
 - type: dhSquadRoster
   id: Expedition
   faction: Expedition
   leaders: [ DHEKSergeant ]
-  spread: [ DHEKMedic, DHEKMachinegunner, DHEKFlamer, DHEKEngineer ]
+  spread: [ DHEKMedic, DHEKMachinegunner, DHEKWeaponsSpecialist, DHEKEngineer, DHEKFlamer ]
   members: [ DHEKRifleman ]
 
 - type: entity
   parent: DHComputerSquadsBase
   id: DHComputerSquadsExpedition
   name: expedition squad console
+  description: The Expeditionary Corps squad roster. Assign soldiers to Foxtrot, Omicron and Golf; their headsets get the squad key at once.
   components:
   - type: DHSquadConsole
     faction: Expedition

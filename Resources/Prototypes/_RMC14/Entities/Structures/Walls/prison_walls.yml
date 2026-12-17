@@ -1,0 +1,61 @@
+# Prison walls from RMC-14 (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: CMWallMetal
+  id: RMCWallPrison
+  name: metal wall
+  description: A huge chunk of metal used to separate rooms.
+  suffix: Prison
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_wall.rsi
+    state: metal
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_wall.rsi
+    state: metal
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: metal
+
+- type: entity
+  parent: RMCBaseWallReinforced
+  id: RMCWallPrisonReinforced
+  name: reinforced metal wall
+  description: A huge chunk of ultra-reinforced metal used to separate rooms.
+  suffix: Prison
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: rwall
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallPrisonHull
+  name: heavy reinforced wall
+  description: A huge chunk of ultra-reinforced metal used to separate rooms. Looks virtually indestructible.
+  suffix: Prison, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: hwall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: rwall

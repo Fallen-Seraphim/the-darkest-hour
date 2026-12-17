@@ -2,7 +2,6 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Atmos.Fire;
-using Content.Server._DarkestHour.Sectors;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Decals;
 using Content.Server.Explosion.EntitySystems;
@@ -46,8 +45,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
-    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
-    [Dependency] private Content.Server._DarkestHour.Carrier.DHShipShieldSystem _shipShield = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private DHAssaultRuleSystem _assault = default!;
@@ -73,7 +70,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZTransitSystem _zTransit = default!;
-    [Dependency] private DHSectorSystem _sectors = default!;
 
     /// <summary>Удар с орбиты по крыше: радиус пролома и доля силы, что проходит под одноэтажную крышу.</summary>
     private const float RoofBreakRadius = 2.5f;
@@ -123,28 +119,17 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         /// <summary>Мина миномёта: свой свист на подлёте.</summary>
         public bool Mortar;
 
-        /// <summary>
-        /// Пехотная пушка: навес может ударить по −1 только через открытую вертикальную шахту/люк
-        /// (<see cref="Content.Shared._DarkestHour.Levels.DHZLevelSystem.ImpactPointThroughOpenShaft"/>),
-        /// когда угол возвышения достаточно крутой (CMU-polish по градусу).
-        /// Корабельная артиллерия и миномёты — false.
-        /// </summary>
-        public bool OpenShaft;
-
         /// <summary>Чей выстрел: своя ПВО его не сбивает.</summary>
         public DHAssaultFaction? Faction;
 
         /// <summary>Консоль, с которой стреляли: ей — доклад о результате (перехват, промах, попадание).</summary>
         public EntityUid? Console;
 
-        /// <summary>Откуда пришёл снаряд (для выбора сегмента щита); null — без направления.</summary>
-        public MapCoordinates? Origin;
-
         /// <summary>Оверлей карты системы (предсказанный след); 0 — без оверлея.</summary>
         public int MapShellId;
     }
 
-    /// <summary>Дешёвый предсказанный снаряд для карты системы / разрыва / марша.</summary>
+    /// <summary>Дешёвый предсказанный снаряд для карты системы / разрыва.</summary>
     private sealed class MapShell
     {
         public int Id;
@@ -574,39 +559,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                Vector2.Distance(_transform.GetWorldPosition(target) - origin, body.Position) - body.Radius <= range;
     }
 
-    /// <summary>
-    /// Мягкий гейт орбиты: авианосец Осады «над» долготой орудия. Нет кампании — не гейтим.
-    /// </summary>
-    private bool OrbitAllowsAntiOrbital(EntityUid gunOrConsole, EntityUid? targetGrid)
-    {
-        if (!_carrierOrbit.HasLiveOrbit())
-            return true;
-
-        // Гейтим только удары по авианосцу Осады (корпус с орбитой кампании).
-        if (targetGrid is not { } grid)
-            return true;
-
-        var hull = _carrierDecks.HullOf(grid);
-        if (!HasComp<DHAssaultCarrierComponent>(hull))
-            return true;
-
-        return _carrierOrbit.CarrierOverGun(_transform.GetWorldPosition(gunOrConsole));
-    }
-
-    /// <summary>ОБ: точка удара в покрытии долготы авианосца.</summary>
-    private bool OrbitAllowsArtillery(EntityUid console, Vector2 surfaceAim)
-    {
-        if (!_carrierOrbit.HasLiveOrbit())
-            return true;
-
-        // Только консоли на авианосце Осады.
-        if (Transform(console).GridUid is not { } grid ||
-            !HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(grid)))
-            return true;
-
-        return _carrierOrbit.CoversSurfacePoint(surfaceAim);
-    }
-
     /// <summary>Артиллерия: тела под кораблём — с орбиты в пределах дальности или тело, в атмосфере которого он висит.</summary>
     private List<(DHStarSystemPrototype System, DHCelestialBody Body, float Altitude)> ArtilleryBodies(
         Entity<DHHeavyGunConsoleComponent> ent)
@@ -670,16 +622,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                     if (!radar || xform.MapUid != systemMap || !HasComp<MapGridComponent>(uid))
                         continue;
 
-                    // Истребитель в космосе — не цель ПКО (предпочтение 2026-12-11).
-                    if (TryComp<Content.Shared._DarkestHour.Aviation.DHAircraftComponent>(uid, out var plane) &&
-                        _aircraft.IsSpaceborne((uid, plane)))
-                        continue;
-
                     var altitude = Vector2.Distance(_transform.GetWorldPosition(xform) - origin, body.Position) - body.Radius;
                     if (altitude > ent.Comp.OrbitalRange)
-                        continue;
-
-                    if (!OrbitAllowsAntiOrbital(ent, uid))
                         continue;
 
                     var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
@@ -693,9 +637,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                     while (hovering.MoveNext(out var uid, out _, out var xform))
                     {
                         if (xform.MapUid != atmosphereMap || !HasComp<MapGridComponent>(uid))
-                            continue;
-
-                        if (!OrbitAllowsAntiOrbital(ent, uid))
                             continue;
 
                         var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
@@ -728,23 +669,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 if (ent.Comp.SelectedBody == null || bodies.Find(b => b.Id == ent.Comp.SelectedBody) == null)
                     ent.Comp.SelectedBody = bodies.Count > 0 ? bodies[0].Id : null;
 
-                if (bodies.Count == 0)
-                {
-                    status2 = Loc.GetString("dh-heavy-gun-no-bodies",
-                        ("range", DHCelestial.FormatDistance(ent.Comp.ArtilleryRange)));
-                }
-                else if (Transform(ent).GridUid is { } artGrid &&
-                         HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(artGrid)) &&
-                         _carrierOrbit.TryGetOrbit(out var artOrbit))
-                {
-                    status2 = Loc.GetString("dh-heavy-gun-bodies-orbit",
-                        ("longitude", DHCarrierOrbitMath.ToDegrees(artOrbit.OrbitAngle).ToString("0")),
-                        ("arc", (DHCarrierOrbitMath.ToDegrees(artOrbit.CoverageHalfAngle) * 2f).ToString("0")));
-                }
-                else
-                {
-                    status2 = Loc.GetString("dh-heavy-gun-bodies-found");
-                }
+                status2 = bodies.Count == 0
+                    ? Loc.GetString("dh-heavy-gun-no-bodies", ("range", DHCelestial.FormatDistance(ent.Comp.ArtilleryRange)))
+                    : Loc.GetString("dh-heavy-gun-bodies-found");
             }
             else
             {
@@ -796,12 +723,14 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 selected.Add(uid.Value);
         }
 
-        Strike? template = null;
-        string? mapSystemId = null;
-        Vector2 mapOrigin = default;
-        Vector2 mapTarget = default;
-        var hasMapShell = false;
+        // Surface strikes (orbit → ground) go through crewed space turrets (FCC/TCC), not breech OB.
+        if (ent.Comp.Role == DHGunRole.Artillery)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-heavy-gun-use-turrets"), ent, args.Actor);
+            return;
+        }
 
+        Strike? template = null;
         if (ent.Comp.Role == DHGunRole.AntiOrbital)
         {
             if (args.Target is not { } targetNet || !TryGetEntity(targetNet, out var target) ||
@@ -813,42 +742,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 return;
             }
 
-            if (!OrbitAllowsAntiOrbital(ent, target))
-            {
-                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-orbit-out-of-arc"), ent, args.Actor);
-                return;
-            }
-
             template = new Strike { Role = DHGunRole.AntiOrbital, TargetGrid = target.Value };
-            hasMapShell = TryAntiOrbitalMapEndpoints(ent, target.Value, targetSystem, body, systemMap, origin,
-                out mapSystemId, out mapOrigin, out mapTarget);
         }
         else
         {
-            var bodyId = args.Body;
-            var reachable = ArtilleryBodies(ent).Find(r => r.Body.Id == bodyId);
-            if (bodyId == null || reachable.Body == null ||
-                _landing.GetSurface(reachable.System.ID, reachable.Body.Id) is not { } surface ||
-                !float.IsFinite(args.Position.X) || !float.IsFinite(args.Position.Y) ||
-                MathF.Abs(args.Position.X) > ent.Comp.TargetZone || MathF.Abs(args.Position.Y) > ent.Comp.TargetZone)
-            {
-                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
-                return;
-            }
-
-            if (!OrbitAllowsArtillery(ent, args.Position))
-            {
-                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-orbit-out-of-arc"), ent, args.Actor);
-                return;
-            }
-
-            template = new Strike
-            {
-                Role = DHGunRole.Artillery,
-                Target = new MapCoordinates(args.Position, Transform(surface).MapID),
-            };
-            hasMapShell = TryArtilleryMapEndpoints(ent, reachable.System, reachable.Body, args.Position,
-                out mapSystemId, out mapOrigin, out mapTarget);
+            _popup.PopupEntity(Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
+            return;
         }
 
         var fired = 0;
@@ -860,7 +759,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 continue;
             }
 
-            var flight = gun.Comp.FlightTime + TimeSpan.FromSeconds(fired * 1.5);
             var strike = new Strike
             {
                 Role = template.Role,
@@ -872,7 +770,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 Target = template.Target,
                 Faction = FactionOf(ent),
                 Console = ent.Owner,
-                Origin = _transform.GetMapCoordinates(gun.Owner),
                 ImpactAt = _timing.CurTime + gun.Comp.FlightTime + TimeSpan.FromSeconds(fired * 1.5),
             };
 
@@ -882,14 +779,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 strike.Target = new MapCoordinates(strike.Target.Position + spread, strike.Target.MapId);
             }
 
-            if (hasMapShell && mapSystemId != null)
-            {
-                strike.MapShellId = RegisterSystemMapShell(mapSystemId, mapOrigin, mapTarget, flight,
-                    friendly: strike.Faction != DHAssaultFaction.Republic);
-            }
-
             Del(shell);
-            DropHeavyCasing(gun);
             gun.Comp.NextShot = _timing.CurTime + gun.Comp.ReloadTime;
             gun.Comp.Shots++;
             Muzzle(gun);
@@ -919,24 +809,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             var kick = _random.NextAngle().ToVec() * 0.6f;
             _recoil.KickCamera(actor, kick);
         }
-    }
-
-    private static readonly SoundSpecifier HeavyCasingSound =
-        new SoundPathSpecifier("/Audio/Weapons/Guns/Casings/shotgun_fall.ogg");
-
-    /// <summary>Spent casing beside the breech after an OB / anti-orbital shot.</summary>
-    private void DropHeavyCasing(Entity<DHHeavyGunBreechComponent> gun)
-    {
-        if (gun.Comp.Casing is not { } casing)
-            return;
-
-        var coords = _transform.GetMapCoordinates(gun);
-        var facing = _transform.GetWorldRotation(gun).ToWorldVec();
-        var side = new Vector2(-facing.Y, facing.X) * _random.NextFloat(-0.6f, 0.6f);
-        var at = coords.Position - facing * _random.NextFloat(0.4f, 0.9f) + side;
-        var spawned = Spawn(casing, new MapCoordinates(at, coords.MapId));
-        _transform.SetWorldRotation(spawned, _random.NextAngle());
-        _audio.PlayPvs(HeavyCasingSound, spawned);
     }
 
     /// <summary>
@@ -989,12 +861,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         EntityUid? muzzleFrom = null,
         int mapShellId = 0)
     {
-        MapCoordinates? origin = null;
-        if (muzzleFrom is { } muzzle && Exists(muzzle))
-            origin = _transform.GetMapCoordinates(muzzle);
-        else if (reportTo is { } console && Exists(console))
-            origin = _transform.GetMapCoordinates(console);
-
         _strikes.Add(new Strike
         {
             Role = DHGunRole.AntiOrbital,
@@ -1007,7 +873,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             ImpactAt = _timing.CurTime + flightTime,
             Faction = faction,
             Console = reportTo,
-            Origin = origin,
             MapShellId = mapShellId,
         });
 
@@ -1017,7 +882,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
     /// <summary>
     /// Живые снаряды для карты системы (предсказанные Origin→Target по времени полёта).
-    /// Космотурели / внешняя ОБ могут звать <see cref="RegisterSystemMapShell"/> при выстреле.
+    /// Космотурели зовут <see cref="RegisterSystemMapShell"/> при выстреле в Space.
     /// </summary>
     public void CollectSystemMapShells(string systemId, List<DHSystemMapShell> dest)
     {
@@ -1073,71 +938,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             if (_mapShells[i].Id == id)
                 _mapShells.RemoveAt(i);
         }
-    }
-
-    private bool TryArtilleryMapEndpoints(EntityUid console, DHStarSystemPrototype system, DHCelestialBody body,
-        Vector2 surfaceAim, out string systemId, out Vector2 origin, out Vector2 target)
-    {
-        systemId = system.ID;
-        origin = default;
-        target = default;
-
-        if (_celestial.GetSystemMap(system.ID) is not { } map ||
-            !_celestial.TryGetSystem(map, out _, out var mapOrigin))
-            return false;
-
-        origin = CarrierSystemPosition(console, system, body, map, mapOrigin);
-        var radial = surfaceAim.LengthSquared() > 1f
-            ? Vector2.Normalize(surfaceAim)
-            : new Vector2(MathF.Cos(DHCarrierOrbitMath.SurfaceAngle(surfaceAim)),
-                MathF.Sin(DHCarrierOrbitMath.SurfaceAngle(surfaceAim)));
-        if (radial.LengthSquared() < 0.0001f)
-            radial = Vector2.UnitX;
-        target = body.Position + radial * body.Radius;
-        return true;
-    }
-
-    private bool TryAntiOrbitalMapEndpoints(EntityUid console, EntityUid targetGrid, DHStarSystemPrototype system,
-        DHCelestialBody body, EntityUid systemMap, Vector2 mapOrigin, out string systemId, out Vector2 origin,
-        out Vector2 target)
-    {
-        systemId = system.ID;
-        var angle = DHCarrierOrbitMath.SurfaceAngle(_transform.GetWorldPosition(console));
-        origin = body.Position + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * body.Radius;
-
-        if (Transform(targetGrid).MapUid == systemMap)
-            target = _transform.GetWorldPosition(targetGrid) - mapOrigin;
-        else if (_carrierOrbit.TryGetCampaign(out var campaign) &&
-                 campaign.Comp.System == system.ID &&
-                 _carrierOrbit.BuildNavOverlay(system, system.ID) is { } overlay)
-            target = overlay.CarrierMarker;
-        else
-            target = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, body.Radius * 0.05f, angle);
-
-        return true;
-    }
-
-    private Vector2 CarrierSystemPosition(EntityUid console, DHStarSystemPrototype system, DHCelestialBody body,
-        EntityUid systemMap, Vector2 mapOrigin)
-    {
-        var shipMap = _carrierDecks.BaseMap(Transform(console).MapUid);
-        if (shipMap == systemMap && Transform(console).GridUid is { } grid)
-            return _transform.GetWorldPosition(grid) - mapOrigin;
-
-        if (_carrierOrbit.TryGetCampaign(out var campaign) && campaign.Comp.System == system.ID)
-        {
-            if (campaign.Comp.CarrierHull is { } hull && Exists(hull) && Transform(hull).MapUid == systemMap)
-                return _transform.GetWorldPosition(hull) - mapOrigin;
-
-            if (_carrierOrbit.BuildNavOverlay(system, system.ID) is { } overlay)
-                return overlay.CarrierMarker;
-
-            var orbit = campaign.Comp.Orbit;
-            return DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude,
-                orbit.OrbitAngle);
-        }
-
-        return DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, body.Radius * 0.05f, 0f);
     }
 
     #endregion
@@ -1236,10 +1036,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         while (interceptors.MoveNext(out var uid, out var comp, out var xform))
         {
             // На крыше дома ПВО бьёт как с земли; под крышей и под землёй — нет.
-            // HardJam глушит наведение ПВО; RadarNoise только ухудшает шанс (см. RadarFactor).
-            var aaFaction = FactionOf(uid) ?? DHAssaultFaction.Republic;
+            // РЭБ противника (пост РЭР, контейнер РЭБ самолёта) глушит наведение ПВО.
             if (comp.AirRange <= 0f || comp.Ammo <= 0 || now < comp.NextReady || !xform.Anchored || Unpowered(uid) ||
-                _ewRadar.HardJammed(uid, aaFaction) ||
+                _ewRadar.Jammed(uid, FactionOf(uid) ?? DHAssaultFaction.Republic) ||
                 DefenceGround(uid, xform) is not { } defenceGround ||
                 !TryComp<DHPlanetSurfaceMapComponent>(defenceGround, out var surface) ||
                 _landing.GetAtmosphere(surface.System, surface.Body) is not { } sky)
@@ -1268,8 +1067,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             while (carriers.MoveNext(out var carrier, out var carrierComp, out var carrierXform))
             {
                 if (carrierComp.Downed || carrierXform.MapUid != sky ||
-                    Vector2.Distance(_transform.GetWorldPosition(carrierXform), position) > comp.AirRange ||
-                    !OrbitAllowsAntiOrbital(uid, carrier))
+                    Vector2.Distance(_transform.GetWorldPosition(carrierXform), position) > comp.AirRange)
                 {
                     continue;
                 }
@@ -1332,31 +1130,16 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             {
                 var tile = _random.Pick(tiles);
                 hit = _map.GridTileToWorld(hitGrid, hitGridComp, tile.GridIndices);
+                _explosion.QueueExplosion(hit.Value, "Default", comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f,
+                    10f, null);
             }
 
-            // Живучесть авианосца: щит гасит кинетику снизу (Ventral), иначе пробоина + прямой урон / 2.
+            // Живучесть авианосца: пробоина в отсеке, прямой урон вдвое меньше (решение автора 2026-11-19).
             if (HasComp<DHAssaultCarrierComponent>(grid))
             {
-                var incoming = comp.AirDamage * CarrierDirectDamage;
-                var absorb = _shipShield.TryAbsorb(grid, incoming, from: null, fromBelow: true);
-                if (absorb.FullyBlocked)
-                    continue;
-
                 if (hit is { } point)
-                {
-                    _explosion.QueueExplosion(point, "Default",
-                        comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f, 10f, null);
                     _carrierDamage.Hit(hitGrid, point, false);
-                }
-
-                _assault.DamageCarrier(grid, absorb.AnyShield ? absorb.RemainingHullDamage : incoming);
-                continue;
-            }
-
-            if (hit is { } blast)
-            {
-                _explosion.QueueExplosion(blast, "Default",
-                    comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f, 10f, null);
+                _assault.DamageCarrier(grid, comp.AirDamage * CarrierDirectDamage);
             }
         }
     }
@@ -1408,15 +1191,10 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         if (strike.Role == DHGunRole.Artillery)
         {
             // Сверху бьёт в самый верхний пол в точке: крыша дома, иначе земля.
-            // Пехотная пушка (OpenShaft + крутой угол): при открытой шахте на 0 — удар на −1; сквозь бетон нельзя.
-            int level;
-            var impact = strike.OpenShaft
-                ? _zLevels.ImpactPointThroughOpenShaft(strike.Target, out level)
-                : _zLevels.ImpactPoint(strike.Target, out level);
+            var impact = _zLevels.ImpactPoint(strike.Target, out var level);
             if (strike.Mortar)
             {
                 // Миномёт (разрушаемость, решение автора 2026-11-19): бетонную крышу не берёт, лёгкую — проламывает.
-                // Удар по −1 через шахту — без «крыши» на поверхности.
                 var roofFlag = level == 0 && _zLevels.HasRoofFlag(impact);
                 if (strike.Warhead != DHWarhead.Flare && (level > 0 || roofFlag))
                     _battlefield.RoofStrike(strike.Target, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light, MortarRoofRadius);
@@ -1462,6 +1240,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         var tile = _random.Pick(tiles);
         var target = _map.GridTileToWorld(hitGrid, hitGridComp, tile.GridIndices);
+        Detonate(strike.Warhead, strike.Caliber, target, 0.6f, true);
 
         var damage = strike.HullDamage * strike.Warhead switch
         {
@@ -1470,28 +1249,10 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             DHWarhead.Cluster => 0.8f,
             _ => 1f,
         };
-        var direct = damage * CarrierDirectDamage;
-
-        // Энергетический щит гасит кинетику до взрыва/пробоин; при полном поглощении — доклад «щит».
-        var absorb = _shipShield.TryAbsorb(grid, direct, strike.Origin);
-        if (absorb.FullyBlocked)
-        {
-            Report(strike, absorb.EmitterBurned
-                ? "dh-heavy-gun-report-shielded-burn"
-                : "dh-heavy-gun-report-shielded");
-            return;
-        }
-
-        if (absorb.AnyShield)
-            direct = absorb.RemainingHullDamage;
-
-        Detonate(strike.Warhead, strike.Caliber, target, 0.6f, true);
         // Живучесть авианосца: пробоина (и пожар) в отсеке, куда попали; прямой урон вдвое меньше.
         _carrierDamage.Hit(hitGrid, target, strike.Warhead == DHWarhead.Incendiary);
-        _assault.DamageCarrier(grid, direct);
-        Report(strike, absorb.EmitterBurned
-            ? "dh-heavy-gun-report-hit-burn"
-            : "dh-heavy-gun-report-hit");
+        _assault.DamageCarrier(grid, damage * CarrierDirectDamage);
+        Report(strike, "dh-heavy-gun-report-hit");
     }
 
     /// <summary>Доклад стрелку у консоли: чем кончился выстрел.</summary>
@@ -1563,14 +1324,16 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     /// <summary>Подрыв боеголовки и следы на земле. <paramref name="vacuum"/> — можно пробить корпус в космос.</summary>
     private void Detonate(DHWarhead warhead, int caliber, MapCoordinates target, float scale, bool vacuum)
     {
-        var intensity = caliber * 1.2f * scale;
-        var radius = 2f + caliber / 150f;
+        // Caliber-weighted blast: larger naval guns scale up faster than linear (real HE ~ caliber²-ish).
+        var caliberFactor = 1.2f + caliber / 500f;
+        var intensity = caliber * caliberFactor * scale;
+        var radius = 2f + caliber / 120f;
 
-        PrepareGround(target, Math.Min(4f + caliber / 40f, 20f));
+        PrepareGround(target, Math.Min(4f + caliber / 35f, 24f));
 
         // Разрыв глушит всех вокруг (осветительная мина и дымовой — тихие).
         if (warhead is not (DHWarhead.Flare or DHWarhead.Smoke))
-            _hearing.Blast(target, caliber * 0.8f * scale, 6f + caliber / 25f, 0.4f + caliber / 500f);
+            _hearing.Blast(target, caliber * caliberFactor * 0.7f * scale, 6f + caliber / 20f, 0.4f + caliber / 450f);
 
         switch (warhead)
         {

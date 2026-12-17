@@ -1,4 +1,3 @@
-using Content.Server._DarkestHour.Sectors;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Parallax;
@@ -44,7 +43,6 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZTransitSystem _zTransit = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZLadderSystem _zLadders = default!;
-    [Dependency] private DHSectorSystem _sectors = default!;
 
     public override void Initialize()
     {
@@ -84,6 +82,10 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         else if (body.Biome != null && _proto.TryIndex(body.Biome.Value, out var biome))
         {
             _biome.EnsurePlanet(map, biome, mapLight: body.SurfaceLight);
+            // EnsurePlanet leaves Default (stars); ops/surface atmosphere uses DHSky.
+            var biomeParallax = EnsureComp<ParallaxComponent>(map);
+            biomeParallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+            Dirty(map, biomeParallax);
         }
         else
         {
@@ -128,9 +130,6 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         LoadUnderground(ent, grid, body);
         LoadLevels(ent, map, grid, body);
 
-        // Former DHSectorSystem StationPostInit — one subscription per component+event.
-        _sectors.EnsureCampaign(ent.Comp.System, ent.Comp.Body);
-
         if (ent.Comp.Mapped)
             return;
 
@@ -156,7 +155,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
-        // Небо атмосферы на поверхности (и дальше копируется на +Z через CreateEmptyLevel / CreateLevelMap).
+        // Ops-zone / mapped surface: same atmosphere sky as hover layer (body.Sky or DHSky).
         var parallax = EnsureComp<ParallaxComponent>(map);
         parallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
         Dirty(map, parallax);
@@ -293,12 +292,12 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
 
         _atmos.SetMapAtmosphere(mapUid, body.SurfaceGases.Count == 0, new GasMixture(moles, body.SurfaceTemperature));
 
-        // +Z крыши/этажи: то же небо, что у поверхности (не только L0). Подземка — без параллакса.
+        // +Z roofs/floors share surface sky; underground maps keep no parallax (look-through / dark).
         if (!underground)
         {
-            var parallax = EnsureComp<ParallaxComponent>(mapUid);
-            parallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
-            Dirty(mapUid, parallax);
+            var levelParallax = EnsureComp<ParallaxComponent>(mapUid);
+            levelParallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+            Dirty(mapUid, levelParallax);
         }
 
         var light = EnsureComp<MapLightComponent>(mapUid);
@@ -317,11 +316,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         _meta.SetEntityName(grid.Value, name);
         _station.AddGridToStation(ent.Owner, grid.Value);
         if (ent.Comp.LevelAtmosphere)
-        {
             FillAir(grid.Value);
-            // P4a/P4b: hermetic −levels + outdoor outside-mix for roofs; diggable virgin rock underground.
-            NormalizeLevelSpace(grid.Value, body, underground);
-        }
 
         return true;
     }
@@ -367,6 +362,5 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         ent.Comp.UndergroundGrid = grid.Value;
         _station.AddGridToStation(ent.Owner, grid.Value);
         FillAir(grid.Value);
-        NormalizeLevelSpace(grid.Value, body, underground: true);
     }
 }

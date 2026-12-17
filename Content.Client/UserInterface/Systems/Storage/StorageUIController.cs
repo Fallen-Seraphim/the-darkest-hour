@@ -428,7 +428,8 @@ public sealed partial class StorageUIController : UIController, IOnSystemChanged
         var offset = ItemGridPiece.GetCenterOffset(
             (DraggingGhost.Entity, null),
             new ItemStorageLocation(DraggingRotation, Vector2i.Zero),
-            EntityManager);
+            EntityManager,
+            DraggingGhost.StorageEntity);
 
         // I don't know why it divides the position by 2. Hope this helps! -emo
         LayoutContainer.SetPosition(DraggingGhost, UIManager.MousePositionScaled.Position / 2 - offset );

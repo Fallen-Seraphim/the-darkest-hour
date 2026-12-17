@@ -13,14 +13,17 @@
     quickEquip: false
     slots:
     - back
+  # DarkestHour (2026-12-17): CMU/RMC slot strip (same area as old 7×4 tetris grid) + fixed 1×1 cells.
   - type: Storage
     grid:
-    - 0,0,6,3
+    - 0,0,27,0
     maxItemSize: Huge
     blacklist:
       tags:
         - TrashBag
         - TrashBagHolding
+  - type: DHFixedItemSizeStorage
+    size: 1,1
   - type: ContainerContainer
     containers:
       storagebase: !type:Container

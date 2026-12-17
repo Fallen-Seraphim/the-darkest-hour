@@ -26,12 +26,6 @@
             "name": "CharlieLeader"
         },
         {
-            "name": "Delta"
-        },
-        {
-            "name": "DeltaLeader"
-        },
-        {
             "name": "Tau"
         },
         {
@@ -48,6 +42,24 @@
         },
         {
             "name": "OmegaLeader"
+        },
+        {
+            "name": "Foxtrot"
+        },
+        {
+            "name": "FoxtrotLeader"
+        },
+        {
+            "name": "Omicron"
+        },
+        {
+            "name": "OmicronLeader"
+        },
+        {
+            "name": "Golf"
+        },
+        {
+            "name": "GolfLeader"
         }
     ]
 }

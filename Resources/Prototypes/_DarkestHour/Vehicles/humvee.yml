@@ -86,18 +86,6 @@
   # Повреждения на спрайте, как в RMC-14 (решение автора 2026-11-26).
   - type: DHVehicleDamageVisuals
     hull: [ damagedFrame ]
-  # Топливо (осада п. 10 / P2b).
-  - type: Solution
-    id: fuel
-    solution:
-      maxVol: 200
-      reagents:
-      - ReagentId: WeldingFuel
-        Quantity: 200
-  - type: RefillableSolution
-    solution: fuel
-  - type: ExaminableSolution
-    solution: fuel
   - type: DHVehicleHardpoints
     family: Humvee
     slots:
@@ -119,9 +107,8 @@
   name: Republic humvee
   components:
   - type: DHVehicle
+    turretMaxAngleSpeedDegrees: 100 # light turret, faster than APC/tank
     mapIcon: Light
-    usesFuel: true
-    fuelPerSecond: 0.1
     maxIntegrity: 600
     faction: Republic
     hullHalfSize: 0.9,1.45
@@ -144,8 +131,6 @@
     color: "#6b6b66"
   - type: DHVehicle
     mapIcon: Light
-    usesFuel: true
-    fuelPerSecond: 0.1
     maxIntegrity: 600
     faction: Empire
     hullHalfSize: 0.9,1.45
@@ -297,6 +282,19 @@
     spawn: DHVehicleDropPalletTankExpedition
     faction: Expedition
     lift: Heavy
+
+- type: entity
+  id: DHVehicleDeliveryAPCExpedition
+  name: colonial APC delivery order
+  description: A colonial APC is on its way to the corps light vehicle elevator.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: DHVehicleDelivery
+    spawn: DHVehicleDropPalletAPCExpedition
+    faction: Expedition
+    lift: Light
 
 - type: entity
   id: DHVehicleDeliveryPointRepublic

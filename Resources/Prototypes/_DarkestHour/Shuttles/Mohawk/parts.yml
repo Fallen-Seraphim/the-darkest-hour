@@ -1,0 +1,2935 @@
+# Сгенерировано Tools/_DarkestHour/mohawk/port.py из CMU Omaha (класс Mohawk).
+# Корпус продукта называется Mohawk (выбор vs Midway).
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkAdjustableLayer7d1bd1f6c5
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0.5,0.25"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkAdjustableLayer91a71b7f04
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0,0.25"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkAdjustableLayerf84e8b9774
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0,0.25"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkAdjustableLayerfae113eec8
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0.5,0.25"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody309f5b2892b6
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,11"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody313b06c96bd8
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,11"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody406094c2d2b4
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,12"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody419b6bb2ac7a
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,12"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody50ee8449c7fc
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,13"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBody51ba44fa8c85
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,13"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder007f701006c3
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,0"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder01bf0c46482d
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,0"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder0218059c512b
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,0"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder1005af785755
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,1"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder11bb6aeff949
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,1"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder206cff84cd98
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,2"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder21b4cb92ba9d
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,2"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder300548053a52
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,3"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder31ad136672f2
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,3"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkBorder32fcc8cff1cb
+  name: boarding ramp edging
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,3"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom00f8376e3156
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "5,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom0191a9cf3a34
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "6,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom02e4e1928357
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "7,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom03468fecf2b7
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "8,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom04b999c56a3d
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "9,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "9,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom05d16297de97
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "10,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "10,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom06fa88450e15
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "11,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "11,0"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom104727a9d354
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "5,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom119da1cce715
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "6,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom12a624818e0c
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "7,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom135245d7ec28
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "8,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom147c6ae76471
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "9,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "9,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom15d1497f78f3
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "10,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "10,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom16c080b0573a
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "11,1"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "11,1"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom30e5557891f8
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,3"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,3"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkBottom36d3625b6158
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,3"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,3"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkDecal94430644fb
+  name: dropship hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "decal"
+
+- type: entity
+  parent: DHMohawkLightBase
+  id: DHMohawkDouble10fdc607b4
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/items/lighting.rsi
+    offset: "-0.5,-0.375"
+    noRot: false
+    layers:
+    - state: "bptube1"
+      map: [ "enum.PoweredLightLayers.Base" ]
+  - type: PointLight
+    offset: "-0.5,-0.025"
+
+- type: entity
+  parent: DHMohawkLightBase
+  id: DHMohawkDouble282a0d5617
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/items/lighting.rsi
+    offset: "0,0"
+    noRot: false
+    layers:
+    - state: "bptube1"
+      map: [ "enum.PoweredLightLayers.Base" ]
+  - type: PointLight
+    offset: "0,0.35"
+
+- type: entity
+  parent: DHMohawkLightBase
+  id: DHMohawkDouble56db8e3126
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/items/lighting.rsi
+    offset: "0.5,-0.375"
+    noRot: false
+    layers:
+    - state: "bptube1"
+      map: [ "enum.PoweredLightLayers.Base" ]
+  - type: PointLight
+    offset: "0.5,-0.025"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha03de5e4a37
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,12"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,12"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha073b06e7cc
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,13"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,13"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha07607ac10e
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,11"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,11"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha1359023939
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha1b4489e2d5
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,17"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha1ca49d6025
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha1fbc647019
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha26681e347f
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,11"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,11"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha2ec109e968
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,4"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,4"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha2f44fc2d03
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha2f59bbd22b
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,16"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha2fd575a54a
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,11"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,11"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha31af2389c3
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha36d32ca803
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "5,16"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha3703ae4832
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha3860e36895
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha3947bd89f9
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha3c21072e2d
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,17"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha3e8a58d9cc
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,14"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha474156813c
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha4dc2a71e8c
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,18"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha4de876682d
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,18"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha50bfdb4449
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "3,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha560ef56bdd
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,11"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,11"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha57d9c599f3
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,6"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,6"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkDropshipOmaha5856d33933
+  name: dropship surveillance camera
+  components:
+  - type: Sprite
+    offset: "0,0.5"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha61fb934e52
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,2"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,2"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha669a53303f
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,7"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,7"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha6d47e71abe
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,5"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,5"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha6dd2371606
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha6eb29e319e
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,12"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,12"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha6f0f823869
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "7,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "7,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha70b56a2033
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,4"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,4"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkDropshipOmaha71577ed921
+  name: dropship surveillance camera
+  components:
+  - type: Sprite
+    offset: "-0,0.5"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkDropshipOmaha78b9d5179f
+  name: dropship surveillance camera
+  components:
+  - type: Sprite
+    offset: "0,1"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha7c81f7728f
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,12"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,12"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha7d0db1495b
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,13"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,13"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha7d66ebb64b
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,2"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,2"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha7e946dd0fb
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,12"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,12"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha882932eced
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,12"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "4,12"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha9009c43a11
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "5,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha951050d941
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,14"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmaha9e03db933d
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,3"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,3"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahaa169ecc0fb
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,16"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahaa6b1243ad6
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,16"
+
+- type: entity
+  parent: DHMohawkMachineBase
+  id: DHMohawkDropshipOmahab722f7bee0
+  name: dropship weapons console
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/controls.rsi
+    offset: "-0.03125,0.25"
+    layers:
+    - state: "system_monitor"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahab96b34e24c
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,11"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "4,11"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahac34ea84eec
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,16"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahac3bbabb17c
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "3,16"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkDropshipOmahac543afc4e9
+  name: dropship surveillance camera
+  components:
+  - type: Sprite
+    offset: "-0,0.5"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahac7a17ce6d6
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,5"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,5"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahacc59123a16
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,9"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,9"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahad5ac8f1828
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "1,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahadfe1e44d6d
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahae070bdfa6f
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "4,0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahae3d02524f6
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,3"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "0,3"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahaea81968d66
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,7"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,7"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkDropshipOmahaece21473a3
+  name: dropship bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "8,6"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "8,6"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkDropshipVendorDummy12aea5ecec
+  name: weapons rack
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/modules.rsi
+    offset: "-0.375,0.84375"
+    layers:
+    - state: "armory_module_dummy"
+
+- type: entity
+  parent: DHMohawkMachineBase
+  id: DHMohawkDropshipd87acb8c7a
+  name: dropship weapons rack
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/modules.rsi
+    offset: "-0.375,0.84375"
+    layers:
+    - state: "armory_module-full"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft00bb2a2576ca
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft013781c390e7
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "1,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft01ea95ae6b08
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft02977b444e83
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft03d1fabb5043
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft03e65ae59529
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft04f33d402a90
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkLeft108b3e9ecc51
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft11ae98e585a4
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "1,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft11f55749379a
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft1285d6a24335
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft12ad57dcb37b
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft13331c343dc2
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft13ef5bd6517d
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft146932739127
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "5,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft14a24dc877d3
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkLeft201cece01db9
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,16"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft218699321e20
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "1,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkLeft21dfa8647a5a
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,20"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft222b77cb66ae
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft22ca03c778f8
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft23037ecebf29
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft23bc48707837
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "4,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft241732a27456
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "5,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkLeft306ff5bc5730
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "0,17"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft3144df0047c4
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "1,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "1,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft32b5253f45cd
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "2,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLeft33f378f3fb91
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "3,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLowerLeftWingd8bba1680b
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_64x64.rsi
+    offset: "-0.5,0"
+    layers:
+    - state: "wingpoint_left"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_64x64.rsi
+    state: "wingpoint_left"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkLowerRightWing852117d392
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_64x64.rsi
+    offset: "0.5,0"
+    layers:
+    - state: "wingpoint_right"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_64x64.rsi
+    state: "wingpoint_right"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose00816d9a4567
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkNose013ae82d81dc
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,19"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkNose02e02aa6ff05
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,19"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose03556a206c65
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose10f3b028a60b
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "2,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "2,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose1184de6b2624
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "3,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "3,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose123e7df2a41e
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "4,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "4,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose13e8970c38f7
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "5,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "5,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkNose1499ab6b292d
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    offset: "0,0"
+    layers:
+    - state: "6,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    state: "6,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkDoorBase
+  id: DHMohawkOmaha00ceda5e26
+  name: cockpit hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/dropship_door.rsi
+    offset: "0,0"
+    layers:
+    - state: "door_closed"
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: "door_closed"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "welded"
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: "door_locked"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: "door_spark"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "panel_open"
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+
+- type: entity
+  parent: DHMohawkDoorBase
+  id: DHMohawkOmaha25bd513ae7
+  name: starboard access hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/dropship_door.rsi
+    offset: "0,0"
+    layers:
+    - state: "door_closed"
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: "door_closed"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "welded"
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: "door_locked"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: "door_spark"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "panel_open"
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+
+- type: entity
+  parent: DHMohawkDoorBase
+  id: DHMohawkOmaha3098f2de4a
+  name: port access hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/dropship_door.rsi
+    offset: "0,0"
+    layers:
+    - state: "door_closed"
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: "door_closed"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "welded"
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: "door_locked"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: "door_spark"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "panel_open"
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+
+- type: entity
+  parent: DHMohawkDoorBase
+  id: DHMohawkOmaha35179224a8
+  name: cockpit hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/dropship_door.rsi
+    offset: "0,0"
+    layers:
+    - state: "door_closed"
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: "door_closed"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseUnlit" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "welded"
+      visible: false
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+    - state: "door_locked"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseBolted" ]
+    - state: "door_spark"
+      visible: false
+      map: [ "enum.DoorVisualLayers.BaseEmergencyAccess" ]
+    - sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+      state: "panel_open"
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+
+- type: entity
+  parent: DHMohawkMachineBase
+  id: DHMohawkOmaha48279cda78
+  name: dropship camera console
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/controls.rsi
+    offset: "0,0.3125"
+    layers:
+    - state: "weapons_console"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkOmaha5bd1df0d2c
+  name: dropship intercom
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "0.625,0"
+    layers:
+    - state: "intercom"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkOmaha6a2fd58c52
+  name: dropship intercom
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "0,0.875"
+    layers:
+    - state: "intercom"
+
+- type: entity
+  parent: DHMohawkMachineBase
+  id: DHMohawkOmaha8cbb4145b0
+  name: overwatch console
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/modules.rsi
+    offset: "0.3125,0.6875"
+    layers:
+    - state: "overwatch_module"
+
+- type: entity
+  parent: DHMohawkControlBase
+  id: DHMohawkOmahaAftc2defca88a
+  name: ramp access
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "0,1"
+    layers:
+    - state: "ramp_control"
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaCommander5f182aff80
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0,-0"
+    noRot: false
+    layers:
+    - state: "command_chair"
+      map: [ "seat" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        seat:
+          True: { state: command_chair }
+          False: { state: command_chair }
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaCommanderaa7ac8be36
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0,-0"
+    noRot: false
+    layers:
+    - state: "command_chair"
+      map: [ "seat" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        seat:
+          True: { state: command_chair }
+          False: { state: command_chair }
+
+- type: entity
+  parent: DHMohawkControlBase
+  id: DHMohawkOmahaHatchLeft4678809d3a
+  name: port hatch access
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "-1,0"
+    layers:
+    - state: "doorctrl"
+
+- type: entity
+  parent: DHMohawkControlBase
+  id: DHMohawkOmahaHatchRight2926f6bbc5
+  name: starboard hatch access
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "1,-0"
+    layers:
+    - state: "doorctrl"
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPassenger0bd6b0d17d
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0.25,0.8125"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPassenger735764f85c
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0.25,0.8125"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPassenger94464fb642
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0.25,-0"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPassengere2e1338868
+  name: passenger seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0.25,-0"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPilot0ca6fca404
+  name: pilot seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0.25,-0"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPilot38b358d7ef
+  name: pilot seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0.25,-0"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPilot9e5b91c0ba
+  name: pilot seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0,0.25"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPilota3b48b63a9
+  name: pilot seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "0.25,0.5"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkSeatBase
+  id: DHMohawkOmahaPilotba141ec2be
+  name: pilot seat
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/seats.rsi
+    offset: "-0.25,0.5"
+    noRot: false
+    layers:
+    - state: "passenger_chair"
+      map: [ "seat" ]
+
+- type: entity
+  parent: DHMohawkControlBase
+  id: DHMohawkOmahaa6e99a8ffd
+  name: ladder hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: Walls
+    offset: "0,0"
+    layers:
+    - state: "ladder-hatch-closed"
+
+- type: entity
+  parent: DHMohawkFlightConsoleBase
+  id: DHMohawkOmahac853dc36ee
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/controls.rsi
+    offset: "-0.03125,0.0625"
+    layers:
+    - state: "console"
+
+- type: entity
+  parent: DHMohawkControlBase
+  id: DHMohawkOmahacac2b68048
+  name: hatch ladder access
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "0.15625,-0.5"
+    layers:
+    - state: "doorctrl"
+
+- type: entity
+  parent: DHMohawkMachineBase
+  id: DHMohawkOmahaff3cff27b9
+  name: tactical map table
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/modules.rsi
+    offset: "0,0.5"
+    layers:
+    - state: "omaha_map"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,1.45"
+        density: 60
+        mask: [ MachineMask ]
+        layer: [ MidImpassable, LowImpassable ]
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkOverwatchDummyc35470fc58
+  name: overwatch station
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/modules.rsi
+    offset: "0.3125,0.6875"
+    layers:
+    - state: "overwatch_module_dummy"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPanelFull49fca88761
+  name: dropship hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "panel_full"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPanelHalf25309b594f
+  name: walkway panel
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "panel_half"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPanelHalfbd53cf9061
+  name: walkway panel
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "panel_half"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPlatformDecal308146182e
+  name: raised walkway
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "platform_decal"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPlatformDecal67d084f449
+  name: raised walkway
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "platform_decal"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkPlatformd32a6bf939
+  name: raised walkway
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "platform"
+
+- type: entity
+  parent: DHMohawkRailingBase
+  id: DHMohawkRampRailing
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/railing.rsi
+    layers:
+    - state: "railing0"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight00f0afd400f1
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight0166d663cebc
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight01f767331fdf
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight028115801b93
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,14"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,14"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight02e61695d4c7
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight031107bf46d2
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight0497994c7b1f
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "15,18"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "15,18"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight106e8ca5c1c1
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight11b066112a16
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "11,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "11,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight11f650b92539
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight1205927f3a19
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight120888954f91
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight13311f994cf9
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight13db347a6cbe
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "15,15"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "15,15"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight1410a0eec3e8
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,19"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,19"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkRight149897523d40
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "16,15"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight2066a9173d44
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight210378da27bf
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "11,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "11,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight213bdc29f1aa
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight2228030a7118
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "15,16"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "15,16"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight227dcd286d81
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "12,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "12,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight237222d1af01
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,20"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,20"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkRight239cdb1483ca
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "16,16"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkRight24d6b667865a
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,20"
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight30e6fa010833
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "13,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "13,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight314e60f928be
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "14,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "14,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkRight3254b9f49ae6
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "15,17"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    state: "15,17"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkRight335e04a8a681
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/facade.rsi
+    offset: "0,0"
+    layers:
+    - state: "16,17"
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkStairsPlatformebced932be
+  name: dropship hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "stairs_platform"
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkWallMedcc93eb820a
+  name: NanoMed medical cabinet
+  components:
+  - type: Sprite
+    offset: "0.9375,0"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkWallMedd286513314
+  name: NanoMed medical cabinet
+  components:
+  - type: Sprite
+    offset: "-0.9375,0"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkWallmountBase
+  id: DHMohawkWallMede96e054ca8
+  name: NanoMed medical cabinet
+  components:
+  - type: Sprite
+    offset: "0,0.84375"
+    noRot: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkWeaponHardpointLeft776347df35
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "hardpoint_left"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    state: "hardpoint_left"
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: DHMohawkBulkheadBase
+  id: DHMohawkWeaponHardpointRight7c1ef09864
+  name: outer hull plating
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    offset: "0,0"
+    layers:
+    - state: "hardpoint_right"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc.rsi
+    state: "hardpoint_right"
+  - type: Occluder
+    enabled: false

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-Основа — рисунок автора: МБ-4 Империи с лёгкими модулями, вид спереди. Он перенесён попиксельно в сетку ниже (юг),
-остальные направления дорисованы в том же стиле: белые пластины без контура, чёрный комбинезон, жёлтые линзы.
-Республика — перекраска: пластины зелёные, комбинезон хаки, линзы зелёные.
+V2/V4: Imp Ve-Yu/ИТМ OD plates + black undersuit; ONC Prodigy dusty; Rep USMC/CBRN woodland.
+V3 (2026-12-17): clean tank+gasmask helmets (TWE L1 + M40 read); weapons fully redrawn (not retints).
+V4 final: Imp plates are OD (NOT white). Black undersuit under modules for ALL factions.
 
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
@@ -45,29 +45,65 @@ def rgb(h):
 
 
 # Палитра — от рисунка автора (кластеры его цветов).
+# Undersuit under modular plates is BLACK for every faction (plates carry faction color).
+BLACK_SUIT = {
+    'd': '#3a3a40', 'D': '#26262c', 'k': '#16161a', 'K': '#0a0a0c',
+}
+
 PALETTES = {
+    # Empire — Ve-Yu PMC / Three Worlds Shock (ИТМ): OD plates over BLACK undersuit. Amber lenses.
     'imp': {
-        'W': '#f8f8f8', 'w': '#e2e2e4', 'v': '#c8c8cc', 'g': '#a6a6aa', 'G': '#7c7c80',
-        'd': '#56565a', 'D': '#343438', 'k': '#1e1e20', 'K': '#0c0c0e',
-        'Y': '#f0e800', 'Q': '#e6b428', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+        'W': '#7a8468', 'w': '#687058', 'v': '#565e48', 'g': '#454c3a', 'G': '#343a2c',
+        **BLACK_SUIT,
+        'Y': '#e8a820', 'Q': '#c88818', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
+    # Republic — USMC / US CBRN: woodland olive plates over BLACK undersuit.
     'rep': {
-        'W': '#a2b872', 'w': '#8b9f5d', 'v': '#748a4c', 'g': '#5e723e', 'G': '#4a5a32',
-        'd': '#7a6c48', 'D': '#5c5036', 'k': '#433a26', 'K': '#221e12',
-        'Y': '#6ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+        'W': '#6e8448', 'w': '#5a6e3a', 'v': '#4a5c30', 'g': '#3a4a28', 'G': '#2e3a20',
+        **BLACK_SUIT,
+        'Y': '#7ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # ОНК (решение автора 2026-12-04): пластины белые и серые вперемешку, тёмный оливковый комбинезон, зелёные линзы.
+    # ONC — Prodigy: GREY plates over BLACK undersuit (not beige).
     'onk': {
-        'W': '#f2f4f2', 'w': '#dcdfdc', 'v': '#c2c6c2', 'g': '#a0a5a0', 'G': '#787d78',
-        'd': '#4a4f44', 'D': '#363a31', 'k': '#24271f', 'K': '#111310',
+        'W': '#c4c8ce', 'w': '#aeb4bc', 'v': '#949aa4', 'g': '#787e88', 'G': '#5c626c',
+        **BLACK_SUIT,
         'Y': '#9ff07a', 'Q': '#7ac85a', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
 }
-# Серые пластины ОНК — та же палитра с серыми тонами вместо белых.
-ONK_GREY = dict(PALETTES['onk'], W='#a9aeb3', w='#959a9f', v='#80858b', g='#6b7076', G='#565b61')
-# Какие пластины у стороны другого цвета (по умолчанию — палитра стороны), и цвет шлема.
+# Slightly cooler grey accents on opposite limbs for ONC readability.
+ONK_GREY = dict(PALETTES['onk'], W='#b0b6be', w='#9aa0a8', v='#808690', g='#666c76', G='#4e545e')
 PART_PALETTES = {'onk': {'arm_left': ONK_GREY, 'leg_right': ONK_GREY}}
-HELMET_PALETTES = {'onk': ONK_GREY}
+HELMET_PALETTES = {}  # all factions use main palette; tank+gasmask helmets
+
+
+def enrich_onk_detail(body):
+    """Extra rivets, panel seams and pouch mouths — ONC-only detail pass on pre-V5 grids."""
+    out = {}
+    for d, g in body.items():
+        g = copyg(g)
+        for y in range(10, 22):
+            for x in range(32):
+                ch = g[y][x]
+                if ch in 'Ww' and (x + y * 3) % 6 == 0:
+                    g[y][x] = 'v'
+                elif ch in 'Ww' and (x * 2 + y) % 8 == 0:
+                    g[y][x] = 'g'
+                elif ch in 'vg' and (x + y) % 9 == 0:
+                    g[y][x] = 'G'
+        # Mag-pouch mouths / buckle dots
+        for y in (17, 18, 19, 20):
+            for x in range(32):
+                if g[y][x] in 'DdKk' and x % 4 == 1:
+                    g[y][x] = 'K'
+                elif g[y][x] in 'Ww' and y == 18 and x % 5 == 2:
+                    g[y][x] = 'd'
+        # Shin / thigh panel seams
+        for y in (24, 25, 28):
+            for x in range(32):
+                if g[y][x] in 'Ww' and x % 3 == 0:
+                    g[y][x] = 'v'
+        out[d] = g
+    return out
 
 
 def part_pal(fac, part, pal):
@@ -100,18 +136,20 @@ def copyg(g):
 # --------------------------------------------------------------------------------------------------------------------
 BODY = {}
 BODY['mb4'] = {
+    # V4 redraw: Ve-Yu/Prodigy/USMC plate-carrier — round pauldrons, chest bands, clear mag-pouch row, shin plates.
     S: grid({
-        10: (9, 'wWWkDGvGDkWwv'),
-        11: (8, 'wWWWkKDGDKkWwwv'),
-        12: (8, 'wWvKWWWWWWWKwwv'),
-        13: (8, 'KKKWWWWWwwwvKKK'),
-        14: (8, 'wwKWWWWwwwwvKwv'),
-        15: (7, 'wWwKgWWWwwwvgKwwv'),
-        16: (7, 'wWdKKKKKKKKKKKdwv'),
-        17: (7, 'wWd.KwWvKvwgK.dwv'),
-        18: (7, 'wWWdKwWwKwwvKdwwv'),
-        19: (7, 'wWddKKWwKwvKKddwv'),
-        20: (7, 'KWWdKKWwgwvKKdwvK'),
+        10: (8, 'wwWWkDGvGDkWww'),
+        11: (7, 'wWWWWkKDGDKkWwww'),
+        12: (7, 'wWWvvKWWWWWKvvww'),
+        13: (7, 'vKKKWWWWWwwwvKKK'),
+        14: (7, 'wwWKWWWWwwwwvKwv'),
+        15: (7, 'wWwKgWWWwwwvgKww'),
+        16: (7, 'wWdKKKKKKKKKKKdw'),
+        17: (7, 'wWd.KWWwWwWvK.dw'),
+        # mag pouch row — vertical OD pouches with black mouths
+        18: (7, 'wWWdKdDdKdDdKdww'),
+        19: (7, 'wWddKdWwKdWvKddw'),
+        20: (7, 'KWWdKdkkKdkkKdwK'),
         21: (8, 'ddKKKKGwGKKKKdd'),
         22: (10, 'KKWKKWKKvKK'),
         23: (11, 'KWKKWKKvk'),
@@ -173,6 +211,7 @@ BODY['mb4'] = {
         31: (12, 'DgKKKgggGd'),
     }),
 }
+
 
 # МБ-4Т — тяжёлый: шире наплечники, цельный пресс с вентиляцией, широкие бёдра, большие наколенники.
 BODY['mb4t'] = {
@@ -420,66 +459,200 @@ def segmented(body, step, phase):
 
 
 # --------------------------------------------------------------------------------------------------------------------
-# Шлемы (y 1..9, x от 8). У каждого класса свой, чтобы броню различали.
+# Шлемы (y 2..10). V3: clean tanker dome + ear cups + integrated gas mask (dual lenses, side filter, chin).
+# Drawn with absolute grid() so silhouette stays readable in-game (TWE L1 + M40 CBRN read).
 # --------------------------------------------------------------------------------------------------------------------
 def hgrid(rows):
     return grid({y: (8 + x, s) for y, (x, s) in ((y, (len(r) - len(r.lstrip('.')), r.strip('.'))) for y, r in rows.items())})
 
 
+# V3 tank+gasmask — absolute 32x32 grids (no hgrid strip/re-center mush).
 HELMETS = {
-    # Рисунок автора: капюшон-каска, чёрная лицевая пластина, две жёлтые линзы, противогазовый фильтр.
     'mb4': {
-        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWkkkkkwv', 6: '...wdKYkYKdv',
-            7: '...vKkDkDkKg', 8: '....KkkDkkK', 9: '.....KdGdK'},
-        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
-            7: '...vWWwwwvvg', 8: '....gvvvvvg', 9: '.....KDDDK'},
-        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWWkkkK', 6: '....wWWWwkYkK',
-            7: '....vWWWwkkkKG', 8: '....gvWwwKkKGG', 9: '.....gvvKkkD'},
+        # Front: TWE-like tanker dome + hanging ear pads; M40 dual round lenses; side filter cans; chin cup.
+        S: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (8, 'dWKk......kWWd'),
+            6: (8, 'dv.kYYkkYYk.vd'),
+            7: (8, 'dv.kDk..kDk.vd'),
+            8: (9, 'gkDDggggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (8, 'dWWWWWWWWWWwd'),
+            6: (8, 'dvvwwwwwwwvvd'),
+            7: (8, 'dvvvvvvvvvvvd'),
+            8: (9, 'gvvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            2: (12, 'wwWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (10, 'dWWw....kK'),
+            6: (9, 'dvWWwkYYkKk'),
+            7: (9, 'dvvwwkDkDkg'),
+            8: (10, 'gvvDgggDKD'),
+            9: (11, 'DKKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
-    # Тяжёлый: высокий шлем, Т-образный визор, фильтры на щеках.
     'mb4t': {
-        S: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WKKKKKKKg', 5: '...WKYYYYYKg',
-            6: '...wWWKYKwwv', 7: '..GwWWKkKwvG', 8: '..GgvwKkKvgG', 9: '...gDKKKKKDg'},
-        N: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WWWWgWWwv', 5: '...wWWWgWwwv',
-            6: '...wWWWgwwvg', 7: '..GvWwwgwwvgG', 8: '..GgvvvgvvggG', 9: '...gDDDDDDDg'},
-        E: {1: '....wWWWWWv', 2: '....wWWWWWWv', 3: '....WWWWWWWwv', 4: '....wWWWKKKKK', 5: '....wWWWKYYYK',
-            6: '....wWWWwwKYK', 7: '....vWWwGGKkK', 8: '....gvwvGGKkKg', 9: '.....gDDDDDDg'},
+        S: grid({
+            1: (10, 'wwWWWWWWwv'),
+            2: (9, 'wWWWWWWWWWwv'),
+            3: (8, 'dWWWWWWWWWWWwd'),
+            4: (7, 'dWWWWWWWWWWWWWwd'),
+            5: (7, 'dWKk........kWWd'),
+            6: (7, 'dv.kYYkkYYkk.vd'),
+            7: (7, 'dv.kDk..kDk..vd'),
+            8: (8, 'gkDDggggggDDkg'),
+            9: (9, 'DKKDGGGGDKKD'),
+            10: (10, 'gKKKKKKKKg'),
+        }),
+        N: grid({
+            1: (10, 'wwWWWWWWwv'),
+            2: (9, 'wWWWWWWWWWwv'),
+            3: (8, 'dWWWWWWWWWWWwd'),
+            4: (7, 'dWWWWWWWWWWWWWwd'),
+            5: (7, 'dWWWWWWWWWWWWWwd'),
+            6: (7, 'dvvwwwwwwwwwwvvd'),
+            7: (7, 'dvvvvvvvvvvvvvd'),
+            8: (8, 'gvvvvvvvvvvvg'),
+            9: (9, 'DKKDDDDDDKKD'),
+            10: (10, 'gKKKKKKKKg'),
+        }),
+        E: grid({
+            1: (11, 'wWWWWWWv'),
+            2: (10, 'wWWWWWWWwv'),
+            3: (9, 'dWWWWWWWWWd'),
+            4: (9, 'dWWWWWWWWWd'),
+            5: (9, 'dWWw......kK'),
+            6: (8, 'dvWWwkYYkkKk'),
+            7: (8, 'dvvwwkDkDDkg'),
+            8: (9, 'gvvDggggDKD'),
+            9: (10, 'DKKKDDDDKK'),
+            10: (11, 'gKKKKKKKg'),
+        }),
     },
-    # Лёгкий (утверждён автором 2026-12-03): каска с узким визором-полосой.
     'mb4l': {
-        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WKKKKKKKv', 6: '...WKYYYYYKv',
-            7: '...wKKKKKKKg', 8: '....kKDGDKk', 9: '.....kDGDk'},
-        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
-            7: '...vWWwwwvvg', 8: '....kDDDDDk', 9: '.....kDDDk'},
-        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWKKKK', 6: '....wWWWKYYK',
-            7: '....vWWwKKKKK', 8: '....gvwwkKDKG', 9: '.....gvvkkGG'},
+        S: grid({
+            3: (11, 'wwWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (9, 'dWKk....kWWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            3: (11, 'wwWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            3: (12, 'wwWWWWv'),
+            4: (11, 'dWWWWWWwd'),
+            5: (10, 'dWWw...kKk'),
+            6: (10, 'dvWWkYYkKk'),
+            7: (10, 'dvvwkDkDkg'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'DKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
-    # Разведка (МБ-3Р): низкий шлем без капюшона, откидной монокуляр на правом глазу, антенна слева,
-    # не герметичен — балаклава и компактный респиратор вместо противогаза.
     'mb3r': {
-        S: {1: '............K', 2: '.....wWWWv..K', 3: '....wWWWWWv.K', 4: '...wWWWWWWwvK', 5: '...gGGGGvvwg',
-            6: '...kGYYGkYkk', 7: '...kGGGGkkkk', 8: '....kKDDDKk', 9: '.....KDGDK'},
-        N: {1: '..K', 2: '..K..wWWWv', 3: '..K.wWWWWWv', 4: '..KwWWWWWWwv', 5: '...gwvvvvvwg',
-            6: '...kkkDDDkkk', 7: '...kkkkkkkkk', 8: '....kkDDDkk', 9: '.....kkkkk'},
-        E: {1: '......K', 2: '.....wKWWv', 3: '....wWWWWWv', 4: '....wWWWWWWv', 5: '....gwvvGGGGg',
-            6: '....kkkkGYYGk', 7: '....kkkkGGGGK', 8: '....kkkkKDDK', 9: '.....kkkKDGK'},
+        S: grid({
+            1: (21, 'K'),
+            2: (11, 'wwWWWWwvK'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (9, 'dWKk....kWWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            1: (10, 'K'),
+            2: (10, 'KwwWWWWwv'),
+            3: (10, 'KwWWWWWWWwv'),
+            4: (9, 'KdWWWWWWWWWwd'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            1: (16, 'K'),
+            2: (12, 'wKWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (10, 'dWWw...kKk'),
+            6: (10, 'dvWWkYYkKk'),
+            7: (10, 'dvvwkDkDkg'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'DKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
-    # Космический пилот (МБ-4КП): круглый гермошлем, широкий золотой визор с бликом, фонари по бокам,
-    # шланги к гермокольцу воротника.
     'mb4kp': {
-        S: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..CwKKKKKKKvC', 5: '..GKQQQWQQQKG',
-            6: '..GKQQQQQQQKG', 7: '...vKQQQQQKg', 8: '...vwKKKKKwg', 9: '....GDvvvDG'},
-        N: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..GwWWWWWWwvG', 5: '..GWWWWgWWwvG',
-            6: '..GwWWWgWwvvG', 7: '...vwWWgwvvg', 8: '...gvvvgvvgg', 9: '....GDDDDDG'},
-        E: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWWv', 4: '...wWWWWWKKKK', 5: '...wCWWWKWQQK',
-            6: '...wWWWWKQQQK', 7: '...vWWWwvKQQK', 8: '...gvwwvvKKKg', 9: '....GDvvGDDg'},
+        S: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'CdWWWWWWWWdC'),
+            5: (9, 'dWKQQQQQQKWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'gKvvvvvvKg'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'CdWWWWWWWWdC'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'gKvvvvvvKg'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            2: (12, 'wwWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWKC'),
+            5: (10, 'dWWWKQQQK'),
+            6: (10, 'dvWWkYYkQ'),
+            7: (10, 'dvvwkDkDk'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'gKvvvvKg'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
 }
 
 
 def helmet_grids(cls):
     h = HELMETS[cls]
-    g = {d: hgrid(h[d]) for d in (S, N, E)}
+    g = {d: h[d] for d in (S, N, E)}
     g[W] = mirror(g[E])
     return g
 
@@ -576,9 +749,9 @@ def split(body, exo_style):
 
 
 def frame(d, ex, style):
-    """Рама экзоскелета: стойки по рукам и ногам, приводы в локтях и коленях, у тяжёлого — толще."""
-    strut = 'G' if style != 'light' else 'd'
-    joint = 'g' if style != 'light' else 'G'
+    """Рама экзоскелета: стойки по рукам и ногам (suit letters — always black undersuit)."""
+    strut = 'K' if style != 'light' else 'D'
+    joint = 'k' if style != 'light' else 'd'
     for limb in ('arm', 'leg'):
         for side in ('left', 'right'):
             p = limb + '_' + side
@@ -856,7 +1029,8 @@ def build():
     preview = {}
     for fac, pal in PALETTES.items():
         for cls, (body, helm, style) in classes().items():
-            exo, layers = split(body, style)
+            body_use = enrich_onk_detail(body) if fac == 'onk' else body
+            exo, layers = split(body_use, style)
             states = [('icon', centered(render(exo[S], pal)), 1),
                       ('equipped-OUTERCLOTHING', sheet([render(exo[d], pal) for d in range(4)]), 4)]
             for p in PARTS:
@@ -870,16 +1044,8 @@ def build():
                 states.append(('patch' + lvl, sheet([render(pg[d], GRAY) for d in range(4)]), 4))
             write_rsi(os.path.join(OUT_OUTER, f'{fac}_{cls}.rsi'), states)
 
+            # Helmets: V4 CMU composite written after build() via helmets_v4.py
             hg = helmet_grids(helm)
-            hpal = HELMET_PALETTES.get(fac, pal)
-            hframes = [render(hg[d], hpal) for d in range(4)]
-            glow = [render(hg[d], hpal, GLOW) for d in range(4)]
-            write_rsi(os.path.join(OUT_HEAD, f'{fac}_{cls}_helmet.rsi'), [
-                ('icon', centered(hframes[S]), 1),
-                ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
-                ('equipped-head', sheet(hframes), 4),
-                ('equipped-head-unshaded', sheet(glow), 4),
-            ])
             preview[(fac, cls)] = (exo, layers, hg)
 
         sp_states = []
@@ -895,6 +1061,9 @@ def build():
             ('equipped-BACKPACK', sheet([render(mg[d], pal) for d in range(4)]), 4),
         ])
     preview[('emb5', 'emb5')] = build_emb5()
+    # V4 helmets: CMU M40 gasmask + TWE/IVAS/CLF shell (overwrites grid helmets)
+    import helmets_v4
+    helmets_v4.build()
     return preview
 
 

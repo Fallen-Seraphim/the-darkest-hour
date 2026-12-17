@@ -1552,4 +1552,9 @@
 
 ## Y ##
 ## Z ##
+
+# DarkestHour: штабная разведка (CMU/RMC intel)
+- type: Tag
+  id: DHIntelItem
+
 # ALPHABETICAL

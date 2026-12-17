@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "CM-SS13 contributors via CMU-14 / RussianCM. Assembled for The Darkest Hour Mohawk (Omaha hull).",
+    "size": {
+        "x": 544,
+        "y": 736
+    },
+    "states": [
+        {
+            "name": "roof"
+        }
+    ]
+}

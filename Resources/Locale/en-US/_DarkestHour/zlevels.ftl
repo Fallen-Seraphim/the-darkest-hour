@@ -33,8 +33,18 @@ cmd-dhzlevel-no-stack = This map has no Z-levels yet.
 cmd-dhzlevel-entry = Level { $level }: map { $map }
 cmd-dhzlevel-exists = That level already exists.
 cmd-dhzlevel-range = Level must be from -3 to 8 and not 0.
-cmd-dhzlevel-created = Created level { $level } as map { $map }. Build the floor there at the same coordinates and save it with savegrid.
+cmd-dhzlevel-created = Created level { $level } as map { $map }. Build the floor there at the same coordinates, then savemap the stack (primary = level 0).
 cmd-dhzlevel-network-error = Cannot insert a level: the explicitly linked maps are incomplete or not ordered by height.
+cmd-dhcreatez-desc = Create a missing linked Z-level (empty map with ground parallax/atmosphere) for mapping or debug.
+cmd-dhcreatez-help = Usage: dhcreatez [MapID|NetEntity] <+N|-N|abs:N|@N|N> — relative +1/-2 from the source map, or absolute abs:3 / @-1 / 3. Alias: dhzcreate. Then savemap the stack.
+cmd-dhzcreate-desc = Create a missing linked Z-level (empty map with ground parallax/atmosphere) for mapping or debug.
+cmd-dhzcreate-help = Usage: dhzcreate [MapID|NetEntity] <+N|-N|abs:N|@N|N> — same as dhcreatez. Then savemap the stack.
+cmd-dhcreatez-no-map = No map: stand on a map, or pass MapID / entity as the first argument.
+cmd-dhcreatez-bad-map = Not a map or entity on a map: { $arg }
+cmd-dhcreatez-bad-level = Bad level token. Use +1 / -2 (relative), abs:3 / @-1 / 3 (absolute).
+cmd-dhcreatez-created = Created level { $level } as map { $map } (from map { $source }). Build floors at the same XY, then: savemap <level0MapId> <primary.yml>
+cmd-dhcreatez-hint-map-or-level = <MapID|NetEntity> or <+N|-N|abs:N>
+cmd-dhcreatez-hint-level = <+N|-N|abs:N|@N|N>
 dh-zlevel-moved = You move to { $level }.
 cmd-dhztp-desc = Z-levels for mapping: move to the same spot on another level.
 cmd-dhztp-help = Usage: dhztp <level>
@@ -64,6 +74,10 @@ cmd-dhzcheck-missing-ground = Error: the stack has no level 0.
 cmd-dhzcheck-missing-roof-coverage = Warning: { $count } tile(s) on level { $lower } lack roof coverage beneath floors on level { $upper }; first at ({ $x }, { $y }). Check roof flags with `dhzroofs`.
 cmd-dhzcheck-disconnected-ladder = Warning: a ladder at ({ $x }, { $y }) on level { $level } has no connection to an adjacent level.
 cmd-dhzcheck-blocked-ladder = Warning: the ladder at ({ $x }, { $y }) on level { $level } connects { $direction }, but there is no floor to land on at the destination.
+
+# March stairs (mapper): one-way Up / Down placeables — search DHMarchStairsUp / DHMarchStairsDown.
+# Place Up on the lower floor under an opening; Down on the upper floor at the far edge. Same facing on both.
+# Green ▲ marker = Up only; orange ▼ marker = Down only. No dual-direction march stair.
 cmd-dhzcheck-link-missing-key = Error: explicit Z-level links require a map key on level { $level }.
 cmd-dhzcheck-link-duplicate-key = Error: map key `{ $key }` is used more than once.
 cmd-dhzcheck-link-target = Error: map `{ $key }` references missing or invalid neighbor `{ $target }`.

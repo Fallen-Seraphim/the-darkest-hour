@@ -31,6 +31,11 @@
   id: DHExpeditionCorpsCommand
   name: dh-access-expedition-corps-command
 
+# Склад / заявки: командование и интендант (preference 2026-12-17).
+- type: accessLevel
+  id: DHExpeditionCorpsSupply
+  name: dh-access-expedition-corps-supply
+
 - type: job
   id: DHEKPlatoonCommander
   name: dh-job-ek-platoon-commander-name
@@ -52,6 +57,7 @@
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsSupply
 
 - type: playTimeTracker
   id: JobDHEKPlatoonCommander
@@ -106,6 +112,7 @@
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsSupply
 
 - type: playTimeTracker
   id: JobDHEKSergeant
@@ -419,6 +426,7 @@
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsSupply
 
 - type: playTimeTracker
   id: JobDHEKQuartermaster

@@ -1,0 +1,263 @@
+# Standardized faction radio nets (HQ preference 2026-12-17):
+# Command, Intel/Recon (Разведка), squads, Supply (Поставки), Auxiliary Support
+# (Вспомогательная поддержка). Faction common nets stay: Syndicate / DHRepublic /
+# DHExpeditionCorps. Empire keeps SKAT as the aviation extra (CMU JTAC analogue).
+# Medical/Engineering station nets are not mirrored per faction — they do not fit
+# the siege HQ channel set.
+
+# --- Empire ---
+
+- type: radioChannel
+  id: DHImperialIntel
+  name: dh-chat-radio-imperial-intel
+  keycode: 'ы'
+  frequency: 122.1
+  color: "#9ad0a0"
+  longRange: true
+
+- type: radioChannel
+  id: DHImperialAux
+  name: dh-chat-radio-imperial-aux
+  keycode: 'ь'
+  frequency: 122.3
+  color: "#d4a574"
+  longRange: true
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeyImperialIntel
+  name: Imperial intel encryption key
+  description: An encryption key for the Imperial recon / intel net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHImperialIntel
+    defaultChannel: DHImperialIntel
+  - type: Sprite
+    layers:
+    - state: crypt_red
+    - state: nano_label
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeyImperialAux
+  name: Imperial auxiliary support encryption key
+  description: An encryption key for the Imperial auxiliary support net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHImperialAux
+    defaultChannel: DHImperialAux
+  - type: Sprite
+    layers:
+    - state: crypt_red
+    - state: synd_label
+
+# --- Republic ---
+
+- type: radioChannel
+  id: DHRepublicSupply
+  name: dh-chat-radio-republic-supply
+  keycode: 'е'
+  frequency: 147.6
+  color: "#c9a26b"
+  longRange: true
+
+- type: radioChannel
+  id: DHRepublicIntel
+  name: dh-chat-radio-republic-intel
+  keycode: 'х'
+  frequency: 147.1
+  color: "#9ad0a0"
+  longRange: true
+
+- type: radioChannel
+  id: DHRepublicAux
+  name: dh-chat-radio-republic-aux
+  keycode: 'щ'
+  frequency: 147.3
+  color: "#d4a574"
+  longRange: true
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeyRepublicSupply
+  name: Republican supply encryption key
+  description: An encryption key for the Republican supply net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHRepublicSupply
+    defaultChannel: DHRepublicSupply
+  - type: Sprite
+    layers:
+    - state: crypt_rusted
+    - state: cargo_label
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeyRepublicIntel
+  name: Republican intel encryption key
+  description: An encryption key for the Republican recon / intel net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHRepublicIntel
+    defaultChannel: DHRepublicIntel
+  - type: Sprite
+    layers:
+    - state: crypt_rusted
+    - state: nano_label
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeyRepublicAux
+  name: Republican auxiliary support encryption key
+  description: An encryption key for the Republican auxiliary support net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHRepublicAux
+    defaultChannel: DHRepublicAux
+  - type: Sprite
+    layers:
+    - state: crypt_rusted
+    - state: synd_label
+
+- type: entity
+  parent: DHClothingHeadsetAltRepublic
+  id: DHClothingHeadsetAltRepublicSupply
+  name: Republican supply headset
+  description: A rugged over-ear headset of the Republican Army Corps with the supply net.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyRepublic
+      - DHEncryptionKeyRepublicSupply
+      - EncryptionKeyCommon
+
+# --- Expeditionary Corps / ONC ---
+
+- type: radioChannel
+  id: DHExpeditionCorpsCommand
+  name: dh-chat-radio-expedition-command
+  keycode: 'у'
+  frequency: 150.1
+  color: "#b9e07a"
+  longRange: true
+
+- type: radioChannel
+  id: DHExpeditionCorpsSupply
+  name: dh-chat-radio-expedition-supply
+  keycode: 'д'
+  frequency: 150.3
+  color: "#c9a26b"
+  longRange: true
+
+- type: radioChannel
+  id: DHExpeditionCorpsIntel
+  name: dh-chat-radio-expedition-intel
+  keycode: 'б'
+  frequency: 150.5
+  color: "#9ad0a0"
+  longRange: true
+
+- type: radioChannel
+  id: DHExpeditionCorpsAux
+  name: dh-chat-radio-expedition-aux
+  keycode: 'ч'
+  frequency: 150.7
+  color: "#d4a574"
+  longRange: true
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeyExpeditionCorpsCommand
+  name: EC command encryption key
+  description: An encryption key of the Expeditionary Corps command net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHExpeditionCorpsCommand
+    defaultChannel: DHExpeditionCorpsCommand
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: cap_label
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeyExpeditionCorpsSupply
+  name: EC supply encryption key
+  description: An encryption key of the Expeditionary Corps supply net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHExpeditionCorpsSupply
+    defaultChannel: DHExpeditionCorpsSupply
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: cargo_label
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeyExpeditionCorpsIntel
+  name: EC intel encryption key
+  description: An encryption key of the Expeditionary Corps recon / intel net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHExpeditionCorpsIntel
+    defaultChannel: DHExpeditionCorpsIntel
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: nano_label
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeyExpeditionCorpsAux
+  name: EC auxiliary support encryption key
+  description: An encryption key of the Expeditionary Corps auxiliary support net.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHExpeditionCorpsAux
+    defaultChannel: DHExpeditionCorpsAux
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: synd_label
+
+- type: entity
+  parent: DHEKClothingHeadset
+  id: DHEKClothingHeadsetCommand
+  name: EC command headset
+  description: A rugged Expeditionary Corps headset with command, intel, supply and auxiliary nets.
+  components:
+  - type: EncryptionKeyHolder
+    keySlots: 6
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyExpeditionCorps
+      - DHEncryptionKeyExpeditionCorpsCommand
+      - DHEncryptionKeyExpeditionCorpsIntel
+      - DHEncryptionKeyExpeditionCorpsSupply
+      - DHEncryptionKeyExpeditionCorpsAux
+
+- type: entity
+  parent: DHEKClothingHeadset
+  id: DHEKClothingHeadsetSupply
+  name: EC supply headset
+  description: A rugged Expeditionary Corps headset with the supply net.
+  components:
+  - type: EncryptionKeyHolder
+    keySlots: 4
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyExpeditionCorps
+      - DHEncryptionKeyExpeditionCorpsSupply

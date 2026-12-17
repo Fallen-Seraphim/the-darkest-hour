@@ -29,10 +29,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.Levels;
 
 /// <summary>
-/// Z-уровни на сервере: падение с края, взгляд на соседние уровни и боевое наведение вниз (решение автора
-/// 2026-12-10): «вверх» — кнопка; «вниз» — только с вертикальной лестницы (не край, не ступени); «навестись вниз» —
-/// режим стрельбы по нижним уровням без переноса глаза. Переходы — лестницы (<see cref="DHZLadderSystem"/>), люки и
-/// лифты.
+/// Z-уровни на сервере: падение с края (нет пола — летишь до первого пола внизу, урон за каждый этаж), взгляд на
+/// соседние уровни (кнопки «Посмотреть вверх/вниз»: камера на том уровне, которая идёт следом за бойцом) и пролом
+/// крыши ударом с орбиты. Переходы — лестницы (<see cref="DHZLadderSystem"/>), люки и лифты.
 /// </summary>
 public sealed partial class DHZTransitSystem : EntitySystem
 {
@@ -64,7 +63,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
     /// <summary>Урон за каждый пролетевший этаж.</summary>
     private const float FallDamagePerLevel = 20f;
 
-    /// <summary>Насколько близко к лестнице/люку/лифту надо стоять, чтобы посмотреть вверх через проход.</summary>
+    /// <summary>Насколько близко к лестнице/люку/проёму надо стоять, чтобы посмотреть через него.</summary>
     private const float PassageLookRange = 1.6f;
 
     private static readonly TimeSpan FallInterval = TimeSpan.FromSeconds(0.2);
@@ -81,7 +80,6 @@ public sealed partial class DHZTransitSystem : EntitySystem
         SubscribeLocalEvent<DHZViewerComponent, MobStateChangedEvent>(OnViewerMobState);
         SubscribeLocalEvent<DHZViewerComponent, DHLookUpActionEvent>(OnLookUp);
         SubscribeLocalEvent<DHZViewerComponent, DHLookDownActionEvent>(OnLookDown);
-        SubscribeLocalEvent<DHZViewerComponent, DHAimDownActionEvent>(OnAimDown);
         SubscribeLocalEvent<DHZCameraComponent, ComponentShutdown>(OnCameraShutdown);
 
         SubscribeLocalEvent<DHZGhostMoverComponent, MapInitEvent>(OnGhostMapInit);
@@ -222,23 +220,18 @@ public sealed partial class DHZTransitSystem : EntitySystem
     private void OnViewerMapInit(Entity<DHZViewerComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent.Owner, ref ent.Comp.LookUpActionEntity, ent.Comp.LookUpAction);
-        // Глобальной кнопки «посмотреть вниз» больше нет — только verb на вертикальной лестнице.
-        _actions.AddAction(ent.Owner, ref ent.Comp.AimDownActionEntity, ent.Comp.AimDownAction);
+        _actions.AddAction(ent.Owner, ref ent.Comp.LookDownActionEntity, ent.Comp.LookDownAction);
     }
 
     private void OnViewerShutdown(Entity<DHZViewerComponent> ent, ref ComponentShutdown args)
     {
         StopViewing(ent, false);
-        ClearAim(ent, false);
     }
 
     private void OnViewerMobState(Entity<DHZViewerComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Alive)
-        {
             StopViewing(ent, false);
-            ClearAim(ent, false);
-        }
     }
 
     private void OnCameraShutdown(Entity<DHZCameraComponent> ent, ref ComponentShutdown args)
@@ -255,20 +248,14 @@ public sealed partial class DHZTransitSystem : EntitySystem
 
     private void OnLookDown(Entity<DHZViewerComponent> ent, ref DHLookDownActionEvent args)
     {
-        // Глобальная кнопка снята: если событие всё же пришло — требуем лестницу через Look().
         args.Handled = true;
         Look(ent, -1);
     }
 
-    private void OnAimDown(Entity<DHZViewerComponent> ent, ref DHAimDownActionEvent args)
-    {
-        args.Handled = true;
-        AimDown(ent);
-    }
-
     /// <summary>
-    /// «Посмотреть вверх» (+1) или «вниз» (−1): переключатель. Вниз — только у вертикальной лестницы (verb на
-    /// лестнице или редкий вызов Look); край крыши look вниз больше не даёт.
+    /// Кнопка «Посмотреть вверх» (+1) или «вниз» (−1), как в Monolith — переключатель: не смотришь — смотришь на
+    /// соседний уровень; смотришь в ту же сторону — глубже, если позволяет прицел, иначе перестаёшь; смотришь в другую
+    /// сторону — шаг обратно (до своего уровня — перестаёшь).
     /// </summary>
     public void Look(Entity<DHZViewerComponent> ent, int step)
     {
@@ -278,8 +265,6 @@ public sealed partial class DHZTransitSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing"), ent, ent);
             return;
         }
-
-        ClearAim(ent, false);
 
         var viewing = ent.Comp.Camera != null;
         var currentMap = viewing && ent.Comp.Camera is { } camera && Exists(camera)
@@ -343,97 +328,30 @@ public sealed partial class DHZTransitSystem : EntitySystem
     }
 
     /// <summary>
-    /// Боевое наведение вниз без переноса глаза: 1 уровень, глубже с прицелом, ещё раз — выключить.
-    /// </summary>
-    public void AimDown(Entity<DHZViewerComponent> ent)
-    {
-        var mapCoords = _transform.GetMapCoordinates(ent);
-        if (!_z.TryGetLevel(mapCoords.MapId, out var own))
-        {
-            _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing"), ent, ent);
-            return;
-        }
-
-        StopViewing(ent, false);
-
-        if (ent.Comp.AimLevel is { } current)
-        {
-            var nextDepth = own.Level - current + 1;
-            if (nextDepth <= _z.SightDepth(ent) &&
-                _z.LevelMap(own.Stack, own.Level - nextDepth) is { } deeperMap &&
-                _z.TryGetLevel(deeperMap, out var deeper))
-            {
-                ent.Comp.AimLevel = deeper.Level;
-                Dirty(ent);
-                _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-start", ("level", LevelName(deeper.Level))), ent, ent);
-                return;
-            }
-
-            ClearAim(ent, true);
-            return;
-        }
-
-        if (_z.LevelMap(own.Stack, own.Level - 1) is not { } below || !_z.TryGetLevel(below, out var belowLevel))
-        {
-            _popup.PopupEntity(Loc.GetString("dh-zlevel-look-nothing-down"), ent, ent);
-            return;
-        }
-
-        ent.Comp.AimLevel = belowLevel.Level;
-        Dirty(ent);
-        _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-start", ("level", LevelName(belowLevel.Level))), ent, ent);
-    }
-
-    public void ClearAim(Entity<DHZViewerComponent> ent, bool notify)
-    {
-        if (ent.Comp.AimLevel == null)
-            return;
-
-        ent.Comp.AimLevel = null;
-        if (!TerminatingOrDeleted(ent) && ent.Comp.LifeStage <= ComponentLifeStage.Running)
-            Dirty(ent);
-
-        if (notify)
-            _popup.PopupEntity(Loc.GetString("dh-zlevel-aim-stop"), ent, ent);
-    }
-
-    /// <summary>
-    /// Вверх: лестница/люк/лифт рядом или открытое небо (глубина — по прицелу).
-    /// Вниз: только вертикальная лестница/люк рядом (не край, не ступени, не лифт).
+    /// Через лестницу, люк, проём или лифт рядом — на соседний уровень. С края (рядом нет пола) — вниз, под открытым
+    /// небом — вверх, на 1 уровень, а с прицелом в двух руках — на глубину прицела.
     /// </summary>
     private bool CanLook(EntityUid user, MapCoordinates at, DHZLevelComponent own, bool up, int depth, out string reason)
     {
         reason = "dh-zlevel-look-too-far";
-
-        if (!up)
-        {
-            if (!_z.NearVerticalLadder(at, PassageLookRange))
-            {
-                reason = "dh-zlevel-look-need-ladder";
-                return false;
-            }
-
-            return depth <= _z.SightDepth(user);
-        }
-
-        if (depth == 1 && NearPassageUp(at))
+        if (depth == 1 && NearPassage(at, up))
             return true;
 
-        if (_z.IsCovered(at))
+        var open = up ? !_z.IsCovered(at) : NearEdge(at);
+        if (!open)
         {
-            reason = "dh-zlevel-look-covered";
+            reason = up ? "dh-zlevel-look-covered" : "dh-zlevel-look-no-edge";
             return false;
         }
 
         return depth <= _z.SightDepth(user);
     }
 
-    /// <summary>Проход вверх: лестница, люк вверх или лифт.</summary>
-    private bool NearPassageUp(MapCoordinates at)
+    private bool NearPassage(MapCoordinates at, bool up)
     {
         foreach (var uid in _lookup.GetEntitiesInRange(at, PassageLookRange, LookupFlags.Static | LookupFlags.Sundries))
         {
-            if (TryComp<DHLadderComponent>(uid, out var ladder) && !ladder.Down ||
+            if (TryComp<DHLadderComponent>(uid, out var ladder) && ladder.Down != up ||
                 HasComp<DHZLadderComponent>(uid) ||
                 HasComp<DHLiftComponent>(uid))
             {
@@ -444,10 +362,30 @@ public sealed partial class DHZTransitSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Рядом (в клетке от бойца) нет пола — край крыши, пролом, провал.</summary>
+    private bool NearEdge(MapCoordinates at)
+    {
+        if (!_z.TryGetLevel(at.MapId, out var level) || level.Level <= 0 && !_z.HasFloor(at))
+            return false;
+
+        for (var x = -1; x <= 1; x++)
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                if (x == 0 && y == 0)
+                    continue;
+
+                if (!_z.HasFloor(new MapCoordinates(at.Position + new Vector2(x, y), at.MapId)))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     private void StartViewing(Entity<DHZViewerComponent> ent, EntityUid targetMap, int level, Vector2 position)
     {
         StopViewing(ent, false);
-        ClearAim(ent, false);
 
         var camera = Spawn(CameraProto, new MapCoordinates(position, Transform(targetMap).MapID));
         EnsureComp<DHZCameraComponent>(camera).Viewer = ent;
@@ -508,43 +446,27 @@ public sealed partial class DHZTransitSystem : EntitySystem
 
     private void UpdateViewers()
     {
-        var stopLook = new List<Entity<DHZViewerComponent>>();
-        var stopAim = new List<Entity<DHZViewerComponent>>();
+        var stop = new List<Entity<DHZViewerComponent>>();
         var query = EntityQueryEnumerator<DHZViewerComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var viewer, out var xform))
         {
-            if (viewer.Camera != null)
-            {
-                // Ушёл на другой уровень, отошёл от лестницы (вниз) / под крышу (вверх), опустил прицел —
-                // взгляд сбрасывается. Ходить, глядя вверх или вниз, можно.
-                if (!_z.TryGetLevel(xform.MapUid, out var own) || own.Level == viewer.ViewLevel ||
-                    _z.LevelMap(own.Stack, viewer.ViewLevel) != Transform(viewer.Camera.Value).MapUid ||
-                    !CanLook(uid, _transform.GetMapCoordinates(xform), own, viewer.ViewLevel > own.Level,
-                        Math.Abs(viewer.ViewLevel - own.Level), out _))
-                {
-                    stopLook.Add((uid, viewer));
-                }
-            }
+            if (viewer.Camera == null)
+                continue;
 
-            if (viewer.AimLevel is { } aimLevel)
+            // Ушёл на другой уровень, зашёл под крышу (вверх) или отошёл от края (вниз), опустил прицел —
+            // взгляд сбрасывается. Ходить, глядя вверх или вниз, можно (как в Monolith).
+            if (!_z.TryGetLevel(xform.MapUid, out var own) || own.Level == viewer.ViewLevel ||
+                _z.LevelMap(own.Stack, viewer.ViewLevel) != Transform(viewer.Camera.Value).MapUid ||
+                !CanLook(uid, _transform.GetMapCoordinates(xform), own, viewer.ViewLevel > own.Level,
+                    Math.Abs(viewer.ViewLevel - own.Level), out _))
             {
-                if (!_z.TryGetLevel(xform.MapUid, out var aimOwn) || aimLevel >= aimOwn.Level ||
-                    _z.LevelMap(aimOwn.Stack, aimLevel) == null ||
-                    aimOwn.Level - aimLevel > _z.SightDepth(uid))
-                {
-                    stopAim.Add((uid, viewer));
-                }
+                stop.Add((uid, viewer));
             }
         }
 
-        foreach (var ent in stopLook)
+        foreach (var ent in stop)
         {
             StopViewing(ent, true);
-        }
-
-        foreach (var ent in stopAim)
-        {
-            ClearAim(ent, true);
         }
     }
 
@@ -729,11 +651,10 @@ public sealed partial class DHZTransitSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
-        // Космос / небо / map-atmo — с земли на каждый +Z (палубы авианосца, воздух, этажи), не только на L0.
         if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(ground, out var air))
             _atmos.SetMapAtmosphere(map, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
 
-        // Параллакс только над землёй: под землёй звёзды/небо не нужны (сквозь пустоту — нижние уровни / темнота).
+        // Copy sky/space parallax onto +Z empty levels (carrier decks, roofs). Underground: no parallax.
         if (level > 0 &&
             TryComp<Content.Shared.Parallax.ParallaxComponent>(ground, out var groundParallax))
         {

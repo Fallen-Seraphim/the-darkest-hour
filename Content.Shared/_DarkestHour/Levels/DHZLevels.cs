@@ -101,15 +101,17 @@ public sealed partial class DHZLadderComponent : Component
 public sealed partial class DHZLadderFoldDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Лестничный марш между Z-уровнями (порт идеи RuCM CMUMultiZStairs): по нему просто идут. Направление подъёма —
-/// куда повёрнут марш. Низ (<see cref="Down"/> = false) стоит на нижнем уровне: идёшь по нему в сторону подъёма —
-/// выходишь на уровень выше на клетку дальше марша. Верх (<see cref="Down"/> = true) — последняя ступень на верхнем
-/// уровне у проёма: идёшь по ней против подъёма — спускаешься на марш внизу.
+/// Односторонний лестничный марш между Z-уровнями (порт идеи RuCM CMUMultiZStairs): по нему просто идут.
+/// Направление подъёма — куда повёрнут марш. Два плейсабла для маппера: Up (<see cref="Down"/> = false) только
+/// поднимает, Down (<see cref="Down"/> = true) только спускает. Двунаправленного марша нет.
+/// Up ставят на нижнем уровне (над ним на верхнем — проём): идёшь по нему в сторону подъёма — выходишь на уровень
+/// выше на клетку дальше марша. Down — последняя ступень на верхнем уровне у проёма: идёшь по ней против подъёма —
+/// спускаешься на марш внизу.
 /// </summary>
 [RegisterComponent]
 public sealed partial class DHZStairsComponent : Component
 {
-    /// <summary>Верхняя ступень: ведёт вниз.</summary>
+    /// <summary>Марш «вниз» (DHMarchStairsDown): только спуск. false — марш «вверх» (DHMarchStairsUp).</summary>
     [DataField]
     public bool Down;
 }
