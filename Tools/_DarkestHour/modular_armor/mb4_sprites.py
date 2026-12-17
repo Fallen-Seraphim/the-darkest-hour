@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-V2/V4: Imp Ve-Yu/ИТМ WHITE plates (black = Pretorian-only, not yet); ONC Prodigy dusty; Rep USMC woodland.
+V2/V4: Imp Ve-Yu/ИТМ OD plates + black undersuit; ONC Prodigy dusty; Rep USMC/CBRN woodland.
 V3 (2026-12-17): clean tank+gasmask helmets (TWE L1 + M40 read); weapons fully redrawn (not retints).
+V4 final: Imp plates are OD (NOT white). Black undersuit under modules for ALL factions.
 
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
@@ -50,13 +51,13 @@ BLACK_SUIT = {
 }
 
 PALETTES = {
-    # Empire — Ve-Yu / ИТМ: WHITE/light plates over BLACK undersuit. Amber lenses.
+    # Empire — Ve-Yu PMC / Three Worlds Shock (ИТМ): OD plates over BLACK undersuit. Amber lenses.
     'imp': {
-        'W': '#ffffff', 'w': '#f4f4f8', 'v': '#e4e4ea', 'g': '#d0d0d8', 'G': '#b8b8c2',
+        'W': '#7a8468', 'w': '#687058', 'v': '#565e48', 'g': '#454c3a', 'G': '#343a2c',
         **BLACK_SUIT,
         'Y': '#e8a820', 'Q': '#c88818', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # Republic — USMC/CBRN: woodland olive plates over BLACK undersuit.
+    # Republic — USMC / US CBRN: woodland olive plates over BLACK undersuit.
     'rep': {
         'W': '#6e8448', 'w': '#5a6e3a', 'v': '#4a5c30', 'g': '#3a4a28', 'G': '#2e3a20',
         **BLACK_SUIT,
@@ -106,19 +107,20 @@ def copyg(g):
 # --------------------------------------------------------------------------------------------------------------------
 BODY = {}
 BODY['mb4'] = {
-    # V2: plate-carrier Shock/Prodigy/USMC — horizontal chest bands, rounded pauldrons, belt pouches, shin plates.
+    # V4 redraw: Ve-Yu/Prodigy/USMC plate-carrier — round pauldrons, chest bands, clear mag-pouch row, shin plates.
     S: grid({
-        10: (9, 'wWWkDGvGDkWwv'),
-        11: (8, 'wWWWkKDGDKkWwwv'),
-        12: (8, 'wWvKWWWWWWWKwwv'),
-        13: (8, 'KKKWWWWWwwwvKKK'),
-        14: (8, 'wwKWWWWwwwwvKwv'),
-        15: (7, 'wWwKgWWWwwwvgKwwv'),
-        16: (7, 'wWdKKKKKKKKKKKdwv'),
-        17: (7, 'wWd.KWWWwwwvK.dwv'),
-        18: (7, 'wWWdKdDdKdDdKdwwv'),
-        19: (7, 'wWddKKWwKwvKKddwv'),
-        20: (7, 'KWWdKKkkkKkKKdwvK'),
+        10: (8, 'wwWWkDGvGDkWww'),
+        11: (7, 'wWWWWkKDGDKkWwww'),
+        12: (7, 'wWWvvKWWWWWKvvww'),
+        13: (7, 'vKKKWWWWWwwwvKKK'),
+        14: (7, 'wwWKWWWWwwwwvKwv'),
+        15: (7, 'wWwKgWWWwwwvgKww'),
+        16: (7, 'wWdKKKKKKKKKKKdw'),
+        17: (7, 'wWd.KWWwWwWvK.dw'),
+        # mag pouch row — vertical OD pouches with black mouths
+        18: (7, 'wWWdKdDdKdDdKdww'),
+        19: (7, 'wWddKdWwKdWvKddw'),
+        20: (7, 'KWWdKdkkKdkkKdwK'),
         21: (8, 'ddKKKKGwGKKKKdd'),
         22: (10, 'KKWKKWKKvKK'),
         23: (11, 'KWKKWKKvk'),

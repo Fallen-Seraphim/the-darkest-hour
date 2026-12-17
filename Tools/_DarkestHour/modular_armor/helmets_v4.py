@@ -29,13 +29,13 @@ SHELLS = {
 
 # Mild faction tints. Lenses stay glass-like (muted), not neon.
 FACTIONS = {
-    'imp': {  # Ve-Yu WHITE shell (not Pretorian black), amber glass
-        'white_shell': True,
-        'shell_mul': (1.55, 1.55, 1.58),
-        'shell_add': (55, 55, 58),
-        'mask_mul': (1.05, 1.05, 1.08),
-        'lens': [(120, 95, 40), (95, 75, 30), (70, 55, 22)],  # muted amber glass
-        'filter_mul': (1.15, 1.12, 1.1),
+    'imp': {  # Ve-Yu / ИТМ OD shell, amber glass (user V2 ref)
+        'od_shell': True,
+        'shell_mul': (0.85, 0.95, 0.55),
+        'shell_add': (28, 36, 10),
+        'mask_mul': (0.95, 0.95, 0.98),
+        'lens': [(200, 120, 40), (170, 95, 28), (120, 70, 20)],  # amber/orange lenses
+        'filter_mul': (1.05, 1.0, 0.95),
     },
     'onk': {  # Prodigy grey
         'shell_mul': (1.35, 1.32, 1.22),
@@ -44,7 +44,7 @@ FACTIONS = {
         'lens': [(90, 110, 75), (70, 90, 60), (50, 70, 45)],
         'filter_mul': (1.15, 1.12, 1.05),
     },
-    'rep': {  # USMC woodland
+    'rep': {  # USMC / US CBRN woodland
         'shell_mul': (0.75, 1.05, 0.45),
         'shell_add': (15, 30, 5),
         'mask_mul': (1.05, 0.95, 0.8),
@@ -131,8 +131,8 @@ def recolor_mask(src, fac):
 def recolor_shell(src, fac):
     out = Image.new('RGBA', src.size, (0, 0, 0, 0))
     sp, op = src.load(), out.load()
-    # Imp: map shell luminance onto a white polymer ramp (Ve-Yu, not Pretorian black)
-    imp_ramp = [(252, 252, 255), (236, 236, 242), (214, 214, 222), (180, 180, 190)]
+    # Imp: map shell luminance onto OD Ve-Yu / ИТМ ramp (user V2 sheet — NOT white)
+    od_ramp = [(122, 132, 104), (104, 112, 88), (86, 94, 72), (68, 76, 58), (52, 58, 44)]
     for y in range(32):
         for x in range(32):
             p = sp[x, y]
@@ -143,16 +143,18 @@ def recolor_shell(src, fac):
             if r > g + 25 and r > b + 25 and r > 50:
                 op[x, y] = (clamp(r * 0.35), clamp(g * 0.35), clamp(b * 0.35), a)
                 continue
-            if fac.get('white_shell'):
+            if fac.get('od_shell'):
                 L = (r + g + b) / 3
-                if L > 140:
-                    c = imp_ramp[0]
-                elif L > 100:
-                    c = imp_ramp[1]
-                elif L > 60:
-                    c = imp_ramp[2]
+                if L > 150:
+                    c = od_ramp[0]
+                elif L > 110:
+                    c = od_ramp[1]
+                elif L > 80:
+                    c = od_ramp[2]
+                elif L > 50:
+                    c = od_ramp[3]
                 else:
-                    c = imp_ramp[3]
+                    c = od_ramp[4]
                 op[x, y] = (*c, 255)
                 continue
             rgb = tint_rgb((r, g, b), fac['shell_mul'], fac['shell_add'])

@@ -27,14 +27,18 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
 
     private static readonly Color HeaderColor = Color.FromHex("#d6c38f");
     private static readonly Color DimColor = Color.FromHex("#8a8a8a");
+    // CMU-style framed option groups
+    private static readonly Color SectionBg = Color.FromHex("#1a1c1e");
+    private static readonly Color SectionBorder = Color.FromHex("#4a5540");
+    private static readonly Color EntryBg = Color.FromHex("#22262a");
+    private static readonly Color EntryBorder = Color.FromHex("#3a4048");
 
     public DHGearVendorWindow()
     {
         IoCManager.InjectDependencies(this);
         DHFonts.RegisterTerminal(this);
-        MinSize = new System.Numerics.Vector2(520, 600);
-
-        var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Margin = new Thickness(6) };
+        MinSize = new System.Numerics.Vector2(560, 640);
+        var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Margin = new Thickness(8) };
         scroll.AddChild(_list);
         Contents.AddChild(scroll);
     }
@@ -79,8 +83,25 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
                 ? Loc.GetString("dh-gear-vendor-ui-section", ("name", Loc.GetString(section.Name)), ("left", left), ("max", sectionState.Choices))
                 : Loc.GetString("dh-gear-vendor-ui-section-free", ("name", Loc.GetString(section.Name)));
 
-            _list.AddChild(new Label { Text = header, FontColorOverride = HeaderColor, Margin = new Thickness(0, 6, 0, 0) });
-            _list.AddChild(new PanelContainer { MinHeight = 1, PanelOverride = new StyleBoxFlat { BackgroundColor = HeaderColor.WithAlpha(0.4f) } });
+            // Framed option group (CMU equipment vendor style)
+            var sectionBox = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Vertical,
+                SeparationOverride = 4,
+                Margin = new Thickness(2, 4, 2, 6),
+            };
+            sectionBox.AddChild(new Label
+            {
+                Text = header,
+                FontColorOverride = HeaderColor,
+                Margin = new Thickness(6, 4, 6, 0),
+            });
+            sectionBox.AddChild(new PanelContainer
+            {
+                MinHeight = 2,
+                Margin = new Thickness(6, 0, 6, 4),
+                PanelOverride = new StyleBoxFlat { BackgroundColor = SectionBorder },
+            });
 
             for (var e = 0; e < section.Entries.Count && e < sectionState.Entries.Count; e++)
             {
@@ -89,7 +110,12 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
                 if (!entryState.Allowed)
                     continue;
 
-                var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+                var line = new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                    SeparationOverride = 6,
+                    Margin = new Thickness(4),
+                };
                 var text = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
 
                 string name;
@@ -150,8 +176,32 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
                 take.OnPressed += _ => OnVend?.Invoke(sectionIndex, entryIndex);
                 line.AddChild(take);
 
-                _list.AddChild(line);
+                var entryPanel = new PanelContainer
+                {
+                    Margin = new Thickness(4, 2, 4, 2),
+                    PanelOverride = new StyleBoxFlat
+                    {
+                        BackgroundColor = EntryBg,
+                        BorderColor = EntryBorder,
+                        BorderThickness = new Thickness(1),
+                    },
+                };
+                entryPanel.AddChild(line);
+                sectionBox.AddChild(entryPanel);
             }
+
+            var frame = new PanelContainer
+            {
+                HorizontalExpand = true,
+                PanelOverride = new StyleBoxFlat
+                {
+                    BackgroundColor = SectionBg,
+                    BorderColor = SectionBorder,
+                    BorderThickness = new Thickness(2),
+                },
+            };
+            frame.AddChild(sectionBox);
+            _list.AddChild(frame);
         }
     }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Faction loadout gear: backpacks + webbing belts for Imp / ONC / Rep.
 
-Styles match modular armor: Emp white/black/yellow trim, ONC grey, Rep coyote.
+Styles: Emp Ve-Yu OD/black/ochre; ONC Prodigy grey; Rep USMC coyote.
 Writes RSI under Resources/Textures/_DarkestHour/Clothing/{Back,Belt}/Factions/
 
 Run from repo root:
@@ -20,14 +20,17 @@ LICENSE = 'CC-BY-SA-3.0'
 
 # palettes: body, dark, light, accent, pouch
 PAL = {
+    # Ve-Yu / ИТМ — OD pack body, black pouches, ochre trim
     'imp': {
-        'body': (236, 236, 240, 255), 'dark': (28, 28, 32, 255), 'mid': (180, 180, 188, 255),
-        'accent': (220, 190, 40, 255), 'pouch': (40, 40, 46, 255), 'strap': (20, 20, 24, 255),
+        'body': (104, 112, 88, 255), 'dark': (28, 28, 32, 255), 'mid': (122, 132, 104, 255),
+        'accent': (220, 170, 40, 255), 'pouch': (40, 40, 46, 255), 'strap': (20, 20, 24, 255),
     },
+    # Prodigy grey
     'onk': {
         'body': (120, 122, 124, 255), 'dark': (48, 50, 52, 255), 'mid': (150, 152, 154, 255),
         'accent': (90, 180, 200, 255), 'pouch': (70, 72, 74, 255), 'strap': (30, 32, 34, 255),
     },
+    # USMC / CBRN coyote
     'rep': {
         'body': (150, 122, 78, 255), 'dark': (60, 48, 32, 255), 'mid': (176, 148, 104, 255),
         'accent': (70, 110, 50, 255), 'pouch': (90, 72, 48, 255), 'strap': (40, 32, 22, 255),

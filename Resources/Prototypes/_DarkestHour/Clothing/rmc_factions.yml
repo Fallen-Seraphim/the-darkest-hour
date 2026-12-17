@@ -295,3 +295,85 @@
     state: icon
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
+
+# --- ONC Prodigy ports (CMU PRODIGY_REDUX) ---
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHOncClothingUniformFatigues
+  name: "ONC Prodigy fatigues"
+  description: "Urban-pattern Prodigy fatigues of the Oceanic National Corporation."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/urban_uniform.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/urban_uniform.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHOncClothingUniformGrey
+  name: "ONC Prodigy jumpsuit"
+  description: "A grey Prodigy shipboard jumpsuit."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/grey_jumpsuit.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/grey_jumpsuit.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHOncClothingHeadHelmet
+  name: "ONC Prodigy ballistic helmet"
+  description: "A Prodigy infantry helmet. Limited ballistic protection."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/helmet.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/helmet.rsi
+
+- type: entity
+  parent: ClothingMaskGas
+  id: DHOncClothingMaskGas
+  name: "ONC Prodigy gas mask"
+  description: "A Prodigy-issue gas mask with dual lenses."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/gasmask.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/gasmask.rsi
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: DHOncClothingBeltStandard
+  name: "ONC Prodigy combat belt"
+  description: "A Prodigy standard ammunition belt."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/standard_belt.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/standard_belt.rsi
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: DHOncClothingOuterWebbing
+  name: "ONC Prodigy external webbing"
+  description: "Prodigy chest webbing worn over armour or fatigues."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+
+# --- Republic US CBRN mask (CMU USCMC) ---
+
+- type: entity
+  parent: ClothingMaskGas
+  id: DHRepublicClothingMaskCBRN
+  name: "Republican CBRN mask"
+  description: "A US CBRN-pattern respirator issued to Republican chemical troops."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
