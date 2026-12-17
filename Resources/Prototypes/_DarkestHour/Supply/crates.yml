@@ -310,6 +310,24 @@
     - id: DHPocketScanner
       amount: 4
 
+# Республика: воздушное наблюдение / засечка авиации (без собственной авиации).
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateAirSpotters
+  name: air spotting crate
+  description: Binoculars, signal grenades and pocket scanners for marking enemy aircraft for MANPADS and AA.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: Binoculars
+      amount: 2
+    - id: DHGrenadeRepSignal
+      amount: 4
+    - id: DHPocketScanner
+      amount: 2
+
 - type: entity
   parent: CrateGenericSteel
   id: DHSupplyCrateCamoGenerator

@@ -1684,7 +1684,7 @@
   parent: DHGrenade30Base
   id: DHGrenadeRepSignal
   name: RG-30SG signal grenade
-  description: "Republican 30 mm hand grenade. A bright light and smoke: a marker for friends and for aircraft. Can also be loaded into an underbarrel launcher."
+  description: "Republican 30 mm hand grenade. A bright light and smoke: a marker for friends and for air-defence spotters. Can also be loaded into an underbarrel launcher."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Grenades/grenades_rep.rsi
