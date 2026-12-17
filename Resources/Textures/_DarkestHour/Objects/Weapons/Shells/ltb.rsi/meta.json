@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Shell icons from RMC-14/cmss13 mortar ammo (CMU/RuCM LTB single-round style). Casing by DarkestHour matching that palette. CC-BY-SA-3.0.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shell_he"
+    },
+    {
+      "name": "shell_ap"
+    },
+    {
+      "name": "shell_inc"
+    },
+    {
+      "name": "shell_other"
+    },
+    {
+      "name": "casing"
+    }
+  ]
+}

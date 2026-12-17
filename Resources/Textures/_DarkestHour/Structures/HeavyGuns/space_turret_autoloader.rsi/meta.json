@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "LTB cannon magazine frames from RMC-14/cmss13 (CC-BY-SA-3.0); used as space turret autoloader fill levels.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "fill_0"
+    },
+    {
+      "name": "fill_1"
+    },
+    {
+      "name": "fill_2"
+    },
+    {
+      "name": "fill_3"
+    },
+    {
+      "name": "fill_4"
+    },
+    {
+      "name": "loading",
+      "delays": [
+        [
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12
+        ]
+      ]
+    }
+  ]
+}
