@@ -30,6 +30,7 @@ namespace Content.Client.Voting.UI
         private readonly VoteManager.ActiveVote _vote;
         private readonly OptionCard[] _cards;
         private readonly NetEntity? _targetEntity;
+        private bool _minimized;
 
         public VotePopup(VoteManager.ActiveVote vote)
         {
@@ -38,6 +39,9 @@ namespace Content.Client.Voting.UI
             RobustXamlLoader.Load(this);
 
             Stylesheet = IoCManager.Resolve<IStylesheetManager>().SheetSystem;
+
+            MinimizeButton.OnPressed += _ => SetMinimized(true);
+            RestoreButton.OnPressed += _ => SetMinimized(false);
 
             if (_vote.TargetEntity != null && _vote.TargetEntity != 0)
             {
@@ -63,11 +67,21 @@ namespace Content.Client.Voting.UI
             }
         }
 
+        private void SetMinimized(bool minimized)
+        {
+            _minimized = minimized;
+            ExpandedContent.Visible = !minimized;
+            MinimizedBar.Visible = minimized;
+            // Shrink the footprint so lobby/map stays clickable underneath.
+            MinWidth = minimized ? 220 : 280;
+            MaxWidth = minimized ? 360 : 440;
+        }
+
         public void UpdateData()
         {
             VoteTitle.SetMessage(FormattedMessage.FromUnformatted(_vote.Title));
             VoteCaller.Text = Loc.GetString("ui-vote-created", ("initiator", _vote.Initiator));
-
+            MinimizedTitle.Text = _vote.Title;
             var totalVotes = 0;
             for (var i = 0; i < _vote.Entries.Length; i++)
                 totalVotes += Math.Max(0, _vote.Entries[i].Votes);
@@ -152,7 +166,10 @@ namespace Content.Client.Voting.UI
                 ? 1f
                 : Math.Min(1, (float) ((curTime.TotalSeconds - _vote.StartTime.TotalSeconds) / duration));
 
-            TimeLeftText.Text = $"{timeLeft:m\\:ss}";
+            var clock = $"{timeLeft:m\\:ss}";
+            TimeLeftText.Text = clock;
+            if (_minimized)
+                MinimizedTime.Text = clock;
         }
 
         private sealed class OptionCard
