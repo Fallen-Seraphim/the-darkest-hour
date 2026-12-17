@@ -44,24 +44,28 @@ def rgb(h):
 
 
 # Палитра — от рисунка автора (кластеры его цветов).
+# Undersuit under modular plates is BLACK for every faction (plates carry faction color).
+BLACK_SUIT = {
+    'd': '#3a3a40', 'D': '#26262c', 'k': '#16161a', 'K': '#0a0a0c',
+}
+
 PALETTES = {
-    # Empire — Ve-Yu / ИТМ: WHITE armor (plates + suit). Black reserved for Pretorian (not in yet). Amber lenses.
-    # Keep even "shadow" letters light so the suit reads white on dark floors, not mid-grey.
+    # Empire — Ve-Yu / ИТМ: WHITE/light plates over BLACK undersuit. Amber lenses.
     'imp': {
-        'W': '#ffffff', 'w': '#f8f8fc', 'v': '#f0f0f4', 'g': '#e6e6ec', 'G': '#d6d6de',
-        'd': '#f4f4f8', 'D': '#eaeaf0', 'k': '#dcdce4', 'K': '#c4c4ce',
+        'W': '#ffffff', 'w': '#f4f4f8', 'v': '#e4e4ea', 'g': '#d0d0d8', 'G': '#b8b8c2',
+        **BLACK_SUIT,
         'Y': '#e8a820', 'Q': '#c88818', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # Republic V2 — USMC / US CBRN: woodland olive plates, coyote/khaki suit, green lenses.
+    # Republic — USMC/CBRN: woodland olive plates over BLACK undersuit.
     'rep': {
         'W': '#6e8448', 'w': '#5a6e3a', 'v': '#4a5c30', 'g': '#3a4a28', 'G': '#2e3a20',
-        'd': '#6a5a40', 'D': '#4e4230', 'k': '#322a1e', 'K': '#1a1610',
+        **BLACK_SUIT,
         'Y': '#7ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # ONC V2 — CMU Prodigy: dusty grey-beige plates, dark olive suit, green lenses.
+    # ONC — Prodigy: dusty grey-beige plates over BLACK undersuit.
     'onk': {
         'W': '#c8c4b4', 'w': '#b0ac9c', 'v': '#969284', 'g': '#7a766a', 'G': '#5e5a52',
-        'd': '#3e4436', 'D': '#2c3228', 'k': '#1c2218', 'K': '#0e120c',
+        **BLACK_SUIT,
         'Y': '#9ff07a', 'Q': '#7ac85a', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
 }
@@ -714,9 +718,9 @@ def split(body, exo_style):
 
 
 def frame(d, ex, style):
-    """Рама экзоскелета: стойки по рукам и ногам, приводы в локтях и коленях, у тяжёлого — толще."""
-    strut = 'G' if style != 'light' else 'd'
-    joint = 'g' if style != 'light' else 'G'
+    """Рама экзоскелета: стойки по рукам и ногам (suit letters — always black undersuit)."""
+    strut = 'K' if style != 'light' else 'D'
+    joint = 'k' if style != 'light' else 'd'
     for limb in ('arm', 'leg'):
         for side in ('left', 'right'):
             p = limb + '_' + side

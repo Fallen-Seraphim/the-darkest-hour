@@ -1,0 +1,140 @@
+# ONC aircraft (V4 art). Sprites: Tools/_DarkestHour/aviation/onc_aircraft_sprite.py
+# Hangar list on Imperial lift still Imperial-only; spawn these for ONC / map placement.
+
+- type: entity
+  parent: DHFighterAircraft
+  id: DHOncFighterAircraft
+  name: ONC Strizh fighter
+  description: An ONC light fighter with a Soviet delta-wing silhouette in Prodigy grey, marked with the 24-star roundel.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_fighter.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow
+      offset: "0.25,-0.25"
+    - state: hp0_bomb_he
+      map: [ "hp0" ]
+      visible: false
+    - state: hp1_bomb_he
+      map: [ "hp1" ]
+      visible: false
+    - state: hp2_bomb_he
+      map: [ "hp2" ]
+      visible: false
+    - state: hp3_bomb_he
+      map: [ "hp3" ]
+      visible: false
+    - state: base
+  - type: DHAircraft
+    canopyPrototype: DHOncFighterAircraftCanopy
+    shadowPrototype: DHOncFighterAircraftShadow
+
+- type: entity
+  parent: DHAttackAircraft
+  id: DHOncAttackAircraft
+  name: ONC Grach strike aircraft
+  description: An ONC armoured strike aircraft after Soviet attack-jet lines — straight wing, twin wing-root engines, Prodigy grey with 24-star roundels.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_attack.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow
+      offset: "0.25,-0.25"
+    - state: hp0_bomb_he
+      map: [ "hp0" ]
+      visible: false
+    - state: hp1_bomb_he
+      map: [ "hp1" ]
+      visible: false
+    - state: hp2_bomb_he
+      map: [ "hp2" ]
+      visible: false
+    - state: hp3_bomb_he
+      map: [ "hp3" ]
+      visible: false
+    - state: base
+  - type: DHAircraft
+    canopyPrototype: DHOncAttackAircraftCanopy
+    shadowPrototype: DHOncAttackAircraftShadow
+
+- type: entity
+  parent: DHHeavyFighterAircraft
+  id: DHOncHeavyFighterAircraft
+  name: ONC Tempest heavy fighter
+  description: An ONC heavy fighter with a Eurofighter-like canard-delta silhouette in Prodigy grey, marked with the 24-star roundel.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_heavy_fighter.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow
+      offset: "0.25,-0.25"
+    - state: hp0_missile_he
+      map: [ "hp0" ]
+      visible: false
+    - state: hp1_missile_he
+      map: [ "hp1" ]
+      visible: false
+    - state: hp2_missile_he
+      map: [ "hp2" ]
+      visible: false
+    - state: hp3_missile_he
+      map: [ "hp3" ]
+      visible: false
+    - state: hp4_missile_he
+      map: [ "hp4" ]
+      visible: false
+    - state: hp5_missile_he
+      map: [ "hp5" ]
+      visible: false
+    - state: base
+  - type: DHAircraft
+    canopyPrototype: DHOncHeavyFighterAircraftCanopy
+    shadowPrototype: DHOncHeavyFighterAircraftShadow
+
+- type: entity
+  parent: DHFighterAircraftCanopy
+  id: DHOncFighterAircraftCanopy
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_fighter.rsi
+
+- type: entity
+  parent: DHAttackAircraftCanopy
+  id: DHOncAttackAircraftCanopy
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_attack.rsi
+
+- type: entity
+  parent: DHHeavyFighterAircraftCanopy
+  id: DHOncHeavyFighterAircraftCanopy
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_heavy_fighter.rsi
+
+- type: entity
+  parent: DHFighterAircraftShadow
+  id: DHOncFighterAircraftShadow
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_fighter.rsi
+
+- type: entity
+  parent: DHAttackAircraftShadow
+  id: DHOncAttackAircraftShadow
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_attack.rsi
+
+- type: entity
+  parent: DHHeavyFighterAircraftShadow
+  id: DHOncHeavyFighterAircraftShadow
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_heavy_fighter.rsi

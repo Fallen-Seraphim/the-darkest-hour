@@ -84,9 +84,9 @@
   description: "A standard-issue rucksack of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/standard/jungle-desert-classic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_field_pack.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/standard/jungle-desert-classic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_field_pack.rsi
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -95,9 +95,9 @@
   description: "A field pack marked with the medical cross."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/medic/jungle-desert-classic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_medic_pack.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/medic/jungle-desert-classic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/rep_medic_pack.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -106,10 +106,10 @@
   description: "Webbing with ammunition pouches of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Belt/marine/jungle-classic.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/rep_webbing.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Belt/marine/jungle-classic.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/rep_webbing.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -118,10 +118,10 @@
   description: "A corpsman's belt with medical pouches."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Belt/medicbag/jungle-classic.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/rep_medic_belt.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Belt/medicbag/jungle-classic.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/rep_medic_belt.rsi
 
 # --- Империя ---
 
@@ -207,10 +207,10 @@
   description: "A field pack of the Imperial Marines."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Back/Backpacks/RCM/medium.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_field_pack.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Back/Backpacks/RCM/medium.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_field_pack.rsi
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicate
@@ -219,10 +219,10 @@
   description: "A field pack of the Imperial Marines medics."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Back/Backpacks/RCM/medic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_medic_pack.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Back/Backpacks/RCM/medic.rsi
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/imp_medic_pack.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -231,10 +231,10 @@
   description: "Webbing of the Imperial Marines."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Belt/rcm_general.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_webbing.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Belt/rcm_general.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_webbing.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -243,7 +243,55 @@
   description: "A medic's belt of the Imperial Marines."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Belt/rcm_medical.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Belt/rcm_medical.rsi
+    sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
+
+# --- ONC (Prodigy grey loadout gear, V4) ---
+
+- type: entity
+  parent: ClothingBackpackMerc
+  id: DHOncClothingBackpack
+  name: "ONC field pack"
+  description: "A Prodigy-issue grey field pack of the Oceanic National Corporation."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_field_pack.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_field_pack.rsi
+
+- type: entity
+  parent: ClothingBackpackMerc
+  id: DHOncClothingBackpackMedic
+  name: "ONC medic pack"
+  description: "An ONC field pack marked with the medical cross."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_medic_pack.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_medic_pack.rsi
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: DHOncClothingBeltWebbing
+  name: "ONC load-bearing belt"
+  description: "Grey webbing of the Oceanic National Corporation."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Belt/Factions/onk_webbing.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Belt/Factions/onk_webbing.rsi
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbingMedFilled
+  id: DHOncClothingBeltMedicFilled
+  name: "ONC medical belt"
+  description: "An ONC medic's belt with medical pouches."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
