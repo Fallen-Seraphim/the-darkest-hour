@@ -1,0 +1,81 @@
+# Strata outpost / rock walls from RMC-14 (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: CMWallMetal
+  id: RMCWallStrata
+  name: bare outpost wall
+  description: A thick and chunky metal wall. The surface is barren and imposing.
+  suffix: Strata
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_wall.rsi
+    state: strata_bare_outpost_
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_wall.rsi
+    state: strata_bare_outpost_
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_bare_outpost_
+
+- type: entity
+  parent: RMCBaseWallReinforced
+  id: RMCWallStrataReinforced
+  name: ribbed outpost wall
+  description: A thick and chunky metal wall covered in jagged ribs.
+  suffix: Strata
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_rwall.rsi
+    state: strata_ribbed_outpost_
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_rwall.rsi
+    state: strata_ribbed_outpost_
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_ribbed_outpost_
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallStrataHull
+  name: heavy ribbed outpost wall
+  description: A thick and chunky metal wall that is, just by virtue of its placement and imposing presence, entirely indestructible.
+  suffix: Strata, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_rwall.rsi
+    state: strata_ribbed_outpost_
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_rwall.rsi
+    state: strata_hull
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_ribbed_outpost_
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallStrataRock
+  name: rock wall
+  description: A rough wall of hardened rock.
+  suffix: Strata
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_rock.rsi
+    state: strata_rock
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_rock.rsi
+    state: strata_rock
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_rock

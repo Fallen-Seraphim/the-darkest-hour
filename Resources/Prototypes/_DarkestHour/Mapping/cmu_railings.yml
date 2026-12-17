@@ -1,0 +1,88 @@
+# CMU Midway boarding-rail sprites as general mapping placeables (not Midway-map-only).
+# Sprites: _CMU14/Dropships/Mohawk/.../railing.rsi (CC-BY-SA-3.0, cmss13).
+
+- type: entity
+  parent: BaseStructure
+  id: DHCMURailing
+  name: dropship railing
+  description: A tall railing from a Mohawk-class dropship boarding ramp.
+  suffix: CMU
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/railing.rsi
+    offset: "0,0.5"
+    noRot: true
+    layers:
+    - state: "railing0"
+  - type: Icon
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/midway/railing.rsi
+    state: "railing0"
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.3"
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: Climbable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DHVaultOnBump
+
+- type: entity
+  parent: DHCMURailing
+  id: DHCMURailingAlt
+  suffix: CMU, Alt
+  components:
+  - type: Sprite
+    layers:
+    - state: "railing1"
+  - type: Icon
+    state: "railing1"
+
+- type: entity
+  parent: DHCMURailing
+  id: DHCMURailingCorner
+  suffix: CMU, Corner
+  components:
+  - type: Sprite
+    layers:
+    - state: "railingc0"
+  - type: Icon
+    state: "railingc0"
+
+- type: entity
+  parent: DHCMURailing
+  id: DHCMURailingCornerAlt
+  suffix: CMU, Corner Alt
+  components:
+  - type: Sprite
+    layers:
+    - state: "railingc1"
+  - type: Icon
+    state: "railingc1"

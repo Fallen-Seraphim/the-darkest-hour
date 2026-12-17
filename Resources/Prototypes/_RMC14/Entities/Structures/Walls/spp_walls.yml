@@ -1,0 +1,81 @@
+# SPP / UPP walls from RMC-14 (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: RMCBaseWallReinforced
+  id: RMCWallSPPReinforced
+  name: reinforced wall
+  description: A thick and chunky metal wall. The surface is barren and imposing.
+  suffix: SPP
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_wall.rsi
+    state: uppwall_interior
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_wall.rsi
+    state: uppwall_interior
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: uppwall_interior
+
+- type: entity
+  parent: RMCWallSPPReinforced
+  id: RMCWallSPPGreyReinforced
+  suffix: SPP, Grey
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_grey_wall.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_grey_wall.rsi
+
+- type: entity
+  parent: RMCWallSPPReinforced
+  id: RMCWallSPPWhiteReinforced
+  suffix: SPP, White
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_white_wall.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_white_wall.rsi
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallSPPHull
+  name: ribbed hull walls
+  description: A thick and chunky metal wall. The surface is barren and imposing.
+  suffix: SPP, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_wall.rsi
+    state: uppwall_interior
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_wall.rsi
+    state: uppwall_interior
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: uppwall_interior
+
+- type: entity
+  parent: RMCWallSPPHull
+  id: RMCWallSPPGreyHull
+  suffix: SPP, Grey, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_grey_wall.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_grey_wall.rsi
+
+- type: entity
+  parent: RMCWallSPPHull
+  id: RMCWallSPPWhiteHull
+  suffix: SPP, White, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/spp_white_wall.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/spp_white_wall.rsi
