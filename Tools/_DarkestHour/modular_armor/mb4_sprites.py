@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-Основа — рисунок автора: МБ-4 Империи с лёгкими модулями, вид спереди. Он перенесён попиксельно в сетку ниже (юг),
-остальные направления дорисованы в том же стиле: белые пластины без контура, чёрный комбинезон, жёлтые линзы.
-Республика — перекраска: пластины зелёные, комбинезон хаки, линзы зелёные.
+V2 (2026-12-17): full faction resprite — Imp Ve-Yu/ИТМ OD plates (not white clone); ONC Prodigy dusty grey-beige;
+Rep USMC/CBRN woodland olive. Helmets: tank shell + integrated gas mask for all modular kits.
 
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
@@ -46,28 +45,30 @@ def rgb(h):
 
 # Палитра — от рисунка автора (кластеры его цветов).
 PALETTES = {
+    # Empire V2 — PMC Ve-Yu / Three Worlds Shock Corps (ИТМ): OD plates, black suit, amber lenses. NOT white clone.
     'imp': {
-        'W': '#f8f8f8', 'w': '#e2e2e4', 'v': '#c8c8cc', 'g': '#a6a6aa', 'G': '#7c7c80',
-        'd': '#56565a', 'D': '#343438', 'k': '#1e1e20', 'K': '#0c0c0e',
-        'Y': '#f0e800', 'Q': '#e6b428', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+        'W': '#7a8468', 'w': '#687058', 'v': '#565e48', 'g': '#454c3a', 'G': '#343a2c',
+        'd': '#3a3a40', 'D': '#26262c', 'k': '#16161a', 'K': '#0a0a0c',
+        'Y': '#e8a820', 'Q': '#c88818', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
+    # Republic V2 — USMC / US CBRN: woodland olive plates, coyote/khaki suit, green lenses.
     'rep': {
-        'W': '#a2b872', 'w': '#8b9f5d', 'v': '#748a4c', 'g': '#5e723e', 'G': '#4a5a32',
-        'd': '#7a6c48', 'D': '#5c5036', 'k': '#433a26', 'K': '#221e12',
-        'Y': '#6ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
+        'W': '#6e8448', 'w': '#5a6e3a', 'v': '#4a5c30', 'g': '#3a4a28', 'G': '#2e3a20',
+        'd': '#6a5a40', 'D': '#4e4230', 'k': '#322a1e', 'K': '#1a1610',
+        'Y': '#7ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # ОНК (решение автора 2026-12-04): пластины белые и серые вперемешку, тёмный оливковый комбинезон, зелёные линзы.
+    # ONC V2 — CMU Prodigy: dusty grey-beige plates, dark olive suit, green lenses.
     'onk': {
-        'W': '#f2f4f2', 'w': '#dcdfdc', 'v': '#c2c6c2', 'g': '#a0a5a0', 'G': '#787d78',
-        'd': '#4a4f44', 'D': '#363a31', 'k': '#24271f', 'K': '#111310',
+        'W': '#c8c4b4', 'w': '#b0ac9c', 'v': '#969284', 'g': '#7a766a', 'G': '#5e5a52',
+        'd': '#3e4436', 'D': '#2c3228', 'k': '#1c2218', 'K': '#0e120c',
         'Y': '#9ff07a', 'Q': '#7ac85a', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
 }
 # Серые пластины ОНК — та же палитра с серыми тонами вместо белых.
-ONK_GREY = dict(PALETTES['onk'], W='#a9aeb3', w='#959a9f', v='#80858b', g='#6b7076', G='#565b61')
+ONK_GREY = dict(PALETTES['onk'], W='#9a9e96', w='#868a82', v='#72766e', g='#5e625a', G='#4a4e46')
 # Какие пластины у стороны другого цвета (по умолчанию — палитра стороны), и цвет шлема.
 PART_PALETTES = {'onk': {'arm_left': ONK_GREY, 'leg_right': ONK_GREY}}
-HELMET_PALETTES = {'onk': ONK_GREY}
+HELMET_PALETTES = {}  # all factions use main palette; tank+gasmask helmets
 
 
 def part_pal(fac, part, pal):
@@ -100,6 +101,7 @@ def copyg(g):
 # --------------------------------------------------------------------------------------------------------------------
 BODY = {}
 BODY['mb4'] = {
+    # V2: plate-carrier Shock/Prodigy/USMC — horizontal chest bands, rounded pauldrons, belt pouches, shin plates.
     S: grid({
         10: (9, 'wWWkDGvGDkWwv'),
         11: (8, 'wWWWkKDGDKkWwwv'),
@@ -108,10 +110,10 @@ BODY['mb4'] = {
         14: (8, 'wwKWWWWwwwwvKwv'),
         15: (7, 'wWwKgWWWwwwvgKwwv'),
         16: (7, 'wWdKKKKKKKKKKKdwv'),
-        17: (7, 'wWd.KwWvKvwgK.dwv'),
-        18: (7, 'wWWdKwWwKwwvKdwwv'),
+        17: (7, 'wWd.KWWWwwwvK.dwv'),
+        18: (7, 'wWWdKdDdKdDdKdwwv'),
         19: (7, 'wWddKKWwKwvKKddwv'),
-        20: (7, 'KWWdKKWwgwvKKdwvK'),
+        20: (7, 'KWWdKKkkkKkKKdwvK'),
         21: (8, 'ddKKKKGwGKKKKdd'),
         22: (10, 'KKWKKWKKvKK'),
         23: (11, 'KWKKWKKvk'),
@@ -173,6 +175,7 @@ BODY['mb4'] = {
         31: (12, 'DgKKKgggGd'),
     }),
 }
+
 
 # МБ-4Т — тяжёлый: шире наплечники, цельный пресс с вентиляцией, широкие бёдра, большие наколенники.
 BODY['mb4t'] = {
@@ -427,54 +430,49 @@ def hgrid(rows):
 
 
 HELMETS = {
-    # Рисунок автора: капюшон-каска, чёрная лицевая пластина, две жёлтые линзы, противогазовый фильтр.
+    # V2b: larger tank helmet + integrated gas mask — ear cups, dual lenses, cheek filters, chin breather.
     'mb4': {
-        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWkkkkkwv', 6: '...wdKYkYKdv',
-            7: '...vKkDkDkKg', 8: '....KkkDkkK', 9: '.....KdGdK'},
-        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
-            7: '...vWWwwwvvg', 8: '....gvvvvvg', 9: '.....KDDDK'},
-        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWWkkkK', 6: '....wWWWwkYkK',
-            7: '....vWWWwkkkKG', 8: '....gvWwwKkKGG', 9: '.....gvvKkkD'},
+        S: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '..WWKkKkKkKkWv',
+            5: '.GwWdKYYKYdWwG', 6: '.GvvGkDkDkGvvG', 7: '..GGkKkDDkKkGG', 8: '...gKdGGGGdKg', 9: '....gKKGGKKg'},
+        N: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '..WWWWWWWWWWWv',
+            5: '.GwwWWWWwWWwvG', 6: '.GvvWwwwwwwvvG', 7: '..GGvvvvvvvvGG', 8: '...gKDDDDDKg', 9: '....gKDDDKg'},
+        E: {1: '.....wWWWWwv', 2: '....wWWWWWWwv', 3: '...wWWWWWWWWwv', 4: '...wWWWWWkkKkK',
+            5: '..GwWWWKkYYKkG', 6: '..GvWWwGkDkGkG', 7: '...gvwwGKkDkGG', 8: '....gvvKdGGGg', 9: '.....gvKKGGg'},
     },
-    # Тяжёлый: высокий шлем, Т-образный визор, фильтры на щеках.
     'mb4t': {
-        S: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WKKKKKKKg', 5: '...WKYYYYYKg',
-            6: '...wWWKYKwwv', 7: '..GwWWKkKwvG', 8: '..GgvwKkKvgG', 9: '...gDKKKKKDg'},
-        N: {1: '....wWWWWwv', 2: '...wWWWWWWwv', 3: '...WWWWWWWwv', 4: '...WWWWgWWwv', 5: '...wWWWgWwwv',
-            6: '...wWWWgwwvg', 7: '..GvWwwgwwvgG', 8: '..GgvvvgvvggG', 9: '...gDDDDDDDg'},
-        E: {1: '....wWWWWWv', 2: '....wWWWWWWv', 3: '....WWWWWWWwv', 4: '....wWWWKKKKK', 5: '....wWWWKYYYK',
-            6: '....wWWWwwKYK', 7: '....vWWwGGKkK', 8: '....gvwvGGKkKg', 9: '.....gDDDDDDg'},
+        S: {0: '...wwWWWWWWwv', 1: '..wWWWWWWWWWwv', 2: '.wwWWWWWWWWWWwv', 3: '.WWKKKKKKKKKWv',
+            4: '.WKYYYYYYYYYKv', 5: 'GwWdKYYKYYKdWwG', 6: 'GvvGkDkDkDkGvvG', 7: '.GGKkKkDDKkKkGG', 8: '..gKdGGGGGGdKg', 9: '...gKKKGGKKKg'},
+        N: {0: '...wwWWWWWWwv', 1: '..wWWWWWWWWWwv', 2: '.wwWWWWWWWWWWwv', 3: '.WWWWWWgWWWWWv',
+            4: '.wWWWgWwwwwvv', 5: 'GwwWWWgwwvvvgG', 6: 'GvvvvvgvvvvvvG', 7: '.GGvvvvvvvvvvGG', 8: '..gDDDDDDDDDg', 9: '...gDDDDDDDDg'},
+        E: {0: '....wWWWWWWWv', 1: '...wWWWWWWWWwv', 2: '..wWWWWWWWWWWwv', 3: '..wWWWWKKKKKKK',
+            4: '..wWWWKYYYYYYK', 5: '.GwWWWwwKYYYKG', 6: '.GvWWwGGKkDkKG', 7: '..gvwvGGKkKkGG', 8: '...gDDDDDDDDg', 9: '....gDDDDDDDg'},
     },
-    # Лёгкий (утверждён автором 2026-12-03): каска с узким визором-полосой.
     'mb4l': {
-        S: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WKKKKKKKv', 6: '...WKYYYYYKv',
-            7: '...wKKKKKKKg', 8: '....kKDGDKk', 9: '.....kDGDk'},
-        N: {2: '.....wWWWv', 3: '....wWWWWwv', 4: '...wWWWWWwwv', 5: '...WWWWWWwwv', 6: '...wWWWWwwvg',
-            7: '...vWWwwwvvg', 8: '....kDDDDDk', 9: '.....kDDDk'},
-        E: {2: '.....wWWWv', 3: '....wWWWWWv', 4: '....wWWWWWwv', 5: '....wWWWKKKK', 6: '....wWWWKYYK',
-            7: '....vWWwKKKKK', 8: '....gvwwkKDKG', 9: '.....gvvkkGG'},
+        S: {2: '....wwWWWWwv', 3: '...wWWWWWWWwv', 4: '..wwWWWWWWWWwv', 5: '..WWKKKKKKKKWv',
+            6: '..WKYYYYYYYYKv', 7: '.GwGKkKkKkKwG', 8: '..gkKDGGDKkg', 9: '...gkKGGKkg'},
+        N: {2: '....wwWWWWwv', 3: '...wWWWWWWWwv', 4: '..wwWWWWWWWWwv', 5: '..WWWWWWWWWWWv',
+            6: '..wWWWWwwWWwv', 7: '.GvWwwwwwwvvG', 8: '..gkDDDDDDkg', 9: '...gkDDDDkg'},
+        E: {2: '.....wWWWWwv', 3: '....wWWWWWWwv', 4: '...wWWWWWWWWwv', 5: '...wWWWWKKKKK',
+            6: '...wWWWKYYYYK', 7: '..GvWWwGKkKkG', 8: '...gvwwkKDGG', 9: '....gvkkKGG'},
     },
-    # Разведка (МБ-3Р): низкий шлем без капюшона, откидной монокуляр на правом глазу, антенна слева,
-    # не герметичен — балаклава и компактный респиратор вместо противогаза.
     'mb3r': {
-        S: {1: '............K', 2: '.....wWWWv..K', 3: '....wWWWWWv.K', 4: '...wWWWWWWwvK', 5: '...gGGGGvvwg',
-            6: '...kGYYGkYkk', 7: '...kGGGGkkkk', 8: '....kKDDDKk', 9: '.....KDGDK'},
-        N: {1: '..K', 2: '..K..wWWWv', 3: '..K.wWWWWWv', 4: '..KwWWWWWWwv', 5: '...gwvvvvvwg',
-            6: '...kkkDDDkkk', 7: '...kkkkkkkkk', 8: '....kkDDDkk', 9: '.....kkkkk'},
-        E: {1: '......K', 2: '.....wKWWv', 3: '....wWWWWWv', 4: '....wWWWWWWv', 5: '....gwvvGGGGg',
-            6: '....kkkkGYYGk', 7: '....kkkkGGGGK', 8: '....kkkkKDDK', 9: '.....kkkKDGK'},
+        S: {1: '............K', 2: '....wwWWWWwv.K', 3: '...wWWWWWWWwvK', 4: '..wwWWWWWWWWwv',
+            5: '..gKKKKKvvwwg', 6: '..kGYYGkYYkkk', 7: '..kGGGGGkkkkk', 8: '...kKDDDDKk', 9: '....kDGGDk'},
+        N: {1: '..K', 2: '..K..wwWWWWwv', 3: '..K.wWWWWWWWwv', 4: '..KwwWWWWWWWWwv',
+            5: '...gwwvvvvvvwg', 6: '...kkkDDDDDkkk', 7: '...kkkkkkkkkkk', 8: '....kkDDDDkk', 9: '.....kkkkkk'},
+        E: {1: '.......K', 2: '.....wKWWWwv', 3: '....wWWWWWWwv', 4: '...wWWWWWWWWwv',
+            5: '...gwwvvKKKKKg', 6: '...kkkkkGYYGk', 7: '...kkkkkGGGGK', 8: '...kkkkkKDDK', 9: '....kkkkKDGG'},
     },
-    # Космический пилот (МБ-4КП): круглый гермошлем, широкий золотой визор с бликом, фонари по бокам,
-    # шланги к гермокольцу воротника.
     'mb4kp': {
-        S: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..CwKKKKKKKvC', 5: '..GKQQQWQQQKG',
-            6: '..GKQQQQQQQKG', 7: '...vKQQQQQKg', 8: '...vwKKKKKwg', 9: '....GDvvvDG'},
-        N: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWwv', 4: '..GwWWWWWWwvG', 5: '..GWWWWgWWwvG',
-            6: '..GwWWWgWwvvG', 7: '...vwWWgwvvg', 8: '...gvvvgvvgg', 9: '....GDDDDDG'},
-        E: {1: '.....wWWWv', 2: '....wWWWWWv', 3: '...wWWWWWWWv', 4: '...wWWWWWKKKK', 5: '...wCWWWKWQQK',
-            6: '...wWWWWKQQQK', 7: '...vWWWwvKQQK', 8: '...gvwwvvKKKg', 9: '....GDvvGDDg'},
+        S: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '.CwWKKKKKKKKvC',
+            5: '.GKQQQQWQQQQKG', 6: '.GKdKYYKYYKdKG', 7: '..vGkDkDkDkGg', 8: '..vwKKKKKKKwg', 9: '...GDvvvvvDG'},
+        N: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '.GwWWWWWWWWWwvG',
+            5: '.GWWWWWgWWWWwvG', 6: '.GwWWWgWwwvvvgG', 7: '..vwWWgwwvvvg', 8: '..gvvvgvvvvgg', 9: '...GDDDDDDDG'},
+        E: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wWWWWWWWWWv', 4: '..wWWWWWWKKKKK',
+            5: '..wCWWWWKWQQQK', 6: '..wWWWdKYYKQG', 7: '..vWWWwvKdDkG', 8: '..gvwwvvKKKKg', 9: '...GDvvvGDDG'},
     },
 }
+
 
 
 def helmet_grids(cls):
