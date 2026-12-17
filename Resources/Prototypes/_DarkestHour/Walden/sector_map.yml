@@ -1,0 +1,172 @@
+# Настольная карта сектора Вальден (CMU-style canvas). Без Overwatch: сектор, связи, рисунок/текст, туман войны и маркеры разведки.
+
+- type: dhWaldenSector
+  id: DHWaldenSector
+  name: dh-walden-sector-name
+  systems:
+  - id: VAL-18
+    name: dh-walden-system-val18
+    body: dh-walden-system-val18-body
+    blurb: dh-walden-system-val18-blurb
+    position: 0.22, 0.30
+    color: "#7CF0A0"
+    attacker: dh-walden-faction-empire
+    defender: dh-walden-faction-onc
+  - id: VAL-7
+    name: dh-walden-system-val7
+    body: dh-walden-system-val7-body
+    blurb: dh-walden-system-val7-blurb
+    position: 0.78, 0.28
+    color: "#8FA6C8"
+    attacker: dh-walden-faction-empire
+    defender: dh-walden-faction-republic
+  - id: VAL-24
+    name: dh-walden-system-val24
+    body: dh-walden-system-val24-body
+    blurb: dh-walden-system-val24-blurb
+    position: 0.50, 0.74
+    color: "#F07860"
+    attacker: dh-walden-faction-onc
+    defender: dh-walden-faction-republic
+  links:
+  - from: VAL-18
+    to: VAL-7
+    label: dh-walden-link-rift-lane
+  - from: VAL-7
+    to: VAL-24
+    label: dh-walden-link-patrol
+  - from: VAL-24
+    to: VAL-18
+    label: dh-walden-link-chronite
+
+- type: entity
+  abstract: true
+  id: DHWaldenSectorMapBase
+  components:
+  - type: ActivatableUI
+    key: enum.DHWaldenSectorMapUiKey.Key
+  - type: ActivatableUIRequiresVision
+  - type: UserInterface
+    interfaces:
+      enum.DHWaldenSectorMapUiKey.Key:
+        type: DHWaldenSectorMapBoundUserInterface
+
+- type: entity
+  parent: [ BaseComputer, DHWaldenSectorMapBase ]
+  id: DHComputerWaldenSectorMapRepublic
+  name: Walden sector plot computer
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
+  components:
+  - type: ComputerVisuals
+    stateScreen: helm
+    stateKeys: tech_key
+  - type: DHWaldenSectorMap
+    faction: Republic
+    canDraw: true
+    canIntel: true
+  - type: UserInterface
+    interfaces:
+      enum.DHWaldenSectorMapUiKey.Key:
+        type: DHWaldenSectorMapBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHWaldenSectorMapRepublicCircuitboard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#8FA6C8"
+
+- type: entity
+  parent: [ BaseComputer, DHWaldenSectorMapBase ]
+  id: DHComputerWaldenSectorMapEmpire
+  name: Walden sector plot computer
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
+  components:
+  - type: ComputerVisuals
+    stateScreen: helm
+    stateKeys: syndie_key
+  - type: DHWaldenSectorMap
+    faction: Empire
+    canDraw: true
+    canIntel: true
+  - type: UserInterface
+    interfaces:
+      enum.DHWaldenSectorMapUiKey.Key:
+        type: DHWaldenSectorMapBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHWaldenSectorMapEmpireCircuitboard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#E3A440"
+
+- type: entity
+  parent: [ BaseComputer, DHWaldenSectorMapBase ]
+  id: DHComputerWaldenSectorMapONC
+  name: Walden sector plot computer
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
+  components:
+  - type: ComputerVisuals
+    stateScreen: helm
+    stateKeys: tech_key
+  - type: DHWaldenSectorMap
+    faction: Expedition
+    canDraw: true
+    canIntel: true
+  - type: UserInterface
+    interfaces:
+      enum.DHWaldenSectorMapUiKey.Key:
+        type: DHWaldenSectorMapBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHWaldenSectorMapONCCircuitboard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#7CF0A0"
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: DHWaldenSectorMapRepublicCircuitboard
+  name: Walden sector plot computer board
+  description: A computer printed circuit board for a Walden sector plot computer.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: DHComputerWaldenSectorMapRepublic
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: DHWaldenSectorMapEmpireCircuitboard
+  name: Walden sector plot computer board
+  description: A computer printed circuit board for a Walden sector plot computer.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: DHComputerWaldenSectorMapEmpire
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: DHWaldenSectorMapONCCircuitboard
+  name: Walden sector plot computer board
+  description: A computer printed circuit board for a Walden sector plot computer.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: DHComputerWaldenSectorMapONC
