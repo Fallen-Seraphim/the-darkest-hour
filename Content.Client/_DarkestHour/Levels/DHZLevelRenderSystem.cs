@@ -79,8 +79,8 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         : 0;
 
     /// <summary>
-    /// Основной проход поверх уже нарисованных нижних Z: не рисовать параллакс текущего уровня, иначе звёзды/небо
-    /// закрасят look-through. Палубы/крыши со своим <see cref="ParallaxComponent"/> рисуют фон в одиночном проходе.
+    /// Main pass above already-drawn lower Z: skip this level's parallax so stars/sky do not paint over
+    /// look-through. Decks/roofs with their own <see cref="ParallaxComponent"/> still draw in a single pass.
     /// </summary>
     public bool SuppressUpperParallax { get; set; }
 
@@ -177,8 +177,8 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
             return false;
         }
 
-        // Только «дыра в пустоту» без пола ниже, но у карты свой космос/небо — обычный кадр с параллаксом
-        // (палубы авианосца, атмосфера), а не серая дымка Lost Angeles.
+        // Hole to void with no floor below, but map owns space/sky — normal frame with parallax
+        // (carrier decks, atmosphere), not Lost Angeles gray fog.
         if (passes.Count == 0 && _cachedFog &&
             HasComp<ParallaxComponent>(_map.GetMapOrInvalid(at.MapId)))
         {

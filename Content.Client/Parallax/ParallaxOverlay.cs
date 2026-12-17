@@ -39,9 +39,9 @@ public sealed partial class ParallaxOverlay : Overlay
         if (args.MapId == MapId.Nullspace || _entManager.HasComponent<BiomeComponent>(_mapSystem.GetMapOrInvalid(args.MapId)))
             return false;
 
-        // DarkestHour: на +Z/−Z без своего ParallaxComponent космос не рисуем — сквозь пустоту видны нижние
-        // уровни. Карты с явным параллаксом (палубы в космосе/атмосфере, крыши с DHSky) рисуют фон везде, не
-        // только на L0; при композитинге look-through основной проход глушится (см. SuppressUpperParallax).
+        // DarkestHour: +Z/−Z without ParallaxComponent skips space/sky so look-through shows lower levels.
+        // Maps that own parallax (carrier decks, atmosphere, roofs with DHSky) draw everywhere, not only L0;
+        // look-through composite suppresses the upper pass (see SuppressUpperParallax).
         var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
         if (_entManager.TryGetComponent<Content.Shared._DarkestHour.Levels.DHZLevelComponent>(mapUid, out var zLevel) &&
             zLevel.Level != 0)

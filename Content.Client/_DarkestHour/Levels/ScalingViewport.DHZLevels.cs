@@ -95,9 +95,8 @@ public sealed partial class ScalingViewport
                 renderedLowerPasses++;
             }
 
-            // Свой уровень — поверх, без очистки: в проёмах остаётся то, что нарисовано снизу (или дымка, если
-            // видимых уровней ниже нет — тогда очистка цветом дымки). Параллакс своего +Z глушим, чтобы не
-            // закрасить look-through (фон уже дал проход L0 / дымка).
+            // Own level on top without clear: openings keep lower draws (or fog clear). Suppress own +Z
+            // parallax so look-through is not painted over (L0 / fog already provided the backdrop).
             DHRestoreOverlays();
             zRender.FixSpriteTree(eye.Position.MapId, eye.Position.Position, radius);
             viewport.Eye = originalEye;
