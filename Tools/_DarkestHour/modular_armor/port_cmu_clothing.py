@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Port CMU/RMC belts, webbing, pouches for Empire + Republic only.
+"""Port CMU/RMC belts, webbing, pouches for Empire + Republic + ONC Prodigy.
 
 Empire (Ve-Yu / ИТМ): RMC PMC + Royal Marine belts/backpacks.
 Republic (USMC / CBRN): RMC marine jungle belts/packs + CMU USCMC webbing.
-
-ONC Prodigy soft gear (helmet/gasmask/uniform) may be refreshed, but ONC
-Factions belts/packs are left alone — already done.
+ONC (Prodigy): CMU PRODIGY_REDUX belts/backpacks/webbing into Factions RSI.
 
 Run from repo root:
   CMU_ROOT=/tmp/RussianCM/Content.CMU/Resources/Textures/CMU14 \\
@@ -22,6 +20,7 @@ CMU = os.environ.get(
 RMC = os.path.join(ROOT, 'Resources/Textures/_RMC14')
 OUT_CMU = os.path.join(ROOT, 'Resources/Textures/_CMU14/Clothing')
 OUT_DH = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Clothing')
+PRODIGY = f'{CMU}/Clothing/PRODIGY_REDUX'
 
 PORTS = [
     # Emp Ve-Yu / ИТМ
@@ -57,6 +56,25 @@ PORTS = [
      f'{OUT_CMU}/USCMC/shellwebbing.rsi'),
     (f'{CMU}/Clothing/USCMC/Mask/cbrn.rsi',
      f'{OUT_CMU}/USCMC/cbrn_mask.rsi'),
+    # ONC Prodigy → Factions loadout RSI (were drawn V4; now real CMU ports)
+    (f'{PRODIGY}/FORALL/belts/standardbelt.rsi',
+     f'{OUT_DH}/Belt/Factions/onk_webbing.rsi'),
+    (f'{PRODIGY}/FORALL/belts/medicalbelt.rsi',
+     f'{OUT_DH}/Belt/Factions/onk_medic_belt.rsi'),
+    (f'{PRODIGY}/FORALL/backpacks/backpack.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/onk_field_pack.rsi'),
+    (f'{PRODIGY}/FORALL/backpacks/medicalsatchel.rsi',
+     f'{OUT_DH}/Back/Backpacks/Factions/onk_medic_pack.rsi'),
+    (f'{PRODIGY}/FORALL/general outerclothing/prodigyexternalwebbing.rsi',
+     f'{OUT_CMU}/PRODIGY_REDUX/external_webbing.rsi'),
+    (f'{PRODIGY}/FORALL/belts/generalbelt.rsi',
+     f'{OUT_CMU}/PRODIGY_REDUX/general_belt.rsi'),
+    (f'{PRODIGY}/FORALL/belts/standardbelt.rsi',
+     f'{OUT_CMU}/PRODIGY_REDUX/standard_belt.rsi'),
+    (f'{PRODIGY}/FORALL/backpacks/backpack.rsi',
+     f'{OUT_CMU}/PRODIGY_REDUX/backpack.rsi'),
+    (f'{PRODIGY}/FORALL/backpacks/medicalsatchel.rsi',
+     f'{OUT_CMU}/PRODIGY_REDUX/medical_satchel.rsi'),
 ]
 
 
@@ -93,8 +111,7 @@ def main():
         if src:
             if copy_rsi(src, f'{OUT_DH}/Back/Backpacks/Factions/{name}.rsi'):
                 n += 1
-    print(f'done {n} ports (Emp+Rep only; ONC Factions untouched)')
-
+    print(f'done {n} ports (Emp+Rep+ONC Prodigy Factions)')
 
 if __name__ == '__main__':
     main()

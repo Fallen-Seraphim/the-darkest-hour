@@ -69,8 +69,8 @@
   id: DHEKMedicGear
   equipment:
     id: DHEKDogtagsMedic
-    # Support: soft vest + plates (class 1) while modular plates stay on the armour rack.
-    outerClothing: DHEKClothingOuterVestLight
+    # Support: Prodigy soft vest + plates (class 1) while modular plates stay on the armour rack.
+    outerClothing: DHClothingOuterVestOnc
     belt: ClothingBeltMedical
   storage:
     back:
@@ -112,7 +112,7 @@
   id: DHEKQuartermasterGear
   equipment:
     id: DHEKDogtagsQuartermaster
-    outerClothing: DHEKClothingOuterVestLight
+    outerClothing: DHClothingOuterVestOnc
     pocket2: DHWeaponPistolABZ9
   storage:
     back:

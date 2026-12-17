@@ -63,18 +63,47 @@ PALETTES = {
         **BLACK_SUIT,
         'Y': '#7ef05a', 'Q': '#5ac878', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
-    # ONC — Prodigy: dusty grey-beige plates over BLACK undersuit.
+    # ONC — Prodigy: GREY plates over BLACK undersuit (not beige).
     'onk': {
-        'W': '#c8c4b4', 'w': '#b0ac9c', 'v': '#969284', 'g': '#7a766a', 'G': '#5e5a52',
+        'W': '#c4c8ce', 'w': '#aeb4bc', 'v': '#949aa4', 'g': '#787e88', 'G': '#5c626c',
         **BLACK_SUIT,
         'Y': '#9ff07a', 'Q': '#7ac85a', 'R': '#c82828', 'O': '#e6821e', 'C': '#50c8e6', 'P': '#ffffff',
     },
 }
-# Серые пластины ОНК — та же палитра с серыми тонами вместо белых.
-ONK_GREY = dict(PALETTES['onk'], W='#9a9e96', w='#868a82', v='#72766e', g='#5e625a', G='#4a4e46')
-# Какие пластины у стороны другого цвета (по умолчанию — палитра стороны), и цвет шлема.
+# Slightly cooler grey accents on opposite limbs for ONC readability.
+ONK_GREY = dict(PALETTES['onk'], W='#b0b6be', w='#9aa0a8', v='#808690', g='#666c76', G='#4e545e')
 PART_PALETTES = {'onk': {'arm_left': ONK_GREY, 'leg_right': ONK_GREY}}
 HELMET_PALETTES = {}  # all factions use main palette; tank+gasmask helmets
+
+
+def enrich_onk_detail(body):
+    """Extra rivets, panel seams and pouch mouths — ONC-only detail pass on pre-V5 grids."""
+    out = {}
+    for d, g in body.items():
+        g = copyg(g)
+        for y in range(10, 22):
+            for x in range(32):
+                ch = g[y][x]
+                if ch in 'Ww' and (x + y * 3) % 6 == 0:
+                    g[y][x] = 'v'
+                elif ch in 'Ww' and (x * 2 + y) % 8 == 0:
+                    g[y][x] = 'g'
+                elif ch in 'vg' and (x + y) % 9 == 0:
+                    g[y][x] = 'G'
+        # Mag-pouch mouths / buckle dots
+        for y in (17, 18, 19, 20):
+            for x in range(32):
+                if g[y][x] in 'DdKk' and x % 4 == 1:
+                    g[y][x] = 'K'
+                elif g[y][x] in 'Ww' and y == 18 and x % 5 == 2:
+                    g[y][x] = 'd'
+        # Shin / thigh panel seams
+        for y in (24, 25, 28):
+            for x in range(32):
+                if g[y][x] in 'Ww' and x % 3 == 0:
+                    g[y][x] = 'v'
+        out[d] = g
+    return out
 
 
 def part_pal(fac, part, pal):
@@ -107,232 +136,234 @@ def copyg(g):
 # --------------------------------------------------------------------------------------------------------------------
 BODY = {}
 BODY['mb4'] = {
-    # V5 FULL redraw: plate-dominant carrier — OD/beige/woodland plates READ; black only in thin joint gaps.
+    # V4 redraw: Ve-Yu/Prodigy/USMC plate-carrier — round pauldrons, chest bands, clear mag-pouch row, shin plates.
     S: grid({
-        10: (8, 'wwWWWWvGwwWWW'),
-        11: (7, 'wWWWWWwvgwWWWWw'),
-        12: (7, 'wWWWWwWWWWWwWWW'),
-        13: (7, 'vwwWWWWwWwWWWWw'),
-        14: (7, 'wwWWWWWwWwWWWWw'),
-        15: (7, 'wWwWgWWWWWwwgWw'),
-        16: (7, 'wWwKkWWWWWwKkWw'),  # thin underarm suit
-        17: (7, 'wWWwKWWWWWwKwWw'),
-        18: (7, 'wWWWvWgWgWvWwWw'),  # pouch row (plate)
-        19: (7, 'wWWWvWkGkWvWwWw'),
-        20: (7, 'wWWWvWgWgWvWwWw'),
-        21: (8, 'vWWWWWgGWWWWWv'),
-        22: (10, 'WWWwKwKwWWW'),
-        23: (10, 'WWWwKwKwWWW'),
-        24: (10, 'WWWwKwKwWWW'),
-        25: (10, 'WWvgKwKgvWW'),
-        26: (10, 'WWWW.g.WWWW'),  # knee gap
-        27: (10, 'WWgg.G.ggWW'),
-        28: (10, 'WWWwKwKwWWW'),
-        29: (9, 'vWWWwK.KwWWWv'),
-        30: (9, 'wWWWwv.vWWWWw'),
-        31: (9, 'vgWWvg.gvWWgv'),
+        10: (8, 'wwWWkDGvGDkWww'),
+        11: (7, 'wWWWWkKDGDKkWwww'),
+        12: (7, 'wWWvvKWWWWWKvvww'),
+        13: (7, 'vKKKWWWWWwwwvKKK'),
+        14: (7, 'wwWKWWWWwwwwvKwv'),
+        15: (7, 'wWwKgWWWwwwvgKww'),
+        16: (7, 'wWdKKKKKKKKKKKdw'),
+        17: (7, 'wWd.KWWwWwWvK.dw'),
+        # mag pouch row — vertical OD pouches with black mouths
+        18: (7, 'wWWdKdDdKdDdKdww'),
+        19: (7, 'wWddKdWwKdWvKddw'),
+        20: (7, 'KWWdKdkkKdkkKdwK'),
+        21: (8, 'ddKKKKGwGKKKKdd'),
+        22: (10, 'KKWKKWKKvKK'),
+        23: (11, 'KWKKWKKvk'),
+        24: (11, 'KWdKWKDvK'),
+        25: (11, 'KWWKKKwvK'),
+        26: (11, 'KKGG.ggKk'),
+        27: (11, 'KKgg.GGkK'),
+        28: (11, 'KwwK.KwvK'),
+        29: (10, 'DwWwK.KwwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
     }),
     N: grid({
-        10: (8, 'wwWWWKKKKWWWWw'),
-        11: (7, 'wWWWWWWWWWWWWWw'),
-        12: (7, 'wWWWWwWWgWWWWWw'),
-        13: (7, 'vwwWWWWgWwWWWWw'),
-        14: (7, 'wwWWWWWgWwWWWWw'),
-        15: (7, 'wWwWgWWWgWwgWWw'),
-        16: (7, 'wWwKkWWWWWwKkWw'),
-        17: (7, 'wWWwKWWWgWwKwWw'),
-        18: (7, 'wWWWvWWgWwWvWWw'),
-        19: (7, 'wWWWvWWWgWwWwWw'),
-        20: (7, 'wWWWvWWWWwWvWWw'),
-        21: (8, 'vWWWWWWWWWWWWv'),
-        22: (10, 'WWWWKKKKWWW'),
-        23: (10, 'WWWwK.KwWWW'),
-        24: (10, 'WWWwK.KwWWW'),
-        25: (10, 'WWvgK.KgvWW'),
-        26: (10, 'WWWW...WWWW'),
-        27: (10, 'WWWwK.KwWWW'),
-        28: (10, 'WWWwK.KwWWW'),
-        29: (9, 'vWWWwK.KwWWWv'),
-        30: (9, 'wWWWwv.vWWWWw'),
-        31: (9, 'vgWWvg.gvWWgv'),
+        10: (9, 'wWWkKKKKKkWwv'),
+        11: (8, 'wWWKWWWWWWWKwwv'),
+        12: (8, 'wWvKWWWgWWvKwwv'),
+        13: (8, 'KKKWWWWgWwwvKKK'),
+        14: (8, 'wwKWWWWgwwwvKwv'),
+        15: (7, 'wWwKgWWWgwwvgKwwv'),
+        16: (7, 'wWdKKKKKKKKKKKdwv'),
+        17: (7, 'wWd.KKdGgGdKK.dwv'),
+        18: (7, 'wWWdKKdGgGdKKdwwv'),
+        19: (7, 'wWddKKKdGdKKKddwv'),
+        20: (7, 'KWWdKKKKdKKKKdwvK'),
+        21: (8, 'ddKKKKKKKKKKKdd'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KWwK.KWwK'),
+        24: (11, 'KWwK.KWwK'),
+        25: (11, 'KvgK.KvgK'),
+        26: (11, 'KKKK.KKKK'),
+        27: (11, 'KWwK.KWwK'),
+        28: (11, 'KWwK.KWvK'),
+        29: (10, 'DwWwK.KwwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
     }),
     E: grid({
-        10: (13, 'wWWWv'),
-        11: (10, 'wWWWWWwKwWv'),
-        12: (9, 'wWWWWWWwKWWWv'),
-        13: (9, 'wWWWWWwgKWWWv'),
-        14: (9, 'wwWWWWWwKWWWv'),
-        15: (10, 'wWWWwWgWWvg'),
-        16: (10, 'wWWWwKkWWWw'),
-        17: (10, 'wWWWvkWwWvk'),
-        18: (10, 'wWWWwKwWwvK'),
-        19: (10, 'wWWWwKwWwvK'),
-        20: (10, 'wWggwKwWwvK'),
-        21: (11, 'WWWWKwWvKK'),
-        22: (12, 'WWWKKKKK'),
-        23: (12, 'KWWwwwvK'),
-        24: (12, 'KWWwwwvK'),
-        25: (12, 'KWvgvgvK'),
-        26: (12, 'KGggggGK'),
-        27: (12, 'KWWwwwvK'),
-        28: (12, 'KWWwwwvK'),
-        29: (11, 'vWWWwwvKv'),
-        30: (11, 'wWWWwwwwvG'),
-        31: (11, 'vgWWggggvG'),
+        10: (14, 'KkkKD'),
+        11: (11, 'wWWWWvKWv'),
+        12: (10, 'wWWWWWvKWWv'),
+        13: (10, 'wWWWWvgKWWv'),
+        14: (10, 'KKKKKKKWWWv'),
+        15: (11, 'KwWWvKgWvg'),
+        16: (11, 'KwWWvKKKKK'),
+        17: (11, 'KwWvdKwWvK'),
+        18: (11, 'KwWWvKwwvK'),
+        19: (11, 'KwWWvKKKKK'),
+        20: (11, 'KKggKKwWvK'),
+        21: (11, 'KKKKKKwvKK'),
+        22: (12, 'KKKKKKKK'),
+        23: (13, 'KWWwvK'),
+        24: (13, 'KWWwvK'),
+        25: (13, 'KWwwvK'),
+        26: (13, 'KGggGK'),
+        27: (13, 'KKgGKK'),
+        28: (13, 'KwWwvK'),
+        29: (12, 'DwWWwvKD'),
+        30: (12, 'dwWwwwwvG'),
+        31: (12, 'DgKKKgggGd'),
     }),
 }
 
 
-# МБ-4Т — тяжёлый: wider pauldrons, solid chest, big knees — still plate-dominant.
+# МБ-4Т — тяжёлый: шире наплечники, цельный пресс с вентиляцией, широкие бёдра, большие наколенники.
 BODY['mb4t'] = {
     S: grid({
-        10: (7, 'wwWWWWWvGwwWWWWw'),
-        11: (6, 'wWWWWWWwvgwWWWWWWw'),
-        12: (6, 'wWWWWWwWWWWWwWWWWW'),
-        13: (6, 'vwWWWWWwWwWwWWWWWw'),
-        14: (6, 'wwWWWWWWwWwWwWWWWW'),
-        15: (6, 'wWwWgWWWWWwWwwgWWw'),
-        16: (6, 'wWwKkWWWWWwWwwKkWw'),
-        17: (6, 'wWWwKWWWWWwWwwKwWw'),
-        18: (6, 'wWWWvWgWgWvWwwWwWw'),
-        19: (6, 'wWWWvWkGkWvWwwWwWw'),
-        20: (6, 'wWWWvWgWgWvWwwWwWw'),
-        21: (7, 'vWWWWWWgGWWWWWWv'),
-        22: (9, 'WWWWwKwKwWWWW'),
-        23: (9, 'WWWWwKwKwWWWW'),
-        24: (9, 'WWWWwKwKwWWWW'),
-        25: (9, 'WWWvgKwKgvWWW'),
-        26: (9, 'WWWWW.g.WWWWW'),
-        27: (9, 'WWWgg.G.ggWWW'),
-        28: (9, 'WWWWwKwKwWWWW'),
-        29: (8, 'vWWWWwK.KwWWWWv'),
-        30: (8, 'wWWWWwv.vWWWWWw'),
-        31: (8, 'vgWWWvg.gvWWWgv'),
+        10: (8, 'wWWWKDGvGDKWwwv'),
+        11: (7, 'wWWWWKKDGDKKWwwwv'),
+        12: (7, 'wWWvKWWWWWWWKwwwv'),
+        13: (7, 'vwwgKWWWWWwwKgvvg'),
+        14: (7, 'KwWKWWWWwwwwvKwvK'),
+        15: (7, 'KwWKgWWWwwwvgKwvK'),
+        16: (7, 'KwWdKKKKKKKKKdwvK'),
+        17: (7, 'KwWdKWWWwwwvKdwvK'),
+        18: (7, 'KwWdKWGWGwGvKdwvK'),
+        19: (7, 'KWWWKWWWwwwvKwwvv'),
+        20: (7, 'KWWWKKgWwwgKKwwvv'),
+        21: (8, 'KDDKKKKKKKKKDDK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (10, 'KWWwK.KWwvK'),
+        24: (10, 'KWWwK.KWwvK'),
+        25: (10, 'KvggK.KvggK'),
+        26: (10, 'GWWvG.GWwvG'),
+        27: (10, 'KGGGK.KGGGK'),
+        28: (10, 'KWWwK.KWwvK'),
+        29: (9, 'DwWWwK.KwWwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
     }),
     N: grid({
-        10: (7, 'wwWWWWKKKKWWWWWw'),
-        11: (6, 'wWWWWWWWWWWWWWWWw'),
-        12: (6, 'wWWWWWwWWgWWWWWWW'),
-        13: (6, 'vwWWWWWWgWwWWWWWw'),
-        14: (6, 'wwWWWWWWgWwWWWWWW'),
-        15: (6, 'wWwWgWWWgWwWwgWWw'),
-        16: (6, 'wWwKkWWWWWwWwwKkWw'),
-        17: (6, 'wWWwKWWWgWwWwwKwWw'),
-        18: (6, 'wWWWvWWgWwWwvWwWw'),
-        19: (6, 'wWWWvWWWgWwWwWwWw'),
-        20: (6, 'wWWWvWWWWwWvWwWWw'),
-        21: (7, 'vWWWWWWWWWWWWWWv'),
-        22: (9, 'WWWWWKKKKWWWW'),
-        23: (9, 'WWWWwK.KwWWWW'),
-        24: (9, 'WWWWwK.KwWWWW'),
-        25: (9, 'WWWvgK.KgvWWW'),
-        26: (9, 'WWWWW...WWWWW'),
-        27: (9, 'WWWWwK.KwWWWW'),
-        28: (9, 'WWWWwK.KwWWWW'),
-        29: (8, 'vWWWWwK.KwWWWWv'),
-        30: (8, 'wWWWWwv.vWWWWWw'),
-        31: (8, 'vgWWWvg.gvWWWgv'),
+        10: (8, 'wWWWKKKKKKKWwwv'),
+        11: (7, 'wWWWKWWWWWWWKwwwv'),
+        12: (7, 'wWWvKWWWgWWvKwwwv'),
+        13: (7, 'vwwgKWGGGGGvKgvvg'),
+        14: (7, 'KwWKKGDYDDDGKKwvK'),
+        15: (7, 'KwWKKGDDDDDGKKwvK'),
+        16: (7, 'KwWdKGGGGGGGKdwvK'),
+        17: (7, 'KwWdKKdGgGdKKdwvK'),
+        18: (7, 'KwWdKKdGgGdKKdwvK'),
+        19: (7, 'KWWWKKKdGdKKKwwvv'),
+        20: (7, 'KWWWKKKKdKKKKwwvv'),
+        21: (8, 'KDDKKKKKKKKKDDK'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (10, 'KWWwK.KWwvK'),
+        24: (10, 'KWWwK.KWwvK'),
+        25: (10, 'KvggK.KvggK'),
+        26: (10, 'KKKKK.KKKKK'),
+        27: (10, 'KWWwK.KWwvK'),
+        28: (10, 'KWWwK.KWwvK'),
+        29: (9, 'DwWWwK.KwWwvD'),
+        30: (9, 'dwWwwD.GwwwvG'),
+        31: (9, 'DgKKgD.ggKKGd'),
     }),
     E: grid({
-        10: (12, 'wWWWWv'),
-        11: (9, 'wWWWWWWwKwWWv'),
-        12: (8, 'wWWWWWWWwKWWWWv'),
-        13: (8, 'wWWWWWWwgKWWWWv'),
-        14: (8, 'wwWWWWWWwKWWWWv'),
-        15: (9, 'wWWWWwWgWWWvg'),
-        16: (9, 'wWWWWwKkWWWWw'),
-        17: (9, 'wWWWWvkWwWWvk'),
-        18: (9, 'wWWWWwKwWWwvK'),
-        19: (9, 'wWWWWwKwWWwvK'),
-        20: (9, 'wWWggwKwWWwvK'),
-        21: (10, 'WWWWKwWWvKK'),
-        22: (11, 'WWWWKKKKK'),
-        23: (11, 'KWWWwwwvK'),
-        24: (11, 'KWWWwwwvK'),
-        25: (11, 'KWvggvgvK'),
-        26: (11, 'KGGggggGK'),
-        27: (11, 'KWWWwwwvK'),
-        28: (11, 'KWWWwwwvK'),
-        29: (10, 'vWWWWwwvKv'),
-        30: (10, 'wWWWWwwwwvG'),
-        31: (10, 'vgWWgggggvG'),
+        10: (13, 'KkkKD'),
+        11: (10, 'wWWWWWvKWWv'),
+        12: (9, 'wWWWWWWvKWWWv'),
+        13: (9, 'vwWWWWvgKWWWv'),
+        14: (9, 'KKKKKKKKKWWWv'),
+        15: (10, 'KwWWWvKgWWvg'),
+        16: (10, 'KwWWWvKKKKKK'),
+        17: (10, 'KwWWvdKWWwvK'),
+        18: (10, 'KWWWWvKWGwvK'),
+        19: (10, 'KWWWWvKWWwvK'),
+        20: (10, 'KKggKKKKgKKK'),
+        21: (11, 'KKKKKKKKKK'),
+        22: (12, 'KKKKKKKKK'),
+        23: (12, 'KWWWwwvK'),
+        24: (12, 'KWWWwwvK'),
+        25: (12, 'KvgggvgK'),
+        26: (12, 'GWWWwwvG'),
+        27: (12, 'KGGGGGGK'),
+        28: (12, 'KwWWwwvK'),
+        29: (11, 'DwWWWwvKD'),
+        30: (11, 'dwWWwwwwvG'),
+        31: (11, 'DgKKKKgggGd'),
     }),
 }
 
 
-# МБ-3Р — разведка: lighter plates, still readable plate coverage (not black silhouette).
+# МБ-3Р — разведка: лёгкий, без наплечников и пресса. Маленькие накладки на плечах, нагрудник, наручи,
+# набедренники и наколенники; на поясе подсумки; мягкие ботинки.
 BODY['mb3r'] = {
     S: grid({
-        10: (10, 'wwWvGwwWv'),
-        11: (8, 'wWwKkWWWWkKwWw'),
-        12: (8, 'wWWwKWWWWwKwWw'),
-        13: (8, 'vwwKWWWwwwKwWw'),
-        14: (8, 'wwWKgWWwwgKwWw'),
-        15: (7, 'wWwKkKgvvvgKkWw'),
-        16: (7, 'wWWwKWWWWWwKwWw'),
-        17: (7, 'wWWwKvWgWvKwWw'),
-        18: (7, 'wWWwKvWkWvKwWw'),
-        19: (7, 'wWWwKvWgWvKwWw'),
-        20: (7, 'wWWWkWWWWWwKwWw'),
-        21: (8, 'vWWWWWgGWWWWv'),
-        22: (10, 'WWWwKwKwWWW'),
-        23: (11, 'WWwK.KwWw'),
-        24: (11, 'WWwK.KwWw'),
-        25: (11, 'WvgK.KgvW'),
-        26: (11, 'WWW...WWW'),
-        27: (11, 'WWgK.KgWW'),
-        28: (11, 'WWwK.KwWw'),
-        29: (10, 'vWWwK.KwWWv'),
-        30: (9, 'wWWWw..wWWWw'),
-        31: (9, 'vgWWvg.gvWWgv'),
+        10: (11, 'KkDGvGDkK'),
+        11: (8, 'kWwKkWWWWWkKwvk'),
+        12: (8, 'WwvKWWWWWWvKwvg'),
+        13: (8, 'KgkKWWWwwwvKkGK'),
+        14: (8, 'KDkKgWWwwvgKkDK'),
+        15: (7, 'KKDkKKgvvvgKKkDKK'),
+        16: (7, 'KwWvKDDDDDDDKwvgK'),
+        17: (7, 'KwWvKdDdKdDdKwvgK'),
+        18: (7, 'KwWvKdDdKdDdKwvgK'),
+        19: (7, 'KDkkKKKKKKKKKkkDK'),
+        20: (7, 'KDkKKkkkKkkkKKkDK'),
+        21: (8, 'kk.KKKKKKKKK.kk'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KWwK.KWvK'),
+        24: (11, 'KWwK.KWvK'),
+        25: (11, 'KDkK.KkDK'),
+        26: (11, 'KWWK.KWWK'),
+        27: (11, 'KgvK.KvgK'),
+        28: (11, 'KDkK.KkDK'),
+        29: (10, 'DkKkK.KkKkD'),
+        30: (9, 'dkkkkD.Dkkkkd'),
+        31: (9, 'DDKKDD.DDKKDD'),
     }),
     N: grid({
-        10: (10, 'wwWKKKWwv'),
-        11: (8, 'wWwKkWWWWkKwWw'),
-        12: (8, 'wWWwKWWWgWKwWw'),
-        13: (8, 'vwwKWWWgwwKwWw'),
-        14: (8, 'wwWKgWWgwvgwWw'),
-        15: (7, 'wWwKkKKdDdKkWw'),
-        16: (7, 'wWWwKWWWWWwKwWw'),
-        17: (7, 'wWWwKvWgWvKwWw'),
-        18: (7, 'wWWwKvWgWvKwWw'),
-        19: (7, 'wWWwKWWWWWwKwWw'),
-        20: (7, 'wWWWkWWWWWwKwWw'),
-        21: (8, 'vWWWWWWWWWWWv'),
-        22: (10, 'WWWWKKKKWWW'),
-        23: (11, 'WWwK.KwWw'),
-        24: (11, 'WWwK.KwWw'),
-        25: (11, 'WvgK.KgvW'),
-        26: (11, 'WWW...WWW'),
-        27: (11, 'WWwK.KwWw'),
-        28: (11, 'WWwK.KwWw'),
-        29: (10, 'vWWwK.KwWWv'),
-        30: (9, 'wWWWw..wWWWw'),
-        31: (9, 'vgWWvg.gvWWgv'),
+        10: (11, 'KkDDDDDkK'),
+        11: (8, 'kWwKkDDDDDkKwvk'),
+        12: (8, 'WwvKWWWgWWvKwvg'),
+        13: (8, 'KgkKWWWgwwvKkGK'),
+        14: (8, 'KDkKgWWgwvgKkDK'),
+        15: (7, 'KKDkKKKdDdKKKkDKK'),
+        16: (7, 'KwWvKDDDDDDDKwvgK'),
+        17: (7, 'KwWvKdDdKdDdKwvgK'),
+        18: (7, 'KwWvKdDdKdDdKwvgK'),
+        19: (7, 'KDkkKKKKKKKKKkkDK'),
+        20: (7, 'KDkKKkkkKkkkKKkDK'),
+        21: (8, 'kk.KKKKKKKKK.kk'),
+        22: (10, 'KKKKKKKKKKK'),
+        23: (11, 'KDkK.KkDK'),
+        24: (11, 'KDkK.KkDK'),
+        25: (11, 'KkkK.KkkK'),
+        26: (11, 'KDDK.KDDK'),
+        27: (11, 'KkkK.KkkK'),
+        28: (11, 'KDkK.KkDK'),
+        29: (10, 'DkKkK.KkKkD'),
+        30: (9, 'dkkkkD.Dkkkkd'),
+        31: (9, 'DDKKDD.DDKKDD'),
     }),
     E: grid({
-        10: (14, 'wWWv'),
-        11: (11, 'wWWWwKwWv'),
-        12: (10, 'wWWWWwKWWWv'),
-        13: (10, 'wWWWWwgWWWv'),
-        14: (10, 'wwWWWWwWWWv'),
-        15: (11, 'wWWWwWgWvg'),
-        16: (11, 'wWWWwKkWWw'),
-        17: (11, 'wWWWvkWwvk'),
-        18: (11, 'wWWWwKwWvk'),
-        19: (11, 'wWWWwKwWvk'),
-        20: (11, 'wWggwKwWvk'),
-        21: (11, 'WWWKwWvKK'),
-        22: (12, 'WWWKKKK'),
+        10: (14, 'KkDDK'),
+        11: (12, 'WwvkKWWv'),
+        12: (11, 'kWwvkKWWWv'),
+        13: (11, 'KgvkkKWWwv'),
+        14: (11, 'KDkkkKgWvg'),
+        15: (11, 'KDkDkKKgvK'),
+        16: (11, 'KwWWvKDDDK'),
+        17: (11, 'KwWWvKdDdK'),
+        18: (11, 'KwWvgKdDdK'),
+        19: (11, 'KDkkKKKKKK'),
+        20: (11, 'KDkkKkkkkK'),
+        21: (11, 'KKKKKKkkKK'),
+        22: (12, 'KKKKKKKK'),
         23: (13, 'KWWwvK'),
         24: (13, 'KWwwvK'),
-        25: (13, 'KvgvgK'),
-        26: (13, 'KGggGK'),
-        27: (13, 'KWWwvK'),
-        28: (13, 'KWWwvK'),
-        29: (12, 'vWWwwvK'),
-        30: (12, 'wWWwwwwv'),
-        31: (12, 'vgWgggvG'),
+        25: (13, 'KDkkDK'),
+        26: (13, 'KWWWvK'),
+        27: (13, 'KgvvgK'),
+        28: (13, 'KDkkDK'),
+        29: (12, 'DkKkkkKD'),
+        30: (12, 'dkkkkkkkD'),
+        31: (12, 'DDKKKKDDD'),
     }),
 }
 
@@ -415,14 +446,14 @@ BODY['mb4kp'] = {
 
 
 def segmented(body, step, phase):
-    """МБ-4Л: plate seams use darkest PLATE tone (G), not black suit — keeps silhouette readable."""
+    """МБ-4Л (композитные пластины): силуэт МБ-4, пластины разбиты вертикальными швами комбинезона (ноги — поперёк)."""
     out = {}
     for d, g in body.items():
         g = copyg(g)
         for y in range(13, 32):
             for x in range(32):
                 if g[y][x] in PLATE and ((x if y < 22 else y) + phase) % step == 0:
-                    g[y][x] = 'G'
+                    g[y][x] = 'D'
         out[d] = g
     return out
 
@@ -688,8 +719,11 @@ def split(body, exo_style):
     for d in range(4):
         g = body[d]
         ex = [['.'] * 32 for _ in range(32)]
-        # Do NOT flood-fill the human silhouette with black — that made the kit "too black".
-        # Undersuit appears only where BODY paints SUIT letters, or as thin under-plate `k`.
+        hm = human_mask(d)
+        for y in range(10, 32):
+            for x in range(32):
+                if hm[y][x] and g[y][x] == '.':
+                    ex[y][x] = 'K'
         parts = {p: [['.'] * 32 for _ in range(32)] for p in PARTS}
         for y in range(10, 32):
             for x in range(32):
@@ -715,20 +749,31 @@ def split(body, exo_style):
 
 
 def frame(d, ex, style):
-    """Minimal exo marks only at joints — do not paint black struts over the silhouette."""
-    joint = 'k'
+    """Рама экзоскелета: стойки по рукам и ногам (suit letters — always black undersuit)."""
+    strut = 'K' if style != 'light' else 'D'
+    joint = 'k' if style != 'light' else 'd'
     for limb in ('arm', 'leg'):
         for side in ('left', 'right'):
             p = limb + '_' + side
+            ys = range(11, 21) if limb == 'arm' else range(22, 29)
+            for y in ys:
+                xs = [x for x in range(32) if ex[y][x] != '.' and part_of(d, x, y) == p]
+                if len(xs) < 3:
+                    continue
+                c = xs[len(xs) // 2]
+                ex[y][c] = strut
+                if style == 'heavy' and len(xs) >= 4:
+                    ex[y][xs[len(xs) // 2 - 1]] = 'd'
             jy = 15 if limb == 'arm' else 26
             xs = [x for x in range(32) if ex[jy][x] != '.' and part_of(d, x, jy) == p]
             if len(xs) >= 3:
                 ex[jy][xs[len(xs) // 2]] = joint
-    # Thin spine cue on back only (heavy kit).
-    if d == N and style == 'heavy':
-        for y in (13, 17):
-            if ex[y][15] != '.':
-                ex[y][15] = joint
+    # Хребет и силовой блок на спине.
+    if d == N:
+        for y in range(11, 21):
+            ex[y][15] = strut
+        ex[13][15] = joint
+        ex[17][15] = joint
 
 
 def damage(layer, part, level):
@@ -984,14 +1029,9 @@ def build():
     preview = {}
     for fac, pal in PALETTES.items():
         for cls, (body, helm, style) in classes().items():
-            exo, layers = split(body, style)
-            # Inventory icon: composite plates over exo in shared coords, then center once
-            # (centering each layer separately made the kit look wrongly black).
-            icon_comp = render(exo[S], pal)
-            for p in PARTS:
-                icon_comp = Image.alpha_composite(
-                    icon_comp, render(layers[p][S], part_pal(fac, p, pal)))
-            states = [('icon', centered(icon_comp), 1),
+            body_use = enrich_onk_detail(body) if fac == 'onk' else body
+            exo, layers = split(body_use, style)
+            states = [('icon', centered(render(exo[S], pal)), 1),
                       ('equipped-OUTERCLOTHING', sheet([render(exo[d], pal) for d in range(4)]), 4)]
             for p in PARTS:
                 for lvl in ('', '_damaged', '_broken'):

@@ -37,12 +37,12 @@ FACTIONS = {
         'lens': [(200, 120, 40), (170, 95, 28), (120, 70, 20)],  # amber/orange lenses
         'filter_mul': (1.05, 1.0, 0.95),
     },
-    'onk': {  # Prodigy grey
-        'shell_mul': (1.35, 1.32, 1.22),
-        'shell_add': (30, 28, 22),
-        'mask_mul': (1.0, 1.02, 1.0),
-        'lens': [(90, 110, 75), (70, 90, 60), (50, 70, 45)],
-        'filter_mul': (1.15, 1.12, 1.05),
+    'onk': {  # Prodigy cool GREY (not beige)
+        'shell_mul': (1.18, 1.20, 1.26),
+        'shell_add': (16, 18, 24),
+        'mask_mul': (0.98, 1.0, 1.04),
+        'lens': [(100, 120, 110), (75, 95, 85), (55, 70, 65)],
+        'filter_mul': (1.08, 1.10, 1.14),
     },
     'rep': {  # USMC / US CBRN woodland
         'shell_mul': (0.75, 1.05, 0.45),

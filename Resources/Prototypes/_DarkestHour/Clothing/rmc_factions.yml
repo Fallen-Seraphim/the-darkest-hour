@@ -137,17 +137,39 @@
   - type: Clothing
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/standard.rsi
 
-# Штатная полевая форма ИМП (бело-чёрно-жёлтая): спрайт — resprite CMU Marine jungle (CC-BY-SA-3.0).
+# Штатная полевая форма ИМП (Ve-Yu / ИТМ OD): remapped RMC Marine jungle (CC-BY-SA-3.0).
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformField
   name: "Imperial marine field fatigues"
-  description: "Standard field fatigues of the Imperial Marine Corps in white, black and yellow."
+  description: "Standard Ve-Yu / ИТМ field fatigues of the Imperial Marine Corps in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
   - type: Clothing
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHImperialClothingUniformOfficer
+  name: "Imperial officer fatigues"
+  description: "Ve-Yu / ИТМ officer fatigues in olive drab."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Uniforms/Imperial/officer.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Uniforms/Imperial/officer.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHImperialClothingHeadManagerCap
+  name: "Imperial officer cap"
+  description: "A Ve-Yu / ИТМ officer field cap. No protection."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Head/Imperial/manager_cap.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Head/Imperial/manager_cap.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -248,7 +270,7 @@
   - type: Clothing
     sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
 
-# --- ONC (Prodigy grey loadout gear, V4) ---
+# --- ONC (Prodigy CMU belts/packs/webbing ports) ---
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -364,6 +386,72 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
   - type: Clothing
     sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHOncClothingUniformOfficer
+  name: "ONC Prodigy officer uniform"
+  description: "A Prodigy formal officer uniform of the Oceanic National Corporation."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_formal.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_formal.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: DHOncClothingUniformOfficerDress
+  name: "ONC Prodigy command clothes"
+  description: "Prodigy command dress of an ONC senior officer."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_clothes.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_clothes.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: DHOncClothingOuterOfficerCoat
+  name: "ONC Prodigy officer coat"
+  description: "A Prodigy command coat. No armour."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_coat.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_coat.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHOncClothingHeadOfficerBeret
+  name: "ONC Prodigy officer beret"
+  description: "A Prodigy officer beret. No protection."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_beret.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_beret.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHOncClothingHeadCap
+  name: "ONC Prodigy field cap"
+  description: "A Prodigy infantry field cap. No protection."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_cap.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_cap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: DHOncClothingHeadCapBlack
+  name: "ONC Prodigy black cap"
+  description: "A Prodigy black field cap. No protection."
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_cap.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_cap.rsi
 
 # --- Republic US CBRN / USMC webbing (CMU USCMC + RMC marine) ---
 
