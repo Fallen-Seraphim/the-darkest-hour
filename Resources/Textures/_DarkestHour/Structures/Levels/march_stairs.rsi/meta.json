@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "DarkestHour march-stair direction markers for mapping (2026-12-17)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "marker_up",
+      "directions": 4
+    },
+    {
+      "name": "marker_down",
+      "directions": 4
+    }
+  ]
+}

@@ -64,6 +64,10 @@ cmd-dhzcheck-missing-ground = Error: the stack has no level 0.
 cmd-dhzcheck-missing-roof-coverage = Warning: { $count } tile(s) on level { $lower } lack roof coverage beneath floors on level { $upper }; first at ({ $x }, { $y }). Check roof flags with `dhzroofs`.
 cmd-dhzcheck-disconnected-ladder = Warning: a ladder at ({ $x }, { $y }) on level { $level } has no connection to an adjacent level.
 cmd-dhzcheck-blocked-ladder = Warning: the ladder at ({ $x }, { $y }) on level { $level } connects { $direction }, but there is no floor to land on at the destination.
+
+# March stairs (mapper): one-way Up / Down placeables — search DHMarchStairsUp / DHMarchStairsDown.
+# Place Up on the lower floor under an opening; Down on the upper floor at the far edge. Same facing on both.
+# Green ▲ marker = Up only; orange ▼ marker = Down only. No dual-direction march stair.
 cmd-dhzcheck-link-missing-key = Error: explicit Z-level links require a map key on level { $level }.
 cmd-dhzcheck-link-duplicate-key = Error: map key `{ $key }` is used more than once.
 cmd-dhzcheck-link-target = Error: map `{ $key }` references missing or invalid neighbor `{ $target }`.
