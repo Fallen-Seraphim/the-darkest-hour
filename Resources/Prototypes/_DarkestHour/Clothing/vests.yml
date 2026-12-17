@@ -19,13 +19,13 @@
     damageCoefficient: 0.9
 
 # Soft vests: 3 tiers per faction (light / medium / plated). Sprites match faction refs
-# Emp Ve-Yu/ИТМ OD · Rep USMC JungleArmor · ONC Prodigy.
+# Emp Ve-Yu/ИТМ OD · Rep USMC JungleArmor · ONC colonial grey.
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublic
-  name: RAC flak vest
-  description: A Republican Army Corps USMC-pattern soft vest. Class 1 only with a matching ultra-light plate inserted.
+  name: "RAC flak vest"
+  description: "A Republican Army Corps USMC-pattern soft vest. Class 1 only with a matching ultra-light plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_armor_one.rsi
@@ -41,8 +41,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublicMedium
-  name: RAC plate vest
-  description: A Republican Army Corps USMC-pattern plate carrier. Class 2 only with a matching plate inserted.
+  name: Republican medium vest
+  description: A Republican Army Corps plate carrier. Class 2 only with a matching plate inserted.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_armor_two.rsi
@@ -58,8 +58,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublicHeavy
-  name: RAC plated vest
-  description: A Republican Army Corps USMC-pattern heavy plate carrier. Class 3 only with a matching heavy plate inserted.
+  name: "RAC plated vest"
+  description: "A Republican Army Corps USMC-pattern heavy plate carrier. Class 3 only with a matching heavy plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_armor_three.rsi
@@ -75,8 +75,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperial
-  name: Imperial flak vest
-  description: A Ve-Yu / ИТМ soft armour vest in olive drab. Class 1 only with a matching ultra-light plate inserted.
+  name: "Imperial flak vest"
+  description: "A Ve-Yu / ИТМ soft armour vest in olive drab. Class 1 only with a matching ultra-light plate inserted."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
@@ -92,8 +92,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperialMedium
-  name: Imperial plate vest
-  description: A Ve-Yu / ИТМ plate carrier in olive drab. Class 2 only with a matching plate inserted.
+  name: Imperial medium vest
+  description: An Imperial Marine Corps plate carrier. Class 2 only with a matching plate inserted.
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_vest.rsi
@@ -109,8 +109,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperialHeavy
-  name: Imperial plated vest
-  description: A Ve-Yu / ИТМ heavy plate carrier in olive drab. Class 3 only with a matching heavy plate inserted.
+  name: "Imperial plated vest"
+  description: "A Ve-Yu / ИТМ heavy plate carrier in olive drab. Class 3 only with a matching heavy plate inserted."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_plated.rsi
@@ -126,8 +126,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestOnc
-  name: ONC Prodigy soft vest
-  description: A Prodigy soft armour vest. Class 1 only with a matching ultra-light plate inserted.
+  name: ONC soft vest
+  description: A soft armour vest of the Oceanic National Corporation. Class 1 only with a matching ultra-light plate inserted.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/soft_vest.rsi
@@ -143,8 +143,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestOncMedium
-  name: ONC Prodigy plate vest
-  description: A Prodigy infantry plate carrier. Class 2 only with a matching plate inserted.
+  name: ONC plate vest
+  description: An ONC infantry plate carrier. Class 2 only with a matching plate inserted.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/armor_vest.rsi
@@ -160,8 +160,8 @@
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestOncHeavy
-  name: ONC Prodigy engineer vest
-  description: A Prodigy reinforced engineer vest. Class 3 only with a matching heavy plate inserted.
+  name: ONC engineer vest
+  description: A reinforced ONC engineer vest. Class 3 only with a matching heavy plate inserted.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/engineer_vest.rsi

@@ -4,8 +4,8 @@
 - type: entity
   parent: ClothingShoesBootsCombat
   id: DHClothingShoesArmoredLight
-  name: light armoured boots
-  description: Combat boots with plated toecaps and shin guards. Protection class 5 for the feet.
+  name: "light armoured boots"
+  description: "Combat boots with plated toecaps and shin guards. Protection class 5 for the feet."
   components:
   - type: DHPartArmor
     parts: [ FootLeft, FootRight ]
@@ -19,8 +19,8 @@
 - type: entity
   parent: ClothingShoesBootsCombat
   id: DHClothingShoesArmoredHeavy
-  name: heavy armoured boots
-  description: Heavy plated boots for assault troops. Protection class 6 for the feet; they weigh you down.
+  name: "heavy armoured boots"
+  description: "Heavy plated boots for assault troops. Protection class 6 for the feet; they weigh you down."
   components:
   - type: Sprite
     sprite: Clothing/Shoes/Boots/jackboots.rsi
@@ -39,8 +39,8 @@
 - type: entity
   parent: ClothingShoesBootsMagERT
   id: DHClothingShoesMagArmoredLightRepublic
-  name: light armoured magboots
-  description: MB-4 magnetic boots with plated toecaps. Protection class 5 for the feet. Can hold 0.75 L of gas for the thrusters.
+  name: "light armoured magboots"
+  description: "MB-4 magnetic boots with plated toecaps. Protection class 5 for the feet. Can hold 0.75 L of gas for the thrusters."
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_republic.rsi
@@ -53,8 +53,8 @@
 - type: entity
   parent: ClothingShoesBootsMagERT
   id: DHClothingShoesMagArmoredHeavyRepublic
-  name: heavy armoured magboots
-  description: MB-4 heavy plated magnetic boots. Protection class 6 for the feet; slower than the light pair.
+  name: "heavy armoured magboots"
+  description: "MB-4 heavy plated magnetic boots. Protection class 6 for the feet; slower than the light pair."
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_republic.rsi
@@ -70,8 +70,8 @@
 - type: entity
   parent: ClothingShoesBootsMagSyndie
   id: DHClothingShoesMagArmoredLightImperial
-  name: light armoured magboots
-  description: MB-4 magnetic boots with plated toecaps. Protection class 5 for the feet. Can hold 0.75 L of gas for the thrusters.
+  name: "light armoured magboots"
+  description: "MB-4 magnetic boots with plated toecaps. Protection class 5 for the feet. Can hold 0.75 L of gas for the thrusters."
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_imperial.rsi
@@ -84,8 +84,8 @@
 - type: entity
   parent: ClothingShoesBootsMagSyndie
   id: DHClothingShoesMagArmoredHeavyImperial
-  name: heavy armoured magboots
-  description: MB-4 heavy plated magnetic boots. Protection class 6 for the feet; slower than the light pair.
+  name: "heavy armoured magboots"
+  description: "MB-4 heavy plated magnetic boots. Protection class 6 for the feet; slower than the light pair."
   components:
   - type: Sprite # DarkestHour: RMC-вид (2026-11-05), Tools/_DarkestHour/rmc_skins.py
     sprite: _DarkestHour/Clothing/RMC/magboots_imperial.rsi
@@ -103,7 +103,7 @@
   parent: ClothingShoesBootsCombat
   id: DHClothingShoesBootsImperial
   name: Imperial combat boots
-  description: Ve-Yu / ИТМ olive-drab combat boots.
+  description: OD combat boots of the Imperial Marine Corps.
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Shoes/Imperial/boots.rsi
@@ -113,8 +113,8 @@
 - type: entity
   parent: ClothingShoesBootsCombat
   id: DHClothingShoesBootsRepublic
-  name: Republican jungle boots
-  description: USMC-pattern jungle combat boots.
+  name: Republican combat boots
+  description: Jungle-pattern combat boots of the Republican Army Corps.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_boots.rsi
@@ -124,8 +124,8 @@
 - type: entity
   parent: ClothingShoesBootsCombat
   id: DHClothingShoesBootsOnc
-  name: ONC Prodigy boots
-  description: Prodigy short combat boots.
+  name: ONC combat boots
+  description: Short grey combat boots issued to ONC ground forces.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/short_boots.rsi
@@ -139,8 +139,8 @@
 - type: entity
   parent: ClothingHandsGlovesCombat
   id: DHClothingHandsGlovesHeavyImperial
-  name: heavy armoured gloves
-  description: MB-4 plated gauntlets. Protection class 5 for the hands, but clumsy — anything that takes time takes half as long again.
+  name: "heavy armoured gloves"
+  description: "MB-4 plated gauntlets. Protection class 5 for the hands, but clumsy — anything that takes time takes half as long again."
   components:
   - type: Sprite
     sprite: Clothing/Hands/Gloves/combat.rsi
@@ -154,8 +154,8 @@
 - type: entity
   parent: ClothingHandsMercGlovesCombat
   id: DHClothingHandsGlovesHeavyRepublic
-  name: heavy armoured gloves
-  description: MB-4 plated gauntlets. Protection class 5 for the hands, but clumsy — anything that takes time takes half as long again.
+  name: "heavy armoured gloves"
+  description: "MB-4 plated gauntlets. Protection class 5 for the hands, but clumsy — anything that takes time takes half as long again."
   components:
   - type: DHPartArmor
     parts: [ HandLeft, HandRight ]
