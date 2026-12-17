@@ -1,0 +1,180 @@
+# Walden sector star systems (siege overhaul). LARGE Monolith-style in-world disks via
+# celestial_bodies.rsi (sprite + visualRadius). Playable worlds: VAL-18-E, VAL-7-B, VAL-24-2f.
+
+# --- VAL-18: frontier Eden; ONC held since 2317 EC; Imperial Coronada exits the rift nearby ---
+- type: dhStarSystem
+  id: DHSystemVAL18
+  name: dh-star-system-val18
+  bodies:
+  - id: Star
+    name: dh-celestial-val18
+    description: dh-celestial-val18-desc
+    kind: Star
+    position: -320000, 180000
+    radius: 55000
+    visualRadius: 62000
+    color: "#FFD27A"
+    radiation: 45
+    radiationFalloff: 200000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_star
+
+  - id: E
+    name: dh-celestial-val18-e
+    description: dh-celestial-val18-e-desc
+    kind: Planet
+    position: 18000, -12000
+    # LARGE landable world — dominates the view from low orbit / carrier park.
+    radius: 9000
+    visualRadius: 11000
+    color: "#4FA86A"
+    orbitParent: Star
+    landable: true
+    biome: Grasslands
+    surfaceGases:
+      Oxygen: 21.8
+      Nitrogen: 82.1
+    surfaceTemperature: 295
+    surfaceLight: "#C8E6A0"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_e
+
+  - id: A
+    name: dh-celestial-val18-a
+    description: dh-celestial-val18-a-desc
+    kind: Moon
+    position: 72000, 48000
+    radius: 2200
+    visualRadius: 2800
+    color: "#A89F91"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+# --- VAL-7: snow research world; Republic garrison + CRA materials lab; Coronada prepares jump ---
+- type: dhStarSystem
+  id: DHSystemVAL7
+  name: dh-star-system-val7
+  bodies:
+  - id: Star
+    name: dh-celestial-val7
+    description: dh-celestial-val7-desc
+    kind: Star
+    position: 280000, -220000
+    radius: 48000
+    visualRadius: 54000
+    color: "#C8D8FF"
+    radiation: 35
+    radiationFalloff: 170000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val7_star
+
+  - id: B
+    name: dh-celestial-val7-b
+    description: dh-celestial-val7-b-desc
+    kind: Planet
+    position: -8000, 16000
+    radius: 8500
+    visualRadius: 10500
+    color: "#CFE6F2"
+    orbitParent: Star
+    landable: true
+    biome: Snow
+    surfaceGases:
+      Nitrogen: 78
+      Oxygen: 18
+      CarbonDioxide: 4
+    surfaceTemperature: 245
+    surfaceLight: "#9DB4CC"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val7_b
+
+  - id: C
+    name: dh-celestial-val7-c
+    description: dh-celestial-val7-c-desc
+    kind: Moon
+    position: 55000, -42000
+    radius: 1800
+    visualRadius: 2400
+    color: "#B8C4D0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+# --- VAL-24: gas-giant moon with radiation belts; chronite + uranium; ONC Buriy vs Republic ---
+- type: dhStarSystem
+  id: DHSystemVAL24
+  name: dh-star-system-val24
+  bodies:
+  - id: Star
+    name: dh-celestial-val24
+    description: dh-celestial-val24-desc
+    kind: Star
+    position: 420000, 260000
+    radius: 52000
+    visualRadius: 58000
+    color: "#FF8A55"
+    radiation: 55
+    radiationFalloff: 210000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_star
+
+  - id: P2
+    name: dh-celestial-val24-2
+    description: dh-celestial-val24-2-desc
+    kind: GasGiant
+    position: 0, 28000
+    radius: 38000
+    visualRadius: 42000
+    color: "#C98A4A"
+    orbitParent: Star
+    radiation: 0.2
+    radiationFalloff: 10000
+    enterableDepth: 3200
+    # Radiation belts — hazardous approach to the moon.
+    beltRadiation: 1.2
+    beltAltitude: 14000
+    beltWidth: 6000
+    layerGases:
+      Nitrogen: 0.45
+      Ammonia: 0.2
+      CarbonDioxide: 0.2
+      Tritium: 0.15
+    layerTemperature: 140
+    layerTemperatureBottom: 460
+    layerPressureTop: 100
+    layerPressureBottom: 2800
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_2
+
+  - id: P2F
+    name: dh-celestial-val24-2f
+    description: dh-celestial-val24-2f-desc
+    kind: Moon
+    # Close orbit of the gas giant — inside / near the belt envelope.
+    position: 52000, 48000
+    radius: 6500
+    visualRadius: 9000
+    color: "#7CBF6A"
+    orbitParent: P2
+    radiation: 0.35
+    radiationFalloff: 8000
+    landable: true
+    biome: LowDesert
+    surfaceGases:
+      Nitrogen: 55
+      CarbonDioxide: 18
+      Oxygen: 6
+    surfaceTemperature: 270
+    surfaceLight: "#A8C878"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_2f
