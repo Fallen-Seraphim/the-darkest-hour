@@ -16,7 +16,9 @@ public sealed partial class CCVars
     public static readonly CVarDef<bool> AmbientOcclusion =
         CVarDef.Create("light.ambient_occlusion", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    public static readonly Color DefaultAmbientOcclusionColor = Color.FromHex("#04080FAA");
+    // Softer default AO (DarkestHour polish): lower alpha, slightly cooler/muted so
+    // wall/character contact shadows read as soft shade instead of hard ink.
+    public static readonly Color DefaultAmbientOcclusionColor = Color.FromHex("#05091266");
 
     /// <summary>
     /// Color of ambient occlusion.
@@ -32,7 +34,8 @@ public sealed partial class CCVars
 
     /// <summary>
     /// Distance in world-pixels of ambient occlusion.
+    /// Slightly tighter than legacy 4px so AO hugs silhouettes without muddy halos.
     /// </summary>
     public static readonly CVarDef<float> AmbientOcclusionDistance =
-        CVarDef.Create("light.ambient_occlusion_distance", 4f, CVar.CLIENTONLY);
+        CVarDef.Create("light.ambient_occlusion_distance", 3.25f, CVar.CLIENTONLY);
 }

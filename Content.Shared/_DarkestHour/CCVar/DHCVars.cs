@@ -39,13 +39,13 @@ public sealed class DHCVars
         CVarDef.Create("dh.lobby_auto_vote_delay", 20f, CVar.SERVERONLY);
 
     /// <summary>
-    /// После Preset/Map в лобби запускать голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f),
-    /// если выбран режим Осады (siege total overhaul §8 / §13).
+    /// Soft dark character rim (shader polish). Off disables the rim post-shader only;
+    /// AO / indoor falloff / space grain stay as their own paths.
     /// </summary>
-    public static readonly CVarDef<bool> WaldenConflictVote =
-        CVarDef.Create("dh.walden_conflict_vote", true, CVar.SERVERONLY);
+    public static readonly CVarDef<bool> SoftCharacterRim =
+        CVarDef.Create("dh.soft_character_rim", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>Длительность голосования за конфликт Вальдена (секунды).</summary>
-    public static readonly CVarDef<float> WaldenConflictVoteTimer =
-        CVarDef.Create("dh.walden_conflict_vote_timer", 45f, CVar.SERVERONLY);
+    /// <summary>Slight film grain in open space / rift only (never hangar or ground ops).</summary>
+    public static readonly CVarDef<bool> SpaceFilmGrain =
+        CVarDef.Create("dh.space_film_grain", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

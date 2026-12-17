@@ -23,7 +23,8 @@
     color: "#FFEFD2"
     energy: 1
     radius: 10
-    softness: 1
+    # Cleaner indoor falloff (DarkestHour shader polish): softer edge, less hard circle.
+    softness: 1.8
     offset: "0, -0.5"
   - type: PoweredLightVisuals
     spriteStateMap:
@@ -427,7 +428,8 @@
     color: "#FFEFD2"
     energy: 1.0
     radius: 6
-    softness: 1.1
+    # Cleaner indoor falloff (DarkestHour shader polish).
+    softness: 1.75
     enabled: true
   - type: PoweredLightVisuals
     spriteStateMap:
