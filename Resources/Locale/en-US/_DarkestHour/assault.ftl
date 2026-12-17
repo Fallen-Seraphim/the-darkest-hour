@@ -13,6 +13,7 @@ id-card-access-level-dh-republic-command = Republican Garrison Command
 
 dh-assault-sender-republic = Republican Army Corps
 dh-assault-sender-empire = Imperial Fleet Command
+dh-assault-sender-expedition = Colonial Expeditionary Corps
 dh-assault-outcome-sender = Battle report
 
 ## Брифинги
@@ -585,3 +586,20 @@ dh-walden-conflict-val7-desc = Republic defends; Empire attacks (snow lab).
 dh-walden-conflict-val24-name = VAL-24-2f
 dh-walden-conflict-val24-desc = Republic defends; ONC attacks (chronite moon).
 dh-vehicle-lift-tank-key-spawned = A tank key appeared by the raised vehicle.
+
+## Faction AI wake (Black Queen / S.A.L.Z.A.I.N. / M.A.R.S.) — in-universe only
+dh-wake-sender-black-queen = Black Queen
+dh-wake-sender-salzain = S.A.L.Z.A.I.N.
+dh-wake-sender-mars = M.A.R.S.
+
+# VAL-18-E — Empire attacks, ONC defends (Eden colony / Coronada)
+dh-wake-empire-val18 = Black Queen online. Attention, Imperial Marines. Target: VAL-18-E. The Colonial Expeditionary Corps holds the former Eden colony. Coronada has completed rift insertion. Secure the surface. Neutralize Colonial resistance. The Emperor expects results.
+dh-wake-onc-val18 = M.A.R.S. online. Expeditionary Corps — stand to. VAL-18-E is under Imperial attack. Coronada has exited rift in-system. Defend the colony. The Free Colonies do not abandon Eden a second time.
+
+# VAL-7-B — Empire attacks, Republic defends (snow lab)
+dh-wake-empire-val7 = Black Queen online. Attention, Imperial Marines. Target: VAL-7-B. Republican Army Corps garrison and a pre-Collapse materials laboratory. Coronada stands ready for jump. Seize the facility. Secure all research assets. Leave nothing for the Republic.
+dh-wake-republic-val7 = S.A.L.Z.A.I.N. online. Garrison of the United Republic — stand to. VAL-7-B: materials laboratory and Army Corps base under Imperial threat. Dig in. Hold the labs. Deny the Empire every sample and every meter of snow.
+
+# VAL-24-2f — ONC attacks, Republic defends (chronite moon / Burny)
+dh-wake-onc-val24 = M.A.R.S. online. Expeditionary Corps — stand ready. Objective: VAL-24-2f. Chronite-uranium moon, Republican outpost. Transport Burny will deliver you. Seize the deposits. Clear the Army Corps from the surface.
+dh-wake-republic-val24 = S.A.L.Z.A.I.N. online. Outpost VAL-24-2f — chronite and uranium under Colonial assault. Radiation protocols in effect. Hold the moon. Colonial transport Burny is inbound. You will not yield the deposit.

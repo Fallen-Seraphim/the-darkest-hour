@@ -39,6 +39,13 @@ public sealed partial class DHWaldenConflictRuleComponent : Component
     /// <summary>When true, a lobby vote should run before round start.</summary>
     [DataField]
     public bool EnableVote = true;
+
+    /// <summary>
+    /// Factions that already received their Black Queen / S.A.L.Z.A.I.N. / M.A.R.S. wake announce this round.
+    /// Server-only; not networked / not map-serialized.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<DHAssaultFaction> WakeAnnounced = new();
 }
 
 [Serializable, NetSerializable]
