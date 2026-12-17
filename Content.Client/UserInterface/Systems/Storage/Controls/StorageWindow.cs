@@ -52,11 +52,12 @@ public sealed partial class StorageWindow : BaseWindow
     public event Action<GUIBoundKeyEventArgs, ItemGridPiece>? OnPiecePressed;
     public event Action<GUIBoundKeyEventArgs, ItemGridPiece>? OnPieceUnpressed;
 
-    private readonly string _emptyTexturePath = "Storage/tile_empty";
+    // DarkestHour / RMC-CMU: CM tile cells (not vanilla translucent tile_empty strip).
+    private readonly string _emptyTexturePath = "Storage/cm_tile_empty";
     private Texture? _emptyTexture;
     private readonly string _blockedTexturePath = "Storage/tile_blocked";
     private Texture? _blockedTexture;
-    private readonly string _emptyOpaqueTexturePath = "Storage/tile_empty_opaque";
+    private readonly string _emptyOpaqueTexturePath = "Storage/cm_tile_empty_opaque";
     private Texture? _emptyOpaqueTexture;
     private readonly string _blockedOpaqueTexturePath = "Storage/tile_blocked_opaque";
     private Texture? _blockedOpaqueTexture;
@@ -130,6 +131,14 @@ public sealed partial class StorageWindow : BaseWindow
             }
         };
 
+        // RMC/CMU: black hairline frame over the slot grid (close-X lives in the sidebar).
+        var panel = new PanelContainer();
+        panel.PanelOverride = new StyleBoxFlat()
+        {
+            BorderColor = Color.Black,
+            BorderThickness = new Thickness(2),
+        };
+
         var container = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
@@ -147,7 +156,8 @@ public sealed partial class StorageWindow : BaseWindow
                             Children =
                             {
                                 _backgroundGrid,
-                                _pieceGrid
+                                _pieceGrid,
+                                panel
                             }
                         }
                     }
@@ -353,6 +363,7 @@ public sealed partial class StorageWindow : BaseWindow
         _backgroundGrid.Children.Clear();
         _backgroundGrid.Rows = boundingGrid.Height + 1;
         _backgroundGrid.Columns = boundingGrid.Width + 1;
+        var fixedSizeX = GetFixedSlotWidth();
         for (var y = boundingGrid.Bottom; y <= boundingGrid.Top; y++)
         {
             for (var x = boundingGrid.Left; x <= boundingGrid.Right; x++)
@@ -361,11 +372,19 @@ public sealed partial class StorageWindow : BaseWindow
                     ? emptyTexture
                     : blockedTexture;
 
-                _backgroundGrid.AddChild(new TextureRect
+                var rect = new TextureRect
                 {
                     Texture = texture,
                     TextureScale = new Vector2(2, 2)
-                });
+                };
+
+                if (WrapBorders(rect, fixedSizeX, x, boundingGrid.Right) is { } bordered)
+                {
+                    _backgroundGrid.AddChild(bordered);
+                    continue;
+                }
+
+                _backgroundGrid.AddChild(rect);
             }
         }
     }
@@ -420,6 +439,7 @@ public sealed partial class StorageWindow : BaseWindow
             _pieceGrid.Rows = height;
             _pieceGrid.Columns = width;
             _controlGrid.Clear();
+            var fixedSizeX = GetFixedSlotWidth();
 
             for (var y = boundingGrid.Bottom; y <= boundingGrid.Top; y++)
             {
@@ -430,8 +450,12 @@ public sealed partial class StorageWindow : BaseWindow
                         MinSize = size
                     };
 
+                    if (WrapBorders(control, fixedSizeX, x, boundingGrid.Right) is { } bordered)
+                        _pieceGrid.AddChild(bordered);
+                    else
+                        _pieceGrid.AddChild(control);
+
                     _controlGrid.Add(control);
-                    _pieceGrid.AddChild(control);
                 }
             }
         }
@@ -547,9 +571,10 @@ public sealed partial class StorageWindow : BaseWindow
         var storageSystem = _entity.System<StorageSystem>();
         var handsSystem = _entity.System<HandsSystem>();
 
+        // RMC/CMU: do not force a dark translucent wash over every cell (that made one long strip).
         foreach (var child in _backgroundGrid.Children)
         {
-            child.ModulateSelfOverride = Color.FromHex("#222222");
+            child.ModulateSelfOverride = null;
         }
 
         if (UserInterfaceManager.CurrentlyHovered is StorageWindow con && con != this)
