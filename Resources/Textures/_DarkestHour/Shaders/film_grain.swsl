@@ -1,0 +1,14 @@
+// Subtle cinematic film grain for open space / rift only.
+// Additive luminance noise — no bloom, no tint, no neon.
+uniform sampler2D SCREEN_TEXTURE;
+uniform mediump float intensity; // ~0.035–0.06
+
+void fragment()
+{
+    highp vec4 color = zTextureSpec(SCREEN_TEXTURE, UV);
+    // Stable-ish temporal hash so grain flickers lightly without CRT snow.
+    highp vec2 noise = zRandom(FRAGCOORD.xy * SCREEN_PIXEL_SIZE * 1.7 + vec2(fract(TIME * 0.31), fract(TIME * 0.17)));
+    highp float grain = (noise.x - 0.5) * intensity;
+    color.rgb = clamp(color.rgb + vec3(grain), 0.0, 1.0);
+    COLOR = color;
+}

@@ -22,7 +22,8 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
     private static readonly ProtoId<ShaderPrototype> StencilMaskShader = "StencilMask";
     private static readonly ProtoId<ShaderPrototype> StencilEqualDrawShader = "StencilEqualDraw";
-    private const float BlurMultiplier = 7f;
+    // Softer AO blur (DarkestHour polish): was 7 — wider blur reads as soft shade, not a hard rim.
+    private const float BlurMultiplier = 10f;
 
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IConfigurationManager _cfgManager = default!;
