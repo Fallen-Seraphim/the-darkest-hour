@@ -6,10 +6,10 @@
   components:
   - type: Sprite
     sprite: Clothing/Back/Satchels/satchel.rsi
-  # DarkestHour (2026-12-17): CMU slot strip (same area as old fragmented satchel grid).
+  # DarkestHour: CMU/RMC 2-row slot board (same area as old fragmented satchel grid).
   - type: Storage
     grid:
-    - 0,0,31,0
+    - 0,0,15,1 # 16×2 = 32 slots
   - type: DHFixedItemSizeStorage
     size: 1,1
 
