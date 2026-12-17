@@ -1,0 +1,94 @@
+# DarkestHour: infantry railguns → hitscan (plan F / Shenzhen-Monolith style).
+# Cartridges spawn these instead of projectiles; GunSystem raises HitscanTraceEvent.
+# Visuals/sound match Monolith TCA QBU-284 'Shenzhen' coilgun (gauss muzzle/trail/impact).
+
+- type: entity
+  parent: BasicHitscan
+  id: DHHitscanRailSlugBase
+  name: rail slug
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _Mono/Objects/Weapons/Guns/Projectiles/lasers.rsi
+      state: gauss_muzzle
+    travelFlash:
+      sprite: _Mono/Objects/Weapons/Guns/Projectiles/lasers.rsi
+      state: gauss_trail
+    impactFlash:
+      sprite: _Mono/Objects/Weapons/Guns/Projectiles/lasers.rsi
+      state: gauss_impact
+  - type: HitscanReflect
+    reflectiveType: None
+  - type: HitscanBasicEffects
+    hitColor: "#c8e8ff"
+  - type: HitscanBasicRaycast
+    maxDistance: 48
+
+- type: entity
+  parent: DHHitscanRailSlugBase
+  id: DHHitscanRailSlugLight
+  name: rail slug
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHHitscanRailDamage
+    damage:
+      types:
+        Piercing: 40.5
+  - type: DHBallistics
+    penetrationClass: 5
+    armorPenetration: 0.7
+    unarmoredMultiplier: 1.0
+    armoredMultiplier: 1.0
+
+- type: entity
+  parent: DHHitscanRailSlugBase
+  id: DHHitscanRailSlugHeavy
+  name: heavy rail slug
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHHitscanRailDamage
+    damage:
+      types:
+        Piercing: 69.8
+        Structural: 33.8
+  - type: DHBallistics
+    penetrationClass: 5
+    armorPenetration: 0.85
+    unarmoredMultiplier: 1.0
+    armoredMultiplier: 1.0
+
+- type: entity
+  parent: DHHitscanRailSlugBase
+  id: DHHitscanRailSlugImperial
+  name: imperial rail slug
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHHitscanRailDamage
+    damage:
+      types:
+        Piercing: 48
+        Structural: 12
+  - type: DHBallistics
+    penetrationClass: 5
+    armorPenetration: 0.75
+    unarmoredMultiplier: 1.0
+    armoredMultiplier: 1.05
+
+- type: entity
+  parent: DHHitscanRailSlugBase
+  id: DHHitscanRailSlugRepublic
+  name: republic rail slug
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DHHitscanRailDamage
+    damage:
+      types:
+        Piercing: 45
+        Structural: 18
+  - type: DHBallistics
+    penetrationClass: 5
+    armorPenetration: 0.72
+    unarmoredMultiplier: 1.0
+    armoredMultiplier: 1.0

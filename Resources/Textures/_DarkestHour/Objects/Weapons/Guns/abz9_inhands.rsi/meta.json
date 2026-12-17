@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Drawn by Claude (Anthropic) for The Darkest Hour",
+  "copyright": "RMC-14 craft remapped for The Darkest Hour (V4)",
   "size": {
     "x": 32,
     "y": 32
@@ -21,6 +21,14 @@
     },
     {
       "name": "equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "wielded-inhand-right",
       "directions": 4
     }
   ]

@@ -45,6 +45,20 @@
   - DHMagazineDS3CLN
 
 - type: thiefBackpackSet
+  id: DHEKSetRiflemanRail
+  name: dh-ek-set-rifleman-rail-name
+  description: dh-ek-set-rifleman-rail-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2r.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2R
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHBatteryFS2R
+
+- type: thiefBackpackSet
   id: DHEKSetSergeantRifle
   name: dh-ek-set-sergeant-rifle-name
   description: dh-ek-set-sergeant-rifle-description
@@ -230,6 +244,7 @@
       - set: DHEKSetRiflemanRifle
       - set: DHEKSetRiflemanCarbine
       - set: DHEKSetRiflemanMarksman
+      - set: DHEKSetRiflemanRail
     - id: primary
       name: dh-gear-section-primary
       jobs: [ DHEKSergeant ]
@@ -412,6 +427,51 @@
         count: 3
       - proto: DHFieldSurgeryKitFilled
 
+
+- type: thiefBackpackSet
+  id: DHEKSetArmorModularStandard
+  name: dh-ek-set-armor-modular-standard-name
+  description: dh-ek-set-armor-modular-standard-description
+  sprite:
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
+    state: icon
+  content:
+  - DHClothingOuterModularOnkStandardAutoMed
+  - DHClothingHeadHelmetMB4Onk
+
+- type: thiefBackpackSet
+  id: DHEKSetArmorModularLight
+  name: dh-ek-set-armor-modular-light-name
+  description: dh-ek-set-armor-modular-light-description
+  sprite:
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
+    state: icon
+  content:
+  - DHClothingOuterModularOnkLightAutoMed
+  - DHClothingHeadHelmetMB4LOnk
+
+- type: thiefBackpackSet
+  id: DHEKSetArmorModularHeavy
+  name: dh-ek-set-armor-modular-heavy-name
+  description: dh-ek-set-armor-modular-heavy-description
+  sprite:
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
+    state: icon
+  content:
+  - DHClothingOuterModularOnkHeavyAutoMed
+  - DHClothingHeadHelmetMB4TOnk
+
+- type: thiefBackpackSet
+  id: DHEKSetArmorModularPilot
+  name: dh-ek-set-armor-modular-pilot-name
+  description: dh-ek-set-armor-modular-pilot-description
+  sprite:
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi
+    state: icon
+  content:
+  - DHClothingOuterModularOnkPilot
+  - DHClothingHeadHelmetMB4KPOnk
+
 # Пластины МБ-4 ОНК — к модульной броне из карго (2× МБ-4, МБ-4Л, МБ-4Т за раунд).
 - type: entity
   parent: DHGearVendorBase
@@ -430,11 +490,17 @@
     - id: armor
       name: dh-gear-section-armor
       entries:
+      - set: DHEKSetArmorModularStandard
+      - set: DHEKSetArmorModularLight
+      - set: DHEKSetArmorModularHeavy
+      - set: DHEKSetArmorModularPilot
       - proto: DHArmorSpecialAutoMed
       - proto: DHArmorSpecialStorage
       - proto: DHArmorSpecialTankStorage
       - proto: DHArmorSpecialShotgun
       - proto: DHArmorSpecialFlamer
+      - proto: DHArmorSpecialLifeSupport
+        jobs: [ DHEKPilot ]
     - id: plates
       name: dh-gear-section-plates
       choices: 3
@@ -454,6 +520,14 @@
       - proto: DHArmorModuleMB4LOnkArmRight
       - proto: DHArmorModuleMB4LOnkLegLeft
       - proto: DHArmorModuleMB4LOnkLegRight
+      - proto: DHArmorModuleMB4KPOnkTorso
+      - proto: DHArmorModuleMB4KPOnkArmLeft
+      - proto: DHArmorModuleMB4KPOnkArmRight
+      - proto: DHArmorModuleMB4KPOnkLegLeft
+      - proto: DHArmorModuleMB4KPOnkLegRight
+      - proto: DHArmorPlateClass1
+      - proto: DHArmorPlateClass2
+      - proto: DHArmorPlateClass3
     - id: platepack
       name: dh-gear-section-platepack
       entries:

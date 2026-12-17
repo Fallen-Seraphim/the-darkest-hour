@@ -44,8 +44,23 @@ dh-armor-weapon-examine-out = Встроенное оружие ({ $weapon }): [
 ## Класс брони / бронепробития (значок при осмотре)
 dh-armor-verb-text = Класс брони
 dh-armor-verb-class = Класс брони: [color=cyan]{ $level }[/color].
+dh-armor-verb-class-parts = Класс [color=cyan]{ $level }[/color]: { $parts }.
 dh-armor-verb-parts = Защищает: { $parts }.
 dh-armor-verb-suit = Модули корпуса:
+
+## Комментарии к броне в стиле CMU (flavor / техзаметки)
+dh-armor-comment-generic = Полевая пометка: керамика на арамиде. Держит осколки и мягкий нос; бронебойный сердечник винтовки всё ещё кусает.
+dh-armor-comment-light = Техзаметка: лёгкая керамика — ставка на подвижность. Хорошо против пистолета и осколков; бронебой на дистанции прошивает.
+dh-armor-comment-heavy = Техзаметка: тяжёлый пакет пластин. Держит винтовочный БП на боевой дистанции; масса грузит носителя и режет спринт.
+dh-armor-comment-composite = Техзаметка: композитный сэндвич — базовый 4-й класс (лёгкий модуль). Дёшево менять в поле, тонкий против выделенного БП.
+dh-armor-comment-experimental = Техзаметка: экспериментальный ламинат. Класс 5 (обычный модуль) со странным нагревом; держите сварку под рукой.
+dh-armor-comment-recon = Техзаметка: разведфаска — тонкая, тихая, дружелюбна к датчикам. Не бункерный костюм.
+dh-armor-comment-pilot = Техзаметка: пилотская вставка — в первую очередь осколки и огонь кабины; не для долгого окопа.
+dh-armor-comment-part = Штамп выдачи: прикрытие класса [color=cyan]{ $level }[/color]. После близкого ОФ проверьте швы.
+dh-armor-comment-suit = Заметка по носителю: баллистику держат пластины; каркас — герметичность, питание и крепления. Осмотрите модули до высадки.
+dh-armor-comment-exo-light = Заметка по экзо: лёгкая рама — без спецсистемы, лёгкий прирост скорости, только композитные пластины.
+dh-armor-comment-exo-medium = Заметка по экзо: средний герметичный каркас. Несёт пластины МБ-4 / МБ-4Л без нетто-веса пластин; спецсистема на силовом блоке.
+dh-armor-comment-exo-heavy = Заметка по экзо: тяжёлая рама. Берёт тяжёлые пластины, сильнее бьёт в рукопашной, медленнее спринт под полной нагрузкой.
 dh-armor-verb-module = { $slot }: класс [color=cyan]{ $level }[/color] ({ $class }), целостность { $percent }%.
 dh-armor-verb-module-broken = { $slot }: [color=red]сломан[/color] — не защищает.
 dh-armor-verb-slot-empty = { $slot }: [color=gray]пусто[/color] — не защищено.
@@ -69,6 +84,36 @@ dh-armor-part-footright = правая стопа
 dh-penetration-verb-text = Бронепробитие
 dh-penetration-verb-class = Класс бронепробития: [color=orange]{ $level }[/color].
 dh-penetration-verb-hint = Пробивает броню классов 0–{ $level }; более прочная броня держит (заброневой удар).
+
+## Пластины жилетов (классы 1–3; без пластины — 0 защиты)
+dh-vest-plate-slot-taken = В этом жилете уже стоит пластина.
+dh-vest-plate-wrong-class = Этому жилету нужна пластина класса { $need } (эта — класса { $have }).
+dh-vest-plate-broken = Пластина разбита — заварите или замените.
+dh-vest-plate-installed = { CAPITALIZE($plate) } садится в носитель.
+dh-vest-plate-removed = Вы вынимаете { $plate } из носителя.
+dh-vest-plate-verb-remove = Снять { $plate }
+dh-vest-plate-verb-remove-short = Снять пластину
+dh-vest-plate-examine = Пластина на месте: класс [color=cyan]{ $level }[/color] (носитель { $required }), прочность { $percent }%.
+dh-vest-plate-examine-empty = [color=red]Нет пластины[/color] — нужен класс { $required }; жилет не даёт баллистической защиты.
+dh-armor-plate-examine-class = Класс пластины жилета: { $level }.
+dh-armor-plate-examine-integrity = Прочность: { $percent }%.
+dh-armor-plate-examine-broken = [color=red]Разбита[/color] — нет защиты, пока не почините или не замените.
+dh-armor-plate-broken = { CAPITALIZE($plate) } раскалывается!
+
+## Застрявшие пули (этап ремонта до сварки; тот же предмет, что при хирургии)
+dh-armor-stuck-bullets-examine = [color=orange]Застряло пуль: { $count }[/color] — сначала извлеките гемостатом, потом варите.
+dh-armor-stuck-bullets-block-repair = Металл в пластине мешает сварке ({ $count }). Сначала извлеките пули.
+dh-armor-stuck-bullets-extracted = Вы извлекаете { $count } { $count ->
+    [one] деформированную пулю
+    [few] деформированные пули
+   *[other] деформированных пуль
+}.
+dh-armor-status-integrity = Прочность: [color=cyan]{ $percent }%[/color]
+dh-armor-status-broken = [color=red]Разбита[/color]
+dh-armor-status-stuck = [color=orange]Застряло: { $count }[/color]
+
+ent-DHExtractedBullet = извлечённая пуля
+ent-DHExtractedBullet-desc = Деформированная пуля из бронепластины или тела. Гнутая, в крови, как патрон уже не годится.
 
 # Экзоскелеты (DHExoskeletonComponent)
 dh-exo-speed-same = без изменений

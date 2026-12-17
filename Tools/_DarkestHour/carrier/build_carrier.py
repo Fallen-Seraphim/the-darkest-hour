@@ -351,6 +351,12 @@ for i, wh in enumerate(('HighExplosive', 'ArmorPiercing', 'Incendiary', 'Cluster
     put('DHHeavyShell300' + wh, x0 + i, y0, n=3)
     put('DHHeavyShell570' + wh, x0 + 5 + i, y0, n=2)
     put('DHHeavyShell300' + wh, x0 + 10 + i, y0, n=3)
+# Космические турели Siege S3 — на крыше первой палубы над артиллерией (ROOFS[1], вакуум),
+# не внутри отсека. Лестницы снизу → крыша ставятся ниже, после расчёта ROOFS.
+# БК остаётся в отсеке артиллерии у лестниц.
+put('DHHeavyShell570HighExplosive', x0 + 2, gy + 2, n=4)
+put('DHHeavyShell300HighExplosive', x1 - 5, gy + 2, n=6)
+put('DHHeavyShell300HighExplosive', x0 + 7, gy + 2, n=6)
 put('SyndieFlag', x0, y1)
 put('SyndieFlag', x0 + 6, y1)
 door('art', 'zone', 'AirlockSecurityGlassLocked', width=3)
@@ -518,15 +524,22 @@ CABLE['CableHV'].update({(cx, y1 - 6), (cx, y1 - 7)})
 for s in SUBS:
     CABLE['CableMV'].add(s)
 
-# --- двигатели
-for room in ('engL', 'engR'):
+# --- двигатели (S2): engL — манёвр, engR — марш; отдельные thruster entities / компьютеры
+# Трастеры через клетку (шаг 2), чтобы не стакать друг друга и не блокировать проход.
+for room, thruster, computer in (
+    ('engL', 'DHCarrierManeuverThruster', 'DHComputerCarrierManeuver'),
+    ('engR', 'DHCarrierCruiseThruster', 'DHComputerCarrierCruise'),
+):
     x0, y0, x1, y1 = ibox(room)
     put('ClosetEmergencyFilledRandom', x0, y1)
     put('ClosetEmergencyN2FilledRandom', x1, y1)
-    for x in range(x0 - 1, x1 + 2):
+    put(computer, (x0 + x1) // 2, y0 + 3)
+    for x in range(x0 - 1, x1 + 2, 2):
         T[(x, y0 - 2)] = 'CMFloorBlack'
-        E.append(('Thruster', x, y0 - 2, 0.0))
+        E.append((thruster, x, y0 - 2, 0.0))
         CABLE['CableApcExtension'].update({(x, y0 - 1), (x, y0), (x, y0 + 1)})
+        if x + 1 <= x1 + 1:
+            CABLE['CableApcExtension'].update({(x + 1, y0 - 1), (x + 1, y0), (x + 1, y0 + 1)})
 
 # --- лаборатории
 x0, y0, x1, y1 = ibox('labs')
@@ -611,7 +624,9 @@ COMPARTMENTS = {  # уровень: [(id, ключ названия, вид, п�
     0: [
         ('hangar', 'dh-carrier-compartment-hangar', 'Hangar', ['zone', 'hangar', 'cargo']),
         ('guns', 'dh-carrier-compartment-guns', 'Guns', ['art']),
-        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng', 'engL', 'engR']),
+        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng']),
+        ('maneuver', 'dh-carrier-compartment-maneuver', 'ManeuverEngines', ['engL']),
+        ('cruise', 'dh-carrier-compartment-cruise', 'CruiseEngines', ['engR']),
         ('rift', 'dh-carrier-compartment-rift', 'None', ['rift']),
         ('magazine', 'dh-carrier-compartment-magazine', 'None', ['magazine']),
         ('cabins', 'dh-carrier-compartment-cabins', 'None', ['wardroom', 'hqhall', 'cmd1', 'cmd2', 'cmd3', 'cmd4']),
@@ -691,6 +706,13 @@ def compartments(level, skip=frozenset()):
     LAYOUT_TEXT.extend(['', '- type: dhCarrierLayout', '  id: %s' % LAYOUTS[level], '  compartments:'])
     for cid, name, kind, rooms in COMPARTMENTS[level]:
         cells = {p for p, r in REGION.items() if r in rooms and p not in skip}
+        # Maneuver/cruise thrusters sit on y0-2 (south of room floor); include that row in the
+        # damage/silence compartment so hits on thrusters count as that engine hall.
+        if kind in ('ManeuverEngines', 'CruiseEngines'):
+            for room in rooms:
+                x0, y0, x1, y1 = ibox(room)
+                for x in range(x0 - 1, x1 + 2):
+                    cells.add((x, y0 - 2))
         LAYOUT_TEXT.extend(['  - id: %s' % cid, '    name: %s' % name, '    kind: %s' % kind, '    boxes:'])
         LAYOUT_TEXT.extend(['    - %d,%d,%d,%d' % b for b in rects(cells)])
         spot = wall_spot(rooms, occupied, doors, skip)
@@ -725,6 +747,66 @@ x0, y0, x1, y1 = ibox('eng')
 spot = wall_spot(['eng'], occupied_cells(), {(e[1], e[2]) for e in E if 'Airlock' in e[0]})
 if spot:
     put('DHComputerCarrierDamage', spot[0], spot[1], force=True)
+
+# --- корабельный энергощит: консоль у damage control; 6 генераторов в eng, НЕ на ряду трастеров
+def place_ship_shields():
+    occupied = occupied_cells()
+    thruster_tiles = {(e[1], e[2]) for e in E if 'Thruster' in e[0]}
+    eng_cells = sorted(INNER['eng'], key=lambda p: (p[1], p[0]))
+
+    def ok(p):
+        return p in INNER['eng'] and free(p) and p not in occupied and p not in thruster_tiles
+
+    dmg = next(((e[1], e[2]) for e in E if e[0] == 'DHComputerCarrierDamage'), None)
+    console = None
+    if dmg:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0)):
+            q = (dmg[0] + dx, dmg[1] + dy)
+            if ok(q):
+                console = q
+                break
+    if console is None:
+        for p in eng_cells:
+            if ok(p):
+                console = p
+                break
+    if console is None:
+        raise SystemExit('нет места для консоли энергощита')
+    put('DHComputerShipShield', console[0], console[1], force=True)
+    occupied.add(console)
+    CABLE['CableApcExtension'].add(console)
+
+    gens = (
+        'DHShipShieldGenerator',
+        'DHShipShieldGeneratorStern',
+        'DHShipShieldGeneratorPort',
+        'DHShipShieldGeneratorStarboard',
+        'DHShipShieldGeneratorDorsal',
+        'DHShipShieldGeneratorVentral',
+    )
+    cx = (min(x for x, _ in eng_cells) + max(x for x, _ in eng_cells)) // 2
+    cy = min(y for _, y in eng_cells) + 2
+    preferred = [
+        (cx - 2, cy), (cx + 2, cy), (cx - 2, cy + 2), (cx + 2, cy + 2), (cx - 1, cy), (cx + 1, cy),
+        (cx, cy), (cx - 3, cy + 1), (cx + 3, cy + 1), (cx - 2, cy + 4), (cx + 2, cy + 4),
+    ]
+    placed = []
+    for proto, pref in zip(gens, preferred):
+        cand = None
+        for p in [pref] + eng_cells:
+            if ok(p) and p not in placed:
+                cand = p
+                break
+        if cand is None:
+            raise SystemExit('нет места для генератора щита %s' % proto)
+        put(proto, cand[0], cand[1], force=True)
+        placed.append(cand)
+        occupied.add(cand)
+        CABLE['CableApcExtension'].add(cand)
+        print('shield', proto, cand)
+
+
+place_ship_shields()
 print('уровень 0: помещений', len(INNER), 'ЛКП', len(APCS), 'точек появления', spawns)
 
 # ================================================================ уровень 1 — полётная палуба
@@ -1073,7 +1155,10 @@ def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=
 # надстройки; над надстройкой (уровень 3) — только флаг крыши на её гриде: пилот видит крышу, выйти на неё нельзя.
 # Правка 2026-12-03 (2): ходовая крыша — невидимым тайлом, как у «Мидуэя»: по ней ходят и не проваливаются, но тёмных
 # плит вокруг полётной палубы и надстройки не видно.
+# Правка 2026-12-11: над артиллерией — видимые плиты палубы; космические турели на крыше сохраняются.
 ROOF_TILE = ROOF_EDGE = 'DHMidwayTileInvisible'
+ART_ROOF_TILE = 'CMFloorSteel'
+ART_ROOF_EDGE = 'CMFloorPlate'
 foot0 = set(DECKS[0]['T'])
 foot1 = set(DECKS[1]['T']) | HOLE
 foot2 = set(DECKS[2]['T'])
@@ -1118,14 +1203,79 @@ k = DECKS[0]['INNER']['barracks']
 roof_hatch(1, 0, 'barracks', (min(x for x, _ in k), max(y for _, y in k)))
 
 
+def place_space_turrets_on_deck1_roof():
+    """Три космические турели на крыше первой палубы (ROOFS[1] над артиллерией) — в космосе.
+
+    Крыша уровня 1 влита в грид полётной палубы; тайлы без атмосферы (вакуум). Под каждой
+    турелью — Z-лестница (корпус + крыша): подъём/спуск ведёт в интерьер башни. Внутри —
+    люк в герметичный корпус и люк наружу на вакуумную крышу (см. DHSpaceTurretSystem).
+    """
+    art = DECKS[0]['INNER']['art']
+    roof = ROOFS[1] & art
+    if len(roof) < 9:
+        raise SystemExit('мало клеток крыши над артиллерией для космических турелей')
+
+    def free_roof(p):
+        return p in roof and free_on(0, p) and not near_door(0, p)
+
+    # Три точки по ширине крыши над артиллерией (левый / центр / правый борт), ближе к носу.
+    xs = sorted({x for x, _ in roof})
+    ys = sorted({y for _, y in roof})
+    y_line = ys[int(len(ys) * 0.70)]
+    target_xs = [xs[len(xs) // 6], xs[len(xs) // 2], xs[(5 * len(xs)) // 6]]
+    candidates = []
+    for tx in target_xs:
+        best = None
+        best_key = None
+        for p in roof:
+            if not free_roof(p):
+                continue
+            key = (abs(p[0] - tx) + abs(p[1] - y_line) * 2, -p[1], p[0])
+            if best is None or key < best_key:
+                # Не ближе 5 клеток к уже выбранным.
+                if all(abs(p[0] - q[0]) + abs(p[1] - q[1]) >= 5 for q in candidates):
+                    best, best_key = p, key
+        if best is None:
+            raise SystemExit('нет клетки крыши для турели около x=%s' % tx)
+        candidates.append(best)
+
+    # Средняя — IG-570; две крайние — IG-300.
+    candidates = sorted(candidates, key=lambda c: c[0])
+    protos = ('DHSpaceTurretLight', 'DHSpaceTurretMedium', 'DHSpaceTurretLight')
+    for proto, p in zip(protos, candidates):
+        ROOF_ENTS[1].append((proto, p[0], p[1], None))
+        # Лестница на соседней клетке (не под самой турелью), чтобы не стакать сущности.
+        ladder = None
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (0, -2), (0, 2)):
+            q = (p[0] + dx, p[1] + dy)
+            if free_roof(q) and q not in candidates:
+                ladder = q
+                break
+        if ladder is None:
+            raise SystemExit('нет места для лестницы у турели %s' % (p,))
+        ROOF_ENTS[1].append(('DHZLadder', ladder[0], ladder[1], None))
+        DECKS[0]['E'].append(('DHZLadder', ladder[0], ladder[1], None))
+        print('space turret', proto, 'roof', p, 'ladder', ladder)
+
+
+place_space_turrets_on_deck1_roof()
+
+
 def roof_tiles(level):
-    """Тайлы ходовой крыши уровня: край — другой плитой (край там, где рядом ни крыши, ни палубы этого уровня)."""
+    """Тайлы ходовой крыши уровня: край — другой плитой (край там, где рядом ни крыши, ни палубы этого уровня).
+
+    Над артиллерией (ROOFS[1] ∩ art) — видимые стальные плиты; турели на крыше остаются.
+    """
     cells = ROOFS[level]
     deck = set(DECKS[level]['T']) if level in DECKS else set()
+    art_roof = (ROOFS[1] & DECKS[0]['INNER']['art']) if level == 1 else set()
     out = {}
     for (x, y) in cells:
         edge = any((x + dx, y + dy) not in cells and (x + dx, y + dy) not in deck for dx, dy in N8)
-        out[(x, y)] = ROOF_EDGE if edge else ROOF_TILE
+        if (x, y) in art_roof:
+            out[(x, y)] = ART_ROOF_EDGE if edge else ART_ROOF_TILE
+        else:
+            out[(x, y)] = ROOF_EDGE if edge else ROOF_TILE
     return out
 
 

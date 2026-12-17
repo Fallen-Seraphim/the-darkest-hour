@@ -3,6 +3,8 @@
 dh-assault-title = Siege
 dh-assault-description = An Imperial landing carrier jumps in from a neighbouring system to storm a Republican garrison base on REP-27-7 and carry off an experimental sample. The garrison has a few minutes to dig in.
 
+dh-planet-sector-terminus = Terminus
+
 dh-assault-carrier-name = IC-3 Sovereign
 dh-celestial-rep27-7 = REP-27-7
 dh-celestial-rep27-7-desc = A hot desert world of the REP-27 system with thin but breathable air. The Republican Army Corps keeps Terminus Military Base here, its anti-orbital guns dug into a mountain massif.
@@ -26,6 +28,9 @@ dh-assault-briefing-empire = You are the Imperial Marines aboard the landing car
 dh-assault-reinforced = You return to the battle with the next wave of reinforcements. Reinforcements left for your side: {$tickets}.
 dh-assault-next-wave = You have fallen. The next wave of reinforcements arrives in {$minutes} min {$seconds} s ({$tickets} left for your side).
 dh-assault-no-reinforcements = You have fallen. Your side has no more reinforcements.
+dh-assault-ghost-ready = Ready
+dh-assault-ghost-ready-on = Ready ✓
+dh-assault-ghost-wave-timer = Next wave: {$minutes}:{$seconds} ({$tickets} left)
 dh-assault-wave-arrived = Reinforcements have arrived: {$count} {$count ->
     [one] soldier
    *[other] soldiers
@@ -40,6 +45,7 @@ dh-assault-carrier-arrived-empire = The carrier is in the REP-27 system. Descend
 dh-assault-garrison-destroyed = The garrison of Terminus Military Base has been wiped out. Secure the experimental sample and bring it aboard, then leave the system.
 dh-assault-carrier-falling = HULL BREACH! The carrier is losing altitude and going down! Brace for impact!
 dh-assault-carrier-hit = The Imperial carrier has been hit and is going down near the base!
+dh-assault-carrier-atmosphere-timeout = ATMOSPHERE LIMIT! Six minutes of hover exceeded — structural failure, going down!
 dh-assault-crashed = The carrier has crashed on REP-27-7. Survive and hold out — the Republic will hunt you down.
 dh-assault-search-operation = The Imperial carrier has been shot down! Start a search operation: find and eliminate the survivors at the crash site.
 
@@ -262,6 +268,22 @@ dh-construction-sandbag-desc = A sandbag sewn from cloth. Fill it with a shovel 
 
 dh-trench-need-ground = You can only dig a trench in bare ground.
 dh-trench-blocked = Something is in the way.
+dh-dig-rock-examine = [color=#c4a574]Diggable rock[/color]: shovel to tunnel. Clear a tile, then shovel again to dig a shaft down.
+dh-dig-rock-start = You start digging through the rock.
+dh-dig-rock-done = You clear a tunnel through the rock. Plant a mining support soon, or shovel the open tile again to dig a shaft down.
+dh-dig-shaft-start = You start digging a shaft downward.
+dh-dig-shaft-done = You open a shaft to the level below.
+dh-dig-shaft-need-clear = Clear the rock on this tile before digging a shaft.
+dh-dig-shaft-no-level = There is no level below to dig into.
+dh-dig-shaft-exists = There is already a shaft ladder here.
+dh-dig-support-deploying = You plant a mining support.
+dh-dig-support-deployed = The support is in place.
+dh-dig-support-need-excavation = Plant supports in dug rock excavations.
+dh-dig-support-blocked = You can't plant a support here.
+dh-dig-excavation-supported = The excavation is propped up.
+dh-dig-excavation-unsupported = [color=#e0a060]Unsupported[/color] — cave-in soon without a mining support.
+dh-dig-cave-in = The unsupported excavation caves in!
+dh-stack-mining-support = mining supports
 dh-weapon-mount-examine-nest = [color=#9fd06f]Machine-gun nest[/color]: dug in or behind sandbags, the gun spreads less.
 
 dh-republic-kit-window-title = Republic requisition
@@ -280,6 +302,8 @@ dh-republic-set-sniper-antimateriel-name = Anti-materiel rifle: RMAR-AS-M-15-18
 dh-republic-set-sniper-antimateriel-description = The 12.7 mm RMAR-AS-M-15-18 with three SVP and one A magazine, binoculars. MB-3R reconnaissance armour; special system: auto-medic.
 dh-republic-set-sniper-marksman-name = Marksman rifle: RMAD-AS-M-15-17
 dh-republic-set-sniper-marksman-description = The 10x51 mm RMAD-AS-M-15-17 with three FMG and two SVP magazines, binoculars. MB-3R reconnaissance armour; special system: auto-medic.
+dh-republic-set-sniper-rail-name = Railgun: RAR-M-11-R
+dh-republic-set-sniper-rail-description = Unique Republic infantry railgun with three magazines and a spare coil battery. Hitscan slug through armour. MB-3R recon armour; special system: auto-medic.
 dh-republic-set-medic-smg-name = SMG: RAP-TOR-M-12-16
 dh-republic-set-medic-smg-description = The RAP-TOR-M-12-16 SMG with two expanding and two SVP magazines. MB-4 light plates; special system: auto-medic.
 dh-republic-set-medic-rifle-name = Rifle: RAR-M-11-1
@@ -303,6 +327,13 @@ dh-construction-barricade-plasteel-desc = A barricade of four plasteel sheets. S
 # Ghost warp points
 dh-warp-terminus = Terminus base (HQ)
 dh-warp-carrier = Carrier Sovereign (bridge)
+dh-warp-coast-dam = Coast Dam
+dh-warp-oil-rig = Oil Rig (LZ-2)
+dh-warp-forest = Forest outpost
+dh-warp-field-village = Field Village
+dh-warp-desert-rls = Desert RLS
+dh-warp-foothills-pko = Foothills PKO
+dh-warp-mountains = Mountains (LZ-1)
 
 # Командование сторон, командный доступ Империи, сети «СКАТ» и снабжения (2026-11-13)
 dh-department-republic-command = Republic Command
@@ -394,6 +425,52 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     Landing zones: LZ-1 in the south-western fields, LZ-2 on the tanker deck by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. The mountain anti-orbital, anti-air and radar posts cover the base — knock them out.
     The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Military Base map greeting (current Siege home sector)
+dh-assault-briefing-military-base-republic = You are the garrison of the Military Base on REP-27-7.
+    Objective: do not give up the experimental sample — it is in the vault on the lowest tier of the bunker under the base. The Imperial carrier will tear a rift in about {$minutes} min.
+    Hold the base and the neighbouring sectors — dam, oil terminal, village, spaceport — and the mountain anti-orbital, anti-air and radar posts: without them the carrier and dropships act freely.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here. Reinforcements come by truck along the highway from the west and the east.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-military-base-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: land on REP-27-7, take the Military Base and bring the experimental sample from the lowest tier of its bunker aboard.
+    Landing zones: LZ-1 in the mountains, LZ-2 on the tanker by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. Knock out the anti-orbital, anti-air and radar posts that cover the base.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Spaceport sector greeting (LZ-3)
+dh-assault-briefing-spaceport-republic = You are the Republic garrison at the Spaceport on REP-27-7.
+    Objective: hold LZ-3 and the spaceport flagpole. The Imperial carrier will tear a rift in about {$minutes} min — expect dropships and a push inland toward the Military Base.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-spaceport-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: drop on LZ-3 at the Spaceport, take the flagpole, then push inland toward the Military Base and the experimental sample.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Remaining Siege planet sectors (multi-map stubs / generators)
+dh-sector-coast-dam-desc = Coastal sector with the river dam crossing and 10-tile road tunnels.
+dh-sector-oil-rig-desc = Offshore platform and tanker (LZ-2) with shore terminal.
+dh-sector-forest-desc = Temperate forest approaches west of the Military Base.
+dh-sector-field-village-desc = Fields, village, and crash site west of the Spaceport.
+dh-sector-desert-rls-desc = Desert radar/comms post with mast pre-deploy pad.
+dh-sector-foothills-pko-desc = Foothills anti-orbital battery with mast pre-deploy pad.
+dh-sector-mountains-desc = Mountain paths, LZ-1 plateau, and multi-level observation posts.
+
+dh-assault-briefing-coast-dam-republic = Hold the dam crossing and the coastal outpost. Road tunnels link to Forest, Oil Rig, and Field Village.
+dh-assault-briefing-coast-dam-empire = Seize the dam for the river crossing. Approach by dropship LZ or the 10-tile tunnels from neighboring sectors.
+dh-assault-briefing-oil-rig-republic = Guard the oil platform, tanker (LZ-2), and shore terminal.
+dh-assault-briefing-oil-rig-empire = Primary drop: LZ-2 on the platform/tanker. Seize the terminal and push inland through the tunnels.
+dh-assault-briefing-forest-republic = Hold the forest outpost on the western approach to the Military Base.
+dh-assault-briefing-forest-empire = Clear the forest road and tunnels toward the Military Base and coast.
+dh-assault-briefing-field-village-republic = Hold the village and fields; the crash site is a supply wreck, not a capture point.
+dh-assault-briefing-field-village-empire = Take the village flagpole, then push east to the Spaceport through the road tunnel.
+dh-assault-briefing-desert-rls-republic = Hold the RLS/comms post. The Republic mast is live; a spare pre-deploy pad sits on the east pad.
+dh-assault-briefing-desert-rls-empire = Silence the radar post and cut Republic long-range comms. Mast pad can be used after capture doctrine lands.
+dh-assault-briefing-foothills-pko-republic = Hold the PKO battery. Guns threaten the carrier while the Republic keeps the flagpole.
+dh-assault-briefing-foothills-pko-empire = Knock out the anti-orbital battery in the foothills before parking over this sector.
+dh-assault-briefing-mountains-republic = Hold LZ-1 plateau and the mountain observation levels. Narrow paths favor defense.
+dh-assault-briefing-mountains-empire = Primary mountain drop: LZ-1. Expect multi-level fighting and chokepoint paths.
 
 # Round summary
 dh-assault-stats-republic = Republic

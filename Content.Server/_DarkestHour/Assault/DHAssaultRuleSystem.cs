@@ -74,6 +74,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     [Dependency] private ServerGameTicker _serverTicker = default!;
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
 
     public static readonly Color RepublicGreen = Color.FromHex("#7FAE46");
     public static readonly Color ImperialYellow = Color.FromHex("#F2C230");
@@ -94,6 +95,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting, after: new[] { typeof(DHRiftSystem) });
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<DHAssaultFighterComponent, MobStateChangedEvent>(OnFighterMobState);
+        SubscribeLocalEvent<DHAssaultCarrierComponent, DHCarrierAtmosphereTimeoutEvent>(OnAtmosphereTimeout);
+        SubscribeNetworkEvent<DHAssaultReinforcementReadyEvent>(OnReinforcementReady);
         InitializeStats();
     }
 
@@ -158,6 +161,10 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         carrier.Hull = rule.Comp.CarrierHull;
         carrier.MaxHull = rule.Comp.CarrierHull;
         rule.Comp.Carrier = grid.Value;
+
+        // S0/S2: campaign orbit state for maneuver/cruise engine consoles.
+        var campaignEnt = _carrierOrbit.EnsureCampaign(rule, rule.Comp.TargetSystem.Id);
+        _carrierOrbit.BindCarrier(rule, grid.Value, campaignEnt.Comp);
 
         var config = new StationConfig
         {
@@ -246,6 +253,58 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             var seconds = Math.Max(0, (int) (wave - Timing.CurTime).TotalSeconds);
             _chatManager.DispatchServerMessage(session, Loc.GetString("dh-assault-next-wave",
                 ("minutes", seconds / 60), ("seconds", seconds % 60), ("tickets", tickets)));
+            PushGhostStatus(session, rule.Comp, faction);
+        }
+    }
+
+    private void OnReinforcementReady(DHAssaultReinforcementReadyEvent msg, EntitySessionEventArgs args)
+    {
+        foreach (var rule in ActiveRules())
+        {
+            if (!rule.Comp.Players.TryGetValue(args.SenderSession.UserId, out var faction))
+                continue;
+
+            var tickets = rule.Comp.Tickets.GetValueOrDefault(faction);
+            if (tickets <= 0 || !CanReinforce(rule.Comp, faction))
+            {
+                rule.Comp.ReadyForWave.Remove(args.SenderSession.UserId);
+                PushGhostStatus(args.SenderSession, rule.Comp, faction);
+                continue;
+            }
+
+            if (msg.Ready)
+                rule.Comp.ReadyForWave.Add(args.SenderSession.UserId);
+            else
+                rule.Comp.ReadyForWave.Remove(args.SenderSession.UserId);
+
+            PushGhostStatus(args.SenderSession, rule.Comp, faction);
+        }
+    }
+
+    private void PushGhostStatus(ICommonSession session, DHAssaultRuleComponent rule, DHAssaultFaction faction)
+    {
+        var tickets = rule.Tickets.GetValueOrDefault(faction);
+        var available = tickets > 0 && CanReinforce(rule, faction);
+        var wave = rule.NextWave.GetValueOrDefault(faction);
+        var seconds = Math.Max(0, (int) (wave - Timing.CurTime).TotalSeconds);
+        RaiseNetworkEvent(new DHAssaultReinforcementStatusEvent
+        {
+            Available = available,
+            Ready = rule.ReadyForWave.Contains(session.UserId),
+            Tickets = tickets,
+            SecondsUntilWave = seconds,
+        }, session);
+    }
+
+    private void PushGhostStatuses(DHAssaultRuleComponent rule)
+    {
+        foreach (var faction in Enum.GetValues<DHAssaultFaction>())
+        {
+            if (faction is DHAssaultFaction.Front or DHAssaultFaction.Expedition)
+                continue;
+
+            foreach (var session in WaitingForWave(rule, faction))
+                PushGhostStatus(session, rule, faction);
         }
     }
 
@@ -312,6 +371,19 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         return result;
     }
 
+    /// <summary>Dead players who pressed Ready for this wave.</summary>
+    private List<ICommonSession> ReadyWaitingForWave(DHAssaultRuleComponent rule, DHAssaultFaction faction)
+    {
+        var result = new List<ICommonSession>();
+        foreach (var session in WaitingForWave(rule, faction))
+        {
+            if (rule.ReadyForWave.Contains(session.UserId))
+                result.Add(session);
+        }
+
+        return result;
+    }
+
     private EntityUid? FactionStation(DHAssaultFaction faction)
     {
         var query = EntityQueryEnumerator<DHAssaultFactionStationComponent>();
@@ -334,12 +406,18 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         }
 
         var returned = 0;
-        foreach (var session in WaitingForWave(rule, faction))
+        // Prefer Ready ghosts; if nobody pressed Ready, still wave everyone waiting (round must progress).
+        var queue = ReadyWaitingForWave(rule, faction);
+        if (queue.Count == 0)
+            queue = WaitingForWave(rule, faction);
+
+        foreach (var session in queue)
         {
             if (rule.Tickets.GetValueOrDefault(faction) <= 0)
                 break;
 
             rule.Tickets[faction]--;
+            rule.ReadyForWave.Remove(session.UserId);
             var profile = _serverTicker.GetPlayerProfile(session);
             _mind.WipeMind(session);
             _serverTicker.DoSpawn(session, profile, station, job, true, out var mob, out _, out _);
@@ -368,6 +446,12 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             return;
 
         component.NextCheck = now + CheckInterval;
+
+        if (now >= component.NextGhostStatusPush)
+        {
+            component.NextGhostStatusPush = now + TimeSpan.FromSeconds(1);
+            PushGhostStatuses(component);
+        }
 
         if (!component.PrepAnnounced && now >= component.PrepEnd)
         {
@@ -541,6 +625,24 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         }
 
         return false;
+    }
+
+    private void OnAtmosphereTimeout(Entity<DHAssaultCarrierComponent> carrier, ref DHCarrierAtmosphereTimeoutEvent args)
+    {
+        if (carrier.Comp.Downed || carrier.Comp.CrashAt != null)
+            return;
+
+        foreach (var rule in ActiveRules())
+        {
+            if (rule.Comp.Carrier != carrier.Owner)
+                continue;
+
+            // Premature crash: тот же pipeline, что и при Hull=0 (ПКО / живучесть).
+            carrier.Comp.Hull = 0f;
+            Announce(DHAssaultFaction.Empire, "dh-assault-carrier-atmosphere-timeout", AlarmSound);
+            Down(rule.Comp, carrier);
+            return;
+        }
     }
 
     private void Down(DHAssaultRuleComponent rule, Entity<DHAssaultCarrierComponent> carrier)

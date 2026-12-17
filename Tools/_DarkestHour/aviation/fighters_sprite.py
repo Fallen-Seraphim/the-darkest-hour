@@ -304,8 +304,10 @@ def build(out, hull, pylon_xs, bottom, gold, copyright_text):
 
 STORES_NOTE = (' Hardpoint stores (hp*) are downscaled dropship_ammo_64 and dropship_attachments sprites taken from cmss13 via '
                'RMC-14 (CC-BY-SA-3.0); the drop tank is drawn for The Darkest Hour.')
-build('Resources/Textures/_DarkestHour/Vehicles/Aircraft/fighter_aircraft.rsi', fighter(), FIGHTER_PYLONS, 114, False,
-      'Drawn for The Darkest Hour (2026-12-03): Imperial fighter after F-5 Tiger II.' + STORES_NOTE)
-build('Resources/Textures/_DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi', heavy(), HEAVY_PYLONS, 122, True,
-      'Drawn for The Darkest Hour (2026-12-03): Imperial heavy fighter after F-35 Lightning II.' + STORES_NOTE)
-print('ok')
+
+if __name__ == '__main__':
+    build('Resources/Textures/_DarkestHour/Vehicles/Aircraft/fighter_aircraft.rsi', fighter(), FIGHTER_PYLONS, 114, False,
+          'Drawn for The Darkest Hour (2026-12-03): Imperial fighter after F-5 Tiger II.' + STORES_NOTE)
+    build('Resources/Textures/_DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi', heavy(), HEAVY_PYLONS, 122, True,
+          'Drawn for The Darkest Hour (2026-12-03): Imperial heavy fighter after F-35 Lightning II.' + STORES_NOTE)
+    print('ok')

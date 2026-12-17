@@ -6,23 +6,23 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformService
   name: "Republican officer service uniform"
-  description: "A pressed service uniform of a Republican Army commanding officer."
+  description: "USMC-pattern senior dress blues of a Republican Army commanding officer."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/CO/service.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/CO/service.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformStaff
   name: "Republican staff uniform"
-  description: "A staff uniform of the Republican Army headquarters."
+  description: "USMC-pattern enlisted dress blues of Republican Army headquarters staff."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/operations.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Command/operations.rsi
+    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
 
 - type: entity
   parent: ClothingOuterBase
@@ -72,7 +72,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformSupportOfficer
   name: "Imperial support officer uniform"
-  description: "A white staff uniform of an Imperial auxiliary support officer with ochre buttons."
+  description: "A Ve-Yu / ИТМ staff uniform of an Imperial auxiliary support officer in olive drab with ochre buttons."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/Command/ASO/aso_formal.rsi
@@ -83,7 +83,7 @@
   parent: ClothingOuterBase
   id: DHImperialClothingOuterTunicSupportOfficer
   name: "Imperial support officer tunic"
-  description: "A white tunic of an Imperial auxiliary support officer with ochre trim. No armour."
+  description: "A Ve-Yu / ИТМ tunic of an Imperial auxiliary support officer in olive drab with ochre trim. No armour."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Coats/aso/black.rsi
@@ -101,29 +101,27 @@
   - type: Clothing
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Head/Hats/ASO/cap_peaked_aso.rsi
 
-# Фуражка командующего операцией (решение автора 2026-11-13): с золотой кокардой высшего ранга; белая — гамма
-# Империи (решение автора 2026-11-26).
+# Фуражка командующего операцией: Ve-Yu / ИТМ OD + ochre cockade (was white gamma).
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCapOperationCommander
   name: "Imperial operation commander's peaked cap"
-  description: "A white peaked cap with the gold cockade of the officer in command of the landing operation."
+  description: "An olive-drab peaked cap with the ochre cockade of the officer in command of the landing operation."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Head/TSE/tsepa_cap_peaked_rank_3.rsi
   - type: Clothing
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Head/TSE/tsepa_cap_peaked_rank_3.rsi
 
-# Командование авианосца и операции (решение автора 2026-11-26): белая служебная форма и шинель с охряным
-# приборным металлом — вместо перекрашенных вещей Синдиката.
+# Командование авианосца и операции: Ve-Yu / ИТМ OD service dress with ochre trim.
 - type: entity
   parent: DHImperialClothingUniformSupportOfficer
   id: DHImperialClothingUniformCommand
   name: "Imperial command service uniform"
-  description: "A white service uniform of an Imperial senior officer with ochre buttons and belt buckle."
+  description: "An olive-drab service uniform of an Imperial senior officer with ochre buttons and belt buckle."
 
 - type: entity
   parent: DHImperialClothingOuterTunicSupportOfficer
   id: DHImperialClothingOuterGreatcoatCommand
   name: "Imperial command greatcoat"
-  description: "A white greatcoat of an Imperial senior officer with ochre trim. No armour."
+  description: "An olive-drab greatcoat of an Imperial senior officer with ochre trim. No armour."

@@ -92,6 +92,7 @@
       entries:
       - set: DHRepublicSetSniperAntiMateriel
       - set: DHRepublicSetSniperMarksman
+      - set: DHRepublicSetSniperRail
     - id: primary
       name: dh-gear-section-primary
       jobs: [ DHGarrisonMedic ]
@@ -191,6 +192,8 @@
         count: 2
       - proto: Binoculars
       - proto: Shovel
+      - proto: DHMiningSupportKit
+        count: 3
       - proto: DHSandbagsEmpty25
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade
@@ -301,6 +304,16 @@
         - type: DHFieldRole
           actions: [ DHActionAimedFire ]
           spreadMultiplier: 0.85
+      - set: DHImperialSetWeaponsSpecialistCarbine
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionAimedFire ]
+          spreadMultiplier: 0.9
+      - set: DHImperialSetWeaponsSpecialistRail
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionAimedFire ]
+          spreadMultiplier: 0.8
       - set: DHImperialSetWeaponsSpecialistFlamer
         components:
         - type: DHFieldRole
@@ -401,6 +414,8 @@
         count: 2
       - proto: Binoculars
       - proto: Shovel
+      - proto: DHMiningSupportKit
+        count: 3
       - proto: DHSandbagsEmpty25
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade
@@ -508,6 +523,10 @@
       - proto: DHArmorModuleMB4KPRepArmRight
       - proto: DHArmorModuleMB4KPRepLegLeft
       - proto: DHArmorModuleMB4KPRepLegRight
+      # Жилетные пластины 1–3 (осада 2026-12-17)
+      - proto: DHArmorPlateClass1
+      - proto: DHArmorPlateClass2
+      - proto: DHArmorPlateClass3
     - id: platepack
       name: dh-gear-section-platepack
       entries:
@@ -571,6 +590,10 @@
       - proto: DHArmorModuleMB4KPImpArmRight
       - proto: DHArmorModuleMB4KPImpLegLeft
       - proto: DHArmorModuleMB4KPImpLegRight
+      # Жилетные пластины 1–3 (осада 2026-12-17)
+      - proto: DHArmorPlateClass1
+      - proto: DHArmorPlateClass2
+      - proto: DHArmorPlateClass3
     - id: platepack
       name: dh-gear-section-platepack
       entries:

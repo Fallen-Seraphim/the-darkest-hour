@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Content.Shared.Actions;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._DarkestHour.Rastar;
 
@@ -230,14 +232,32 @@ public static class DHRastarUnlocks
 
     public static bool Has(DHRastarUnlockFlags flags, DHRastarUnlockFlags need) =>
         (flags & need) == need;
+
+    /// <summary>
+    /// Prior-tier gates for the Mind unlock shop (Assault command-tree style).
+    /// T2 castes need Mature; T3 needs both T2 castes; Power/Resilience need Mature.
+    /// </summary>
+    public static DHRastarUnlockFlags Requirements(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Mature => DHRastarUnlockFlags.None,
+        DHRastarUnlockChoice.Ram or DHRastarUnlockChoice.Hunter => DHRastarUnlockFlags.Mature,
+        DHRastarUnlockChoice.Sprayer or DHRastarUnlockChoice.Sporebearer =>
+            DHRastarUnlockFlags.Ram | DHRastarUnlockFlags.Hunter,
+        DHRastarUnlockChoice.Power or DHRastarUnlockChoice.Resilience => DHRastarUnlockFlags.Mature,
+        _ => DHRastarUnlockFlags.None,
+    };
+
+    public static bool RequirementsMet(DHRastarUnlockFlags unlocks, DHRastarUnlockChoice choice) =>
+        Has(unlocks, Requirements(choice));
 }
 
 /// <summary>Заражённый спорами: скрытая инкубация, затем — Поражённый. Необратимо.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class DHRastarInfectedComponent : Component
 {
+    /// <summary>Секунды до Поражённого. Баланс 2026-12-10: 10–15 мин (было 300).</summary>
     [DataField]
-    public float Incubation = 300f;
+    public float Incubation = 720f;
 
     [DataField, AutoPausedField]
     public TimeSpan Start;
@@ -254,12 +274,12 @@ public sealed partial class DHRastarSporeProtectionComponent : Component;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHRastarStrickenComponent : Component;
 
-/// <summary>Удары заражают с этим шансом.</summary>
+/// <summary>Удары заражают с этим шансом. Баланс 2026-12-10: stricken 5%, mature 15%.</summary>
 [RegisterComponent]
 public sealed partial class DHRastarInfectiveMeleeComponent : Component
 {
     [DataField]
-    public float Chance = 0.25f;
+    public float Chance = 0.05f;
 }
 
 [Serializable, NetSerializable]
@@ -350,6 +370,24 @@ public sealed partial class DHRastarSidestepActionEvent : InstantActionEvent
 
     [DataField]
     public float CrowdRange = 2.5f;
+}
+
+/// <summary>
+/// Active Twining Growth dodge on Sprayer/Sporebearer. Networked so clients can spawn
+/// Praetorian Dancer–style afterimages while it lasts.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class DHRastarSidestepComponent : Component
+{
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan Until;
+
+    [DataField, AutoNetworkedField]
+    public float CrowdRange = 2.5f;
+
+    /// <summary>Server-only fixture mask bits stripped for mob phasing; not networked.</summary>
+    [ViewVariables]
+    public Dictionary<string, int> DisabledMasks = new();
 }
 
 /// <summary>Охотник Power: точечный пронзающий удар.</summary>
