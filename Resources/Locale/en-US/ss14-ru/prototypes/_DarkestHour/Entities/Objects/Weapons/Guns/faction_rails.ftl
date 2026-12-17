@@ -1,0 +1,19 @@
+# Faction infantry railguns (hitscan).
+ent-DHBatteryIR17R = IR-17R coil battery
+    .desc = A coil battery for the Imperial IR-17R rail rifle: one magazine per charge.
+ent-DHCartridgeIR17RR = cartridge (8.42 Imp-R rail)
+    .desc = Imperial rail slug: hitscan coil shot. Needs a charged IR-17R battery.
+ent-DHMagazineIR17RBase = IR-17R magazine
+ent-DHMagazineIR17RR = IR-17R magazine (rail)
+    .desc = 12-round magazine of Imperial rail slugs.
+ent-DHWeaponRifleIR17R = IR-17R
+    .desc = Imperial infantry railgun on the IR-17 chassis: copper coils throw a hitscan slug through armour. Unique IMC specialist weapon.
+ent-DHBatteryRARM11R = RAR-M-11-R coil battery
+    .desc = A coil battery for the Republic RAR-M-11-R rail rifle: one magazine per charge.
+ent-DHCartridgeRARM11RR = cartridge (5.56 Rep-R rail)
+    .desc = Republic rail slug: hitscan coil shot. Needs a charged RAR-M-11-R battery.
+ent-DHMagazineRARM11RBase = RAR-M-11-R magazine
+ent-DHMagazineRARM11RR = RAR-M-11-R magazine (rail)
+    .desc = 12-round magazine of Republic rail slugs.
+ent-DHWeaponRifleRARM11R = RAR-M-11-R
+    .desc = Republic infantry railgun on the RAR-M-11 chassis: navy-olive coils fire a hitscan slug. Unique RAC specialist weapon.
