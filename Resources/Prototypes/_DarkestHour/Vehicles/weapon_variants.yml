@@ -378,7 +378,7 @@
     state: ace_autocannon
   - type: DHHardpoint
     slot: Primary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 400
     integrity: 400
     damageShare: 0.1
@@ -398,7 +398,7 @@
     state: drgn_flamer
   - type: DHHardpoint
     slot: Primary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 400
     integrity: 400
     damageShare: 0.1
@@ -425,7 +425,7 @@
     state: tow_launcher
   - type: DHHardpoint
     slot: Secondary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 250
     integrity: 250
     damageShare: 0.1
@@ -445,7 +445,7 @@
     state: glauncher
   - type: DHHardpoint
     slot: Secondary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 250
     integrity: 250
     damageShare: 0.1
@@ -547,7 +547,7 @@
     state: warray
   - type: DHHardpoint
     slot: Support
-    families: [ TankRepublic, TankEmpire ]
+    families: [ TankRepublic, TankEmpire, TankExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.08
@@ -567,7 +567,7 @@
     state: odrive_enhancer
   - type: DHHardpoint
     slot: Support
-    families: [ TankRepublic, TankEmpire ]
+    families: [ TankRepublic, TankEmpire, TankExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.08
@@ -586,13 +586,256 @@
     state: artillery
   - type: DHHardpoint
     slot: Support
-    families: [ TankRepublic, TankEmpire ]
+    families: [ TankRepublic, TankEmpire, TankExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.08
     vehicleState: artillerymod_0
     damagedVehicleState: artillerymod_1
     gunnerZoomBonus: 1
+
+# ------------------------------------------------------------------ ОБТ / БТР ОНК (модули)
+
+- type: entity
+  parent: DHHardpointTankEmpireFlamer
+  id: DHHardpointTankExpeditionFlamer
+  name: Colonial tank flamethrower
+  description: A Colonial-mod DRG flamethrower for the Colonial MBT turret — for burning Rastar biomass.
+  components:
+  - type: DHHardpoint
+    slot: Primary
+    families: [ TankExpedition ]
+    maxIntegrity: 400
+    integrity: 400
+    damageShare: 0.1
+    vehicleState: drgn_flamer_0
+    damagedVehicleState: drgn_flamer_1
+    gun: DHVehicleGunFlamer
+    spareAmmo: [ DHVehicleAmmoFlamerTank ]
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankExpeditionMinigun
+  name: Colonial tank rotary cannon
+  description: An LTAAAP rotary cannon for the Colonial MBT turret. A storm of bullets against infantry and soft targets.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: ltaaap_minigun
+  - type: DHHardpoint
+    slot: Primary
+    families: [ TankExpedition ]
+    maxIntegrity: 350
+    integrity: 350
+    damageShare: 0.1
+    vehicleState: ltaaap_minigun_0
+    damagedVehicleState: ltaaap_minigun_1
+    gun: DHVehicleGunMinigun
+    spareAmmo: [ DHVehicleAmmoMG ]
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankExpeditionArmorCaustic
+  name: Colonial caustic armour
+  description: Caustic-resistant appliqué plates for the Colonial MBT. Soaks a third of vehicle damage until shot away.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: caustic_armor
+  - type: DHHardpoint
+    slot: Armor
+    families: [ TankExpedition ]
+    maxIntegrity: 1100
+    integrity: 1100
+    armorAbsorb: 0.35
+    vehicleState: caustic_armor_0
+    damagedVehicleState: caustic_armor_1
+    repairPerCycle: 100
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankExpeditionArmorConcussive
+  name: Colonial concussive armour
+  description: Concussive appliqué for the Colonial MBT. Heavier soak against blast and kinetic hits.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: concussive_armor
+  - type: DHHardpoint
+    slot: Armor
+    families: [ TankExpedition ]
+    maxIntegrity: 1300
+    integrity: 1300
+    armorAbsorb: 0.4
+    vehicleState: concussive_armor_0
+    damagedVehicleState: concussive_armor_1
+    repairPerCycle: 100
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankExpeditionArmorPaladin
+  name: Colonial Paladin armour
+  description: Heavy Paladin package for the Colonial MBT. Best soak of the corps armour kits.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: paladin_armor
+  - type: DHHardpoint
+    slot: Armor
+    families: [ TankExpedition ]
+    maxIntegrity: 1500
+    integrity: 1500
+    armorAbsorb: 0.45
+    vehicleState: paladin_armor_0
+    damagedVehicleState: paladin_armor_1
+    repairPerCycle: 100
+
+# БТР ОНК — USMC APC (apc.rsi)
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionDualCannon
+  name: Colonial APC twin autocannon
+  description: The M577-pattern turret with a twin 30 mm autocannon.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: dual_cannon
+  - type: DHHardpoint
+    slot: Primary
+    families: [ APCExpedition ]
+    maxIntegrity: 350
+    integrity: 350
+    damageShare: 0.1
+    vehicleState: dualcannon_0
+    damagedVehicleState: dualcannon_1
+    gun: DHVehicleGunAutocannon30
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionFrontCannon
+  name: Colonial APC bow machine gun
+  description: A heavy machine gun in a ball mount on the Colonial APC bow.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: front_cannon
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ APCExpedition ]
+    maxIntegrity: 250
+    integrity: 250
+    damageShare: 0.1
+    vehicleState: frontalcannon_0
+    damagedVehicleState: frontalcannon_1
+    gun: DHVehicleGunHMG
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionFreight
+  name: Colonial APC freighter rack
+  description: External freight racks in place of the bow gun — more carry, no forward MG.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: freighter_storage
+  - type: DHHardpoint
+    slot: Secondary
+    families: [ APCExpedition ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: freight_0
+    damagedVehicleState: freight_1
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionComms
+  name: Colonial APC radio mast
+  description: The radio relay mast of the Colonial APC.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: comms_relay
+  - type: DHHardpoint
+    slot: Support
+    families: [ APCExpedition ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: comms_relay_0
+    damagedVehicleState: comms_relay_1
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionFlare
+  name: Colonial APC flare launcher
+  description: Flare and decoy launchers on the Colonial APC hull, in place of the radio mast.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: flare_launcher
+  - type: DHHardpoint
+    slot: Support
+    families: [ APCExpedition ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: flare_launcher_0
+    damagedVehicleState: flare_launcher_1
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionOptics
+  name: Colonial APC optics suite
+  description: A laser targetter and weapons optics pack. Guns fire a quarter faster with half the spread; the gunner sees further.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: laser_targetter
+  - type: DHHardpoint
+    slot: Support
+    families: [ APCExpedition ]
+    maxIntegrity: 180
+    integrity: 180
+    damageShare: 0.08
+    fireRateMultiplier: 1.25
+    spreadMultiplier: 0.5
+    gunnerZoomBonus: 0.5
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionOverdrive
+  name: Colonial APC overdrive
+  description: An engine overdrive kit. The APC drives a quarter faster. Takes the place of the radio mast.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: odrive_enhancer
+  - type: DHHardpoint
+    slot: Support
+    families: [ APCExpedition ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    driveSpeedMultiplier: 1.25
+
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointAPCExpeditionWheels
+  name: Colonial APC wheel set
+  description: Run-flat wheels and suspension for the Colonial APC. Without them the APC goes nowhere.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: tires
+  - type: DHHardpoint
+    slot: Wheels
+    families: [ APCExpedition ]
+    maxIntegrity: 500
+    integrity: 500
+    damageShare: 0.15
+    vehicleState: wheels_0
+    damagedVehicleState: wheels_1
 
 # ------------------------------------------------------------------ ящики боеприпасов
 

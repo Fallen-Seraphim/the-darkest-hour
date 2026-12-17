@@ -608,12 +608,13 @@
       Armor: DHHardpointTankEmpireArmor
       Wheels: DHHardpointTankEmpireTreads
 
-# ОНК ОБТ Колоний (серый Longstreet; дерево штаба — ранний AFV, 2026-12-17).
+# ОБТ Колоний (ОНК): серый USCM/CMSS13 tank.rsi — Longstreet. Со старта на тяжёлом лифте корпуса.
+# Модули: орудия / пулемёт-ПТУР-ГЛ / дым-сенсор-форсаж-оптика / броня / гусеницы (2026-12-17).
 - type: entity
   parent: DHVehicleTankBase
   id: DHVehicleTankExpedition
   name: Colonial MBT
-  description: The Colonial Expeditionary Corps main battle tank — grey Longstreet hull and turret, main gun or flamethrower, cupola machine gun, ballistic armour and engine overdrive.
+  description: The Colonial Expeditionary Corps main battle tank — grey Longstreet hull and turret, modular main gun, cupola armament, armour packages and support modules.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/tank.rsi
@@ -644,7 +645,7 @@
     - state: damaged_hardpt_secondary
       map: [ "damagedSecondary" ]
       visible: false
-    - state: odrive_enhancer_0
+    - state: slauncher_0
       map: [ "support" ]
     - state: damaged_hardpt_support
       map: [ "damagedSupport" ]
@@ -684,7 +685,7 @@
       Secondary: damagedSecondary
       Support: damagedSupport
   - type: DHVehicleHardpoints
-    family: TankEmpire
+    family: TankExpedition
     slots:
       Primary: primary
       Secondary: secondary
@@ -692,15 +693,104 @@
       Armor: armor
       Wheels: wheels
     options:
-      Primary: [ DHHardpointTankEmpireCannon, DHHardpointTankExpeditionFlamer ]
-      Secondary: [ DHHardpointTankEmpireCupolaMG ]
-      Support: [ DHHardpointTankOverdrive ]
+      Primary: [ DHHardpointTankEmpireCannon, DHHardpointTankEmpireAutocannon, DHHardpointTankExpeditionFlamer, DHHardpointTankExpeditionMinigun ]
+      Secondary: [ DHHardpointTankEmpireCupolaMG, DHHardpointTankEmpireTOW, DHHardpointTankEmpireGrenadeLauncher ]
+      Support: [ DHHardpointTankEmpireSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
+      Armor: [ DHHardpointTankEmpireArmor, DHHardpointTankExpeditionArmorCaustic, DHHardpointTankExpeditionArmorConcussive, DHHardpointTankExpeditionArmorPaladin ]
     starting:
       Primary: DHHardpointTankEmpireCannon
       Secondary: DHHardpointTankEmpireCupolaMG
-      Support: DHHardpointTankOverdrive
+      Support: DHHardpointTankEmpireSmoke
       Armor: DHHardpointTankEmpireArmor
       Wheels: DHHardpointTankEmpireTreads
+
+# БТР ОНК: базовый USMC APC из CMU/RMC (apc.rsi). Со старта на лёгком лифте корпуса.
+- type: entity
+  parent: DHVehicleAPCBase
+  id: DHVehicleAPCExpedition
+  name: Colonial APC
+  description: The Colonial Expeditionary Corps armoured personnel carrier — USMC M577 pattern dual autocannon, bow gun, relay mast and seats for a squad.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/apc.rsi
+    drawdepth: Mobs
+    layers:
+    - state: apc_base
+      map: [ "base" ]
+    - state: damaged_frame
+      map: [ "damagedFrame" ]
+      visible: false
+    - state: dualcannon_0
+      map: [ "primary" ]
+    - state: damaged_hdpt_primary
+      map: [ "damagedPrimary" ]
+      visible: false
+    - state: frontalcannon_0
+      map: [ "secondary" ]
+    - state: damaged_hdpt_secondary
+      map: [ "damagedSecondary" ]
+      visible: false
+    - state: comms_relay_0
+      map: [ "support" ]
+    - state: damaged_hdpt_support
+      map: [ "damagedSupport" ]
+      visible: false
+    - state: wheels_0
+      map: [ "wheels" ]
+      loop: false
+  - type: SpriteMovement
+    movementLayers:
+      wheels:
+        state: wheels_0
+        loop: true
+    noMovementLayers:
+      wheels:
+        state: wheels_0
+        loop: false
+  - type: DHVehicle
+    crewSkillLevel: 1
+    maxIntegrity: 1500
+    faction: Expedition
+    hullHalfSize: 1.15,1.95
+    interior: DHInteriorAPC
+    hull: DHVehicleHullAPCExpedition
+    # Dualcannon is the rotating mount on the USMC APC (no separate turret ring sprite).
+    turretLayers: [ primary, damagedPrimary ]
+    turretPivots: [ "0,0.2", "0,0.15", "-0.03,0.7", "0.03,0.7" ]
+    exitOffset: 0,2.8
+    wreck: DHVehicleWreckAPCExpedition
+    key: APCExpedition
+  - type: DHVehicleDamageVisuals
+    hull: [ damagedFrame ]
+    hardpoints:
+      Primary: damagedPrimary
+      Secondary: damagedSecondary
+      Support: damagedSupport
+  - type: DHVehicleHardpoints
+    family: APCExpedition
+    slots:
+      Primary: primary
+      Secondary: secondary
+      Support: support
+      Wheels: wheels
+      PortLeft: ""
+      PortRight: ""
+    options:
+      Primary: [ DHHardpointAPCExpeditionDualCannon ]
+      Secondary: [ DHHardpointAPCExpeditionFrontCannon, DHHardpointAPCExpeditionFreight ]
+      Support: [ DHHardpointAPCExpeditionComms, DHHardpointAPCExpeditionFlare, DHHardpointAPCExpeditionOptics, DHHardpointAPCExpeditionOverdrive ]
+    starting:
+      Primary: DHHardpointAPCExpeditionDualCannon
+      Secondary: DHHardpointAPCExpeditionFrontCannon
+      Support: DHHardpointAPCExpeditionComms
+      Wheels: DHHardpointAPCExpeditionWheels
+      PortLeft: DHHardpointPortGun
+      PortRight: DHHardpointPortGunRight
+  - type: DHCommsRelay
+    channels:
+    - DHExpeditionCorps
+    - DHSquadFoxtrot
+    - DHSquadOmicron
 
 # ------------------------------------------------------------------ корпуса (о них упираются люди)
 
@@ -760,6 +850,21 @@
         shape:
           !type:PhysShapeAabb
           bounds: "-1.4,-1.85,1.4,1.95"
+        density: 1
+        layer:
+        - MidImpassable
+        - HighImpassable
+
+- type: entity
+  parent: DHVehicleHullBase
+  id: DHVehicleHullAPCExpedition
+  components:
+  - type: Fixtures
+    fixtures:
+      hull:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.15,-1.9,1.15,1.95"
         density: 1
         layer:
         - MidImpassable
@@ -855,6 +960,18 @@
     - state: tank_base
     - state: damaged_frame
 
+- type: entity
+  parent: DHVehicleWreckBase
+  id: DHVehicleWreckAPCExpedition
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/apc.rsi
+    drawdepth: Mobs
+    color: "#5a5a5a"
+    layers:
+    - state: apc_base
+    - state: damaged_frame
+
 # ------------------------------------------------------------------ поддоны сброса (техника Империи)
 
 - type: entity
@@ -896,6 +1013,14 @@
   components:
   - type: DHDropPallet
     spawn: DHVehicleTankExpedition
+
+- type: entity
+  parent: DHVehicleDropPalletBase
+  id: DHVehicleDropPalletAPCExpedition
+  name: drop pallet (Colonial APC)
+  components:
+  - type: DHDropPallet
+    spawn: DHVehicleAPCExpedition
 
 # Республика: машины в трюме лифтов гаража базы (решение автора 2026-11-26) — поднимаются только машиной.
 - type: entity
