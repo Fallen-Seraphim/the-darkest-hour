@@ -1,3 +1,4 @@
+using Content.Client._DarkestHour.UI;
 using Content.Shared._DarkestHour.ControlPoints;
 using Content.Shared._DarkestHour.Overwatch;
 using Robust.Client.Graphics;
@@ -31,7 +32,7 @@ public sealed class DHTacticalMapSystem : EntitySystem
 
     public static readonly Color[] Palette =
     {
-        Color.FromHex("#0b0d0f"), // Empty
+        DHNavalPlot.VoidBlack, // Empty
         Color.FromHex("#a88c5a"), // Ground
         Color.FromHex("#7d7f80"), // Floor
         Color.FromHex("#3d3f42"), // Road
