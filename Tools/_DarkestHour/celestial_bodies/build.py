@@ -163,6 +163,98 @@ def make_moon(size: int = SIZE, seed: int = 4, glow=(180, 185, 190)) -> Image.Im
     return compose(np.clip(surface, 0, 1), mask, shade, glow)
 
 
+def make_asteroid(size: int = SIZE, seed: int = 5) -> Image.Image:
+    """Irregular rocky asteroid — not a perfect sphere."""
+    y, x = np.ogrid[:size, :size]
+    cx = cy = (size - 1) / 2.0
+    ang = np.arctan2(y - cy, x - cx)
+    # Lumpy radius
+    lumps = 0.78 + 0.12 * np.sin(3 * ang + 0.4) + 0.08 * np.sin(5 * ang - 1.1)
+    lumps += 0.05 * noise(size, 2.0, seed=seed) - 0.025
+    r = 0.36 * size * lumps
+    d = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
+    mask = np.clip((r + 1.2 - d) / 2.4, 0, 1)
+    shade = sphere_shade(size, radius_frac=0.36)
+    rock = noise(size, 1.8, seed=seed + 1)
+    base = 0.32 + 0.4 * rock
+    surface = np.dstack([base * 1.05, base * 0.95, base * 0.82])
+    pits = noise(size, 1.4, seed=seed + 2) > 0.7
+    surface[pits] *= 0.55
+    return compose(np.clip(surface, 0, 1), mask, shade, (140, 130, 110), glow_strength=0.28, radius_frac=0.36)
+
+
+def make_ocean(size: int = SIZE, seed: int = 6) -> Image.Image:
+    """Deep-ocean world with sparse islands and cloud bands."""
+    mask = disk_mask(size)
+    shade = sphere_shade(size)
+    sea = noise(size, 2.1, stretch=(1.5, 1.2), seed=seed)
+    islands = noise(size, 1.7, seed=seed + 1)
+    cloud = noise(size, 2.5, stretch=(2.2, 0.9), seed=seed + 2)
+    deep = np.array([0.08, 0.22, 0.48])
+    shallow = np.array([0.18, 0.45, 0.62])
+    land = np.array([0.42, 0.48, 0.28])
+    t = sea
+    surface = deep * (1 - t)[..., None] + shallow * t[..., None]
+    isle = islands > 0.78
+    surface[isle] = land
+    cloudy = cloud > 0.74
+    surface[cloudy] = np.clip(surface[cloudy] * 0.45 + 0.6, 0, 1)
+    return compose(np.clip(surface, 0, 1), mask, shade, (90, 160, 220), glow_strength=0.55)
+
+
+def make_scorched(size: int = SIZE, seed: int = 7) -> Image.Image:
+    """Inner scorched rock — cracked basalt and lava veins."""
+    mask = disk_mask(size)
+    shade = sphere_shade(size, light=(-0.3, -0.4))
+    base = noise(size, 1.9, seed=seed)
+    cracks = noise(size, 2.4, stretch=(2.6, 0.8), seed=seed + 1)
+    rock = np.array([0.28, 0.18, 0.14])
+    ash = np.array([0.45, 0.32, 0.22])
+    lava = np.array([0.95, 0.35, 0.08])
+    t = base
+    surface = rock * (1 - t)[..., None] + ash * t[..., None]
+    hot = cracks > 0.76
+    surface[hot] = lava
+    return compose(np.clip(surface, 0, 1), mask, shade, (220, 100, 40), glow_strength=0.45)
+
+
+def make_ice_giant(size: int = SIZE, seed: int = 8) -> Image.Image:
+    """Pale cyan ice giant with soft banding."""
+    mask = disk_mask(size)
+    shade = sphere_shade(size)
+    bands = noise(size, 2.1, stretch=(3.0, 0.55), seed=seed)
+    swirl = noise(size, 1.8, seed=seed + 1)
+    c1 = np.array([0.55, 0.72, 0.82])
+    c2 = np.array([0.35, 0.52, 0.68])
+    c3 = np.array([0.72, 0.82, 0.88])
+    t = 0.65 * bands + 0.35 * swirl
+    surface = c1 * (1 - t)[..., None] + c2 * t[..., None]
+    bright = t > 0.75
+    surface[bright] = c3
+    return compose(np.clip(surface, 0, 1), mask, shade, (140, 200, 230), glow_strength=0.5)
+
+
+def make_volcanic(size: int = SIZE, seed: int = 9) -> Image.Image:
+    """Ash-grey volcanic world with SO2 haze."""
+    mask = disk_mask(size)
+    shade = sphere_shade(size)
+    land = noise(size, 1.85, seed=seed)
+    vents = noise(size, 1.5, seed=seed + 1)
+    ash = np.array([0.42, 0.38, 0.36])
+    dark = np.array([0.22, 0.2, 0.2])
+    sulfur = np.array([0.72, 0.62, 0.28])
+    t = land
+    surface = ash * (1 - t)[..., None] + dark * t[..., None]
+    vent = vents > 0.74
+    surface[vent] = sulfur
+    y, x = np.ogrid[:size, :size]
+    cx = cy = (size - 1) / 2.0
+    d = np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / (0.42 * size)
+    limb = (d > 0.88) & (mask > 0.05)
+    surface[limb] = np.clip(surface[limb] * 0.5 + np.array([0.7, 0.55, 0.25]) * 0.5, 0, 1)
+    return compose(np.clip(surface, 0, 1), mask, shade, (200, 170, 80), glow_strength=0.4)
+
+
 # --- Walden character bodies (large, distinct) ---------------------------------
 
 
@@ -309,29 +401,29 @@ def make_system_preview(
 
     bodies: (label, image, visual_scale, (nx, ny) in -1..1, caption)
     """
-    w, h = 1100, 720
+    w, h = 1280, 820
     canvas = Image.new("RGBA", (w, h), (3, 4, 7, 255))
     px = canvas.load()
     # Void-black starfield
-    for _ in range(420):
+    for _ in range(520):
         x = int(rng.integers(0, w))
         y = int(rng.integers(0, h))
         a = int(rng.integers(60, 210))
         px[x, y] = (210, 220, 240, a)
     draw = ImageDraw.Draw(canvas)
     font_title = _font(28)
-    font_sub = _font(16)
-    font_label = _font(14)
+    font_sub = _font(15)
+    font_label = _font(13)
     draw.text((28, 18), title, fill=(235, 240, 245, 255), font=font_title)
     draw.text((28, 52), subtitle, fill=(160, 175, 190, 255), font=font_sub)
 
-    cx, cy = w // 2, h // 2 + 20
-    span = min(w, h) * 0.38
+    cx, cy = w // 2, h // 2 + 28
+    span = min(w, h) * 0.42
 
     # Orbit rings (faint)
-    for r in (0.35, 0.62, 0.9):
+    for r in (0.22, 0.4, 0.58, 0.78, 0.98):
         rr = int(span * r)
-        draw.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=(40, 55, 70, 180))
+        draw.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=(40, 55, 70, 160))
 
     for label, img, scale, (nx, ny), caption in bodies:
         # scale is relative disk diameter in preview (0.15..0.55 of span)
@@ -378,28 +470,50 @@ def build_base_states() -> dict[str, Image.Image]:
         "gas_giant": make_gas_giant(),
         "planet": make_planet(),
         "moon": make_moon(),
+        "asteroid": make_asteroid(),
+        "ocean": make_ocean(),
+        "scorched": make_scorched(),
+        "ice_giant": make_ice_giant(),
+        "volcanic": make_volcanic(),
         # Walden unique LARGE character disks
         "val18_star": make_star(tint=(1.0, 0.82, 0.45), glow=(255, 210, 120), seed=1801),
         "val18_e": make_val18_e(),
+        "val18_f": make_gas_giant(
+            c1=(0.42, 0.58, 0.48),
+            c2=(0.72, 0.68, 0.38),
+            c3=(0.25, 0.35, 0.32),
+            glow=(140, 190, 150),
+            seed=1810,
+        ),
         "val7_star": make_star(tint=(0.85, 0.9, 1.0), glow=(180, 210, 255), seed=701),
         "val7_b": make_val7_b(),
+        "val7_d": make_ice_giant(seed=710),
         "val24_star": make_star(tint=(1.0, 0.55, 0.35), glow=(255, 140, 80), seed=2401),
         "val24_2": make_val24_2(),
         "val24_2f": make_val24_2f(),
+        "val24_3": make_ice_giant(seed=2430),
     }
 
 
 def write_walden_previews(states: dict[str, Image.Image], out_dir: str) -> None:
     os.makedirs(out_dir, exist_ok=True)
-    # Individual body plates
+    # Individual body plates (key + diversity types)
     for key in (
         "val18_star",
         "val18_e",
+        "val18_f",
         "val7_star",
         "val7_b",
+        "val7_d",
         "val24_star",
         "val24_2",
         "val24_2f",
+        "val24_3",
+        "asteroid",
+        "ocean",
+        "scorched",
+        "ice_giant",
+        "volcanic",
     ):
         dest = os.path.join(out_dir, f"{key}.png")
         states[key].save(dest, optimize=True)
@@ -407,66 +521,106 @@ def write_walden_previews(states: dict[str, Image.Image], out_dir: str) -> None:
 
     make_overview(
         {
-            "VAL-18-E": states["val18_e"],
-            "VAL-7-B": states["val7_b"],
-            "VAL-24-2": states["val24_2"],
-            "VAL-24-2f": states["val24_2f"],
+            "Eden": states["val18_e"],
+            "Snow": states["val7_b"],
+            "Giant": states["val24_2"],
+            "Chronite": states["val24_2f"],
+            "Asteroid": states["asteroid"],
+            "Ocean": states["ocean"],
+            "Ice giant": states["ice_giant"],
+            "Scorched": states["scorched"],
         },
         os.path.join(out_dir, "bodies-overview.png"),
-        title="Walden sector — character bodies (Monolith-style LARGE disks)",
+        title="Walden — diverse LARGE disks (planets / moons / belts / giants)",
     )
     print(os.path.join(out_dir, "bodies-overview.png"))
 
-    # Per-system layout previews (how the system looks)
+    # Dense per-system layouts (many planets, moons, belt rocks)
     make_system_preview(
         os.path.join(out_dir, "val18-overview.png"),
-        "VAL-18 — Frontier Eden",
-        "ONC-held since 2317 EC · Imperial Coronada exits the rift nearby",
+        "VAL-18 — Frontier Eden (dense)",
+        "ONC Eden · many worlds · outer gas giant moons · inner asteroid belt · Coronada nearby",
         [
-            ("VAL-18", states["val18_star"], 0.42, (-0.72, -0.55), "star"),
-            ("VAL-18-E", states["val18_e"], 0.48, (0.18, 0.12), "eden · landable · LARGE"),
-            ("VAL-18-A", states["moon"], 0.14, (0.62, -0.35), "rock"),
+            ("VAL-18", states["val18_star"], 0.34, (-0.85, -0.55), "star"),
+            ("A", states["scorched"], 0.12, (-0.55, -0.15), "scorched"),
+            ("B", states["volcanic"], 0.14, (-0.38, 0.28), "volcanic"),
+            ("belt", states["asteroid"], 0.08, (-0.12, -0.42), ""),
+            ("", states["asteroid"], 0.07, (-0.02, -0.28), ""),
+            ("", states["asteroid"], 0.06, (0.08, -0.48), "belt"),
+            ("D", states["ocean"], 0.18, (0.05, 0.35), "ocean"),
+            ("E", states["val18_e"], 0.36, (0.32, -0.02), "eden LARGE"),
+            ("E1", states["moon"], 0.08, (0.48, -0.22), "moon"),
+            ("E2", states["moon"], 0.07, (0.42, 0.22), "moon"),
+            ("F", states["val18_f"], 0.28, (0.72, 0.38), "gas giant"),
+            ("F1", states["moon"], 0.07, (0.88, 0.22), ""),
+            ("F2", states["moon"], 0.06, (0.92, 0.48), "moons"),
+            ("G", states["moon"], 0.1, (0.95, -0.55), "outer ice"),
         ],
     )
     make_system_preview(
         os.path.join(out_dir, "val7-overview.png"),
-        "VAL-7 — Snow research world",
-        "Republic garrison + CRA lab · Coronada in neighboring system prepares jump",
+        "VAL-7 — Snow research (dense)",
+        "Rep garrison · ice belt · snow world moons · cold ice giant + moons · Coronada jump prep",
         [
-            ("VAL-7", states["val7_star"], 0.38, (-0.68, 0.45), "cool star"),
-            ("VAL-7-B", states["val7_b"], 0.5, (0.12, -0.08), "snow · landable · LARGE"),
-            ("VAL-7-C", states["moon"], 0.16, (0.58, 0.42), "ice moon"),
+            ("VAL-7", states["val7_star"], 0.32, (-0.82, 0.5), "cool star"),
+            ("A", states["moon"], 0.1, (-0.55, 0.05), "barren"),
+            ("belt", states["asteroid"], 0.07, (-0.28, -0.35), ""),
+            ("", states["asteroid"], 0.06, (-0.18, -0.18), ""),
+            ("", states["asteroid"], 0.08, (-0.08, -0.42), "ice belt"),
+            ("B", states["val7_b"], 0.38, (0.12, -0.05), "snow LARGE"),
+            ("B1", states["moon"], 0.08, (0.28, -0.28), "moon"),
+            ("B2", states["moon"], 0.07, (0.32, 0.18), "moon"),
+            ("C", states["moon"], 0.12, (0.48, 0.45), "ice moon"),
+            ("D", states["val7_d"], 0.3, (0.72, -0.25), "ice giant"),
+            ("D1", states["moon"], 0.07, (0.9, -0.4), ""),
+            ("D2", states["moon"], 0.06, (0.95, -0.12), "moons"),
+            ("D3", states["moon"], 0.06, (0.88, 0.05), ""),
+            ("E", states["moon"], 0.09, (0.98, 0.55), "kuiper"),
         ],
     )
     make_system_preview(
         os.path.join(out_dir, "val24-overview.png"),
-        "VAL-24 — Radiation belts",
-        "Gas-giant moon · chronite + uranium · ONC Buriy vs Republic outpost",
+        "VAL-24 — Radiation belts (dense)",
+        "Chronite belt · gas giant with many moons · outer ice giant · Buriy vs Rep on 2f",
         [
-            ("VAL-24", states["val24_star"], 0.36, (-0.75, -0.4), "hot star"),
-            ("VAL-24-2", states["val24_2"], 0.52, (0.05, 0.05), "gas giant · belts"),
-            ("VAL-24-2f", states["val24_2f"], 0.28, (0.55, -0.28), "moon · landable · LARGE"),
+            ("VAL-24", states["val24_star"], 0.3, (-0.88, -0.4), "hot star"),
+            ("1", states["scorched"], 0.11, (-0.58, 0.15), "scorched"),
+            ("belt", states["asteroid"], 0.07, (-0.32, -0.35), ""),
+            ("", states["asteroid"], 0.08, (-0.22, -0.18), ""),
+            ("", states["asteroid"], 0.06, (-0.12, -0.42), "chronite belt"),
+            ("2", states["val24_2"], 0.4, (0.05, 0.02), "gas giant"),
+            ("2a", states["moon"], 0.06, (-0.05, -0.28), ""),
+            ("2b", states["moon"], 0.07, (0.22, -0.32), ""),
+            ("2c", states["moon"], 0.06, (0.28, 0.25), ""),
+            ("2d", states["moon"], 0.07, (-0.12, 0.32), "moons"),
+            ("2e", states["moon"], 0.06, (0.18, 0.38), ""),
+            ("2f", states["val24_2f"], 0.22, (0.42, -0.08), "LARGE landable"),
+            ("2g", states["moon"], 0.06, (0.48, 0.22), ""),
+            ("3", states["val24_3"], 0.24, (0.78, 0.4), "ice giant"),
+            ("3a", states["moon"], 0.06, (0.95, 0.28), "moons"),
+            ("3b", states["moon"], 0.06, (0.92, 0.55), ""),
+            ("4", states["moon"], 0.08, (0.98, -0.55), "dwarf"),
         ],
     )
 
     # Sector strip overview
-    sector = Image.new("RGB", (1280, 480), (3, 4, 7))
+    sector = Image.new("RGB", (1280, 520), (3, 4, 7))
     draw = ImageDraw.Draw(sector)
     font = _font(22)
     font_s = _font(14)
-    draw.text((24, 16), "Walden sector — star systems", fill=(235, 240, 245), font=font)
+    draw.text((24, 16), "Walden sector — diverse star systems", fill=(235, 240, 245), font=font)
     panels = [
-        ("val18-overview.png", "VAL-18"),
-        ("val7-overview.png", "VAL-7"),
-        ("val24-overview.png", "VAL-24"),
+        ("val18-overview.png", "VAL-18", "planets · belt · giant moons"),
+        ("val7-overview.png", "VAL-7", "ice belt · ice giant moons"),
+        ("val24-overview.png", "VAL-24", "chronite belt · many moons"),
     ]
-    for i, (fname, label) in enumerate(panels):
+    for i, (fname, label, note) in enumerate(panels):
         img = Image.open(os.path.join(out_dir, fname)).convert("RGB")
-        thumb = img.resize((400, 260), Image.Resampling.LANCZOS)
+        thumb = img.resize((400, 280), Image.Resampling.LANCZOS)
         x = 24 + i * (400 + 16)
-        sector.paste(thumb, (x, 70))
-        draw.text((x, 340), label, fill=(200, 210, 220), font=font)
-        draw.text((x, 370), "large in-world disks", fill=(140, 155, 170), font=font_s)
+        sector.paste(thumb, (x, 60))
+        draw.text((x, 360), label, fill=(200, 210, 220), font=font)
+        draw.text((x, 392), note, fill=(140, 155, 170), font=font_s)
     sector_path = os.path.join(out_dir, "overview.png")
     sector.save(sector_path, optimize=True)
     print(sector_path)
@@ -475,14 +629,15 @@ def write_walden_previews(states: dict[str, Image.Image], out_dir: str) -> None:
     with open(readme, "w", encoding="utf-8") as f:
         f.write(
             "# Walden sector star systems\n\n"
-            "Monolith-style **LARGE** in-world celestial disks for VAL-18 / VAL-7 / VAL-24.\n\n"
+            "Dense Monolith-style **LARGE** in-world celestial disks for VAL-18 / VAL-7 / VAL-24 — "
+            "many planets, gas-giant moon systems, and asteroid belts.\n\n"
             "| File | Content |\n"
             "| --- | --- |\n"
             "| `overview.png` | Sector strip (all three systems) |\n"
-            "| `val18-overview.png` | VAL-18 layout (Eden) |\n"
-            "| `val7-overview.png` | VAL-7 layout (snow research) |\n"
-            "| `val24-overview.png` | VAL-24 layout (gas giant + moon) |\n"
-            "| `bodies-overview.png` | Character body plates |\n\n"
+            "| `val18-overview.png` | VAL-18 dense layout |\n"
+            "| `val7-overview.png` | VAL-7 dense layout |\n"
+            "| `val24-overview.png` | VAL-24 dense layout |\n"
+            "| `bodies-overview.png` | Character + diversity body plates |\n\n"
             "Sprites bake into `Resources/Textures/_DarkestHour/Effects/celestial_bodies.rsi`.\n\n"
             "Regenerate: `python3 Tools/_DarkestHour/celestial_bodies/build.py "
             "--walden <this-dir>`\n"
