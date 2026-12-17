@@ -1,0 +1,75 @@
+# Mapping convenience aliases / spawn-menu friendly placeables.
+# Prefer searching spawn menu for: CMWall, RMCWall, RMCFence, RMCBarricade, DHCMU, DHAirlockRMC, DHBarricade, DHSandbag.
+
+# Already-wired Hybrisa / city pack remains under Prototypes/_RMC14 (auto-loaded).
+# This file only adds thin aliases that point mappers at the most-used geometry.
+
+- type: entity
+  parent: CMWallMetal
+  id: DHMappingWallMetal
+  name: metal wall
+  description: Standard RMC metal wall for colony interiors.
+  suffix: Mapping, RMC
+
+- type: entity
+  parent: CMWallReinforced
+  id: DHMappingWallReinforced
+  name: reinforced wall
+  description: Standard RMC reinforced wall.
+  suffix: Mapping, RMC
+
+- type: entity
+  parent: CMWallMetalAlmayer
+  id: DHMappingWallAlmayer
+  name: Almayer bulkhead
+  description: Ship bulkhead (Almayer black). Same look as DHCarrierWall.
+  suffix: Mapping, Almayer
+
+- type: entity
+  parent: CMWindowReinforcedAlmayer
+  id: DHMappingWindowAlmayer
+  name: Almayer window
+  description: Reinforced ship window for carrier / shuttle decks.
+  suffix: Mapping, Almayer
+
+- type: entity
+  parent: RMCFenceHybrisa
+  id: DHMappingFence
+  name: colony fence
+  description: Hybrisa mesh fence for yards and compounds.
+  suffix: Mapping, Fence
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: DHMappingHandrail
+  name: handrail
+  description: Low climbable handrail for platforms and catwalks.
+  suffix: Mapping, Railing
+
+- type: entity
+  parent: DHBarricadeMetal
+  id: DHMappingBarricadeMetal
+  name: metal barricade
+  description: Field fortification barricade (already in Fortifications).
+  suffix: Mapping, Barricade
+
+- type: entity
+  parent: DHSandbagBarricade
+  id: DHMappingSandbag
+  name: sandbag barricade
+  description: Sandbag fortification for mapping.
+  suffix: Mapping, Barricade
+
+- type: entity
+  parent: DHZUniversalLadderUp
+  id: DHMappingLadderUp
+  name: ladder (up)
+  description: CMU ladder sprite wired for Z travel.
+  suffix: Mapping, CMU, Z
+
+- type: entity
+  parent: DHZUniversalHatchDown
+  id: DHMappingHatchDown
+  name: hatch (down)
+  description: CMU hatch sprite wired for Z travel.
+  suffix: Mapping, CMU, Z

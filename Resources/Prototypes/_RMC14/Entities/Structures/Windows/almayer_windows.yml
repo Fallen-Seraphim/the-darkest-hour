@@ -1,0 +1,67 @@
+# Almayer windows from RMC-14 (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMWindowReinforcedAlmayer
+  name: reinforced window
+  description: A glass window with a special rod matrix inside a wall frame. It looks rather strong. Might take a few good hits to shatter it.
+  suffix: Almayer
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/almayer_window.rsi
+    state: alm_rwindow0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/almayer_window.rsi
+    state: alm_rwindow0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: alm_rwindow
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 600
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+      - trigger:
+          !type:DamageTrigger
+          damage: 100
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              ShardGlass:
+                min: 1
+                max: 1
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+
+- type: entity
+  parent: CMBaseWindowIndestructible
+  id: CMWindowReinforcedAlmayerHull
+  name: hull window
+  description: An ultra-reinforced window designed to keep the hull sealed. No way to get through here.
+  suffix: Almayer, Indestructible
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/almayer_window.rsi
+    state: alm_rwindow0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/almayer_window.rsi
+    state: alm_rwindow0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: alm_rwindow

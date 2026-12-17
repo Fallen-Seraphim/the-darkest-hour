@@ -1,0 +1,289 @@
+# Colony / planet walls from RMC-14 textures (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: CMBaseWall
+  id: CMWallWood
+  name: wood wall
+  description: A wooden wall used to separate rooms.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/wood.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/wood.rsi
+    state: wood0
+  - type: Tag
+    tags:
+    - Wall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 3000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: wood
+
+- type: entity
+  parent: CMBaseWall
+  id: CMWallStone
+  name: stone wall
+  description: A rough stone wall.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/stone.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/stone.rsi
+    state: stone
+  - type: Tag
+    tags:
+    - Wall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 3500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: stone
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMWallRock
+  name: rock wall
+  description: A rough wall of hardened rock.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/cave.rsi
+    color: "#826161"
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/cave.rsi
+    state: cavewall
+  - type: Tag
+    tags:
+    - Wall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: cavewall
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMWallHangar
+  name: hangar wall
+  description: Thick plating around a hangar bay.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/hangar.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/hangar.rsi
+    state: hangar
+  - type: Tag
+    tags:
+    - Wall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: hangar
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMWallBunker
+  name: bunker wall
+  description: Hardened bunker plating.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/bunker.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/bunker.rsi
+    state: bunker
+  - type: Tag
+    tags:
+    - Wall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: bunker
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMWallJungle
+  name: jungle vegetation
+  description: Exceptionally dense vegetation that you can't see through.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/jungle.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/jungle.rsi
+    state: jungle_veg0
+  - type: Tag
+    tags:
+    - Wall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: jungle_veg
+
+- type: entity
+  parent: CMWallJungle
+  id: CMWallForest
+  name: forest vegetation
+  description: Exceptionally dense vegetation that you can't see through.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/forest.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/forest.rsi
+    state: forest_veg
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: forest_veg
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMWallShuttleBlack
+  name: shuttle wall
+  description: Armoured plating of a small craft.
+  suffix: Black
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/shuttle.rsi
+    state: wall3
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/shuttle.rsi
+    state: wall3
+  - type: Tag
+    tags:
+    - Wall
+
+- type: entity
+  parent: CMWallShuttleBlack
+  id: CMWallShuttleOrange
+  suffix: Orange
+  components:
+  - type: Sprite
+    state: pwall
+  - type: Icon
+    state: pwall
+
+- type: entity
+  parent: CMWallShuttleBlack
+  id: CMWallShuttleWhite
+  suffix: White
+  components:
+  - type: Sprite
+    state: wall1
+  - type: Icon
+    state: wall1
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallContainment
+  name: cell wall
+  description: A metal wall used to separate rooms and make up the ship.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/containment.rsi
+    state: containment_wall_south
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/containment.rsi
+    state: containment_wall_south
+
+- type: entity
+  parent: RMCWallContainment
+  id: RMCWallContainmentCorner
+  suffix: Corner
+  components:
+  - type: Sprite
+    state: containment_wall_corner
+  - type: Icon
+    state: containment_wall_corner
+
+- type: entity
+  parent: RMCWallContainment
+  id: RMCWallContainmentWest
+  suffix: West
+  components:
+  - type: Sprite
+    state: containment_wall_w
+  - type: Icon
+    state: containment_wall_w
+
+- type: entity
+  parent: RMCWallContainment
+  id: RMCWallContainmentEast
+  suffix: East
+  components:
+  - type: Sprite
+    state: containment_wall_e
+  - type: Icon
+    state: containment_wall_e
+
+- type: entity
+  parent: BaseStructure
+  id: CMGrille
+  name: grille
+  description: A flimsy lattice of metal rods.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/grille.rsi
+    state: grille
+    drawdepth: Walls
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/grille.rsi
+    state: grille
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 400
+        mask:
+        - FullTileMask
+        layer:
+        - GlassAirlockLayer
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

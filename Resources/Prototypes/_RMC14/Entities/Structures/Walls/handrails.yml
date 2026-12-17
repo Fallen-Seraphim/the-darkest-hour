@@ -1,0 +1,105 @@
+# Handrails / railings from RMC-14 barricade RSI (cmss13 CC-BY-SA-3.0).
+# DarkestHour: climbable low barriers for mapping; no RMC-only repair/xeno components.
+
+- type: entity
+  parent: BaseStructure
+  id: RMCBarricadeHandrail
+  name: handrail
+  description: A railing, for your hands. Woooow.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _RMC14/Structures/Walls/Barricades/barricade.rsi
+    state: handrail_a_0
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/Barricades/barricade.rsi
+    state: handrail_a_0
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,-0.25"
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: Climbable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Repairable
+  - type: DHVaultOnBump
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeHandrailAlt
+  suffix: Alt
+  components:
+  - type: Sprite
+    state: handrail_b_0
+  - type: Icon
+    state: handrail_b_0
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeHandrailMed
+  suffix: Medical
+  components:
+  - type: Sprite
+    state: handrail_med
+  - type: Icon
+    state: handrail_med
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeHandrailStrata
+  suffix: Strata
+  components:
+  - type: Sprite
+    state: handrail_strata
+  - type: Icon
+    state: handrail_strata
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeHybrisa
+  name: handrail
+  suffix: Hybrisa
+  components:
+  - type: Sprite
+    state: handrail_hybrisa
+  - type: Icon
+    state: handrail_hybrisa
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeWireRail
+  name: wire rail
+  description: A thin wire railing.
+  components:
+  - type: Sprite
+    state: wire_rail
+  - type: Icon
+    state: wire_rail

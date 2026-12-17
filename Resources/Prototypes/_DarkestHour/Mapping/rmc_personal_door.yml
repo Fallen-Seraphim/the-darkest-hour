@@ -1,0 +1,69 @@
+# Colony personal door from RMC personal_door.rsi (cmss13 CC-BY-SA-3.0).
+# DarkestHour: vanilla Airlock mechanics + RMC sounds; sprite states differ slightly from reskinned hybrisa doors.
+
+- type: entity
+  parent: Airlock
+  id: DHAirlockRMCPersonal
+  name: personal door
+  description: A personal compartment door. Cheap, loud, and everywhere in the colonies.
+  suffix: RMC, Personal
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+    - state: unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseUnlit"]
+      visible: true
+    - state: welded
+      map: ["enum.WeldableLayers.BaseWelded"]
+    - state: locked
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseBolted"]
+    - state: spark
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
+    - state: panel_open
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+    - state: electrified_ai
+      sprite: Interface/Misc/ai_hud.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.HUD"]
+    - state: electrified
+      sprite: Effects/electricity.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.Sparks"]
+    - state: spark
+      shader: unshaded
+      visible: false
+      map: ["enum.DoorVisualLayers.BaseEmagging"]
+  - type: Icon
+    sprite: _RMC14/Structures/Doors/Airlocks/personal_door.rsi
+    state: closed
+  - type: Door
+    openSpriteState: open
+    closedSpriteState: closed
+    openingSpriteState: opening
+    closingSpriteState: closing
+    crushDamage:
+      types:
+        Blunt: 15
+    openSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    closeSound:
+      path: /Audio/_RMC14/Machines/airlock.ogg
+    denySound:
+      path: /Audio/_RMC14/Machines/buzz_two.ogg
+  - type: Airlock
+    openSpriteState: open
+    closedSpriteState: closed
+    openingSpriteState: opening
+    closingSpriteState: closing
+    denySpriteState: deny
+    animatePanel: false
+  - type: Paintable
+    group: null
