@@ -46,8 +46,9 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    # Walden default conflict VAL-7-B (lobby vote rematches System/Body at Assault start).
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m1.yml
     levels:
       -2: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m2.yml

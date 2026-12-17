@@ -1,3 +1,4 @@
+using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -27,6 +28,21 @@ public sealed partial class DHWaldenConflictPrototype : IPrototype
     /// <summary>Defending subdivision / faction for this conflict.</summary>
     [DataField(required: true)]
     public DHAssaultFaction Defender;
+
+    /// <summary>Star system of the contested landable (DHSystemVAL7 / VAL18 / VAL24).</summary>
+    [DataField(required: true)]
+    public ProtoId<DHStarSystemPrototype> System;
+
+    /// <summary>Celestial body id within <see cref="System"/> (B / E / P2F).</summary>
+    [DataField(required: true)]
+    public string Body = string.Empty;
+
+    /// <summary>Neighbor Walden system where the Imperial carrier starts the round.</summary>
+    [DataField(required: true)]
+    public ProtoId<DHStarSystemPrototype> StartSystem;
+    /// <summary>Walden sector-plot node id (VAL-7 / VAL-18 / VAL-24) for tabletop FoW.</summary>
+    [DataField(required: true)]
+    public string PlotId = string.Empty;
 }
 
 /// <summary>Round state for the chosen Walden conflict (set by vote or rule default).</summary>

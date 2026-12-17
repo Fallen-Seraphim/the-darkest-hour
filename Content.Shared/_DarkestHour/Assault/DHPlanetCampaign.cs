@@ -35,13 +35,13 @@ public sealed partial class DHPlanetCampaignStateComponent : Component
     [DataField]
     public DHCarrierOrbitState Orbit = new();
 
-    /// <summary>Звёздная система целевой планеты (REP-27).</summary>
+    /// <summary>Звёздная система целевой планеты (Walden default: VAL-7).</summary>
     [DataField]
-    public string System = "DHSystemREP27";
+    public string System = "DHSystemVAL7";
 
-    /// <summary>Id небесного тела (Terminus = P7).</summary>
+    /// <summary>Id небесного тела (Walden default: VAL-7-B).</summary>
     [DataField]
-    public string Body = "P7";
+    public string Body = "B";
 
     /// <summary>true после загрузки сектора(ов); очки командования — только с секторных флагштоков.</summary>
     [DataField]
