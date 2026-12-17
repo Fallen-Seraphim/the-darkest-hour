@@ -305,6 +305,8 @@ public sealed partial class DHDropshipSystem : EntitySystem
             subs.Event<DHDropshipAltitudeMessage>(OnAltitudeMessage);
             subs.Event<BoundUIClosedEvent>(OnConsoleClosed);
         });
+
+        InitializePick();
     }
 
     #region Появление челноков

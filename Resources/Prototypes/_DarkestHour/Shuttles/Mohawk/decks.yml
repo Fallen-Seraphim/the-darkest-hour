@@ -1,0 +1,345 @@
+# Палубы «Мидуэя» (решение автора 2026-11-27, как в CMU-14): нижний ярус (рампа, стойки шасси, брюхо) и ходовая
+# крыша. Карты — mohawk_underside.yml и mohawk_roof.yml (Tools/_DarkestHour/midway/decks.py), механика —
+# DHDropshipSystem.Decks. Вид — CM-SS13 (CC-BY-SA-3.0, PR cmss13-devs/cmss13#12866) через CMU-14 / RuCM.
+
+# --- Нижний ярус ---
+
+- type: entity
+  abstract: true
+  parent: DHMohawkHullBase
+  id: DHMohawkUndersideBase
+  suffix: Mohawk, underside
+
+- type: entity
+  abstract: true
+  parent: DHMohawkUndersideBase
+  id: DHMohawkLandingGearBase
+  name: landing gear
+  description: A heavy landing strut of the dropship. The hull stands on these when it's down.
+  components:
+  - type: Transform
+    anchored: true
+    gridTraversal: false
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: DHDropshipGear
+
+- type: entity
+  parent: DHMohawkLandingGearBase
+  id: DHMohawkLandingGearFront
+  name: forward landing gear
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_96x96.rsi
+    offset: "-1,-1"
+    layers:
+    - state: landing_gear
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.8
+          position: "-1,-1"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: DHMohawkLandingGearBase
+  id: DHMohawkLandingGearRear
+  name: rear landing gear
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_96x96.rsi
+    offset: "1,1"
+    layers:
+    - state: landing_gear
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.8
+          position: "1,1"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: DHMohawkUndersideBase
+  id: DHMohawkGearHatchFront
+  name: landing gear hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_96x96.rsi
+    drawdepth: FloorObjects
+    offset: "-0.5,-0.40625"
+    color: "#ffffffe3"
+    layers:
+    - state: gear_hatch
+
+- type: entity
+  parent: DHMohawkUndersideBase
+  id: DHMohawkGearHatchRear
+  name: landing gear hatch
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/misc_96x96.rsi
+    drawdepth: FloorObjects
+    offset: "0.5,0.40625"
+    color: "#ffffffe3"
+    layers:
+    - state: gear_hatch
+
+- type: entity
+  parent: DHMohawkUndersideBase
+  id: DHMohawkBelly
+  name: dropship belly
+  description: The underside of the dropship's hull, right over your head.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/belly.rsi
+    drawdepth: FloorObjects
+    offset: "8,11.5"
+    color: "#ffffff96"
+    layers:
+    - state: belly
+
+- type: entity
+  abstract: true
+  parent: DHMohawkUndersideBase
+  id: DHMohawkRampLoweredBase
+  name: boarding ramp
+  description: The dropship's boarding ramp. Walk up it to board, walk down it to leave.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/ramp.rsi
+    drawdepth: HighFloorObjects
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHDropshipRampVisuals.Lowered:
+        ramp:
+          True: { visible: true }
+          False: { visible: false }
+  - type: DHDropshipRampSegment
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered4
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-4-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered5
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-5-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered6
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-6-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered7
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-7-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered8
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-8-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered9
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-9-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered10
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-10-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered11
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-11-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampLowered12
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0 # ряд от петель: опускается по рядам (2026-11-27)
+  - type: Sprite
+    layers:
+    - state: ramp-12-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMohawkRampLoweredBase
+  id: DHMohawkRampBulkhead
+  name: ramp bulkhead
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/walls.rsi
+    layers:
+    - state: "3,16"
+      visible: false
+      map: [ "ramp" ]
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: DHDropshipRampSegment
+    solid: true
+
+- type: entity
+  parent: DHMohawkUndersideBase
+  id: DHMohawkRampControlOutside
+  name: ramp access
+  description: Lowers or raises the boarding ramp while the dropship is on the ground.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/obj/structures/machinery/omaha/interior_item.rsi
+    drawdepth: WallMountedItems
+    offset: "0,0.5"
+    layers:
+    - state: ramp_control
+  - type: Clickable
+  - type: InteractionOutline
+  - type: DHDropshipRampControl
+
+# --- Края рампы (переход между ярусами) ---
+
+- type: entity
+  id: DHMohawkRampEntryDown
+  name: ramp edge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+    gridTraversal: false
+  - type: DHDropshipRampEntry
+    up: false
+
+- type: entity
+  parent: DHMohawkRampEntryDown
+  id: DHMohawkRampEntryUp
+  components:
+  - type: DHDropshipRampEntry
+    up: true
+
+# --- Крыша ---
+
+- type: entity
+  parent: DHMohawkHullBase
+  id: DHMohawkRoofArt
+  name: dropship roof
+  description: The armoured top of the dropship's hull. You can walk on it.
+  suffix: Mohawk, roof
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/omaha/roof.rsi
+    drawdepth: FloorTiles
+    layers:
+    - state: roof
+
+# --- Лестница на крышу (универсальная лестница с постоянным спрайтом: кабина переезжает между картами) ---
+
+- type: entity
+  parent: DHZLadderBase
+  id: DHMohawkRoofLadderBottom
+  name: roof ladder
+  description: A ladder up to the roof hatch of the dropship. Works while the dropship is over the battlefield.
+  suffix: Mohawk
+  components:
+  - type: Transform
+    anchored: true
+    gridTraversal: false
+  - type: Sprite
+    sprite: _RMC14/Structures/ladder.rsi
+    drawdepth: Objects
+    state: ladder10
+
+- type: entity
+  parent: DHMohawkRoofLadderBottom
+  id: DHMohawkRoofLadderTop
+  name: roof hatch
+  description: A hatch in the dropship's roof with a ladder down into the cabin.
+  components:
+  - type: Sprite
+    state: ladder01

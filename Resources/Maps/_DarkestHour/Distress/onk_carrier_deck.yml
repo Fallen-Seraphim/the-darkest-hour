@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 384
+  entityCount: 385
 maps: []
 grids:
 - 1
@@ -1787,6 +1787,14 @@ entities:
     components:
     - type: Transform
       pos: 22.5,-0.5
+      parent: 1
+- proto: DHComputerDropshipPick
+  entities:
+  - uid: 385
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 18.5,-8.5
       parent: 1
 - proto: DHDropshipHangarMidway
   entities:
