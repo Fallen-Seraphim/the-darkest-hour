@@ -8,9 +8,9 @@ namespace Content.Shared._DarkestHour.Weapons.Hitscan;
 /// <summary>
 /// Applies rail hitscan damage through <see cref="DHBulletHitEvent"/> so MB-4 / vest plates keep working.
 /// </summary>
-public sealed class DHHitscanRailDamageSystem : EntitySystem
+public sealed partial class DHHitscanRailDamageSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private DamageableSystem _damage = default!;
 
     public override void Initialize()
     {

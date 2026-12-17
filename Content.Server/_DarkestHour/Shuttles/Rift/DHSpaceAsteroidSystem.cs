@@ -11,7 +11,7 @@ namespace Content.Server._DarkestHour.Shuttles.Rift;
 /// Asteroid map icons become collidable rocks when a ship flies close.
 /// Tracks one embodiment per (system, bodyId).
 /// </summary>
-public sealed class DHSpaceAsteroidSystem : EntitySystem
+public sealed partial class DHSpaceAsteroidSystem : EntitySystem
 {
     [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private IPrototypeManager _proto = default!;

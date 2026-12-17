@@ -5,6 +5,7 @@ using Content.Shared._DarkestHour.Intel;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Events;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -22,7 +23,7 @@ namespace Content.Server._DarkestHour.Intel;
 /// Разведка штаба (CMU/RMC-паттерн): чтение папок → ключи дисков / пароли терминалов; сдача на intel-компьютер
 /// или homeworld-релей даёт очки командования (<see cref="DHCommandPointsSystem"/>).
 /// </summary>
-public sealed class DHIntelSystem : EntitySystem
+public sealed partial class DHIntelSystem : EntitySystem
 {
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -219,7 +220,7 @@ public sealed class DHIntelSystem : EntitySystem
 
     private void OnReadableUse(Entity<DHIntelReadableComponent> ent, ref UseInHandEvent args)
     {
-        if (args.Handled || ent.Comp.Read)
+        if (args.Handled || ent.Comp.IsRead)
             return;
 
         EnsurePaired();
@@ -241,7 +242,7 @@ public sealed class DHIntelSystem : EntitySystem
         args.Handled = true;
         EnsurePaired();
 
-        ent.Comp.Read = true;
+        ent.Comp.IsRead = true;
         Dirty(ent);
 
         if (TryComp(ent, out DHIntelItemComponent? item) && ent.Comp.SubmitAfterRead)
@@ -267,7 +268,7 @@ public sealed class DHIntelSystem : EntitySystem
 
     private void OnReadableExamined(Entity<DHIntelReadableComponent> ent, ref ExaminedEvent args)
     {
-        if (!ent.Comp.Read || string.IsNullOrEmpty(ent.Comp.RevealedCode))
+        if (!ent.Comp.IsRead || string.IsNullOrEmpty(ent.Comp.RevealedCode))
             return;
 
         args.PushMarkup(Loc.GetString("dh-intel-examine-code", ("code", ent.Comp.RevealedCode)));

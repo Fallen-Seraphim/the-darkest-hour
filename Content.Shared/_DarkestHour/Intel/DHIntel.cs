@@ -33,7 +33,7 @@ public sealed partial class DHIntelReadableComponent : Component
     public TimeSpan Delay = TimeSpan.FromSeconds(3);
 
     [DataField, AutoNetworkedField]
-    public bool Read;
+    public bool IsRead;
 
     /// <summary>Ключ/пароль, который документ открывает (заполняется при MapInit связкой).</summary>
     [DataField, AutoNetworkedField]

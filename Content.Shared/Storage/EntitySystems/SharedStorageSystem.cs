@@ -1646,7 +1646,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
     private void AddOccupiedEntity(Entity<StorageComponent> storageEnt, Entity<ItemComponent?> itemEnt, ItemStorageLocation location)
     {
-        AddOccupied(storageEnt, itemEnt, location, storageEnt.Comp.OccupiedGrid);
+        AddOccupied(new Entity<StorageComponent?>(storageEnt.Owner, storageEnt.Comp), itemEnt, location,
+            storageEnt.Comp.OccupiedGrid);
 
         Dirty(storageEnt);
     }

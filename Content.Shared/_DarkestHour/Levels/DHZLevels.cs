@@ -194,11 +194,18 @@ public sealed partial class DHZViewerComponent : Component
     [DataField]
     public EntProtoId LookUpAction = "DHActionLookUp";
 
+    /// <summary>Deprecated global look-down; ladder verbs still raise <see cref="DHLookDownActionEvent"/>.</summary>
+    [DataField]
+    public EntProtoId LookDownAction = "DHActionLookDown";
+
     [DataField]
     public EntProtoId AimDownAction = "DHActionAimDown";
 
     [DataField]
     public EntityUid? LookUpActionEntity;
+
+    [DataField]
+    public EntityUid? LookDownActionEntity;
 
     [DataField]
     public EntityUid? AimDownActionEntity;

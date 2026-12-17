@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Atmos.Fire;
+using Content.Server._DarkestHour.Sectors;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Decals;
 using Content.Server.Explosion.EntitySystems;
@@ -70,6 +71,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZTransitSystem _zTransit = default!;
+    [Dependency] private DHSectorSystem _sectors = default!;
 
     /// <summary>Удар с орбиты по крыше: радиус пролома и доля силы, что проходит под одноэтажную крышу.</summary>
     private const float RoofBreakRadius = 2.5f;
@@ -118,6 +120,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         /// <summary>Мина миномёта: свой свист на подлёте.</summary>
         public bool Mortar;
+
+        /// <summary>
+        /// Пехотная пушка: навес через открытую вертикальную шахту/люк
+        /// (<see cref="Content.Shared._DarkestHour.Levels.DHZLevelSystem.ImpactPointThroughOpenShaft"/>).
+        /// </summary>
+        public bool OpenShaft;
 
         /// <summary>Чей выстрел: своя ПВО его не сбивает.</summary>
         public DHAssaultFaction? Faction;

@@ -8,7 +8,7 @@ namespace Content.Server._DarkestHour.Distress;
 /// Очки командования Экспедиционного Корпуса ОНК: зеркало <see cref="DHCommandPointsSystem"/> для стороны
 /// <see cref="DHAssaultFaction.Expedition"/> (каталог <c>DHSupplyExpedition</c>, древо, пополнение разделов).
 /// </summary>
-public sealed class DHExpeditionPointsSystem : EntitySystem
+public sealed partial class DHExpeditionPointsSystem : EntitySystem
 {
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
 

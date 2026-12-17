@@ -78,6 +78,10 @@ public sealed partial class DHSupplyNodePrototype : IPrototype
     [DataField]
     public List<string> Unlocks = new();
 
+    /// <summary>Модули hardpoint техники, закрытые до открытия узла.</summary>
+    [DataField]
+    public List<EntProtoId> Hardpoints = new();
+
     /// <summary>Склады: потолок запаса всех позиций растёт на эту долю (0.5 — в полтора раза).</summary>
     [DataField]
     public float MaxBonus;
@@ -170,6 +174,9 @@ public sealed class DHCommandTreeNodeRow(
 
     /// <summary>Прототипы машин, которые откроет узел.</summary>
     public List<string> Equipment = new();
+
+    /// <summary>Прототипы hardpoint-модулей, которые откроет узел.</summary>
+    public List<string> Hardpoints = new();
 }
 
 [Serializable, NetSerializable]

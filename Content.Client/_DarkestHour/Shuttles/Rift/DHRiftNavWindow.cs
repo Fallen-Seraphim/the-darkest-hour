@@ -137,6 +137,7 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
         _proto.TryIndex<DHStarSystemPrototype>(state.ViewedSystem, out var system);
         _map.SetSystem(system);
         _map.Grids = state.Grids;
+        _map.CarrierOrbit = state.Orbit;
         _map.Shells = state.Shells;
 
         _status.Text = state.Status;

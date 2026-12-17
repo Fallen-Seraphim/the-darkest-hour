@@ -24,6 +24,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     public event Action<DHEWAbility, Vector2>? OnAction;
     public event Action? OnStopPoint;
     public event Action<bool>? OnPassive;
+    public event Action? OnJamTier;
     public event Action<NetEntity?>? OnLevelSelected;
 
     private readonly PanelContainer _statusStrip = new() { HorizontalExpand = true };
@@ -39,6 +40,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     private readonly Label _breach = new() { FontColorOverride = DHNavalPlot.Caution };
     private readonly Button _passive = new() { HorizontalExpand = true, ToggleMode = true };
     private readonly Button _designate = new() { HorizontalExpand = true };
+    private readonly Button _jamTier = new() { HorizontalExpand = true };
     private readonly Button _jam = new() { HorizontalExpand = true };
     private readonly Button _decoy = new() { HorizontalExpand = true };
     private readonly BoxContainer _log = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
@@ -105,6 +107,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
 
         railInner.AddChild(_supportHeader);
         railInner.AddChild(_designate);
+        railInner.AddChild(_jamTier);
         railInner.AddChild(_jam);
         railInner.AddChild(_decoy);
 
@@ -202,6 +205,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         _stopPoint.OnPressed += _ => OnStopPoint?.Invoke();
         _passive.OnToggled += args => OnPassive?.Invoke(args.Pressed);
         _designate.OnPressed += _ => Act(DHEWAbility.Designate);
+        _jamTier.OnPressed += _ => OnJamTier?.Invoke();
         _jam.OnPressed += _ => Act(DHEWAbility.Jam);
         _decoy.OnPressed += _ => Act(DHEWAbility.Decoy);
     }
@@ -211,6 +215,13 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         if (_selected is { } point)
             OnAction?.Invoke(action, point);
     }
+
+    private static string JamTierLoc(DHJamTier tier) => tier switch
+    {
+        DHJamTier.RadioOnly => "dh-ew-tier-radio",
+        DHJamTier.RadarNoise => "dh-ew-tier-noise",
+        _ => "dh-ew-tier-hard",
+    };
 
     public void UpdateState(DHEWConsoleState state)
     {
@@ -266,6 +277,11 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         _passive.Text = Loc.GetString(state.Passive ? "dh-ew-ui-passive-on" : "dh-ew-ui-passive-off");
 
         Setup(_designate, DHEWAbility.Designate, "dh-ew-ui-designate", state.DesignateCost, hasPoint);
+        var hasJam = Has(DHEWAbility.Jam);
+        _jamTier.Visible = hasJam;
+        _jamTier.Disabled = !state.Working;
+        _jamTier.Text = Loc.GetString("dh-ew-ui-jam-tier",
+            ("tier", Loc.GetString(JamTierLoc(state.SelectedJamTier))));
         Setup(_jam, DHEWAbility.Jam, "dh-ew-ui-jam", state.JamCost, hasPoint);
         Setup(_decoy, DHEWAbility.Decoy, "dh-ew-ui-decoy", state.DecoyCost, hasPoint);
 
