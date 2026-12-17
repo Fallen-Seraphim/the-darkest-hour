@@ -1,7 +1,8 @@
 dh-jobs-mode-assault = Siege
 dh-jobs-mode-uprising = Uprising
 dh-jobs-mode-other = Other
-dh-jobs-mode-distress = Distress Signal
+# dh-jobs-mode-distress / dh-jobs-side-expedition-corps — expedition_corps.ftl
+# dh-jobs-side-survivors / dh-jobs-side-rastar — distress.ftl
 
 # Siege faction tabs (total overhaul §3 / §15)
 dh-jobs-faction-empire = Empire
@@ -19,6 +20,3 @@ dh-jobs-side-military-police = Military Police
 dh-jobs-side-civilians = Civilians
 dh-jobs-side-corporates = Corporates
 dh-jobs-side-rebels = Rebels
-dh-jobs-side-expedition-corps = Expeditionary Corps
-dh-jobs-side-survivors = Survivors
-dh-jobs-side-rastar = Rastar

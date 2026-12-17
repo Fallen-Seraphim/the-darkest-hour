@@ -90,6 +90,7 @@ public sealed class DHDropshipAltitudeMessage(int step) : BoundUserInterfaceMess
     public readonly int Step = step;
 }
 
+[KeyFunctions]
 public static class DHDropshipKeyFunctions
 {
     public static readonly BoundKeyFunction Ascend = "DHDropshipAscend";

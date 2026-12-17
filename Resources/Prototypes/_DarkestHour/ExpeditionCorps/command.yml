@@ -17,17 +17,9 @@
 - type: radioChannel
   id: DHSquadGolf
   name: dh-chat-radio-squad-golf
-  keycode: '0'
-  frequency: 150.1
-  color: "#7a9e6e"
-  longRange: true
-
-- type: radioChannel
-  id: DHSquadGolf
-  name: dh-chat-radio-squad-golf
   keycode: 'G'
   frequency: 150.1
-  color: "#c77dff"
+  color: "#7a9e6e"
   longRange: true
 
 - type: radioChannel
@@ -65,7 +57,6 @@
     channels: [ DHSquadGolf ]
     defaultChannel: DHSquadGolf
 
-<<<<<<< HEAD
 - type: entity
   parent: EncryptionKey
   id: DHEncryptionKeySquadHotel
@@ -75,8 +66,6 @@
     channels: [ DHSquadHotel ]
     defaultChannel: DHSquadHotel
 
-=======
->>>>>>> origin/cursor/squad-icons-three-ef7c
 - type: dhSquad
   id: Foxtrot
   name: dh-squad-name-foxtrot
@@ -112,16 +101,6 @@
   trackerAlert: DHSquadTrackerGolf
   icon: DHSquadIconGolf
   leaderIcon: DHSquadIconGolfLeader
-
-- type: dhSquad
-  id: Golf
-  name: dh-squad-name-golf
-  faction: Expedition
-  channel: DHSquadGolf
-  key: DHEncryptionKeySquadGolf
-  color: "#c77dff"
-  order: 2
-  trackerAlert: DHSquadTrackerCharlie
 
 - type: dhSquad
   id: Hotel

@@ -595,23 +595,7 @@
     gunnerZoomBonus: 1
 
 # ------------------------------------------------------------------ ОБТ / БТР ОНК (модули)
-
-- type: entity
-  parent: DHHardpointTankEmpireFlamer
-  id: DHHardpointTankExpeditionFlamer
-  name: Colonial tank flamethrower
-  description: A Colonial-mod DRG flamethrower for the Colonial MBT turret — for burning Rastar biomass.
-  components:
-  - type: DHHardpoint
-    slot: Primary
-    families: [ TankExpedition ]
-    maxIntegrity: 400
-    integrity: 400
-    damageShare: 0.1
-    vehicleState: drgn_flamer_0
-    damagedVehicleState: drgn_flamer_1
-    gun: DHVehicleGunFlamer
-    spareAmmo: [ DHVehicleAmmoFlamerTank ]
+# DHHardpointTankExpeditionFlamer — у Imperial DRG выше (Colonial-mod inherit).
 
 - type: entity
   parent: DHHardpointBase
