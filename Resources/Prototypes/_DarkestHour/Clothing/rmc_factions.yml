@@ -807,8 +807,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadHelmetPilot
-  name: "Republican pilot helmet"
-  description: "A USMC-pattern M30 pilot helmet."
+  name: "Republican AA observer helmet"
+  description: "A USMC-pattern M30 helmet for air-defence observers and MANPADS crews."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/m30_pilot_helmet.rsi

@@ -225,8 +225,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM30Pilothelmet
-  name: "Republican m30 pilot (jungle hat pack)"
-  description: "M30 pilot (jungle hat pack) (USMC / CBRN)."
+  name: "Republican M30 AA observer (jungle hat pack)"
+  description: "M30 air-defence observer helmet with jungle hat pack (USMC / CBRN)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m30pilothelmet.rsi
@@ -324,8 +324,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM30Pilothelmet
-  name: "Republican desert M30 pilot"
-  description: "Desert M30 pilot (USMC / CBRN)."
+  name: "Republican desert M30 AA observer"
+  description: "Desert M30 air-defence observer helmet (USMC / CBRN)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m30pilothelmet.rsi

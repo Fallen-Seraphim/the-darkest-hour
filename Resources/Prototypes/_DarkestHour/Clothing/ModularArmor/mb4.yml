@@ -3357,7 +3357,7 @@
 - type: entity
   parent: DHClothingOuterExoMB4KPRep
   id: DHClothingOuterModularRepPilot
-  suffix: Pilot
+  suffix: AA / life support
   components:
   - type: DHModularArmor
     faction: mb4
