@@ -9,7 +9,7 @@ namespace Content.Server._DarkestHour.Announcements;
 
 /// <summary>
 /// Roundstart / conflict-choice wake announcements from faction AIs
-/// (Empire Black Queen, Republic S.A.L.Z.A.I.N., ONC M.A.R.S.).
+/// (Empire Black Queen, Republic S.A.L.I.Z.A.I.N., ONC M.A.R.S.).
 /// Pattern mirrors CM ARES online: faction-only radio + AI sting, in-universe text only.
 /// Fires once per participating faction when the first fighter of that side spawns.
 /// </summary>
@@ -22,8 +22,8 @@ public sealed class DHFactionWakeAnnounceSystem : EntitySystem
     private static readonly SoundSpecifier BlackQueenSound =
         new SoundPathSpecifier("/Audio/_DarkestHour/Announcements/AI/black_queen_online.ogg");
 
-    private static readonly SoundSpecifier SalzainSound =
-        new SoundPathSpecifier("/Audio/_DarkestHour/Announcements/AI/salzain_online.ogg");
+    private static readonly SoundSpecifier SalizainSound =
+        new SoundPathSpecifier("/Audio/_DarkestHour/Announcements/AI/salizain_online.ogg");
 
     private static readonly SoundSpecifier MarsSound =
         new SoundPathSpecifier("/Audio/_DarkestHour/Announcements/AI/mars_online.ogg");
@@ -99,7 +99,7 @@ public sealed class DHFactionWakeAnnounceSystem : EntitySystem
     {
         return faction switch
         {
-            DHAssaultFaction.Republic => "dh-wake-sender-salzain",
+            DHAssaultFaction.Republic => "dh-wake-sender-salizain",
             DHAssaultFaction.Expedition => "dh-wake-sender-mars",
             _ => "dh-wake-sender-black-queen",
         };
@@ -109,7 +109,7 @@ public sealed class DHFactionWakeAnnounceSystem : EntitySystem
     {
         return faction switch
         {
-            DHAssaultFaction.Republic => SalzainSound,
+            DHAssaultFaction.Republic => SalizainSound,
             DHAssaultFaction.Expedition => MarsSound,
             _ => BlackQueenSound,
         };

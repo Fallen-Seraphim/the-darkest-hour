@@ -41,7 +41,7 @@ public sealed partial class DHWaldenConflictRuleComponent : Component
     public bool EnableVote = true;
 
     /// <summary>
-    /// Factions that already received their Black Queen / S.A.L.Z.A.I.N. / M.A.R.S. wake announce this round.
+    /// Factions that already received their Black Queen / S.A.L.I.Z.A.I.N. / M.A.R.S. wake announce this round.
     /// Server-only; not networked / not map-serialized.
     /// </summary>
     [ViewVariables]

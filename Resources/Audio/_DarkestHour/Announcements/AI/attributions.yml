@@ -1,14 +1,14 @@
 # CM-SS13 AI announcement stings (CC-BY-SA-3.0), ported as faction wake audio
-# for Black Queen / S.A.L.Z.A.I.N. / M.A.R.S. (ARES online pattern).
+# for Black Queen / S.A.L.I.Z.A.I.N. / M.A.R.S. (ARES online pattern).
 
 - files: ["black_queen_online.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "cmss13 sound/AI/ares_online.ogg (ARES online wake). Renamed for Imperial Black Queen."
   source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/AI/ares_online.ogg"
 
-- files: ["salzain_online.ogg"]
+- files: ["salizain_online.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "cmss13 sound/AI/intercept.ogg. Renamed for Republic S.A.L.Z.A.I.N."
+  copyright: "cmss13 sound/AI/intercept.ogg. Renamed for Republic S.A.L.I.Z.A.I.N."
   source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/AI/intercept.ogg"
 
 - files: ["mars_online.ogg"]
