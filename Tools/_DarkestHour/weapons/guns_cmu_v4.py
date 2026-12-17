@@ -34,37 +34,39 @@ OUT = os.path.join(ROOT, 'Resources/Textures/_DarkestHour/Objects/Weapons/Guns')
 GUN_STATES = {'icon', 'base', 'bolt-open', 'mag-0'}
 
 # Our gun → (RMC relative icon path, faction)
-# Chosen for silhouette variety matching role (rifle/smg/lmg/shotgun/pistol/rail≈long).
+# DISJOINT silhouette families per faction (not recolors of one frame set).
+# Emp = bullpup/carry-handle · Rep = flat-top USMC AR · ONC = AK/UDLR blocky
 MAP = {
-    # Empire — white/black/yellow remap of CMU-dense rifles
+    # Empire — type73 / m63 / m60 / m1911 / m890 / l112 family
     'ir17': ('Rifles/type73.rsi/icon.png', 'emp'),
-    'ir17r': ('Snipers/l112.rsi/icon.png', 'emp'),  # long rail stand-in
+    'ir17r': ('Snipers/l112.rsi/icon.png', 'emp'),
     'img17l': ('SMGs/m63.rsi/icon.png', 'emp'),
     'img17t': ('LMGs/m60.rsi/icon.png', 'emp'),
     'imp17': ('Pistols/m1911.rsi/icon.png', 'emp'),
     'imsh17': ('Shotguns/m890.rsi/icon.png', 'emp'),
     'impsh17p': ('Shotguns/l49.rsi/icon.png', 'emp'),
-    # Republic — coyote USMC
+    # Republic — L83 / ar10 / m54c / m46c / l54 / mou53 / abr40 (USMC flat-tops)
     'rar_m11_1': ('Rifles/L83A3.rsi/icon.png', 'rep'),
-    'rar_m11r': ('Snipers/l112.rsi/icon.png', 'rep'),
+    'rar_m11r': ('Rifles/abr40.rsi/icon.png', 'rep'),  # distinct long silhouette vs Emp l112
     'rar_m11_2': ('Rifles/ar10.rsi/icon.png', 'rep'),
     'rar_m11_3': ('Rifles/m54cmk1.rsi/icon.png', 'rep'),
-    'ramg_m14_1': ('LMGs/m60.rsi/icon.png', 'rep'),
-    'ramg_m14_2': ('LMGs/mar50.rsi/icon.png', 'rep'),
-    'raptor_m12_16': ('Shotguns/m890.rsi/icon.png', 'rep'),
-    'rmar_as_m15_18': ('Snipers/l112.rsi/icon.png', 'rep'),
-    'rmad_as_m15_17': ('Rifles/mar40.rsi/icon.png', 'rep'),
-    'rmad_in_m91_19': ('Rifles/type73.rsi/icon.png', 'rep'),
+    'ramg_m14_1': ('Rifles/m46c.rsi/icon.png', 'rep'),  # SAW-ish carbine, not Emp m60
+    'ramg_m14_2': ('Rifles/m20a.rsi/icon.png', 'rep'),
+    'raptor_m12_16': ('Shotguns/mou53.rsi/icon.png', 'rep'),
+    'rmar_as_m15_18': ('Rifles/l42a.rsi/icon.png', 'rep'),
+    'rmad_as_m15_17': ('Rifles/cr16.rsi/icon.png', 'rep'),
+    'rmad_in_m91_19': ('Rifles/kp71.rsi/icon.png', 'rep'),
     'rpr_m9_02': ('Pistols/l54.rsi/icon.png', 'rep'),
-    # ONC — grey Prodigy (dense CMU rifles, not soft m54c classic)
-    'fs2a': ('Rifles/type73.rsi/icon.png', 'onk'),
-    'fs2s': ('SMGs/m63.rsi/icon.png', 'onk'),
-    'fs2r': ('Snipers/l112.rsi/icon.png', 'onk'),
-    'fs2t': ('LMGs/m60.rsi/icon.png', 'onk'),
-    'fs2e': ('SMGs/fp9000.rsi/icon.png', 'onk'),
-    'ds3a': ('Rifles/L83A3.rsi/icon.png', 'onk'),
-    'ds3r': ('Snipers/l112.rsi/icon.png', 'onk'),
-    'abz9': ('Pistols/m1911.rsi/icon.png', 'onk'),
+    # ONC — mar40 / Type77 / mar30 / mar50 / type64 / type23 / handcannon (AK/UDLR)
+    'fs2a': ('Rifles/mar40.rsi/icon.png', 'onk'),
+    'fs2s': ('SMGs/type64.rsi/icon.png', 'onk'),
+    'fs2r': ('Rifles/Type77.rsi/icon.png', 'onk'),
+    'fs2t': ('LMGs/mar50.rsi/icon.png', 'onk'),
+    'fs2e': ('SMGs/mp27.rsi/icon.png', 'onk'),
+    'ds3a': ('Rifles/mar30.rsi/icon.png', 'onk'),
+    'ds3r': ('Rifles/xm40.rsi/base.png', 'onk'),  # no icon.png in upstream
+    'abz9': ('Pistols/handcannon.rsi/icon.png', 'onk'),
+    # ONC shotgun-adjacent spare (if RSI present later): type23
 }
 
 def lum(p):
@@ -109,7 +111,8 @@ PAL = {
         'fur': (220, 220, 224, 255),       # white polymer
         'fur_hi': (242, 242, 244, 255),
         'fur_lo': (170, 170, 176, 255),
-        'led': (230, 200, 40, 255),        # yellow
+        # LEDs stay dark metal — yellow is rare trim only (see remap mark)
+        'led': (52, 52, 60, 255),
         'mark': (230, 200, 40, 255),
     },
     'onk': {  # grey
@@ -164,14 +167,20 @@ def remap(src: Image.Image, faction: str) -> Image.Image:
             else:
                 c = pal[kind]
             op[x, y] = c
-    # Empire: yellow mark band on upper receiver
+    # Empire: yellow ONLY as rare trim — 2–3 accent pixels, not a dotted band
     if faction == 'emp':
-        yy = y0 + 2
-        for x in range(x0 + 4, x1 - 2):
-            if op[x, yy][3] and x % 2 == 0:
-                op[x, yy] = pal['mark']
-            if yy + 1 < src.height and op[x, yy + 1][3] and x % 4 == 0:
-                op[x, yy + 1] = pal['mark']
+        marks = 0
+        # Prefer mid-upper receiver: first opaque metal-ish pixel near center-top
+        cx = (x0 + x1) // 2
+        for yy in range(y0 + 1, min(y1, y0 + 6)):
+            for xx in (cx, cx + 1, cx - 1, cx + 3):
+                if marks >= 3:
+                    break
+                if 0 <= xx < src.width and op[xx, yy][3] > 200:
+                    op[xx, yy] = pal['mark']
+                    marks += 1
+            if marks >= 3:
+                break
     return out
 
 
