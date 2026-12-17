@@ -76,6 +76,33 @@ ent-DHHardpointTankOverdrive = форсаж двигателя танка
 ent-DHHardpointTankArtilleryModule = артиллерийский модуль танка
     .desc = Дальний прицел наводчика: из башни видно гораздо дальше. Ставится вместо дымовых гранатомётов.
 
+ent-DHHardpointTankExpeditionFlamer = огнемёт ОБТ Колоний
+    .desc = Колониальная установка DRG для башни ОБТ Колоний — против биомассы Растар.
+ent-DHHardpointTankExpeditionMinigun = роторная пушка ОБТ Колоний
+    .desc = Роторная пушка LTAAAP для башни ОБТ Колоний. Шквал пуль по пехоте и мягким целям.
+ent-DHHardpointTankExpeditionArmorCaustic = каустическая броня ОБТ Колоний
+    .desc = Каустические плиты ОБТ Колоний. Принимают на себя треть урона по машине, пока их не собьют.
+ent-DHHardpointTankExpeditionArmorConcussive = контузионная броня ОБТ Колоний
+    .desc = Контузионный пакет ОБТ Колоний. Тяжелее держит удар и взрыв.
+ent-DHHardpointTankExpeditionArmorPaladin = броня «Паладин» ОБТ Колоний
+    .desc = Тяжёлый пакет «Паладин» для ОБТ Колоний. Лучшая защита из комплектов корпуса.
+ent-DHHardpointAPCExpeditionDualCannon = спаренная автопушка БТР Колоний
+    .desc = Башня M577 со спаренной 30-мм автопушкой.
+ent-DHHardpointAPCExpeditionFrontCannon = курсовой пулемёт БТР Колоний
+    .desc = Крупнокалиберный пулемёт в шаровой установке в носу БТР Колоний.
+ent-DHHardpointAPCExpeditionFreight = грузовые стойки БТР Колоний
+    .desc = Внешние грузовые стойки вместо курсового пулемёта — больше груза, без носового пулемёта.
+ent-DHHardpointAPCExpeditionComms = радиомачта БТР Колоний
+    .desc = Мачта ретранслятора связи БТР Колоний.
+ent-DHHardpointAPCExpeditionFlare = пусковые ловушек БТР Колоний
+    .desc = Пусковые осветительных и ложных целей на корпусе БТР Колоний вместо радиомачты.
+ent-DHHardpointAPCExpeditionOptics = оптика БТР Колоний
+    .desc = Лазерный целеуказатель и прицельный блок: орудия стреляют на четверть быстрее и вдвое кучнее, наводчик видит дальше.
+ent-DHHardpointAPCExpeditionOverdrive = форсаж БТР Колоний
+    .desc = Форсаж двигателя: БТР едет на четверть быстрее. Ставится вместо радиомачты.
+ent-DHHardpointAPCExpeditionWheels = колёса БТР Колоний
+    .desc = Колёса и подвеска БТР Колоний с защитой от проколов. Без них БТР никуда не поедет.
+
 ent-DHVehicleAmmoRailgun = ящик болванок рельсотрона
     .desc = Три болванки для рельсотрона танка. Заложите в механизм заряжания в отсеке.
 

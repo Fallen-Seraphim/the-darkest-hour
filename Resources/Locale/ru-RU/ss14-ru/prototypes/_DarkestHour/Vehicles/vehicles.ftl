@@ -19,6 +19,12 @@ ent-DHVehicleTankRepublic = основной боевой танк Респуб�
 ent-DHVehicleTankEmpire = основной боевой танк Империи
     .desc = Танк имперской морской пехоты. Длинноствольная пушка, пулемётная командирская башенка, противоснарядная броня и дымовые гранатомёты.
 
+ent-DHVehicleTankExpedition = ОБТ Колоний
+    .desc = Основной боевой танк Колониального Экспедиционного Корпуса ОНК — серый корпус и башня Longstreet, сменные орудия, пулемётная башенка, пакеты брони и модули поддержки.
+
+ent-DHVehicleAPCExpedition = БТР Колоний
+    .desc = Бронетранспортёр Колониального Экспедиционного Корпуса ОНК — базовый USMC M577: спаренная автопушка, курсовой пулемёт, мачта связи и места для отделения.
+
 ent-DHVehicleWreckBase = сгоревшая машина
     .desc = Всё, что осталось от бронемашины. Ничего не снять — только укрыться.
 
@@ -34,6 +40,12 @@ ent-DHVehicleWreckTankRepublic = сгоревшая машина
 ent-DHVehicleWreckTankEmpire = сгоревшая машина
     .desc = Всё, что осталось от бронемашины. Ничего не снять — только укрыться.
 
+ent-DHVehicleWreckTankExpedition = сгоревшая машина
+    .desc = Всё, что осталось от бронемашины. Ничего не снять — только укрыться.
+
+ent-DHVehicleWreckAPCExpedition = сгоревшая машина
+    .desc = Всё, что осталось от бронемашины. Ничего не снять — только укрыться.
+
 ent-DHVehicleDropPalletBase = поддон сброса
     .desc = Машина, упакованная на поддон для сброса. Прицепите к нему три парашюта и столкните за борт корабля, висящего в атмосфере, — на земле поддон раскроется.
 
@@ -42,6 +54,12 @@ ent-DHVehicleDropPalletIM30 = поддон сброса (БТР IM-30)
 
 ent-DHVehicleDropPalletTankEmpire = поддон сброса (танк Империи)
     .desc = Машина, упакованная на поддон для сброса. Прицепите к нему три парашюта и столкните за борт корабля, висящего в атмосфере, — на земле поддон раскроется.
+
+ent-DHVehicleDropPalletTankExpedition = поддон сброса (ОБТ Колоний)
+    .desc = { ent-DHVehicleDropPalletTankEmpire.desc }
+
+ent-DHVehicleDropPalletAPCExpedition = поддон сброса (БТР Колоний)
+    .desc = { ent-DHVehicleDropPalletTankEmpire.desc }
 
 ent-DHVehicleGunBase = орудие машины
     .desc = { "" }

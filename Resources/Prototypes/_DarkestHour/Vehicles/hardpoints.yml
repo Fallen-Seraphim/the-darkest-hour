@@ -177,7 +177,7 @@
     size: Large
   - type: DHHardpoint
     slot: PortLeft
-    families: [ RAM45, IM30 ]
+    families: [ RAM45, IM30, APCExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.05
@@ -190,7 +190,7 @@
   components:
   - type: DHHardpoint
     slot: PortRight
-    families: [ RAM45, IM30 ]
+    families: [ RAM45, IM30, APCExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.05
@@ -305,7 +305,7 @@
     state: ltb_cannon
   - type: DHHardpoint
     slot: Primary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 500
     integrity: 500
     damageShare: 0.1
@@ -324,7 +324,7 @@
     state: m56_cupola
   - type: DHHardpoint
     slot: Secondary
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 250
     integrity: 250
     damageShare: 0.1
@@ -343,7 +343,7 @@
     state: slauncher_0
   - type: DHHardpoint
     slot: Support
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 200
     integrity: 200
     damageShare: 0.08
@@ -362,7 +362,7 @@
     state: ballistic_armor
   - type: DHHardpoint
     slot: Armor
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 1000
     integrity: 1000
     armorAbsorb: 0.35
@@ -381,7 +381,7 @@
     state: treads
   - type: DHHardpoint
     slot: Wheels
-    families: [ TankEmpire ]
+    families: [ TankEmpire, TankExpedition ]
     maxIntegrity: 600
     integrity: 600
     damageShare: 0.15

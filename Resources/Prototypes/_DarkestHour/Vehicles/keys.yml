@@ -51,6 +51,24 @@
 
 - type: entity
   parent: DHVehicleKeyBase
+  id: DHVehicleKeyTankExpedition
+  name: Colonial MBT key
+  description: Starts the Colonial Expeditionary Corps main battle tank.
+  components:
+  - type: DHVehicleKey
+    key: TankExpedition
+
+- type: entity
+  parent: DHVehicleKeyBase
+  id: DHVehicleKeyAPCExpedition
+  name: Colonial APC key
+  description: Starts the Colonial Expeditionary Corps armoured personnel carrier.
+  components:
+  - type: DHVehicleKey
+    key: APCExpedition
+
+- type: entity
+  parent: DHVehicleKeyBase
   id: DHVehicleKeyLAV
   name: LA-V truck key
   description: Starts the LA-V company van. Carries the corporate logo on the fob.
