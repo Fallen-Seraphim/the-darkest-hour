@@ -147,25 +147,6 @@ public sealed partial class DHHeavyGunSystem
 
         ent.Comp.Azimuth = Math.Clamp(args.Azimuth, -ent.Comp.Traverse, ent.Comp.Traverse);
         ent.Comp.Elevation = Math.Clamp(args.Elevation, ent.Comp.MinElevation, ent.Comp.MaxElevation);
-
-        var targetSector = string.IsNullOrWhiteSpace(args.TargetSector) ? null : args.TargetSector;
-        if (targetSector != null &&
-            _sectors.TryGetSectorOfEntity(ent, out var fromSector) &&
-            !DHSectorFire.AllowsTarget(fromSector, targetSector, _sectors.NeighborsOf(fromSector), sameSectorOnly: false))
-        {
-            _popup.PopupEntity(Loc.GetString("dh-field-gun-sector-not-adjacent", ("sector", targetSector!)), ent,
-                args.Actor);
-            targetSector = null;
-        }
-
-        if (targetSector != null &&
-            _sectors.TryGetSectorOfEntity(ent, out var own) &&
-            targetSector == own)
-        {
-            targetSector = null;
-        }
-
-        ent.Comp.TargetSector = targetSector;
         Dirty(ent);
         UpdateFieldGunUi(ent);
     }
@@ -239,31 +220,23 @@ public sealed partial class DHHeavyGunSystem
 
         table.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCulture));
 
-        // Метки ЛЦУ: дистанция и горизонтальный угол до метки относительно лафета.
-        // LC optional: метки с соседних секторов тоже показываем (тот же XY-конвент stub-карт).
+        // Метки ЛЦУ: дистанция и горизонтальный угол до метки относительно лафета (только своя карта).
         var marks = new List<DHFieldGunMarkEntry>();
         var xform = Transform(ent);
-        string? currentSector = null;
-        var neighbors = new List<DHFieldGunSectorEntry>();
         if (xform.MapUid is { } map)
         {
             var position = _transform.GetWorldPosition(xform);
             var facing = _transform.GetWorldRotation(xform);
             var side = FactionOf(ent);
-            AddFieldGunMarks(marks, map, null, side, position, facing, 200f);
-
-            if (_sectors.TryGetSectorOfMap(map, out currentSector))
+            var found = new List<DHLaserMarkEntry>();
+            CollectMarks(map, side, position, null, 200f, found);
+            foreach (var mark in found)
             {
-                foreach (var neighborId in _sectors.NeighborsOf(currentSector))
-                {
-                    var name = _protoManager.TryIndex<Content.Shared._DarkestHour.Assault.DHPlanetSectorPrototype>(
-                                   neighborId, out var proto)
-                        ? Loc.GetString(proto.Name)
-                        : neighborId;
-                    neighbors.Add(new DHFieldGunSectorEntry(neighborId, name));
-                    if (_sectors.TryGetSectorMap(neighborId, out var neighborMap))
-                        AddFieldGunMarks(marks, neighborMap, neighborId, side, position, facing, 200f);
-                }
+                var toMark = mark.Position - position;
+                var bearing = Angle.FromWorldVec(toMark);
+                var azimuth = -(bearing - facing).Degrees;
+                azimuth = ((azimuth + 180) % 360 + 360) % 360 - 180;
+                marks.Add(new DHFieldGunMarkEntry(mark.Code, mark.Distance, (float) azimuth));
             }
         }
 
@@ -279,31 +252,7 @@ public sealed partial class DHHeavyGunSystem
             Crate = CrateEntries(ent),
             Faults = FieldGunFaults(ent.Comp),
             Unanchored = !xform.Anchored,
-            CurrentSector = currentSector,
-            TargetSector = ent.Comp.TargetSector,
-            NeighborSectors = neighbors,
         });
-    }
-
-    private void AddFieldGunMarks(
-        List<DHFieldGunMarkEntry> marks,
-        EntityUid map,
-        string? sector,
-        DHAssaultFaction? side,
-        Vector2 from,
-        Angle facing,
-        float maxDistance)
-    {
-        var found = new List<DHLaserMarkEntry>();
-        CollectMarks(map, side, from, null, maxDistance, found);
-        foreach (var mark in found)
-        {
-            var toMark = mark.Position - from;
-            var bearing = Angle.FromWorldVec(toMark);
-            var azimuth = -(bearing - facing).Degrees;
-            azimuth = ((azimuth + 180) % 360 + 360) % 360 - 180;
-            marks.Add(new DHFieldGunMarkEntry(mark.Code, mark.Distance, (float) azimuth, sector));
-        }
     }
 
     /// <summary>Тактическая карта для окна наводчика: только если пушка на поверхности планеты.</summary>
@@ -337,20 +286,6 @@ public sealed partial class DHHeavyGunSystem
             return;
         }
 
-        if (!TryResolveFieldGunFireMap(ent, out var fireMapId, out var fromSector, out var targetSector,
-                out var crossSector, out var sectorError))
-        {
-            _popup.PopupEntity(sectorError, ent, args.Actor);
-            return;
-        }
-
-        // Картечь только локально — конус на соседнюю карту не переносим.
-        if (shell.Pellets > 0 && crossSector)
-        {
-            _popup.PopupEntity(Loc.GetString("dh-field-gun-sector-no-canister"), ent, args.Actor);
-            return;
-        }
-
         ent.Comp.Loaded = null;
         ent.Comp.NextLoad = _timing.CurTime + ent.Comp.ReloadTime;
         ent.Comp.Shots++;
@@ -361,10 +296,7 @@ public sealed partial class DHHeavyGunSystem
         var origin = _transform.GetWorldPosition(xform);
 
         // Разбитый прицел — вдвое хуже; без закрепления пушку при выстреле ведёт.
-        // Cross-sector: разброс↑ (proposals §5).
         var spread = (ent.Comp.SightBroken ? 2f : 1f) * (anchored ? 1f : ent.Comp.UnanchoredSpread);
-        if (crossSector)
-            spread *= DHSectorFire.CrossSectorSpreadFactor;
         var azimuthSpread = ent.Comp.AzimuthSpread * spread;
         var rangeSpread = ent.Comp.RangeSpread * spread;
         var direction = FieldGunDirection(ent) + Angle.FromDegrees(_random.NextFloat(-azimuthSpread, azimuthSpread));
@@ -423,8 +355,6 @@ public sealed partial class DHHeavyGunSystem
             // OpenShaft (−1 через люк) только при достаточно крутом угле (CMU/RuCM по градусу).
             var impact = origin + dirVec * range;
             var flight = DHFieldGunBallistics.FlightTime(range, ent.Comp.Elevation);
-            if (crossSector)
-                flight *= DHSectorFire.CrossSectorFlightFactor;
 
             _strikes.Add(new Strike
             {
@@ -435,123 +365,12 @@ public sealed partial class DHHeavyGunSystem
                 Faction = FactionOf(args.Actor),
                 Warhead = shell.Warhead,
                 Caliber = ent.Comp.Caliber,
-                Target = new MapCoordinates(impact, fireMapId),
+                Target = new MapCoordinates(impact, xform.MapID),
                 ImpactAt = _timing.CurTime + TimeSpan.FromSeconds(flight),
             });
         }
 
         UpdateFieldGunUi(ent);
-    }
-
-    /// <summary>
-    /// Карта выстрела: свой сектор или соседний (граф). Не соседний / нет карты — отказ до списания снаряда.
-    /// </summary>
-    private bool TryResolveFieldGunFireMap(
-        Entity<DHFieldGunComponent> ent,
-        out MapId fireMapId,
-        out string? fromSector,
-        out string? targetSector,
-        out bool crossSector,
-        out string error)
-    {
-        var xform = Transform(ent);
-        fireMapId = xform.MapID;
-        fromSector = null;
-        targetSector = ent.Comp.TargetSector;
-        crossSector = false;
-        error = string.Empty;
-
-        if (!_sectors.TryGetSectorOfEntity(ent, out var sector))
-        {
-            // Нет графа секторов — только локальная карта (как до S4).
-            if (!string.IsNullOrEmpty(targetSector))
-            {
-                error = Loc.GetString("dh-field-gun-sector-no-graph");
-                return false;
-            }
-
-            return true;
-        }
-
-        fromSector = sector;
-        if (string.IsNullOrEmpty(targetSector) || targetSector == fromSector)
-        {
-            targetSector = fromSector;
-            return true;
-        }
-
-        if (!DHSectorFire.AllowsTarget(fromSector, targetSector, _sectors.NeighborsOf(fromSector), sameSectorOnly: false))
-        {
-            error = Loc.GetString("dh-field-gun-sector-not-adjacent", ("sector", targetSector));
-            return false;
-        }
-
-        if (!_sectors.TryResolveAdjacentSectorMap(fromSector, targetSector, out var targetMap))
-        {
-            error = Loc.GetString("dh-field-gun-sector-map-missing", ("sector", targetSector));
-            return false;
-        }
-
-        fireMapId = Transform(targetMap).MapID;
-        crossSector = true;
-        return true;
-    }
-
-    /// <summary>
-    /// Прямая наводка: локально — снаряд с дула; в соседний сектор — map-hop через устье тоннеля
-    /// (или fallback: спавн у расчётной точки на целевой карте).
-    /// </summary>
-    private void FireFieldGunDirect(
-        Entity<DHFieldGunComponent> ent,
-        DHFieldGunShellComponent shell,
-        EntityUid shooter,
-        Vector2 origin,
-        Vector2 dirVec,
-        float range,
-        MapId fireMapId,
-        string? fromSector,
-        string? targetSector,
-        bool crossSector)
-    {
-        Vector2 spawn;
-        Vector2 flightDir = dirVec;
-        float maxDistance = range;
-        Vector2 flightOrigin = origin;
-
-        if (crossSector && fromSector != null && targetSector != null &&
-            _sectors.TryGetTunnelExit(fromSector, targetSector, out var exit, out var inward))
-        {
-            // Map-hop: снаряд появляется у выхода тоннеля на соседней карте и летит внутрь сектора.
-            spawn = exit + inward * 0.6f;
-            flightDir = inward;
-            flightOrigin = exit;
-            maxDistance = MathF.Max(range * 0.35f, 8f);
-        }
-        else if (crossSector)
-        {
-            // Нет тоннеля: hop снаряда к расчётной точке на целевой карте (те же XY, что навес).
-            var impact = origin + dirVec * range;
-            spawn = impact - dirVec * MathF.Min(range, 12f);
-            flightOrigin = spawn;
-            maxDistance = MathF.Min(range, 12f);
-        }
-        else
-        {
-            spawn = origin + dirVec * 0.6f;
-        }
-
-        var projectile = Spawn(shell.Projectile, new MapCoordinates(spawn, fireMapId));
-        var flight = EnsureComp<DHFieldShellProjectileComponent>(projectile);
-        flight.Warhead = shell.Warhead;
-        flight.Caliber = ent.Comp.Caliber;
-        flight.Origin = flightOrigin;
-        flight.MaxDistance = maxDistance;
-        flight.Clearance = ent.Comp.Clearance;
-
-        if (TryComp<ProjectileComponent>(projectile, out var projComp) && ent.Comp.Caliber != 75)
-            projComp.Damage *= ent.Comp.Caliber / 75f;
-
-        _guns.ShootProjectile(projectile, flightDir, Vector2.Zero, ent, shooter, shell.DirectSpeed);
     }
 
     private void OnFieldShellHit(Entity<DHFieldShellProjectileComponent> ent, ref ProjectileHitEvent args)

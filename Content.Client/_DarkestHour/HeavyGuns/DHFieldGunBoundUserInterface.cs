@@ -26,8 +26,8 @@ public sealed partial class DHFieldGunBoundUserInterface : BoundUserInterface
 
         _terrain = EntMan.System<DHTacticalMapSystem>();
         _window = this.CreateWindow<DHFieldGunWindow>();
-        _window.OnAim += (azimuth, elevation, sector) =>
-            SendMessage(new DHFieldGunAimMessage(azimuth, elevation, sector));
+        _window.OnAim += (azimuth, elevation) =>
+            SendMessage(new DHFieldGunAimMessage(azimuth, elevation));
         _window.OnFire += () => SendMessage(new DHFieldGunFireMessage());
         _window.OnLoadCrate += proto => SendMessage(new DHFieldGunLoadCrateMessage(proto));
     }
