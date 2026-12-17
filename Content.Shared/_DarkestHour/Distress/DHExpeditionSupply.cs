@@ -6,7 +6,7 @@ namespace Content.Shared._DarkestHour.Distress;
 public sealed partial class DHExpeditionPointsComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int Points = 8000;
+    public int Points = 150;
 }
 
 [RegisterComponent, NetworkedComponent]

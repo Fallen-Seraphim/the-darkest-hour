@@ -122,6 +122,19 @@
     skill: DHSkillCommand
     maxLevel: 1
 
+# ОНК: брошюры ОБТ Колоний (дерево штаба / ранний AFV, 2026-12-17).
+- type: entity
+  parent: DHSkillPamphletBase
+  id: DHSkillPamphletVehicles
+  name: AFV training pamphlet
+  description: A Colonial Expeditionary Corps brochure on driving and fighting the Colonial MBT. One reading certifies a crewman.
+  components:
+  - type: Sprite
+    state: pamphlet_honorguard
+  - type: DHSkillPamphlet
+    skill: DHSkillVehicles
+    maxLevel: 1
+
 # Ящик брошюр (карго обеих сторон, раздел «Прочее»): по две каждой.
 - type: entity
   parent: CrateGenericSteel
