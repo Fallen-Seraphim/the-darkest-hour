@@ -268,7 +268,8 @@
   suffix: Intel
   components:
   - type: ComputerVisuals
-    stateScreen: computer_disk_drive
+    # desktop_computers.rsi has no computer_disk_drive — missing state shows ERROR/red X over the name in examine/list.
+    stateScreen: rdcomp
     stateKeys: tech_key
   - type: DHIntelDataTerminalCandidate
   - type: DHIntelDataTerminal
@@ -294,7 +295,8 @@
   suffix: Intel candidate
   components:
   - type: ComputerVisuals
-    stateScreen: computer_disk_drive
+    # desktop_computers.rsi has no computer_disk_drive — missing state shows ERROR/red X over the name in examine/list.
+    stateScreen: rdcomp
     stateKeys: tech_key
   - type: DHIntelDataTerminalCandidate
   - type: UserInterface

@@ -512,9 +512,19 @@
       board: [ DHDoorElectronicsRepublic ]
 
 - type: entity
-  parent: DHAirlockRMCRepublic
+  parent: DHAirlockRMCCommand
   id: DHAirlockRMCRepublicCommandLocked
   suffix: RMC, Republic Command, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicCommand ]
+
+# Shared RMC command skin (com_door) — unlocked base for faction command airlocks.
+- type: entity
+  parent: DHAirlockRMCSecurity
+  id: DHAirlockRMCCommand
+  suffix: RMC, Command
   components:
   - type: Sprite
     sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
@@ -552,21 +562,6 @@
   - type: Icon
     sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
     state: closed
-  - type: Door
-    crushDamage:
-      types:
-        Blunt: 15
-    openSound:
-      path: /Audio/_RMC14/Machines/airlock.ogg
-    closeSound:
-      path: /Audio/_RMC14/Machines/airlock.ogg
-    denySound:
-      path: /Audio/_RMC14/Machines/buzz_two.ogg
-  - type: Paintable
-    group: null
-  - type: ContainerFill
-    containers:
-      board: [ DHDoorElectronicsRepublicCommand ]
 
 # --- Empire (ИМП): RMC security / command skins + Imperial boards ---
 
@@ -599,46 +594,10 @@
       board: [ DHDoorElectronicsImperial ]
 
 - type: entity
-  parent: DHAirlockRMCImperial
+  parent: DHAirlockRMCCommand
   id: DHAirlockRMCImperialCommandLocked
   suffix: RMC, Imperial Command, Locked
   components:
-  - type: Sprite
-    sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
-    layers:
-    - state: closed
-      map: ["enum.DoorVisualLayers.Base"]
-    - state: closed_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseUnlit"]
-      visible: true
-    - state: welded
-      map: ["enum.WeldableLayers.BaseWelded"]
-    - state: bolted_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseBolted"]
-    - state: emergency_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
-    - state: panel_open
-      map: ["enum.WiresVisualLayers.MaintenancePanel"]
-    - state: electrified_ai
-      sprite: Interface/Misc/ai_hud.rsi
-      shader: unshaded
-      visible: false
-      map: ["enum.ElectrifiedLayers.HUD"]
-    - state: electrified
-      sprite: Effects/electricity.rsi
-      shader: unshaded
-      visible: false
-      map: ["enum.ElectrifiedLayers.Sparks"]
-    - state: sparks
-      shader: unshaded
-      visible: false
-      map: ["enum.DoorVisualLayers.BaseEmagging"]
-  - type: Icon
-    sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
-    state: closed
   - type: ContainerFill
     containers:
       board: [ DHDoorElectronicsImperialCommand ]
@@ -653,7 +612,7 @@
       board: [ DHDoorElectronicsImperialSupply ]
 
 - type: entity
-  parent: DHAirlockRMCImperial
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCImperialCarrierLocked
   suffix: RMC, Imperial Carrier, Locked
   components:
@@ -662,7 +621,7 @@
       board: [ DHDoorElectronicsImperialCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCImperialGlass
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockRMCImperialCarrierGlassLocked
   suffix: RMC, Imperial Carrier, Locked
   components:
@@ -671,7 +630,7 @@
       board: [ DHDoorElectronicsImperialCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCImperial
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCImperialTransportLocked
   suffix: RMC, Imperial Transport, Locked
   components:
@@ -710,46 +669,10 @@
       board: [ DHDoorElectronicsExpeditionCorps ]
 
 - type: entity
-  parent: DHAirlockRMCExpeditionCorps
+  parent: DHAirlockRMCCommand
   id: DHAirlockRMCExpeditionCorpsCommandLocked
   suffix: RMC, Expedition Corps Command, Locked
   components:
-  - type: Sprite
-    sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
-    layers:
-    - state: closed
-      map: ["enum.DoorVisualLayers.Base"]
-    - state: closed_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseUnlit"]
-      visible: true
-    - state: welded
-      map: ["enum.WeldableLayers.BaseWelded"]
-    - state: bolted_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseBolted"]
-    - state: emergency_unlit
-      shader: unshaded
-      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
-    - state: panel_open
-      map: ["enum.WiresVisualLayers.MaintenancePanel"]
-    - state: electrified_ai
-      sprite: Interface/Misc/ai_hud.rsi
-      shader: unshaded
-      visible: false
-      map: ["enum.ElectrifiedLayers.HUD"]
-    - state: electrified
-      sprite: Effects/electricity.rsi
-      shader: unshaded
-      visible: false
-      map: ["enum.ElectrifiedLayers.Sparks"]
-    - state: sparks
-      shader: unshaded
-      visible: false
-      map: ["enum.DoorVisualLayers.BaseEmagging"]
-  - type: Icon
-    sprite: _DarkestHour/Structures/Doors/Airlocks/RMC/com_door.rsi
-    state: closed
   - type: ContainerFill
     containers:
       board: [ DHDoorElectronicsExpeditionCorpsCommand ]
@@ -764,7 +687,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsSupply ]
 
 - type: entity
-  parent: DHAirlockRMCExpeditionCorps
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCExpeditionCorpsCarrierLocked
   suffix: RMC, Expedition Corps Carrier, Locked
   components:
@@ -773,7 +696,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCExpeditionCorpsGlass
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockRMCExpeditionCorpsCarrierGlassLocked
   suffix: RMC, Expedition Corps Carrier, Locked
   components:
@@ -782,7 +705,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCExpeditionCorps
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCExpeditionCorpsTransportLocked
   suffix: RMC, Expedition Corps Transport, Locked
   components:
@@ -790,7 +713,7 @@
     containers:
       board: [ DHDoorElectronicsExpeditionCorpsTransport ]
 
-# Republic supply / carrier / transport RMC locked (almayer skin)
+# Republic supply / carrier / transport (cargo RMC + CMU shuttle hatch)
 
 - type: entity
   parent: DHAirlockRMCCargoGlass
@@ -802,7 +725,7 @@
       board: [ DHDoorElectronicsRepublicSupply ]
 
 - type: entity
-  parent: DHAirlockRMCRepublic
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCRepublicCarrierLocked
   suffix: RMC, Republic Carrier, Locked
   components:
@@ -811,7 +734,7 @@
       board: [ DHDoorElectronicsRepublicCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCRepublicGlass
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockRMCRepublicCarrierGlassLocked
   suffix: RMC, Republic Carrier, Locked
   components:
@@ -820,7 +743,7 @@
       board: [ DHDoorElectronicsRepublicCarrier ]
 
 - type: entity
-  parent: DHAirlockRMCRepublic
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRMCRepublicTransportLocked
   suffix: RMC, Republic Transport, Locked
   components:

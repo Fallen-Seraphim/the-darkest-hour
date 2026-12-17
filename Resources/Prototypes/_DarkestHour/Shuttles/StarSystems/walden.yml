@@ -1,4 +1,5 @@
-# Walden sector — dense star systems (siege overhaul).
+# Walden sector — dense star systems (siege overhaul). ACTIVE theatre (2026-12-17):
+# round-start maps + cruise/rift defaults. Legacy REP-27 / Tau / Varda / Helios are hidden.
 # Star is always at system origin (0,0); other bodies orbit around it.
 # LARGE Monolith-style disks via celestial_bodies.rsi. Playable: VAL-18-E, VAL-7-B, VAL-24-2f.
 # Asteroid belts = clusters of Asteroid bodies. Landables sit outside star radiation falloff.

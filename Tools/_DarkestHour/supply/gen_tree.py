@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Древо командования «Осады»: узлы (command_tree.yml) и локализация.
 
-Shared skeleton (user OK 2026-12-17): intel → supply → fire → engineering → aviation → specials.
+Shared skeleton (user OK 2026-12-17): intel → supply → fire → engineering → aviation/air-defence → specials.
+Republic has no aviation — slot 5 is ПВО / spotting (prefs 2026-12-17). Imp/ONC keep aviation.
 Faction accents via costs/effects (not rename-only). CP also from intel PCs + Imp/ONC homeworld relays (PR #94).
 Запуск из корня репозитория.
 """
@@ -17,7 +18,7 @@ def n(id, fac, br, tier, slot, cost, key, ru, rud, en, end, **f):
 E, R, X = 'Empire', 'Republic', 'Expedition'
 
 # ---------------------------------------------------------------------------
-# Branch labels (shared skeleton)
+# Branch labels (shared skeleton; Republic swaps aviation → air-defence)
 # ---------------------------------------------------------------------------
 BR = {
     'intel': ('Разведка', 'Intel'),
@@ -25,9 +26,15 @@ BR = {
     'fire': ('Огневая поддержка', 'Fire support'),
     'engineering': ('Инженерия и укрепления', 'Engineering and fortification'),
     'aviation': ('Авиация и флот', 'Aviation and fleet'),
+    'air-defence': ('ПВО и обнаружение', 'Air defence and spotting'),
     'specials': ('Особые средства', 'Specials'),
 }
 ORDER = ['intel', 'supply', 'fire', 'engineering', 'aviation', 'specials']
+ORDER_BY_FAC = {
+    E: ORDER,
+    R: ['intel', 'supply', 'fire', 'engineering', 'air-defence', 'specials'],
+    X: ORDER,
+}
 
 # ============================== Empire =====================================
 b = 'intel'
@@ -181,10 +188,23 @@ n('DHNodeEmpireHumvee', E, b, 1, 1, 100, 'humvee',
   'Хамви', 'Лёгкая машина с пулемётом в турели.',
   'Humvee', 'A light vehicle with a turret machine gun.',
   unlocks=['humvee'])
+# ОБТ со старта на тяжёлом лифте; узел открывает премиум-обвесы (2026-12-17).
 n('DHNodeEmpireTank', E, b, 2, 0, 170, 'tank',
-  'Танк', 'Танк в трюме тяжёлого лифта можно поднимать.',
-  'Tank', 'The tank in the heavy lift hold can be raised.',
-  requires=['DHNodeEmpireHumvee'], equipment=['DHVehicleDropPalletTankEmpire'])
+  'Обвесы танка',
+  'Премиум-модули имперского танка: 30-мм автопушка, огнемёт DRG, ПТУР TOW, гранатомёт, сенсорный блок, форсаж и артиллерийский прицел. Танк в трюме доступен со старта со стоковым орудием, куполом и дымом.',
+  'Tank modules',
+  'Premium Imperial tank modules: 30 mm autocannon, DRG flamer, TOW, grenade launcher, sensor array, overdrive and artillery sight. The tank itself is available from round start with the stock gun, cupola and smoke.',
+  requires=['DHNodeEmpireHumvee'],
+  hardpoints=['DHHardpointTankEmpireAutocannon', 'DHHardpointTankEmpireFlamer', 'DHHardpointTankEmpireTOW',
+              'DHHardpointTankEmpireGrenadeLauncher', 'DHHardpointTankSensorArray', 'DHHardpointTankOverdrive',
+              'DHHardpointTankArtilleryModule'])
+n('DHNodeEmpireApcModules', E, b, 2, 2, 100, 'apc-modules',
+  'Обвесы БТР',
+  'Премиум-модули IM-30: вертикальная пусковая VLS и курсовое орудие вместо коаксиального пулемёта.',
+  'APC modules',
+  'Premium IM-30 modules: the VLS vertical launcher and the bow gun in place of the coaxial machine gun.',
+  requires=['DHNodeEmpireHumvee'],
+  hardpoints=['DHHardpointIM30VLS', 'DHHardpointIM30BowGun'])
 n('DHNodeEmpireCamo', E, b, 2, 1, 120, 'camo',
   'Модули маскировки', 'Модули маскировки для брони снайперов и разведчиков.',
   'Camouflage modules', 'Camouflage modules for sniper and scout armour.',
@@ -265,11 +285,7 @@ n('DHNodeRepublicATGM', R, b, 1, 1, 120, 'atgm',
   'ПТУР', 'Противотанковый ракетный комплекс и ракеты.',
   'ATGM', 'A wire-guided anti-tank missile launcher and missiles.',
   unlocks=['atgm', 'atgm-missiles'])
-n('DHNodeRepublicManpads', R, b, 2, 0, 100, 'manpads',
-  'ПЗРК', 'Переносные ЗРК и ракеты — щит FOB.',
-  'MANPADS', 'Man-portable air defence — the FOB shield.',
-  requires=['DHNodeRepublicMortarSpecial'], unlocks=['manpads', 'manpads-missiles'])
-n('DHNodeRepublicFieldGuns', R, b, 2, 1, 110, 'field-guns',
+n('DHNodeRepublicFieldGuns', R, b, 2, 0, 110, 'field-guns',
   'Пехотные пушки', '90-мм пехотные пушки и снаряды.',
   'Infantry guns', '90 mm infantry guns and their shells.',
   requires=['DHNodeRepublicMortarSpecial'], unlocks=['field-gun-90'])
@@ -312,38 +328,39 @@ n('DHNodeRepublicMobileDefence', R, b, 3, 1, 150, 'mobile-defence',
   requires=['DHNodeRepublicMaterials'], exclusive='republic-engineering',
   elevatorTime=0.5, discount=0.3, discountCategory=CAT + 'vehicles')
 
-b = 'aviation'
-n('DHNodeRepublicAircraftMissiles', R, b, 1, 0, 70, 'aircraft-missiles',
-  'Ракеты КМП', 'ПТУР и ОФ ракеты в стиле КМП — дешевле имперских.',
-  'USMC-style rockets', 'AT and HE rockets, Marine-style — cheaper than Imperial.',
-  unlocks=['aircraft-missiles-at', 'aircraft-missiles-he'])
-n('DHNodeRepublicDropTanks', R, b, 1, 1, 45, 'drop-tanks',
-  'Подвесные баки', 'ПТБ для патрулей над FOB.',
-  'Drop tanks', 'External tanks for FOB CAP patrols.',
-  unlocks=['aircraft-drop-tanks'])
-n('DHNodeRepublicAircraftBombs', R, b, 2, 0, 100, 'aircraft-bombs',
-  'Бомбы непосредственной поддержки', 'Площадные и магниевые бомбы CAS.',
-  'CAS bombs', 'Area and magnesium bombs for close air support.',
-  requires=['DHNodeRepublicAircraftMissiles'], unlocks=['aircraft-bombs-area', 'aircraft-bombs-magnesium'])
-n('DHNodeRepublicFighter', R, b, 2, 1, 120, 'fighter',
-  'Истребитель прикрытия', 'F-5C для прикрытия гарнизона; контейнеры РЭБ.',
-  'CAP fighter', 'F-5C for garrison cover; EW pods in supply.',
-  requires=['DHNodeRepublicAircraftMissiles'], equipment=['DHFighterAircraft'], unlocks=['aircraft-pods'])
-n('DHNodeRepublicCasAssault', R, b, 3, 0, 140, 'cas-assault',
-  'Штурмовой CAS', 'Доктрина авиации: пушка, термобар, бетонобойные.',
-  'Assault CAS', 'Aviation doctrine: cannon, thermobaric, bunker busters.',
-  requires=['DHNodeRepublicAircraftBombs'], exclusive='republic-aviation',
-  unlocks=['aircraft-cannon-pod', 'aircraft-thermobaric', 'aircraft-bunker-busters'])
-n('DHNodeRepublicCasPrecision', R, b, 3, 1, 140, 'cas-precision',
-  'Точный CAS', 'Доктрина авиации: УАБ, ПРР, кассеты.',
-  'Precision CAS', 'Aviation doctrine: guided bombs, ARM, clusters.',
-  requires=['DHNodeRepublicAircraftBombs'], exclusive='republic-aviation',
-  unlocks=['aircraft-guided-bombs', 'aircraft-arm', 'aircraft-glide-cluster'])
+# Республика без авиации: слот «авиация» → ПВО, ПЗРК и обнаружение воздушных целей.
+b = 'air-defence'
+n('DHNodeRepublicManpads', R, b, 1, 0, 100, 'manpads',
+  'ПЗРК', 'Переносные зенитные ракетные комплексы и ракеты — щит FOB.',
+  'MANPADS', 'Man-portable air-defence launchers and missiles — the FOB shield.',
+  unlocks=['manpads', 'manpads-missiles'])
+n('DHNodeRepublicAirSpotting', R, b, 1, 1, 70, 'air-spotting',
+  'Воздушное наблюдение', 'Бинокли, сигнальные гранаты и карманные сканеры для засечки авиации противника.',
+  'Air spotting', 'Binoculars, signal grenades and pocket scanners to mark enemy aircraft.',
+  unlocks=['air-spotters'])
+n('DHNodeRepublicFlakAmmo', R, b, 2, 0, 90, 'flak-ammo',
+  'Боезапас зениток', 'Ящики 30-мм зенитных снарядов для спаренных установок.',
+  'Flak ammunition', '30 mm flak crates for twin anti-aircraft mounts.',
+  requires=['DHNodeRepublicManpads'], unlocks=['flak-30'])
+n('DHNodeRepublicInterceptors', R, b, 2, 1, 100, 'interceptors',
+  'Ракеты-перехватчики', 'Ракеты для шахт и точечной обороны против снарядов и носителей.',
+  'Interceptor missiles', 'Missiles for silos and point defence against shells and carriers.',
+  requires=['DHNodeRepublicManpads'], unlocks=['interceptor-missiles'])
+n('DHNodeRepublicLayeredAD', R, b, 3, 0, 150, 'layered-ad',
+  'Эшелонированная ПВО', 'Доктрина ПВО: пополнение ПВО на 40% дешевле.',
+  'Layered air defence', 'AD doctrine: air-defence restocks 40% cheaper.',
+  requires=['DHNodeRepublicFlakAmmo'], exclusive='republic-ad',
+  discount=0.4, discountCategory=CAT + 'air-defence')
+n('DHNodeRepublicOrbitalShield', R, b, 3, 1, 150, 'orbital-shield',
+  'Орбитальный щит', 'Доктрина ПВО: пополнение ПКО на 40% дешевле.',
+  'Orbital shield', 'AD doctrine: anti-orbital restocks 40% cheaper.',
+  requires=['DHNodeRepublicFlakAmmo'], exclusive='republic-ad',
+  discount=0.4, discountCategory=CAT + 'anti-orbital')
 n('DHNodeRepublicFlakDepots', R, b, 4, 0, 180, 'flak-depots',
-  'Зенитные склады', 'Вершина флота/ПВО: пополнение ПВО ещё −40%.',
-  'Flak depots', 'Fleet/AD capstone: AA restocks another 40% cheaper.',
-  requires=['DHNodeRepublicManpads'],
-  requiresAny=['DHNodeRepublicCasAssault', 'DHNodeRepublicCasPrecision'],
+  'Зенитные склады', 'Вершина ПВО: пополнение ПВО ещё −40%.',
+  'Flak depots', 'AD capstone: AA restocks another 40% cheaper.',
+  requires=['DHNodeRepublicAirSpotting'],
+  requiresAny=['DHNodeRepublicLayeredAD', 'DHNodeRepublicOrbitalShield'],
   discount=0.4, discountCategory=CAT + 'air-defence')
 
 b = 'specials'
@@ -356,9 +373,20 @@ n('DHNodeRepublicHumvee', R, b, 1, 1, 100, 'humvee',
   'Humvee', 'A light vehicle with a turret machine gun.',
   unlocks=['humvee'])
 n('DHNodeRepublicTank', R, b, 2, 0, 160, 'tank',
-  'Танк', 'Танк в трюме гаража можно поднимать.',
-  'Tank', 'The tank in the garage hold can be raised.',
-  requires=['DHNodeRepublicHumvee'], equipment=['DHVehicleDropPalletTankRepublic'])
+  'Обвесы танка',
+  'Премиум-модули танков Республики: рельсотрон, ПТУР HJ-35, сенсорный блок, форсаж и артиллерийский прицел. Танк в трюме доступен со старта со стоковым орудием, коаксом и дымом.',
+  'Tank modules',
+  'Premium Republic tank modules: railgun, HJ-35 ATGM, sensor array, overdrive and artillery sight. The tank itself is available from round start with the stock gun, coax and smoke.',
+  requires=['DHNodeRepublicHumvee'],
+  hardpoints=['DHHardpointTankRepublicRailgun', 'DHHardpointTankRepublicHJ35', 'DHHardpointTankSensorArray',
+              'DHHardpointTankOverdrive', 'DHHardpointTankArtilleryModule'])
+n('DHNodeRepublicApcModules', R, b, 2, 1, 100, 'apc-modules',
+  'Обвесы БТР',
+  'Премиум-модули RAM-45: миниган и курсовой ПТУР HJ-35 вместо штатных орудий.',
+  'APC modules',
+  'Premium RAM-45 modules: the rotary machine gun and the hull HJ-35 launcher in place of the stock guns.',
+  requires=['DHNodeRepublicHumvee'],
+  hardpoints=['DHHardpointRAM45Minigun', 'DHHardpointRAM45HJ35'])
 n('DHNodeRepublicHeavyInfantry', R, b, 3, 0, 150, 'heavy-infantry',
   'Тяжёлая пехота гарнизона', 'Доктрина гарнизона: «Молотобоец» и импланты.',
   'Garrison heavy infantry', 'Garrison doctrine: Hammerer kit and implants.',
@@ -512,19 +540,33 @@ n('DHNodeExpeditionAirPrecision', X, b, 3, 1, 145, 'air-precision',
   unlocks=['aircraft-guided-bombs', 'aircraft-arm', 'aircraft-glide-cluster'])
 
 b = 'specials'
-# Tank + BTR earlier than Imp/Rep: tier 1 / lower cost; tank at T1.
+# ОБТ/БТР со старта на лифтах корпуса; узлы открывают премиум-обвесы + брошюры (2026-12-17).
 n('DHNodeExpeditionArmor', X, b, 1, 0, 70, 'armor',
   'Броня МБ-4', 'Комплекты МБ-4 / МБ-4Л раньше обычного.',
   'MB-4 armour', 'MB-4 / MB-4L kits earlier than usual.',
   unlocks=['armor-mb4', 'armor-mb4l'])
 n('DHNodeExpeditionAfv', X, b, 1, 1, 90, 'afv',
-  'БТР и ОБТ — раньше', 'Брошюры БТР/ОБТ и ключи; танк поднимается с трюма.',
-  'AFV and MBT — early', 'AFV/MBT pamphlets and keys; tank raises from the hold.',
-  unlocks=['afv-pamphlets', 'colonial-tank'], equipment=['DHVehicleDropPalletTankExpedition'])
+  'Обвесы ОБТ',
+  'Брошюры БТР/ОБТ и премиум-модули Colonial MBT: автопушка, огнемёт, миниган LTAAAP, ПТУР, ГЛ, сенсор, форсаж, артприцел и пакеты брони. ОБТ в трюме доступен со старта.',
+  'Colonial MBT modules',
+  'AFV/MBT pamphlets and premium Colonial MBT modules: autocannon, flamer, LTAAAP minigun, TOW, GL, sensors, overdrive, artillery sight and armour packs. The MBT itself is available from round start.',
+  unlocks=['afv-pamphlets', 'colonial-tank'],
+  hardpoints=['DHHardpointTankEmpireAutocannon', 'DHHardpointTankExpeditionFlamer', 'DHHardpointTankExpeditionMinigun',
+              'DHHardpointTankEmpireTOW', 'DHHardpointTankEmpireGrenadeLauncher', 'DHHardpointTankSensorArray',
+              'DHHardpointTankOverdrive', 'DHHardpointTankArtilleryModule', 'DHHardpointTankExpeditionArmorCaustic',
+              'DHHardpointTankExpeditionArmorConcussive', 'DHHardpointTankExpeditionArmorPaladin'])
 n('DHNodeExpeditionMedical', X, b, 2, 0, 80, 'medical',
   'Полевая хирургия', 'Хирургические наборы и стимуляторы.',
   'Field surgery', 'Surgery kits and combat stims.',
   requires=['DHNodeExpeditionArmor'], unlocks=['surgery', 'combat-stims'])
+n('DHNodeExpeditionApcModules', X, b, 2, 1, 90, 'apc-modules',
+  'Обвесы БТР',
+  'Премиум-модули Colonial APC: грузовой стеллаж, сигнальные ракеты, оптика и форсаж.',
+  'Colonial APC modules',
+  'Premium Colonial APC modules: freighter rack, flares, optics suite and overdrive.',
+  requires=['DHNodeExpeditionAfv'],
+  hardpoints=['DHHardpointAPCExpeditionFreight', 'DHHardpointAPCExpeditionFlare',
+              'DHHardpointAPCExpeditionOptics', 'DHHardpointAPCExpeditionOverdrive'])
 n('DHNodeExpeditionHeavyInfantry', X, b, 3, 0, 145, 'heavy-infantry',
   'Тяжёлая пехота', 'Доктрина десанта: МБ-4Т.',
   'Heavy infantry', 'Landing doctrine: MB-4T.',
@@ -553,7 +595,7 @@ def key(x):
 out = []
 for fac in (E, R, X):
     out.append(f'# --- {FAC_TITLE[fac]} ---\n')
-    for br in ORDER:
+    for br in ORDER_BY_FAC[fac]:
         nodes = [x for x in N if x['fac'] == fac and x['br'] == br]
         if not nodes:
             continue
@@ -572,7 +614,7 @@ for fac in (E, R, X):
                 L.append(f"  slot: {x['slot']}")
             L.append(f"  cost: {x['cost']}")
             f = x['f']
-            for k in ('requires', 'requiresAny', 'unlocks', 'equipment'):
+            for k in ('requires', 'requiresAny', 'unlocks', 'equipment', 'hardpoints'):
                 if f.get(k):
                     L.append(f"  {k}: [ {', '.join(f[k])} ]")
             for k in ('exclusive', 'discountCategory'):
@@ -601,7 +643,7 @@ if 'DHComputerCommandTreeExpedition' not in computers:
   - type: DHCommandTreeConsole
     faction: Expedition
   - type: AccessReader
-    access: [ [ DHExpeditionCorpsCommand ] ]
+    access: [ [ "DHExpeditionCorpsCommand" ] ]
   - type: PointLight
     radius: 1.5
     energy: 1.6
@@ -609,11 +651,13 @@ if 'DHComputerCommandTreeExpedition' not in computers:
 '''
 
 head = '''# DarkestHour: древо командования «Осады».
-# Shared skeleton (2026-12-17): intel → supply → fire → engineering → aviation → specials.
-# Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/CAS;
-# ONC chronite/OGC turrets/early AFV). Узлы — DHComputerCommandTree*.
-# 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина (requires + requiresAny).
+# Shared skeleton (2026-12-17): intel → supply → fire → engineering → aviation/air-defence → specials.
+# Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/ПВО+ПЗРК;
+# ONC chronite/OGC turrets/early AFV). Республика без авиации — слот 5 = ПВО и обнаружение.
+# Узлы — DHComputerCommandTree*. 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина.
 # unlocks / equipment / incomeBonus / maxBonus / elevatorTime / discount.
+# unlocks / equipment / hardpoints / incomeBonus / maxBonus / elevatorTime / discount.
+# ОБТ со старта у всех сторон; премиум-обвесы танка/БТР — через hardpoints узлов.
 # Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py. Код — DHCommandPointsSystem.
 # Очки также: POI + сдача intel (CMU/RMC) на DHComputerIntel* или DHHomeworldRelay*
 # (Империя/ОНК) — DHIntelSystem (PR #94).
@@ -625,7 +669,10 @@ ru = ['# Сгенерировано Tools/_DarkestHour/supply/gen_tree.py — п
       '## Древо командования: общий скелет (2026-12-17)']
 en = ['# Generated by Tools/_DarkestHour/supply/gen_tree.py — edit it there.', '',
       '## Command tree: shared skeleton (2026-12-17)']
+used_branches = {x['br'] for x in N}
 for br, (r, e) in BR.items():
+    if br not in used_branches:
+        continue
     ru.append(f'dh-command-branch-{br} = {r}')
     en.append(f'dh-command-branch-{br} = {e}')
 for x in N:

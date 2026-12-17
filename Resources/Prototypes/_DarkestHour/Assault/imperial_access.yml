@@ -1,6 +1,7 @@
 # Империя / ИМП: доступы, платы и шлюзы для носителя, транспорта и планетарных карт.
 # Базовый DHImperial — пехота и экипаж; Command/Supply уже использовались на авианосце.
-# Спрайты RMC — Structures/Doors/rmc_airlocks.yml (sec_door / com_door).
+# Спрайты: RMC sec/com/cargo (rmc_airlocks.yml) + CMU Midway hatch для carrier/transport (cmu_shuttle_airlocks.yml).
+# Звуки open/close/deny — /Audio/_RMC14/Machines/.
 
 - type: accessLevel
   id: DHImperial
@@ -82,23 +83,17 @@
   - type: AccessReader
     access: [["DHImperialTransport"]]
 
-# --- Standard / glass airlocks (mapping; RMC skins in rmc_airlocks.yml) ---
+# --- Airlocks: RMC skins (sec/com/cargo) + CMU Midway hatch for shuttle carrier/transport ---
 
 - type: entity
-  parent: AirlockSecurity
+  parent: DHAirlockRMCImperial
   id: DHAirlockImperial
   suffix: Imperial
-  components:
-  - type: Paintable
-    group: null
 
 - type: entity
-  parent: AirlockSecurityGlass
+  parent: DHAirlockRMCImperialGlass
   id: DHAirlockImperialGlass
   suffix: Imperial
-  components:
-  - type: Paintable
-    group: null
 
 - type: entity
   parent: DHAirlockImperial
@@ -119,7 +114,17 @@
       board: [ DHDoorElectronicsImperial ]
 
 - type: entity
-  parent: AirlockCommandGlass
+  parent: DHAirlockRMCCommand
+  id: DHAirlockImperialCommandLocked
+  suffix: Imperial Command, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialCommand ]
+
+# No RMC command-glass RSI; use security glass + command board.
+- type: entity
+  parent: DHAirlockRMCImperialGlass
   id: DHAirlockImperialCommandGlassLocked
   suffix: Imperial Command, Locked
   components:
@@ -128,16 +133,7 @@
       board: [ DHDoorElectronicsImperialCommand ]
 
 - type: entity
-  parent: AirlockCommand
-  id: DHAirlockImperialCommandLocked
-  suffix: Imperial Command, Locked
-  components:
-  - type: ContainerFill
-    containers:
-      board: [ DHDoorElectronicsImperialCommand ]
-
-- type: entity
-  parent: AirlockCargo
+  parent: DHAirlockRMCCargoGlass
   id: DHAirlockImperialSupplyLocked
   suffix: Imperial Supply, Locked
   components:
@@ -146,7 +142,7 @@
       board: [ DHDoorElectronicsImperialSupply ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockImperialCarrierLocked
   suffix: Imperial Carrier, Locked
   components:
@@ -155,7 +151,7 @@
       board: [ DHDoorElectronicsImperialCarrier ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockImperialCarrierGlassLocked
   suffix: Imperial Carrier, Glass, Locked
   components:
@@ -164,7 +160,7 @@
       board: [ DHDoorElectronicsImperialCarrier ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockImperialTransportLocked
   suffix: Imperial Transport, Locked
   components:
@@ -173,7 +169,7 @@
       board: [ DHDoorElectronicsImperialTransport ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockImperialTransportGlassLocked
   suffix: Imperial Transport, Glass, Locked
   components:

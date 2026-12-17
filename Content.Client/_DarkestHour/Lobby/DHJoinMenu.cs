@@ -22,11 +22,8 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 namespace Content.Client._DarkestHour.Lobby;
 
 /// <summary>
-/// Меню входа в идущий раунд (план осады п. 23, решения автора 2026-11-18 и 2026-11-20) — заменяет старое позднее
-/// присоединение: «Присоединиться» в лобби открывает его. Слева — категории цветом стороны (Империя — жёлтая,
-/// Республика — зелёная; ЗГА, Федерация Солара и ОНК — заготовки «скоро»; «Другие» — роли призраков для событий),
-/// справа — должности выбранной стороны со свободными местами. Наверху — режим, карта, время раунда, число игроков и
-/// «Наблюдать». Вход — та же команда <c>joingame</c>, что и раньше.
+/// Меню входа в идущий раунд (план осады п. 23) — «Присоединиться» в лобби.
+/// Живые фракции: Первая Империя / Соединённая Республика / ОНК + «Другие» (призраки событий).
 /// </summary>
 public sealed partial class DHJoinMenu : DefaultWindow
 {
@@ -38,21 +35,32 @@ public sealed partial class DHJoinMenu : DefaultWindow
     [Dependency] private IClientPreferencesManager _preferences = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
-    // Siege overhaul §15: join categories key off subdivision (ИМП / КРА / ЭК).
-    private const string EmpireSide = "dh-jobs-sub-imp";
-    private const string RepublicSide = "dh-jobs-sub-kra";
-    private const string OnkSide = "dh-jobs-sub-ek";
+    // Canonical latejoin buckets — one row per live faction (not legacy side/sub duplicates).
+    private const string EmpireSide = "dh-jobs-faction-empire";
+    private const string RepublicSide = "dh-jobs-faction-republic";
+    private const string OnkSide = "dh-jobs-faction-onc";
 
-    /// <summary>Категории в меню: сторона (вкладка отдела <c>dhSide</c>) или заготовка.</summary>
+    /// <summary>Legacy dhSide / subdivision keys fold into the three faction buckets.</summary>
+    private static readonly Dictionary<string, string> SideAliases = new()
+    {
+        [EmpireSide] = EmpireSide,
+        ["dh-jobs-side-empire"] = EmpireSide,
+        ["dh-jobs-sub-imp"] = EmpireSide,
+        [RepublicSide] = RepublicSide,
+        ["dh-jobs-side-republic"] = RepublicSide,
+        ["dh-jobs-sub-kra"] = RepublicSide,
+        [OnkSide] = OnkSide,
+        ["dh-jobs-side-expedition-corps"] = OnkSide,
+        ["dh-jobs-sub-ek"] = OnkSide,
+    };
+
+    /// <summary>Категории в меню: живая фракция или «Другие».</summary>
     private sealed record Category(string Key, string Name, Color Color, bool Placeholder, string? Hint);
 
     private static readonly Category[] KnownCategories =
     [
         new(EmpireSide, "dh-join-category-empire", Color.FromHex("#F2C230"), false, "dh-join-hint-empire"),
         new(RepublicSide, "dh-join-category-republic", Color.FromHex("#7FAE46"), false, "dh-join-hint-republic"),
-        new("dh-join-category-zga", "dh-join-category-zga", Color.FromHex("#8FCBE6"), true, null),
-        new("dh-join-category-solar", "dh-join-category-solar", Color.FromHex("#4F7FD6"), true, null),
-        // ОНК: Экспедиционный Корпус («Сигнал бедствия», решение автора 2026-12-04).
         new(OnkSide, "dh-join-category-onk", Color.FromHex("#A8A8A8"), false, "dh-join-hint-onk"),
     ];
 
@@ -114,7 +122,6 @@ public sealed partial class DHJoinMenu : DefaultWindow
         };
         left.AddChild(_categories);
         left.AddChild(new Control { VerticalExpand = true });
-        // Label не переносит строки — длинная подсказка в RichTextLabel.
         var note = new RichTextLabel { MaxWidth = 330 };
         note.SetMessage(Loc.GetString("dh-join-others-note"), defaultColor: Dim);
         left.AddChild(note);
@@ -173,6 +180,14 @@ public sealed partial class DHJoinMenu : DefaultWindow
         Rebuild();
     }
 
+    private static string? CanonicalSide(string? raw)
+    {
+        if (string.IsNullOrEmpty(raw))
+            return null;
+
+        return SideAliases.TryGetValue(raw, out var canon) ? canon : null;
+    }
+
     /// <summary>Сторона должности с высоким приоритетом у выбранного персонажа — она открыта первой.</summary>
     private string? PreferredSide()
     {
@@ -190,33 +205,60 @@ public sealed partial class DHJoinMenu : DefaultWindow
 
     private string? SideOf(ProtoId<JobPrototype> job)
     {
+        DepartmentPrototype? best = null;
         foreach (var department in _proto.EnumeratePrototypes<DepartmentPrototype>())
         {
-            if (department.Roles.Contains(job))
-                return department.DHSide?.Id ?? department.ID;
+            if (!department.Roles.Contains(job))
+                continue;
+
+            if (best == null || department.Weight > best.Weight)
+                best = department;
         }
 
-        return null;
+        if (best == null)
+            return null;
+
+        // Prefer faction mode key, then side, then alias fold.
+        if (best.DHMode is { } mode && CanonicalSide(mode.Id) is { } fromMode)
+            return fromMode;
+
+        if (best.DHSide is { } side && CanonicalSide(side.Id) is { } fromSide)
+            return fromSide;
+
+        return CanonicalSide(best.ID);
     }
 
-    /// <summary>Свободные должности по сторонам: сторона → (станция, отдел, должность, мест).</summary>
+    /// <summary>Свободные должности по фракциям: фракция → (станция, отдел, должность, мест).</summary>
     private Dictionary<string, List<(NetEntity Station, DepartmentPrototype Department, JobPrototype Job, int? Slots)>>
         CollectJobs()
     {
         var result = new Dictionary<string, List<(NetEntity, DepartmentPrototype, JobPrototype, int?)>>();
         var departments = _proto.EnumeratePrototypes<DepartmentPrototype>().ToArray();
         Array.Sort(departments, DepartmentUIComparer.Instance);
+        // Prefer higher-weight department when the same job appears in multiple boards.
+        var seenJobs = new HashSet<(NetEntity Station, string JobId)>();
 
         foreach (var (station, available) in _ticker.JobsAvailable)
         {
             foreach (var department in departments)
             {
-                var side = department.DHSide?.Id ?? department.ID;
+                if (department.EditorHidden)
+                    continue;
+
+                var side = SideOfDepartment(department);
+                if (side == null)
+                    continue;
+
                 var jobs = new List<JobPrototype>();
                 foreach (var jobId in department.Roles)
                 {
-                    if (available.ContainsKey(jobId) && _proto.TryIndex(jobId, out var job))
-                        jobs.Add(job);
+                    if (!available.ContainsKey(jobId) || !_proto.TryIndex(jobId, out var job))
+                        continue;
+
+                    if (!seenJobs.Add((station, job.ID)))
+                        continue;
+
+                    jobs.Add(job);
                 }
 
                 if (jobs.Count == 0)
@@ -241,35 +283,38 @@ public sealed partial class DHJoinMenu : DefaultWindow
         return result;
     }
 
+    private static string? SideOfDepartment(DepartmentPrototype department)
+    {
+        if (department.DHMode is { } mode && CanonicalSide(mode.Id) is { } fromMode)
+            return fromMode;
+
+        if (department.DHSide is { } side && CanonicalSide(side.Id) is { } fromSide)
+            return fromSide;
+
+        return null;
+    }
+
     private void Rebuild()
     {
         var bySide = CollectJobs();
 
-        // Стороны, которые сейчас есть в раунде, но не известны меню (например, «Восстание»), — после известных.
+        // Only the three live factions — never auto-add legacy side keys or «скоро» stubs.
         var categories = KnownCategories.ToList();
-        foreach (var side in bySide.Keys)
-        {
-            if (categories.All(c => c.Key != side))
-                categories.Add(new Category(side, side, OthersColor, false, null));
-        }
 
-        if (_selected == null || !bySide.ContainsKey(_selected))
-            _selected = categories.FirstOrDefault(c => bySide.ContainsKey(c.Key))?.Key;
+        if (_selected == null || !categories.Any(c => c.Key == _selected))
+            _selected = categories.FirstOrDefault(c => bySide.ContainsKey(c.Key))?.Key ?? EmpireSide;
 
         _categories.RemoveAllChildren();
         foreach (var category in categories)
         {
-            var open = !category.Placeholder && bySide.ContainsKey(category.Key);
-            var note = category.Placeholder
-                ? Loc.GetString("dh-join-soon")
-                : open
-                    ? FreeSlots(bySide[category.Key])
-                    : Loc.GetString("dh-join-closed");
+            var open = bySide.ContainsKey(category.Key);
+            var note = open
+                ? FreeSlots(bySide[category.Key])
+                : Loc.GetString("dh-join-closed");
             _categories.AddChild(CategoryButton(category, note, open, category.Key == _selected));
         }
 
-        // «Другие» — наборы событий третьей стороны (ассоциативный десантник, ЧВК LA-V): открывает окно записи.
-        // Записаться можно только наблюдателем — в окне это написано.
+        // «Другие» — наборы событий третьей стороны (ассоциативный десантник, ЧВК LA-V).
         var events = _thirdParty.Events.Count;
         var others = CategoryButton(new Category("others", "dh-join-category-others", OthersColor, events == 0, null),
             events == 0 ? Loc.GetString("dh-join-no-events") : Loc.GetString("dh-join-events", ("count", events)),

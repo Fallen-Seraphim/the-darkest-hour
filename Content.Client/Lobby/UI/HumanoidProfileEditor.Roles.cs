@@ -29,39 +29,60 @@ public sealed partial class HumanoidProfileEditor
 
     private readonly Dictionary<string, BoxContainer> _jobCategories;
 
-    // DarkestHour: вкладки режимов («Штурм», «Восстание») и сторон внутри них, как в RuCM/CMU.
+    // DarkestHour: вкладки фракций (Империя / Республика / ОНК) — отделы списком без вложенных сторон.
     private TabContainer? _dhModeTabs;
-    private readonly Dictionary<string, (TabContainer Tabs, Dictionary<string, BoxContainer> Sides)> _dhModes = new();
+    private readonly Dictionary<string, (Control Host, Dictionary<string, BoxContainer> Sides)> _dhModes = new();
     private readonly Dictionary<string, int> _dhSelectedSide = new();
     private int _dhSelectedMode;
 
     private const string DHOtherMode = "dh-jobs-mode-other";
 
-    /// <summary>Список отделов вкладки стороны (вкладки создаются по мере надобности).</summary>
+    private static bool DHIsFactionMode(string modeKey) =>
+        modeKey.StartsWith("dh-jobs-faction-", StringComparison.Ordinal);
+
+    /// <summary>Список отделов вкладки фракции/режима (вкладки создаются по мере надобности).</summary>
     private BoxContainer DHSideList(DepartmentPrototype department)
     {
         var modeKey = department.DHMode?.Id ?? DHOtherMode;
         if (!_dhModes.TryGetValue(modeKey, out var mode))
         {
-            var tabs = new TabContainer { VerticalExpand = true, HorizontalExpand = true };
-            _dhModeTabs!.AddChild(tabs);
-            _dhModeTabs.SetTabTitle(_dhModeTabs.ChildCount - 1, Loc.GetString(modeKey));
-            mode = (tabs, new Dictionary<string, BoxContainer>());
+            if (DHIsFactionMode(modeKey))
+            {
+                // Flat faction tab: departments scroll directly under the faction (no ИМП/КРА/ЭК nest).
+                var list = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
+                var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+                scroll.AddChild(list);
+                _dhModeTabs!.AddChild(scroll);
+                _dhModeTabs.SetTabTitle(_dhModeTabs.ChildCount - 1, Loc.GetString(modeKey));
+                mode = (scroll, new Dictionary<string, BoxContainer> { ["_"] = list });
+            }
+            else
+            {
+                var tabs = new TabContainer { VerticalExpand = true, HorizontalExpand = true };
+                _dhModeTabs!.AddChild(tabs);
+                _dhModeTabs.SetTabTitle(_dhModeTabs.ChildCount - 1, Loc.GetString(modeKey));
+                mode = (tabs, new Dictionary<string, BoxContainer>());
+            }
+
             _dhModes[modeKey] = mode;
         }
 
+        if (DHIsFactionMode(modeKey))
+            return mode.Sides["_"];
+
         var sideKey = department.DHSide?.Id ?? department.Name.Id;
-        if (!mode.Sides.TryGetValue(sideKey, out var list))
+        if (!mode.Sides.TryGetValue(sideKey, out var sideList))
         {
-            list = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
+            sideList = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
             var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
-            scroll.AddChild(list);
-            mode.Tabs.AddChild(scroll);
-            mode.Tabs.SetTabTitle(mode.Tabs.ChildCount - 1, Loc.GetString(sideKey));
-            mode.Sides[sideKey] = list;
+            scroll.AddChild(sideList);
+            var tabs = (TabContainer) mode.Host;
+            tabs.AddChild(scroll);
+            tabs.SetTabTitle(tabs.ChildCount - 1, Loc.GetString(sideKey));
+            mode.Sides[sideKey] = sideList;
         }
 
-        return list;
+        return sideList;
     }
 
     private void DHRememberJobTabs()
@@ -72,7 +93,8 @@ public sealed partial class HumanoidProfileEditor
         _dhSelectedMode = _dhModeTabs.CurrentTab;
         foreach (var (key, mode) in _dhModes)
         {
-            _dhSelectedSide[key] = mode.Tabs.CurrentTab;
+            if (mode.Host is TabContainer tabs)
+                _dhSelectedSide[key] = tabs.CurrentTab;
         }
     }
 
@@ -84,8 +106,11 @@ public sealed partial class HumanoidProfileEditor
         _dhModeTabs.CurrentTab = Math.Clamp(_dhSelectedMode, 0, _dhModeTabs.ChildCount - 1);
         foreach (var (key, mode) in _dhModes)
         {
-            if (_dhSelectedSide.TryGetValue(key, out var side) && mode.Tabs.ChildCount > 0)
-                mode.Tabs.CurrentTab = Math.Clamp(side, 0, mode.Tabs.ChildCount - 1);
+            if (mode.Host is not TabContainer tabs || tabs.ChildCount == 0)
+                continue;
+
+            if (_dhSelectedSide.TryGetValue(key, out var side))
+                tabs.CurrentTab = Math.Clamp(side, 0, tabs.ChildCount - 1);
         }
     }
 

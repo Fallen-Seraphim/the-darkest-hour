@@ -2,6 +2,8 @@
 # станции при создании). Станция висит на низкой орбите над REP-27-5D — морозным спутником газового гиганта
 # REP-27-5. К звезде не подлететь: радиация. В верхние слои гигантов можно нырнуть за газом; глубже — выталкивает.
 
+# Legacy home-system binder for non-Siege NT stations. REP-27 is hidden from round-start pools;
+# Walden Assault uses DHPlanetBase → VAL-* instead. Kept for admin / non-Assault presets.
 - type: entity
   id: BaseStationDHHomeSystem
   abstract: true
@@ -12,8 +14,10 @@
 - type: dhStarSystem
   id: DHSystemREP27
   name: dh-star-system-rep27
-  # «Штурм»: станции больше нет — система получает свою карту при старте раунда, как остальные.
+  # Legacy siege theatre (REP-27 / Terminus). Hidden from round-start maps + rift nav;
+  # prototypes kept for admin/forced use. Active default is Walden VAL-*.
   home: false
+  hidden: true
   bodies:
   - id: Star
     name: dh-celestial-rep27

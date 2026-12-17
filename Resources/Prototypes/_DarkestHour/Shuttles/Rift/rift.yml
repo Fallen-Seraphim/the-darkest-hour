@@ -179,11 +179,12 @@
   - type: StaticPrice
     price: 800
 
-# Звёздные системы: для каждой при старте раунда создаётся своя карта. Названия — заглушки, автор переименует.
-# Тела — заглушки, автор переделает. Координаты — метры от центра карты системы (точки прибытия у центра).
+# Legacy rift/siege star-system stubs. Hidden from round-start maps + rift nav (Walden VAL-* is the active theatre).
+# Prototypes kept for admin/forced use. Coordinates — metres from system map origin.
 - type: dhStarSystem
   id: DHSystemTau
   name: dh-star-system-tau
+  hidden: true
   bodies:
   - id: Star
     name: dh-celestial-tau
@@ -255,6 +256,7 @@
 - type: dhStarSystem
   id: DHSystemVarda
   name: dh-star-system-varda
+  hidden: true
   bodies:
   - id: Star
     name: dh-celestial-varda
@@ -289,6 +291,7 @@
 - type: dhStarSystem
   id: DHSystemHelios
   name: dh-star-system-helios
+  hidden: true
   bodies:
   - id: Star
     name: dh-celestial-helios

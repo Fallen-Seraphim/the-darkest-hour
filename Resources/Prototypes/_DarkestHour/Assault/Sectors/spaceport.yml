@@ -38,8 +38,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     # Космопорт 5 Z: −1 топливный склад, 0 ВПП, +1 эстакада, +2 башня, +3 купол.
     underground: /Maps/_DarkestHour/Assault/Sectors/spaceport_m1.yml
     levels:

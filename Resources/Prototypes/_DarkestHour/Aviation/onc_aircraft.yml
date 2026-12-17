@@ -5,7 +5,7 @@
   parent: DHFighterAircraft
   id: DHOncFighterAircraft
   name: ONC Strizh fighter
-  description: An ONC light fighter with a Soviet delta-wing silhouette in Prodigy grey, marked with the 24-star roundel.
+  description: An ONC light fighter with a Soviet delta-wing silhouette in colonial grey, marked with the 24-star roundel.
   components:
   - type: Sprite
     sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_fighter.rsi
@@ -35,7 +35,7 @@
   parent: DHAttackAircraft
   id: DHOncAttackAircraft
   name: ONC Grach strike aircraft
-  description: An ONC armoured strike aircraft after Soviet attack-jet lines — straight wing, twin wing-root engines, Prodigy grey with 24-star roundels.
+  description: An ONC armoured strike aircraft after Soviet attack-jet lines — straight wing, twin wing-root engines, colonial grey with 24-star roundels.
   components:
   - type: Sprite
     sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_attack.rsi
@@ -65,7 +65,7 @@
   parent: DHHeavyFighterAircraft
   id: DHOncHeavyFighterAircraft
   name: ONC Tempest heavy fighter
-  description: An ONC heavy fighter with a Eurofighter-like canard-delta silhouette in Prodigy grey, marked with the 24-star roundel.
+  description: An ONC heavy fighter with a Eurofighter-like canard-delta silhouette in colonial grey, marked with the 24-star roundel.
   components:
   - type: Sprite
     sprite: _DarkestHour/Vehicles/Aircraft/ONC/onc_heavy_fighter.rsi

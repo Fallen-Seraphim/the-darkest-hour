@@ -131,7 +131,7 @@
     access: [["DHRepublicTransport"]]
 
 - type: entity
-  parent: AirlockCargo
+  parent: DHAirlockRMCCargoGlass
   id: DHAirlockRepublicSupplyLocked
   suffix: Republic Supply, Locked
   components:
@@ -140,7 +140,7 @@
       board: [ DHDoorElectronicsRepublicSupply ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRepublicCarrierLocked
   suffix: Republic Carrier, Locked
   components:
@@ -149,7 +149,7 @@
       board: [ DHDoorElectronicsRepublicCarrier ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockRepublicCarrierGlassLocked
   suffix: Republic Carrier, Glass, Locked
   components:
@@ -158,7 +158,7 @@
       board: [ DHDoorElectronicsRepublicCarrier ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockRepublicTransportLocked
   suffix: Republic Transport, Locked
   components:
@@ -167,7 +167,7 @@
       board: [ DHDoorElectronicsRepublicTransport ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockRepublicTransportGlassLocked
   suffix: Republic Transport, Glass, Locked
   components:

@@ -46,8 +46,9 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    # Walden default conflict VAL-7-B (lobby vote rematches System/Body at Assault start).
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m1.yml
     levels:
       -2: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m2.yml
@@ -98,15 +99,16 @@
           Empire: dh-assault-briefing-military-base-empire
       - type: StationJobs
         availableJobs:
-          # Тотальная переработка §15 — Республика обороняется (расширенные MG/инж за счёт экипажа носителя).
+          # Республика обороняется — общий каркас staff + 3 отряда (Alpha/Bravo/Charlie).
           # Командование
           DHGarrisonCommander: [ 1, 1 ]
           DHGarrisonInfantryOfficer: [ 1, 1 ]
           DHGarrisonEngineeringOfficer: [ 1, 1 ]
           DHGarrisonScoutOfficer: [ 1, 1 ]
           DHGarrisonEWOfficer: [ 1, 1 ]
-          DHGarrisonOfficer: [ 4, 4 ] # командиры отрядов (стартовые СО)
           DHGarrisonSupportOfficer: [ 1, 1 ]
+          DHGarrisonQuartermaster: [ 1, 1 ]
+          DHGarrisonOfficer: [ 3, 3 ] # командиры отрядов (стартовые СО)
           # Вспом. поддержка
           DHGarrisonTankCommander: [ 1, 1 ]
           DHGarrisonTankCrew: [ 2, 2 ]
@@ -115,10 +117,10 @@
           DHGarrisonMortarOperator: [ 1, 1 ]
           DHGarrisonFieldArtillerist: [ 2, 2 ]
           DHGarrisonAAGunner: [ 3, 3 ]
-          # Пехота — 4 отряда; оборона: MG 2/отряд, инж 3/отряд (см. internal/faction-roles-lobby.md)
-          DHGarrisonMachinegunner: [ 8, 8 ]
-          DHGarrisonSapper: [ 12, 12 ]
-          DHGarrisonMedic: [ 8, 8 ]
+          # Пехота — 3 отряда; оборона: MG 2/отряд, инж 3/отряд
+          DHGarrisonMachinegunner: [ 6, 6 ]
+          DHGarrisonSapper: [ 9, 9 ]
+          DHGarrisonMedic: [ 6, 6 ]
           DHGarrisonSniper: [ 2, 2 ]
           DHGarrisonFlamer: [ 2, 2 ]
           DHGarrisonRifleman: [ -1, -1 ]

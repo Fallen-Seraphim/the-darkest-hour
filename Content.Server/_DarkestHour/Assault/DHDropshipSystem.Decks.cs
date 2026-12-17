@@ -142,6 +142,11 @@ public sealed partial class DHDropshipSystem
             PlaceDeck(ship, roof, roofMap, position, rotation, false);
         if (comp.Underside is { } underside && Exists(underside))
             PlaceDeck(ship, underside, groundMap, position, rotation, true);
+
+        // Hangar floor + landing gear: keep gear fixtures from shoving the Dynamic carrier.
+        if (comp.State is (DHDropshipState.Docked or DHDropshipState.Departing) &&
+            comp.Hangar != null && groundMap != null)
+            ParkGearCollisions(ship, collide: false);
     }
 
     private void PlaceDeck(Entity<DHDropshipComponent> ship, EntityUid deck, EntityUid? map, Vector2 position,
