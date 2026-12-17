@@ -3,12 +3,12 @@ dh-jobs-mode-uprising = Uprising
 dh-jobs-mode-other = Other
 dh-jobs-mode-distress = Distress Signal
 
-# Siege faction tabs (total overhaul §3 / §15)
-dh-jobs-faction-empire = Empire
-dh-jobs-faction-republic = Republic
+# Siege faction tabs (Walden / total overhaul)
+dh-jobs-faction-empire = First Empire
+dh-jobs-faction-republic = United Republic
 dh-jobs-faction-onc = ONC
 
-# Subdivisions
+# Subdivisions (legacy keys; not shown as nested tabs)
 dh-jobs-sub-imp = IMC
 dh-jobs-sub-kra = RAC
 dh-jobs-sub-ek = ONC EC

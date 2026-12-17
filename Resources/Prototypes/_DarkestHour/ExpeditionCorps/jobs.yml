@@ -1,5 +1,6 @@
 # Экспедиционный Корпус ОНК (решение автора 2026-12-04): должности «Сигнала бедствия». Пока только этот режим.
 
+# Скрыто из UI персонажа / latejoin: осада использует DHEK* departments в overhaul_roles.yml.
 - type: department
   id: DHExpeditionCorps
   name: dh-department-expedition-corps
@@ -10,6 +11,7 @@
   dhModeOrder: 3
   dhSide: dh-jobs-side-expedition-corps
   dhSideOrder: 1
+  editorHidden: true
   dhComponents: # эмоция боевого клича своей стороны
   - type: DHOnkWarcry
   roles:
