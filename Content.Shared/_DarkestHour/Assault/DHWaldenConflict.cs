@@ -41,11 +41,15 @@ public sealed partial class DHWaldenConflictRuleComponent : Component
     public bool EnableVote = true;
 
     /// <summary>
-    /// Factions that already received their Black Queen / S.A.L.I.Z.A.I.N. / M.A.R.S. wake announce this round.
+    /// When to fire Black Queen / S.A.L.I.Z.A.I.N. / M.A.R.S. faction announces (round start + delay).
     /// Server-only; not networked / not map-serialized.
     /// </summary>
     [ViewVariables]
-    public HashSet<DHAssaultFaction> WakeAnnounced = new();
+    public TimeSpan? WakeAt;
+
+    /// <summary>True after the delayed faction wake announces have been sent this round.</summary>
+    [ViewVariables]
+    public bool WakeFired;
 }
 
 [Serializable, NetSerializable]
