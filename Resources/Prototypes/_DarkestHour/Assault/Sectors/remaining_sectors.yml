@@ -31,8 +31,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam_p1.yml
     levelLinks:
@@ -109,8 +109,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_p1.yml
@@ -197,8 +197,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m1.yml
     levels:
       -2: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m2.yml
@@ -273,8 +273,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p1.yml
       2: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p2.yml
@@ -343,8 +343,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls_p1.yml
     levelLinks:
@@ -409,8 +409,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_p1.yml
@@ -492,8 +492,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     underground: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_p1.yml

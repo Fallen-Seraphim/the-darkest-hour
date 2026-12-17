@@ -37,7 +37,7 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
 
     private int _nextMarkerId = 1;
 
-    /// <summary>Активный конфликт раунда (stub; голосование — отдельно).</summary>
+    /// <summary>Активный конфликт раунда (VAL-7 / VAL-18 / VAL-24). Wired by DHWaldenConflictSystem.</summary>
     public string? ActiveConflictId { get; set; } = "VAL-7";
 
     private sealed class MarkerEntry
