@@ -36,6 +36,24 @@
     },
     {
       "name": "optic8x"
+    },
+    {
+      "name": "bipod"
+    },
+    {
+      "name": "handstop"
+    },
+    {
+      "name": "laser"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "optic3x"
+    },
+    {
+      "name": "opticholo"
     }
   ]
 }

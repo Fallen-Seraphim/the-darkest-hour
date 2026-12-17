@@ -30,6 +30,39 @@
     },
     {
       "name": "optic4x"
+    },
+    {
+      "name": "bipod"
+    },
+    {
+      "name": "compensator"
+    },
+    {
+      "name": "flashhider"
+    },
+    {
+      "name": "handstop"
+    },
+    {
+      "name": "laser"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "longbarrel"
+    },
+    {
+      "name": "muzzlebrake"
+    },
+    {
+      "name": "optic3x"
+    },
+    {
+      "name": "opticholo"
+    },
+    {
+      "name": "suppressed"
     }
   ]
 }
