@@ -6,11 +6,12 @@
   components:
   - type: Sprite
     sprite: Clothing/Back/Satchels/satchel.rsi
+  # DarkestHour (2026-12-17): CMU slot strip (same area as old fragmented satchel grid).
   - type: Storage
     grid:
-    - 0,0,1,3
-    - 3,0,6,3
-    - 8,0,9,3
+    - 0,0,31,0
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 - type: entity
   parent: ClothingBackpackSatchel

@@ -23,15 +23,17 @@
   parent: ClothingBeltBase
   id: ClothingBeltStorageBase
   components:
+  # DarkestHour (2026-12-17): CMU/RMC 1-row slot strip + fixed 1×1 cells (was vertical tetris strip).
   - type: Storage
     maxItemSize: Normal
-    defaultStorageOrientation: Vertical
     grid:
-    - 0,0,7,1
+    - 0,0,7,0
+  - type: DHFixedItemSizeStorage
+    size: 1,1
   - type: Item
     size: Ginormous
     shape:
-    - 0,0,7,1
+    - 0,0,7,0
   - type: ContainerContainer
     containers:
       storagebase: !type:Container

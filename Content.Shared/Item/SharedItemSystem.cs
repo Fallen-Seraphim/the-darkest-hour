@@ -1,3 +1,4 @@
+using Content.Shared._DarkestHour.Storage;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Verbs;
@@ -17,10 +18,13 @@ public abstract partial class SharedItemSystem : EntitySystem
     [Dependency] protected SharedContainerSystem Container = default!;
 
     private readonly List<ItemSizePrototype> _sortedSizes = [];
+    private EntityQuery<DHFixedItemSizeStorageComponent> _fixedItemSizeStorageQuery;
 
     public override void Initialize()
     {
         base.Initialize();
+
+        _fixedItemSizeStorageQuery = GetEntityQuery<DHFixedItemSizeStorageComponent>();
 
         ProtoMan.PrototypesReloaded += OnPrototypesReloaded;
 
@@ -260,6 +264,31 @@ public abstract partial class SharedItemSystem : EntitySystem
     }
 
     /// <summary>
+    /// Gets the shape of an item for a specific storage container.
+    /// CMU/RMC slot bags with <see cref="DHFixedItemSizeStorageComponent"/> force a fixed cell size.
+    /// </summary>
+    public IReadOnlyList<Box2i> GetItemShape(Entity<StorageComponent?> storage, Entity<ItemComponent?> uid)
+    {
+        if (!Resolve(uid, ref uid.Comp))
+            return new Box2i[] { };
+
+        if (_fixedItemSizeStorageQuery.TryComp(storage, out var fixedComp))
+        {
+            // Match RMC FixedItemSizeStorage: Size is cell dimensions; FromDimensions uses Size-1.
+            var size = fixedComp.Size;
+            if (size.X < 1)
+                size.X = 1;
+            if (size.Y < 1)
+                size.Y = 1;
+
+            fixedComp.CachedSize ??= [Box2i.FromDimensions(Vector2i.Zero, size - Vector2i.One)];
+            return fixedComp.CachedSize;
+        }
+
+        return uid.Comp.Shape ?? GetSizePrototype(uid.Comp.Size).DefaultShape;
+    }
+
+    /// <summary>
     /// Gets the default shape of an item.
     /// </summary>
     public IReadOnlyList<Box2i> GetItemShape(ItemComponent component)
@@ -276,6 +305,17 @@ public abstract partial class SharedItemSystem : EntitySystem
     }
 
     /// <summary>
+    /// Gets the shape of an item in a storage, adjusting for rotation and offset.
+    /// </summary>
+    public IReadOnlyList<Box2i> GetAdjustedItemShape(
+        Entity<StorageComponent?> storage,
+        Entity<ItemComponent?> entity,
+        ItemStorageLocation location)
+    {
+        return GetAdjustedItemShape(storage, entity, location.Rotation, location.Position);
+    }
+
+    /// <summary>
     /// Gets the shape of an item, adjusting for rotation and offset.
     /// </summary>
     public IReadOnlyList<Box2i> GetAdjustedItemShape(Entity<ItemComponent?> entity, Angle rotation, Vector2i position)
@@ -288,9 +328,38 @@ public abstract partial class SharedItemSystem : EntitySystem
         return adjustedShapes;
     }
 
+    /// <summary>
+    /// Gets the shape of an item in a storage, adjusting for rotation and offset.
+    /// </summary>
+    public IReadOnlyList<Box2i> GetAdjustedItemShape(
+        Entity<StorageComponent?> storage,
+        Entity<ItemComponent?> entity,
+        Angle rotation,
+        Vector2i position)
+    {
+        if (!Resolve(entity, ref entity.Comp))
+            return [];
+
+        var adjustedShapes = new List<Box2i>();
+        GetAdjustedItemShape(adjustedShapes, storage, entity, rotation, position);
+        return adjustedShapes;
+    }
+
     public void GetAdjustedItemShape(List<Box2i> adjustedShapes, Entity<ItemComponent?> entity, Angle rotation, Vector2i position)
     {
-        var shapes = GetItemShape(entity);
+        GetAdjustedItemShape(adjustedShapes, default, entity, rotation, position);
+    }
+
+    public void GetAdjustedItemShape(
+        List<Box2i> adjustedShapes,
+        Entity<StorageComponent?> storage,
+        Entity<ItemComponent?> entity,
+        Angle rotation,
+        Vector2i position)
+    {
+        var shapes = storage.Owner != default
+            ? GetItemShape(storage, entity)
+            : GetItemShape(entity);
         var boundingShape = shapes.GetBoundingBox();
         var boundingCenter = ((Box2) boundingShape).Center;
         var matty = Matrix3Helpers.CreateTransform(boundingCenter, rotation);

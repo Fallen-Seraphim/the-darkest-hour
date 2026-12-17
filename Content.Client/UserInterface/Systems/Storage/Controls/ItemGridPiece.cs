@@ -17,6 +17,8 @@ public sealed class ItemGridPiece : Control, IEntityControl
     private readonly List<(Texture, Vector2)> _texturesPositions = new();
 
     public readonly EntityUid Entity;
+    /// <summary>Storage this piece is drawn for; used for CMU fixed-slot shape.</summary>
+    public EntityUid? StorageEntity;
     public ItemStorageLocation Location;
     public ItemGridPieceMarks? Marked;
 
@@ -48,7 +50,7 @@ public sealed class ItemGridPiece : Control, IEntityControl
     private Texture? _markedSecondTexture;
     #endregion
 
-    public ItemGridPiece(Entity<ItemComponent> entity, ItemStorageLocation location,  IEntityManager entityManager)
+    public ItemGridPiece(Entity<ItemComponent> entity, ItemStorageLocation location, IEntityManager entityManager, EntityUid? storageEntity = null)
     {
         IoCManager.InjectDependencies(this);
 
@@ -56,6 +58,7 @@ public sealed class ItemGridPiece : Control, IEntityControl
         _storageController = UserInterfaceManager.GetUIController<StorageUIController>();
 
         Entity = entity.Owner;
+        StorageEntity = storageEntity;
         Location = location;
 
         Visible = true;
@@ -111,7 +114,10 @@ public sealed class ItemGridPiece : Control, IEntityControl
             return;
         }
 
-        var adjustedShape = _entityManager.System<ItemSystem>().GetAdjustedItemShape((Entity, itemComponent), Location.Rotation, Vector2i.Zero);
+        var itemSystem = _entityManager.System<ItemSystem>();
+        var adjustedShape = StorageEntity is { } storage
+            ? itemSystem.GetAdjustedItemShape((storage, null), (Entity, itemComponent), Location.Rotation, Vector2i.Zero)
+            : itemSystem.GetAdjustedItemShape((Entity, itemComponent), Location.Rotation, Vector2i.Zero);
         var boundingGrid = adjustedShape.GetBoundingBox();
         var size = _centerTexture!.Size * 2 * UIScale;
 
@@ -291,9 +297,13 @@ public sealed class ItemGridPiece : Control, IEntityControl
         }
     }
 
-    public static Vector2 GetCenterOffset(Entity<ItemComponent?> entity, ItemStorageLocation location, IEntityManager entMan)
+    public static Vector2 GetCenterOffset(Entity<ItemComponent?> entity, ItemStorageLocation location, IEntityManager entMan, EntityUid? storageEntity = null)
     {
-        var boxSize = entMan.System<ItemSystem>().GetAdjustedItemShape(entity, location).GetBoundingBox().Size;
+        var itemSystem = entMan.System<ItemSystem>();
+        var shape = storageEntity is { } storage
+            ? itemSystem.GetAdjustedItemShape((storage, null), entity, location)
+            : itemSystem.GetAdjustedItemShape(entity, location);
+        var boxSize = shape.GetBoundingBox().Size;
         var actualSize = new Vector2(boxSize.X + 1, boxSize.Y + 1);
         return actualSize * new Vector2i(8, 8);
     }

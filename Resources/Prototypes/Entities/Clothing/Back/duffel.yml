@@ -8,8 +8,11 @@
     sprite: Clothing/Back/Duffels/duffel.rsi
   - type: Storage
     maxItemSize: Huge
+    # DarkestHour (2026-12-17): CMU slot strip (same area as old 8×5 tetris grid).
     grid:
-    - 0,0,7,4
+    - 0,0,39,0
+  - type: DHFixedItemSizeStorage
+    size: 1,1
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 0.9
@@ -174,7 +177,9 @@
     damageCoefficient: 0.1
   - type: Storage
     grid:
-    - 0,0,8,4
+    - 0,0,44,0 # was 9×5 tetris; CMU slot strip
+  - type: DHFixedItemSizeStorage
+    size: 1,1
 
 - type: entity
   parent: [ ClothingBackpackDuffelSyndicate, BaseSyndicateContraband ]
