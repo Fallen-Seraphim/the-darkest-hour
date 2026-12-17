@@ -481,7 +481,7 @@ public sealed partial class StorageWindow : BaseWindow
 
             if (_entity.TryGetComponent<ItemComponent>(ent, out var itemEntComponent))
             {
-                var gridPiece = new ItemGridPiece((ent, itemEntComponent), loc, _entity)
+                var gridPiece = new ItemGridPiece((ent, itemEntComponent), loc, _entity, StorageEntity)
                 {
                     MinSize = size,
                     Marked = IsMarked(ent),
@@ -583,7 +583,9 @@ public sealed partial class StorageWindow : BaseWindow
 
         var origin = GetMouseGridPieceLocation((currentEnt, itemComp), currentLocation);
 
+        var storageEnt = (StorageEntity.Value, (StorageComponent?) storageComponent);
         var itemShape = itemSystem.GetAdjustedItemShape(
+            storageEnt,
             (currentEnt, itemComp),
             currentLocation.Rotation,
             origin);
@@ -605,7 +607,7 @@ public sealed partial class StorageWindow : BaseWindow
 
             foreach (var location in locations.Value)
             {
-                var shape = itemSystem.GetAdjustedItemShape(currentEnt, location);
+                var shape = itemSystem.GetAdjustedItemShape(storageEnt, currentEnt, location);
                 var bound = shape.GetBoundingBox();
 
                 var spotFree = storageSystem.ItemFitsInGridLocation(currentEnt, StorageEntity.Value, location);
@@ -666,7 +668,7 @@ public sealed partial class StorageWindow : BaseWindow
         var textureSize = (Vector2) _emptyTexture!.Size * 2;
         var position = ((UserInterfaceManager.MousePositionScaled.Position
                          - _backgroundGrid.GlobalPosition
-                         - ItemGridPiece.GetCenterOffset(entity, location, _entity) * 2
+                         - ItemGridPiece.GetCenterOffset(entity, location, _entity, StorageEntity) * 2
                          + textureSize / 2f)
                         / textureSize).Floored() + origin;
         return position;

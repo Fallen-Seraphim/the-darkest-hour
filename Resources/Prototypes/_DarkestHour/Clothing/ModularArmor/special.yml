@@ -84,7 +84,9 @@
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,5,1
+    - 0,0,5,0 # 6 CMU-style slots
+  - type: DHFixedItemSizeStorage
+    size: 1,1
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
@@ -111,10 +113,12 @@
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,7,1
+    - 0,0,3,0 # 4 tank slots
     whitelist:
       tags:
       - DHFlamerTank
+  - type: DHFixedItemSizeStorage
+    size: 1,1
   - type: ContainerContainer
     containers:
       storagebase: !type:Container

@@ -1339,7 +1339,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
         if (storageEnt.Comp.StoredItems.TryGetValue(itemEnt.Owner, out var existing))
         {
-            AddOccupied(itemEnt, existing, _ignored);
+            AddOccupied(storageEnt, itemEnt, existing, _ignored);
         }
 
         // This uses a faster path than the typical codepaths
@@ -1350,7 +1350,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         // means we can skip getting the item's rotated shape at all if the tile is occupied.
         // This mostly makes heavy checks (e.g. area insert) much, much faster.
         var fastPath = false;
-        var itemShape = ItemSystem.GetItemShape(itemEnt);
+        var itemShape = ItemSystem.GetItemShape(storageEnt, itemEnt);
         var fastAngles = itemShape.Count == 1;
 
         if (itemShape.Count == 1 && itemShape[0].Contains(Vector2i.Zero))
@@ -1417,7 +1417,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
                         }
 
                         _itemShape.Clear();
-                        ItemSystem.GetAdjustedItemShape(_itemShape, itemEnt, angle, position);
+                        ItemSystem.GetAdjustedItemShape(_itemShape, storageEnt, itemEnt, angle, position);
 
                         if (ItemFitsInGridLocation(storageEnt.Comp.OccupiedGrid, _itemShape, _ignored))
                         {
@@ -1583,13 +1583,13 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (!gridBounds.Contains(position))
             return false;
 
-        var itemShape = ItemSystem.GetAdjustedItemShape(itemEnt, rotation, position);
+        var itemShape = ItemSystem.GetAdjustedItemShape(storageEnt, itemEnt, rotation, position);
         // Ignore the item's existing location for fitting purposes.
         _ignored.Clear();
 
         if (storageEnt.Comp.StoredItems.TryGetValue(itemEnt.Owner, out var existing))
         {
-            AddOccupied(itemEnt, existing, _ignored);
+            AddOccupied(storageEnt, itemEnt, existing, _ignored);
         }
 
         return ItemFitsInGridLocation(storageEnt.Comp.OccupiedGrid, itemShape, _ignored);
@@ -1646,14 +1646,18 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
     private void AddOccupiedEntity(Entity<StorageComponent> storageEnt, Entity<ItemComponent?> itemEnt, ItemStorageLocation location)
     {
-        AddOccupied(itemEnt, location, storageEnt.Comp.OccupiedGrid);
+        AddOccupied(storageEnt, itemEnt, location, storageEnt.Comp.OccupiedGrid);
 
         Dirty(storageEnt);
     }
 
-    private void AddOccupied(Entity<ItemComponent?> itemEnt, ItemStorageLocation location, Dictionary<Vector2i, ulong> occupied)
+    private void AddOccupied(
+        Entity<StorageComponent?> storageEnt,
+        Entity<ItemComponent?> itemEnt,
+        ItemStorageLocation location,
+        Dictionary<Vector2i, ulong> occupied)
     {
-        var adjustedShape = ItemSystem.GetAdjustedItemShape((itemEnt.Owner, itemEnt.Comp), location);
+        var adjustedShape = ItemSystem.GetAdjustedItemShape(storageEnt, (itemEnt.Owner, itemEnt.Comp), location);
         AddOccupied(adjustedShape, occupied);
     }
 
@@ -1730,7 +1734,10 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
     private void RemoveOccupiedEntity(Entity<StorageComponent> storageEnt, Entity<ItemComponent?> itemEnt, ItemStorageLocation location)
     {
-        var adjustedShape = ItemSystem.GetAdjustedItemShape((itemEnt.Owner, itemEnt.Comp), location);
+        var adjustedShape = ItemSystem.GetAdjustedItemShape(
+            (storageEnt.Owner, storageEnt.Comp),
+            (itemEnt.Owner, itemEnt.Comp),
+            location);
 
         RemoveOccupied(adjustedShape, storageEnt.Comp.OccupiedGrid);
 
@@ -1783,7 +1790,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         {
             if (!_itemQuery.TryGetComponent(item, out var itemComp))
                 continue;
-            sum += ItemSystem.GetItemShape((item, itemComp)).GetArea();
+            sum += ItemSystem.GetItemShape(entity, (item, itemComp)).GetArea();
         }
 
         return sum;
