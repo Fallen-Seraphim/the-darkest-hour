@@ -723,6 +723,13 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 selected.Add(uid.Value);
         }
 
+        // Surface strikes (orbit → ground) go through crewed space turrets (FCC/TCC), not breech OB.
+        if (ent.Comp.Role == DHGunRole.Artillery)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-heavy-gun-use-turrets"), ent, args.Actor);
+            return;
+        }
+
         Strike? template = null;
         if (ent.Comp.Role == DHGunRole.AntiOrbital)
         {
@@ -739,22 +746,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         }
         else
         {
-            var bodyId = args.Body;
-            var reachable = ArtilleryBodies(ent).Find(r => r.Body.Id == bodyId);
-            if (bodyId == null || reachable.Body == null ||
-                _landing.GetSurface(reachable.System.ID, reachable.Body.Id) is not { } surface ||
-                !float.IsFinite(args.Position.X) || !float.IsFinite(args.Position.Y) ||
-                MathF.Abs(args.Position.X) > ent.Comp.TargetZone || MathF.Abs(args.Position.Y) > ent.Comp.TargetZone)
-            {
-                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
-                return;
-            }
-
-            template = new Strike
-            {
-                Role = DHGunRole.Artillery,
-                Target = new MapCoordinates(args.Position, Transform(surface).MapID),
-            };
+            _popup.PopupEntity(Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
+            return;
         }
 
         var fired = 0;

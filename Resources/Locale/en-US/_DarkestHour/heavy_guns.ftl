@@ -19,6 +19,7 @@ dh-heavy-gun-status-empty = no shell
 dh-heavy-gun-status-ready = ready, {$warhead}
 
 dh-heavy-gun-need-seat = Sit down at the computer to lay the guns.
+dh-heavy-gun-use-turrets = Surface strikes fire from the crewed space turrets (FCC), not these breech guns.
 dh-heavy-gun-bad-target = The target is out of reach.
 dh-heavy-gun-fired = Salvo: {$count} {$count ->
     [one] gun

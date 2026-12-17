@@ -19,6 +19,7 @@ dh-heavy-gun-status-empty = нет снаряда
 dh-heavy-gun-status-ready = готово, {$warhead}
 
 dh-heavy-gun-need-seat = Сядьте за компьютер, чтобы наводить орудия.
+dh-heavy-gun-use-turrets = Удары по поверхности идут с экипажных космических турелей (FCC), а не с этих казёнников.
 dh-heavy-gun-bad-target = Цель вне досягаемости.
 dh-heavy-gun-fired = Залп: {$count ->
     [one] выстрелило {$count} орудие
