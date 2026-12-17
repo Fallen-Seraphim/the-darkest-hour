@@ -1362,18 +1362,30 @@ WeaponEnergyTurretSecurityControlPanel: null
 Bloodpack: DHBloodPackFull
 Bloodpack1: DHBloodPackFull
 
-# DarkestHour: универсальная лестница вместо маршей и проёмов (решение автора 2026-11-27)
-DHZStairs: null
+# DarkestHour: старые пролёты/колодцы → универсальная лестница (решение автора 2026-11-27)
 DHZStairsDark: null
 DHZStairsWood: null
 DHZStairStep: null
 DHZStairStepLeft: null
 DHZStairStepRight: null
 DHZStairShaft: null
-DHZStairsTop: DHZLadder
-DHZStairsTopLeft: DHZLadder
-DHZStairsTopRight: DHZLadder
 DHZStairwell: DHZLadder
 DHZLadderUp: DHZLadder
 DHZHatchDown: DHZLadder
 DHZRoofHatch: DHZLadder
+
+# DarkestHour: марши Bottom/Top → односторонние Up/Down (маппинг 2026-12-17)
+DHZStairs: DHMarchStairsUp
+DHZStairsLeft: DHMarchStairsUpLeft
+DHZStairsRight: DHMarchStairsUpRight
+DHZStairsSolo: DHMarchStairsUpSolo
+DHZStairsConcrete: DHMarchStairsUpConcrete
+DHZStairsConcreteSolo: DHMarchStairsUpConcreteSolo
+DHZRamp: DHMarchRampUp
+DHZStairsTop: DHMarchStairsDown
+DHZStairsTopLeft: DHMarchStairsDownLeft
+DHZStairsTopRight: DHMarchStairsDownRight
+DHZStairsTopSolo: DHMarchStairsDownSolo
+DHZStairsTopConcrete: DHMarchStairsDownConcrete
+DHZStairsTopConcreteSolo: DHMarchStairsDownConcreteSolo
+DHZRampTop: DHMarchRampDown

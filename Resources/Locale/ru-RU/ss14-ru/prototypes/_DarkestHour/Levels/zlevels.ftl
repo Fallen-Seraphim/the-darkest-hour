@@ -72,64 +72,64 @@ ent-DHZUniversalManholeDown = люк колодца
     .suffix = Универсальный, вниз
     .desc = Тяжёлая крышка над колодцем со скобами вниз.
 
-ent-DHZStairsBase = лестничный марш
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsBase = лестничный марш
+    .desc = Односторонний лестничный марш между Z-уровнями. По нему просто идут — без клика. Ставьте Up на нижнем этаже и Down на верхнем; поверните так, чтобы направление подъёма совпадало с ориентацией.
 
-ent-DHZStairs = лестничный марш
-    .suffix = Низ
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUp = лестничный марш вверх
+    .suffix = Вверх
+    .desc = Марш только вверх. Ставьте на нижнем Z-уровне под проёмом. Ориентируйте лицом в сторону подъёма — идя туда, выходите на уровень выше на клетку дальше марша.
 
-ent-DHZStairsLeft = лестничный марш
-    .suffix = Низ, левый край
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUpLeft = лестничный марш вверх
+    .suffix = Вверх, левый край
+    .desc = { ent-DHMarchStairsUp.desc }
 
-ent-DHZStairsRight = лестничный марш
-    .suffix = Низ, правый край
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUpRight = лестничный марш вверх
+    .suffix = Вверх, правый край
+    .desc = { ent-DHMarchStairsUp.desc }
 
-ent-DHZStairsSolo = лестничный марш
-    .suffix = Низ, узкий
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUpSolo = лестничный марш вверх
+    .suffix = Вверх, узкий
+    .desc = { ent-DHMarchStairsUp.desc }
 
-ent-DHZStairsConcrete = лестничный марш
-    .suffix = Низ, бетон
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUpConcrete = лестничный марш вверх
+    .suffix = Вверх, бетон
+    .desc = { ent-DHMarchStairsUp.desc }
 
-ent-DHZStairsConcreteSolo = лестничный марш
-    .suffix = Низ, бетон, узкий
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsUpConcreteSolo = лестничный марш вверх
+    .suffix = Вверх, бетон, узкий
+    .desc = { ent-DHMarchStairsUp.desc }
 
-ent-DHZRamp = пандус
-    .suffix = Низ
-    .desc = Пандус между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchRampUp = пандус вверх
+    .suffix = Вверх
+    .desc = Пандус только вверх. Ставьте на нижнем Z-уровне под проёмом, лицом в сторону подъёма.
 
-ent-DHZStairsTop = лестничный марш
-    .suffix = Верх
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDown = лестничный марш вниз
+    .suffix = Вниз
+    .desc = Марш только вниз. Ставьте на верхнем Z-уровне у дальнего края проёма, той же ориентацией, что и марш Up внизу. Идя против ориентации, спускаетесь на уровень ниже.
 
-ent-DHZStairsTopLeft = лестничный марш
-    .suffix = Верх, левый край
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDownLeft = лестничный марш вниз
+    .suffix = Вниз, левый край
+    .desc = { ent-DHMarchStairsDown.desc }
 
-ent-DHZStairsTopRight = лестничный марш
-    .suffix = Верх, правый край
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDownRight = лестничный марш вниз
+    .suffix = Вниз, правый край
+    .desc = { ent-DHMarchStairsDown.desc }
 
-ent-DHZStairsTopSolo = лестничный марш
-    .suffix = Верх, узкий
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDownSolo = лестничный марш вниз
+    .suffix = Вниз, узкий
+    .desc = { ent-DHMarchStairsDown.desc }
 
-ent-DHZStairsTopConcrete = лестничный марш
-    .suffix = Верх, бетон
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDownConcrete = лестничный марш вниз
+    .suffix = Вниз, бетон
+    .desc = { ent-DHMarchStairsDown.desc }
 
-ent-DHZStairsTopConcreteSolo = лестничный марш
-    .suffix = Верх, бетон, узкий
-    .desc = Лестничный марш между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchStairsDownConcreteSolo = лестничный марш вниз
+    .suffix = Вниз, бетон, узкий
+    .desc = { ent-DHMarchStairsDown.desc }
 
-ent-DHZRampTop = пандус
-    .suffix = Верх
-    .desc = Пандус между уровнями. По нему просто идут вверх или вниз.
+ent-DHMarchRampDown = пандус вниз
+    .suffix = Вниз
+    .desc = Пандус только вниз. Ставьте на верхнем Z-уровне той же ориентацией, что и пандус Up внизу.
 
 ent-DHZManhole = канализационный люк
     .desc = Тяжёлая чугунная крышка над колодцем в канализацию. Используйте, чтобы спуститься.

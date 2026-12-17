@@ -256,15 +256,17 @@ public sealed class DHZLevelVisibilityTest : GameTest
             var stairsSystem = server.System<DHZStairsSystem>();
             var up = new Vector2(0f, 1f);
             var bottomAt = new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId);
-            var bottom = entityManager.SpawnEntity("DHZStairs", bottomAt);
+            var bottom = entityManager.SpawnEntity("DHMarchStairsUp", bottomAt);
             var bottomComp = entityManager.GetComponent<DHZStairsComponent>(bottom);
+            Assert.That(bottomComp.Down, Is.False);
             var toTop = stairsSystem.Destination((bottom, bottomComp), bottomAt, up);
             Assert.That(toTop?.MapId, Is.EqualTo(upperMapId));
             Assert.That(toTop?.Position, Is.EqualTo(new Vector2(0.5f, 1.5f)));
 
             var topAt = new MapCoordinates(new Vector2(0.5f, 1.5f), upperMapId);
-            var top = entityManager.SpawnEntity("DHZStairsTop", topAt);
+            var top = entityManager.SpawnEntity("DHMarchStairsDown", topAt);
             var topComp = entityManager.GetComponent<DHZStairsComponent>(top);
+            Assert.That(topComp.Down, Is.True);
             var toBottom = stairsSystem.Destination((top, topComp), topAt, up);
             Assert.That(toBottom?.MapId, Is.EqualTo(lowerMapId));
             Assert.That(toBottom?.Position, Is.EqualTo(new Vector2(0.5f, 0.5f)));
