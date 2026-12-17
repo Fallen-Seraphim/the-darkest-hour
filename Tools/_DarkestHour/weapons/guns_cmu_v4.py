@@ -242,6 +242,9 @@ def write_gun_pngs(gid, faction, src_rel):
                 break
     bolt.save(os.path.join(rsi, 'bolt-open.png'))
     # Prefer remapped RMC mag-0 on the same canvas as the body (not a solid rect).
+    # Skip RMC mags that are full-gun silhouettes or bars to the muzzle — those look
+    # like an orange/grey muzzle-flash tip under MagazineVisuals. Leave a blank and
+    # let fix_gun_mod_overlays.py draw a procedural box mag.
     if os.path.exists(os.path.join(rsi, 'mag-0.png')):
         src_dir = os.path.dirname(path)
         rmc_mag = os.path.join(src_dir, 'mag-0.png')
@@ -253,9 +256,23 @@ def write_gun_pngs(gid, faction, src_rel):
                 mag.alpha_composite(rem_mag, (x0, (size[1] - rem_mag.height) // 2))
             else:
                 mag = fit_to_canvas(rem_mag, size)
-            mag.save(os.path.join(rsi, 'mag-0.png'))
+            bb = mag.getbbox()
+            nont = sum(1 for p in mag.getdata() if p[3] > 0) if bb else 0
+            tip_x = None
+            base_bb = icon.getbbox()
+            if base_bb:
+                tip_x = base_bb[2]
+            bad = (
+                not bb
+                or nont >= 100
+                or (tip_x is not None and bb[2] >= tip_x - 3)
+                or ((bb[2] - bb[0]) >= 14 and (bb[3] - bb[1]) <= 7 and nont >= 40)
+            )
+            if bad:
+                blank_like(size).save(os.path.join(rsi, 'mag-0.png'))
+            else:
+                mag.save(os.path.join(rsi, 'mag-0.png'))
         else:
-            # Fallback: empty transparent overlay (attachments/fix script redraws properly)
             blank_like(size).save(os.path.join(rsi, 'mag-0.png'))
     return True
 

@@ -181,27 +181,55 @@ def place_rmc_like_v4(src: Image.Image, size: Tuple[int, int]) -> Image.Image:
     return v4.fit_to_canvas(src, size)
 
 
-def is_crude_mag(path: str) -> bool:
-    if not os.path.exists(path):
-        return True
-    im = Image.open(path).convert('RGBA')
+def mag_nont(im: Image.Image) -> int:
+    return sum(1 for p in im.getdata() if p[3] > 0)
+
+
+def is_bad_mag_overlay(im: Image.Image, tip_x: Optional[int] = None) -> bool:
+    """Reject RMC/V4 mag overlays that are full-gun silhouettes or bars to the muzzle.
+
+    Those read in-game as an orange/grey 'muzzle flash' tip on floor guns with MagVisuals.
+    """
     bb = im.getbbox()
     if not bb:
         return True
     w, h = bb[2] - bb[0], bb[3] - bb[1]
-    if w <= 5 and h <= 10:
-        cols = set()
-        px = im.load()
-        for y in range(bb[1], bb[3]):
-            for x in range(bb[0], bb[2]):
-                if px[x, y][3] > 0:
-                    cols.add(px[x, y][:3])
+    nont = mag_nont(im)
+    # Solid crude V4 rect
+    if w <= 5 and h <= 10 and nont <= 40:
+        cols = {p[:3] for p in im.getdata() if p[3] > 0}
         if len(cols) <= 1:
             return True
+    # Full-gun / huge underlay (e.g. RMC m46c mag-0 is the whole rifle)
+    if nont >= 100:
+        return True
+    if tip_x is not None and bb[2] >= tip_x - 3:
+        # Horizontal strip reaching the muzzle (e.g. RMC type64)
+        return True
+    # Very wide relative to height — side-plate / underbarrel strip, not a box mag
+    if w >= 14 and h <= 7 and nont >= 40:
+        return True
     return False
 
 
+def is_crude_mag(path: str, tip_x: Optional[int] = None) -> bool:
+    if not os.path.exists(path):
+        return True
+    return is_bad_mag_overlay(Image.open(path).convert('RGBA'), tip_x=tip_x)
+
+
+def procedural_mag(faction: str, size: Tuple[int, int], anchors) -> Image.Image:
+    x0, y0, x1, y1 = anchors.bbox
+    # Hang under mid-receiver (grip-forward), not toward the muzzle
+    mx = x0 + max(2, (x1 - x0) // 3)
+    my = (y0 + y1) // 2 + 1
+    mw = 3 if size[0] <= 48 else 4
+    mh = 7 if (y1 - my) > 8 else max(4, y1 - my)
+    return render(box_mag(mx, my, mw, mh, curve=1), PAL.get(faction, PAL['onk']), size=size)
+
+
 def rebuild_mag0(gid: str, faction: str, size: Tuple[int, int], anchors) -> Image.Image:
+    tip_x = anchors.tip[0]
     rel = v4.MAP.get(gid, (None, None))[0]
     if rel:
         src_dir = v4.rsi_dir_for(rel)
@@ -209,16 +237,9 @@ def rebuild_mag0(gid: str, faction: str, size: Tuple[int, int], anchors) -> Imag
         if os.path.exists(mag_path):
             rem = v4.remap(Image.open(mag_path).convert('RGBA'), faction, yellow_trim=False)
             placed = place_rmc_like_v4(rem, size)
-            bb = placed.getbbox()
-            if bb and (bb[2] - bb[0]) >= 2 and (bb[3] - bb[1]) >= 2:
+            if not is_bad_mag_overlay(placed, tip_x=tip_x):
                 return placed
-
-    x0, y0, x1, y1 = anchors.bbox
-    mx = x0 + (x1 - x0) // 3
-    my = (y0 + y1) // 2 + 1
-    w = 3 if size[0] <= 48 else 4
-    h = 7 if (y1 - my) > 8 else max(4, y1 - my)
-    return render(box_mag(mx, my, w, h, curve=1), PAL.get(faction, PAL['onk']), size=size)
+    return procedural_mag(faction, size, anchors)
 
 
 def attachment_needs_redraw(path: str, kind: str, anchors) -> bool:
@@ -323,7 +344,9 @@ def process_gun(gid: str, required: Set[str], touch_pixels: bool) -> List[str]:
         fac = faction_for(gid)
 
         mag_path = os.path.join(rsi, 'mag-0.png')
-        if gid in v4.MAP or is_crude_mag(mag_path):
+        tip_x = anchors.tip[0]
+        # Only touch mag-0 when the RSI already uses one (don't invent for tube guns).
+        if os.path.exists(mag_path) and (gid in v4.MAP or is_crude_mag(mag_path, tip_x=tip_x)):
             rebuild_mag0(gid, fac, size, anchors).save(mag_path)
             notes.append('mag-0')
 
