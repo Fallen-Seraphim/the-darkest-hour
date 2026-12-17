@@ -116,6 +116,25 @@ public sealed partial class DHSpaceTurretComponent : Component
     [DataField]
     public float HullDamage = 8f;
 
+    /// <summary>Домен FCC при создании интерьера (грунт / космос).</summary>
+    [DataField]
+    public DHSpaceTurretDomain DefaultDomain = DHSpaceTurretDomain.Ground;
+
+    /// <summary>Запретить смену домена на FCC (поверхностная батарея — только космос).</summary>
+    [DataField]
+    public bool LockDomain;
+
+    /// <summary>
+    /// Наземная установка: один люк наружу у батареи, без лестниц корпуса/крыши.
+    /// Space-цели ищутся с поверхности тела (как ПКО).
+    /// </summary>
+    [DataField]
+    public bool SurfaceMount;
+
+    /// <summary>ПКО с поверхности: наибольшая высота цели над телом, м.</summary>
+    [DataField]
+    public float OrbitalRange = 20000f;
+
     [DataField, AutoNetworkedField]
     public float Traverse;
 
@@ -299,6 +318,7 @@ public sealed class DHSpaceTurretFccState(
     bool ready,
     string status,
     DHSpaceTurretDomain domain,
+    bool domainLocked,
     DHSpaceTurretSolution solution,
     List<DHSpaceTurretBodyEntry> bodies,
     string? selectedBody,
@@ -325,6 +345,7 @@ public sealed class DHSpaceTurretFccState(
     public readonly bool Ready = ready;
     public readonly string Status = status;
     public readonly DHSpaceTurretDomain Domain = domain;
+    public readonly bool DomainLocked = domainLocked;
     public readonly DHSpaceTurretSolution Solution = solution;
     public readonly List<DHSpaceTurretBodyEntry> Bodies = bodies;
     public readonly string? SelectedBody = selectedBody;

@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "ONC OGC-300 triple: grey recolor of Imperial IG-300 space turret for The Darkest Hour",
+    "size": {
+        "x": 160,
+        "y": 160
+    },
+    "states": [
+        {
+            "name": "turret",
+            "directions": 4
+        }
+    ]
+}

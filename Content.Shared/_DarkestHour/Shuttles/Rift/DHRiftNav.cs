@@ -64,39 +64,6 @@ public sealed class DHSystemMapShell(
     public readonly bool Friendly = friendly;
 }
 
-/// <summary>
-/// Орбита авианосца Осады на карте системы: пунктирное кольцо, маркер по долготе, опциональный путь транзита.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class DHRiftNavOrbitOverlay(
-    string bodyId,
-    Vector2 bodyPosition,
-    float orbitRadius,
-    float longitudeDegrees,
-    string carrierName,
-    Vector2 carrierMarker,
-    List<Vector2>? transitPath,
-    string? overSector = null,
-    float angularRateDegPerSec = 0f,
-    string? overflightPath = null)
-{
-    public readonly string BodyId = bodyId;
-    public readonly Vector2 BodyPosition = bodyPosition;
-    public readonly float OrbitRadius = orbitRadius;
-    public readonly float LongitudeDegrees = longitudeDegrees;
-    public readonly string CarrierName = carrierName;
-    public readonly Vector2 CarrierMarker = carrierMarker;
-    public readonly List<Vector2>? TransitPath = transitPath;
-
-    /// <summary>Текущий ops-сектор или null (OutsideOps / transit / parked).</summary>
-    public readonly string? OverSector = overSector;
-
-    public readonly float AngularRateDegPerSec = angularRateDegPerSec;
-
-    /// <summary>Человекочитаемый путь поясов через 3×3 (W→E / E→W).</summary>
-    public readonly string? OverflightPath = overflightPath;
-}
-
 [Serializable, NetSerializable]
 public sealed class DHRiftNavState(
     List<DHRiftNavSystemEntry> systems,
@@ -105,8 +72,7 @@ public sealed class DHRiftNavState(
     string status,
     bool canJump,
     bool rift,
-    List<DHSystemMapShell>? shells = null,
-    DHRiftNavOrbitOverlay? orbit = null) : BoundUserInterfaceState
+    List<DHSystemMapShell>? shells = null) : BoundUserInterfaceState
 {
     public readonly List<DHRiftNavSystemEntry> Systems = systems;
 
@@ -122,9 +88,6 @@ public sealed class DHRiftNavState(
 
     /// <summary>Прыжок в показанную систему пойдёт через разрыв.</summary>
     public readonly bool Rift = rift;
-
-    /// <summary>Пунктирная орбита / путь авианосца Осады, если смотрим целевую систему.</summary>
-    public readonly DHRiftNavOrbitOverlay? Orbit = orbit;
 
     /// <summary>Живые снаряды ОБ / ПКО / турелей в координатах системы.</summary>
     public readonly List<DHSystemMapShell> Shells = shells ?? new();

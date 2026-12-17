@@ -8,6 +8,7 @@ dh-space-turret-hatch-examine-hull = Ведёт [color=cyan]вниз в герм
 dh-space-turret-hatch-examine-exterior = Ведёт [color=yellow]наружу на вакуумную крышу[/color].
 dh-space-turret-hatch-examine-enter = Ведёт [color=green]внутрь башни[/color].
 dh-space-turret-examine = [color=yellow]{$caliber} мм ×{$barrels}[/color]. Траверс {$traverse}°, возвышение {$elevation}°. Снарядов в ящике: {$ammo}. По Z-лестнице — внутрь башни; люк в корпус или наружу — выход.
+dh-surface-battery-examine = [color=yellow]{$caliber} мм ×{$barrels}[/color] наземная батарея. Траверс {$traverse}°, возвышение {$elevation}°. Снарядов: {$ammo}. Залезьте внутрь; FCC заблокирован на орбитальные / космические цели.
 dh-space-turret-wrong-caliber = В этот ящик кладут снаряды {$caliber} мм.
 dh-space-turret-ammo-full = Ящик боекомплекта полон.
 dh-space-turret-ammo-loaded = Снаряд уложен в ящик башни.

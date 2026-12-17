@@ -8,6 +8,7 @@ dh-space-turret-hatch-examine-hull = Leads [color=cyan]down into the pressurized
 dh-space-turret-hatch-examine-exterior = Leads [color=yellow]out onto the vacuum roof / exterior[/color].
 dh-space-turret-hatch-examine-enter = Leads [color=green]into the turret[/color].
 dh-space-turret-examine = [color=yellow]{$caliber} mm ×{$barrels}[/color]. Traverse {$traverse}°, elevation {$elevation}°. Ready shells in the crate: {$ammo}. Climb the Z-ladder into the turret; use the hull hatch or exterior hatch to leave.
+dh-surface-battery-examine = [color=yellow]{$caliber} mm ×{$barrels}[/color] surface battery. Traverse {$traverse}°, elevation {$elevation}°. Ready shells: {$ammo}. Climb in; FCC is locked to orbit / space targets.
 dh-space-turret-wrong-caliber = This crate takes {$caliber} mm shells.
 dh-space-turret-ammo-full = The ammunition crate is full.
 dh-space-turret-ammo-loaded = Shell loaded into the turret crate.
