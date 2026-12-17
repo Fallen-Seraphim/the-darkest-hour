@@ -7,10 +7,10 @@ dh-space-turret-exit-blocked = Люк заблокирован.
 dh-space-turret-hatch-examine-hull = Ведёт [color=cyan]вниз в герметичный корпус[/color].
 dh-space-turret-hatch-examine-exterior = Ведёт [color=yellow]наружу на вакуумную крышу[/color].
 dh-space-turret-hatch-examine-enter = Ведёт [color=green]внутрь башни[/color].
-dh-space-turret-examine = [color=yellow]{$caliber} мм ×{$barrels}[/color]. Траверс {$traverse}°, возвышение {$elevation}°. Снарядов в ящике: {$ammo}. По Z-лестнице — внутрь башни; люк в корпус или наружу — выход.
-dh-space-turret-wrong-caliber = В этот ящик кладут снаряды {$caliber} мм.
-dh-space-turret-ammo-full = Ящик боекомплекта полон.
-dh-space-turret-ammo-loaded = Снаряд уложен в ящик башни.
+dh-space-turret-examine = [color=yellow]{$caliber} мм ×{$barrels}[/color]. Траверс {$traverse}°, возвышение {$elevation}°. Снарядов в автомате заряжания: {$ammo}. По Z-лестнице — внутрь башни; люк в корпус или наружу — выход.
+dh-space-turret-wrong-caliber = В этот автомат заряжания кладут снаряды {$caliber} мм.
+dh-space-turret-ammo-full = Автомат заряжания полон.
+dh-space-turret-ammo-loaded = Снаряд уложен в автомат заряжания башни.
 dh-space-turret-ammo-examine = Готовых снарядов: [color=yellow]{$ammo}/{$max}[/color].
 
 dh-space-turret-auto-slewing = Автонаведение: траверс {$traverse}°, возвышение {$elevation}°...

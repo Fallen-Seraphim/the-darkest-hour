@@ -63,6 +63,8 @@
     flightTime: 12
     spread: 3
     autoSlewRate: 3.5
+    hullDamage: 40
+    casing: DHHeavyShellCasing570
 
 - type: entity
   parent: DHSpaceTurretBase
@@ -86,6 +88,8 @@
     flightTime: 10
     spread: 4
     autoSlewRate: 5
+    hullDamage: 15
+    casing: DHHeavyShellCasing300
 
 # --- интерьер: два люка (корпус / космос), кресло, FCC, TCC, ящик БК ---
 
@@ -153,8 +157,8 @@
 - type: entity
   parent: BaseStructure
   id: DHSpaceTurretAmmoCrate
-  name: space turret ammunition crate
-  description: Ready shells for this turret. Load matching calibre heavy shells into it; each salvo drains several at once.
+  name: space turret autoloader
+  description: Feeds the turret breech. Load matching calibre heavy shells into it; each salvo drains several at once and ejects spent casings.
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform
@@ -162,9 +166,12 @@
   - type: Clickable
   - type: InteractionOutline
   - type: Sprite
-    sprite: _RMC14/Structures/Vehicles/ammo/vehicles.rsi
-    state: ltbcannon_0
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_autoloader.rsi
     drawdepth: Objects
+    layers:
+    - state: fill_0
+      map: [ "autoloader" ]
+  - type: Appearance
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -315,7 +322,8 @@
     spread: 2.5
     autoSlewRate: 3
     hitChance: 0.7
-    hullDamage: 12
+    hullDamage: 55
+    casing: DHHeavyShellCasing700
 
 - type: entity
   parent: DHSpaceTurretBase
@@ -340,7 +348,8 @@
     spread: 3.5
     autoSlewRate: 4.5
     hitChance: 0.65
-    hullDamage: 9
+    hullDamage: 22
+    casing: DHHeavyShellCasing400
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretRepublicHeavy

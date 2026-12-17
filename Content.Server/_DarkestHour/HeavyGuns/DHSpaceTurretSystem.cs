@@ -27,11 +27,14 @@ using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._DarkestHour.HeavyGuns;
@@ -44,6 +47,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
@@ -60,11 +65,15 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private Robust.Shared.Physics.Systems.SharedPhysicsSystem _physics = default!;
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+
+    private static readonly SoundSpecifier TurretCasingSound =
+        new SoundPathSpecifier("/Audio/Weapons/Guns/Casings/shotgun_fall.ogg");
 
     private static readonly TimeSpan UiInterval = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan AccessLinkInterval = TimeSpan.FromSeconds(1);
@@ -245,6 +254,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
                 crate.Turret = ent;
                 Dirty(uid, crate);
                 ent.Comp.AmmoCrate = uid;
+                RefreshAutoloader((uid, crate));
             }
 
             if (TryComp<DHSpaceTurretFccComponent>(uid, out var fcc))
@@ -545,6 +555,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     private void OnAmmoInit(Entity<DHSpaceTurretAmmoCrateComponent> ent, ref ComponentInit args)
     {
         _container.EnsureContainer<Container>(ent, ent.Comp.Container);
+        RefreshAutoloader(ent);
     }
 
     private void OnAmmoInteractUsing(Entity<DHSpaceTurretAmmoCrateComponent> ent, ref InteractUsingEvent args)
@@ -597,6 +608,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         if (!_container.Insert(shell, container))
             return;
 
+        PlayAutoloader(ent);
+        RefreshAutoloader(ent);
         _popup.PopupEntity(Loc.GetString("dh-space-turret-ammo-loaded"), ent, args.User);
     }
 
@@ -610,6 +623,45 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             count = container.Count;
 
         args.PushMarkup(Loc.GetString("dh-space-turret-ammo-examine", ("ammo", count), ("max", ent.Comp.MaxShells)));
+    }
+
+    private void RefreshAutoloader(Entity<DHSpaceTurretAmmoCrateComponent> ent)
+    {
+        var count = 0;
+        if (_container.TryGetContainer(ent, ent.Comp.Container, out var container))
+            count = container.Count;
+
+        var steps = Math.Max(1, ent.Comp.FillSteps);
+        var fill = count <= 0
+            ? 0
+            : Math.Clamp((int) MathF.Ceiling(count * (steps - 1) / (float) ent.Comp.MaxShells), 1, steps - 1);
+        _appearance.SetData(ent, DHSpaceTurretAutoloaderVisuals.Fill, fill);
+    }
+
+    private void PlayAutoloader(Entity<DHSpaceTurretAmmoCrateComponent> ent)
+    {
+        // Bump cycle so clients replay the banal loading flick even on consecutive loads.
+        _appearance.TryGetData(ent, DHSpaceTurretAutoloaderVisuals.LoadingCycle, out int cycle);
+        _appearance.SetData(ent, DHSpaceTurretAutoloaderVisuals.LoadingCycle, cycle + 1);
+    }
+
+    /// <summary>Spent casings beside the autoloader after a salvo (RuCM tank-style eject).</summary>
+    private void EjectTurretCasings(Entity<DHSpaceTurretComponent> turret, int count)
+    {
+        if (count <= 0 || turret.Comp.Casing is not { } casing)
+            return;
+
+        var at = turret.Comp.AmmoCrate is { } crate
+            ? _transform.GetMapCoordinates(crate)
+            : _transform.GetMapCoordinates(turret);
+
+        for (var i = 0; i < count; i++)
+        {
+            var offset = new Vector2(_random.NextFloat(-0.45f, 0.45f), _random.NextFloat(-0.45f, 0.45f));
+            var spawned = Spawn(casing, new MapCoordinates(at.Position + offset, at.MapId));
+            _transform.SetWorldRotation(spawned, _random.NextAngle());
+            _audio.PlayPvs(TurretCasingSound, spawned);
+        }
     }
 
     private int AmmoCount(Entity<DHSpaceTurretComponent> turret)
@@ -1188,8 +1240,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             fired++;
         }
 
-        turret.Comp.NextShot = _timing.CurTime + turret.Comp.ReloadTime;
-        Dirty(turret);
+        AfterTurretSalvo(turret, fired);
 
         if (intoSpace)
         {
@@ -1280,12 +1331,27 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             fired++;
         }
 
-        turret.Comp.NextShot = _timing.CurTime + turret.Comp.ReloadTime;
-        Dirty(turret);
+        AfterTurretSalvo(turret, fired);
 
         _popup.PopupEntity(intoSpace
             ? Loc.GetString("dh-space-turret-fired-space", ("count", fired))
             : Loc.GetString("dh-space-turret-fired-ship", ("count", fired)), fcc, actor);
+    }
+
+    private void AfterTurretSalvo(Entity<DHSpaceTurretComponent> turret, int fired)
+    {
+        turret.Comp.NextShot = _timing.CurTime + turret.Comp.ReloadTime;
+        Dirty(turret);
+
+        EjectTurretCasings(turret, fired);
+
+        if (turret.Comp.AmmoCrate is { } crateUid &&
+            TryComp<DHSpaceTurretAmmoCrateComponent>(crateUid, out var crate))
+        {
+            var crateEnt = (crateUid, crate);
+            PlayAutoloader(crateEnt);
+            RefreshAutoloader(crateEnt);
+        }
     }
 
     private List<DHSpaceTurretShipEntry> SpaceTargets(Entity<DHSpaceTurretComponent> turret)

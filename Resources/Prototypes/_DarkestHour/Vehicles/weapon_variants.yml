@@ -637,11 +637,12 @@
   description: One slug for the tank railgun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
-    state: mortar_ammo_frag
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
+    state: shell_ap
+    scale: 1.1, 1.1
   - type: Item
     size: Huge
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleSlugRailgun
     amount: 1

@@ -1407,7 +1407,7 @@
     walkModifier: 0.8
     sprintModifier: 0.8
 
-# Single-round visuals (RMC mortar shells, CC-BY-SA-3.0) — not pack/crate sprites.
+# Single-round visuals (RuCM/CMU LTB-style shells, CC-BY-SA-3.0) — not pack/crate sprites.
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoTankShell
@@ -1415,11 +1415,12 @@
   description: One armour-piercing high-explosive round for the tank's main gun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
-    state: mortar_ammo_he
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
+    state: shell_he
+    scale: 1.1, 1.1
   - type: Item
     size: Huge
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleShellTankAP
     amount: 1
@@ -1432,11 +1433,12 @@
   description: One round for the IM-30 quick-firing gun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
-    state: mortar_ammo_frag
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
+    state: shell_ap
+    scale: 1.1, 1.1
   - type: Item
     size: Huge
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleShellIM30
     amount: 1
@@ -1449,8 +1451,9 @@
   description: A spent brass casing ejected from a vehicle main gun.
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
-    state: casing_90
+    sprite: _DarkestHour/Objects/Weapons/Shells/ltb.rsi
+    state: casing
+    scale: 1.1, 1.1
   - type: Item
     size: Normal
   - type: TimedDespawn

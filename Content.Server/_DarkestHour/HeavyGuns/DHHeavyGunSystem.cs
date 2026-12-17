@@ -1563,14 +1563,16 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     /// <summary>Подрыв боеголовки и следы на земле. <paramref name="vacuum"/> — можно пробить корпус в космос.</summary>
     private void Detonate(DHWarhead warhead, int caliber, MapCoordinates target, float scale, bool vacuum)
     {
-        var intensity = caliber * 1.2f * scale;
-        var radius = 2f + caliber / 150f;
+        // Caliber-weighted blast: larger naval guns scale up faster than linear (real HE ~ caliber²-ish).
+        var caliberFactor = 1.2f + caliber / 500f;
+        var intensity = caliber * caliberFactor * scale;
+        var radius = 2f + caliber / 120f;
 
-        PrepareGround(target, Math.Min(4f + caliber / 40f, 20f));
+        PrepareGround(target, Math.Min(4f + caliber / 35f, 24f));
 
         // Разрыв глушит всех вокруг (осветительная мина и дымовой — тихие).
         if (warhead is not (DHWarhead.Flare or DHWarhead.Smoke))
-            _hearing.Blast(target, caliber * 0.8f * scale, 6f + caliber / 25f, 0.4f + caliber / 500f);
+            _hearing.Blast(target, caliber * caliberFactor * 0.7f * scale, 6f + caliber / 20f, 0.4f + caliber / 450f);
 
         switch (warhead)
         {
