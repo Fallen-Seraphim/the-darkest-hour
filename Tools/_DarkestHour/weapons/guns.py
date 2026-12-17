@@ -140,6 +140,37 @@ def rar_m11_1():
     return Gun('rar_m11_1', 'rep', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(15, 26, 6), under=(31, 18))
 
 
+def rar_m11r():
+    """RAR-M-11-R — Republic infantry railgun: RAR pulse-rifle stock/receiver, navy-olive coil shroud,
+    cyan muzzle glow window, unique Rep specialist rail. 64 px."""
+    a = Art()
+    a.shade_poly([(2, 10), (10, 9), (13, 10), (13, 15), (9, 15), (5, 18), (2, 18)], FUR)
+    a.erase(6, 12, 9, 13).erase(6, 14, 7, 14)
+    a.vline(2, 10, 18, '1').vline(3, 11, 17, 'a')
+    a.bevel(12, 8, 28, 14, MET, left=True)
+    a.rail(15, 27, 7)
+    a.hline(13, 27, 13, '1')
+    a.rect(13, 10, 16, 11, '0').dot(14, 10, 'R').dot(15, 10, 'R')
+    a.hline(19, 23, 10, '0').hline(19, 23, 11, '2')
+    # capacitor
+    a.bevel(20, 15, 25, 18, MET, left=True, right=True)
+    a.hline(21, 24, 16, 'B').hline(21, 24, 17, 'C')
+    grip(a, 13, 15, h=6, w=4, slant=2)
+    guard(a, 16, 20, 18, 15)
+    # long coil shroud
+    a.bevel(29, 9, 55, 14, DMET)
+    for x in range(30, 54, 2):
+        a.vline(x, 9, 9, 'O')
+        a.dot(x, 10, 'Y')
+    a.pattern(31, 53, 11, 'B..')
+    a.pattern(31, 53, 12, 'C..')
+    a.bevel(56, 10, 58, 13, MET, right=True)
+    a.dot(57, 11, 'B').dot(57, 12, 'C')
+    mag = box_mag(26, 15, 3, 6, curve=0)
+    bolt = Art().hline(21, 24, 16, 'C').hline(21, 24, 17, 'C')
+    return Gun('rar_m11r', 'rep', 'rifle', a, mag, bolt, muzzle=(59, 11), rail=(15, 27, 6), under=(40, 15), width=64)
+
+
 def rar_m11_2():
     """RAR-M-11-2 - 7.62x51 battle rifle. Long rounded shroud with cooling ports, cheek-rest stock, long rail."""
     a = Art()
@@ -390,7 +421,7 @@ def rpr_m9_02():
     return Gun('rpr_m9_02', 'rep', 'smg', a, mag, bolt, muzzle=(40, 11), rail=(17, 28, 6), under=(30, 16))
 
 
-for f in (rar_m11_1, rar_m11_2, rar_m11_3, ramg_m14_1, ramg_m14_2, raptor_m12_16, rmar_as_m15_18, rmad_as_m15_17,
+for f in (rar_m11_1, rar_m11r, rar_m11_2, rar_m11_3, ramg_m14_1, ramg_m14_2, raptor_m12_16, rmar_as_m15_18, rmad_as_m15_17,
           rmad_in_m91_19, rpr_m9_02):
     add(f())
 
@@ -470,6 +501,39 @@ def ir17():
     mag = emp_mag(21, 15, 3, 8, curve=2)
     bolt = Art().hline(18, 23, 10, '0').hline(18, 23, 11, '0').dot(19, 11, 'Y').dot(20, 11, 'Y')
     return Gun('ir17', 'emp', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(14, 27, 6), under=(32, 15))
+
+
+def ir17r():
+    """IR-17R — Imperial infantry railgun: IR-17 white skeleton stock and black receiver, copper coil cage,
+    cyan capacitor window, ochre band. Unique Imp specialist rail. 64 px."""
+    a = Art()
+    emp_stock(a, 1, 9)
+    a.shade_poly([(12, 8), (28, 8), (30, 10), (30, 15), (12, 15)], EM)
+    a.rail(14, 28, 7, '0', '3')
+    a.hline(13, 29, 13, '0').hline(13, 29, 14, '1')
+    a.rect(13, 9, 16, 12, '1').dot(14, 10, 'R').dot(15, 10, 'G')
+    a.hline(18, 23, 10, '0').hline(18, 23, 11, '2')
+    emp_seams(a, (17, 26), 9, 12)
+    a.hline(26, 29, 11, 'v').hline(26, 29, 12, 'u')
+    emp_screws(a, [(13, 14), (24, 14), (29, 10)])
+    # capacitor under receiver
+    a.bevel(19, 15, 25, 18, EM, left=True, right=True)
+    a.hline(20, 24, 16, 'B').hline(20, 24, 17, 'C')
+    grip(a, 13, 15, h=6, w=4, slant=2, r=WH)
+    a.pattern(12, 15, 17, 'b.').pattern(12, 15, 19, 'b.')
+    a.hline(11, 14, 21, 'z')
+    guard(a, 16, 20, 18, 15, c='1')
+    # coil cage barrel
+    a.hline(31, 55, 9, '2').hline(31, 55, 14, '1')
+    a.bevel(31, 11, 55, 12, EM)
+    for x in range(32, 55, 2):
+        a.vline(x, 10, 13, 'O')
+        a.dot(x, 10, 'Y')
+    a.bevel(56, 10, 58, 13, WH, right=True)
+    a.dot(57, 11, 'B').dot(57, 12, 'C')
+    mag = emp_mag(26, 15, 3, 6, curve=0)
+    bolt = Art().hline(20, 24, 16, 'C').hline(20, 24, 17, 'C')
+    return Gun('ir17r', 'emp', 'rifle', a, mag, bolt, muzzle=(59, 11), rail=(14, 28, 6), under=(40, 15), width=64)
 
 
 def img17l():
@@ -748,7 +812,7 @@ def mk58():
     return Gun('mk58', 'corp', 'pistol', a, mag, bolt, muzzle=(37, 11), rail=(18, 30, 8), under=(28, 16))
 
 
-for f in (ir17, img17l, img17t, imp17, imsh17, impsh17p, vympel, wspr, ravenger, mk58):
+for f in (ir17, ir17r, img17l, img17t, imp17, imsh17, impsh17p, vympel, wspr, ravenger, mk58):
     add(f())
 
 

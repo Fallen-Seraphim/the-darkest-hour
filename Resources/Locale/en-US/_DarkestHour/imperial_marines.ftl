@@ -36,3 +36,5 @@ dh-imperial-set-squadleader-smg-name = SMG: IMG-17L
 dh-imperial-set-squadleader-smg-description = The IMG-17L SMG with five magazines. MB-4; special system: comms module with orders.
 dh-imperial-set-squadleader-shotgun-name = Shotgun: IMPSH-17P
 dh-imperial-set-squadleader-shotgun-description = The IMPSH-17P pump shotgun with three boxes of shells. MB-4; special system: comms module with orders.
+dh-imperial-set-weapons-rail-name = Railgun: IR-17R
+dh-imperial-set-weapons-rail-description = Imperial infantry railgun with three magazines and a spare coil battery. Hitscan slug through armour. MB-4 with extra storage.

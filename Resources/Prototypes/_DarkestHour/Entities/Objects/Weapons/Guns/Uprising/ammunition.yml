@@ -265,10 +265,11 @@
   parent: DHBaseCartridge558x63R
   id: DHCartridge558x63RR
   name: "cartridge (5.58x63mm-R R)"
-  description: "Rail slug: a dense ferromagnetic penetrator thrown by the coils. Needs a charged battery."
+  description: "Rail slug: a dense ferromagnetic penetrator thrown by the coils as a hitscan beam. Needs a charged battery."
   components:
   - type: CartridgeAmmo
-    proto: DHBullet558x63RR
+    proto: DHHitscanRailSlugLight
+    deleteOnSpawn: true
   - type: Sprite
     layers:
     - state: base
@@ -404,10 +405,11 @@
   parent: DHBaseCartridge10x44R
   id: DHCartridge10x44RR
   name: "cartridge (10x44mm-R R)"
-  description: "Rail slug: a dense ferromagnetic penetrator thrown by the coils. Needs a charged battery."
+  description: "Rail slug: a dense ferromagnetic penetrator thrown by the coils as a hitscan beam. Needs a charged battery."
   components:
   - type: CartridgeAmmo
-    proto: DHBullet10x44RR
+    proto: DHHitscanRailSlugHeavy
+    deleteOnSpawn: true
   - type: Sprite
     layers:
     - state: base

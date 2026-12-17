@@ -33,57 +33,58 @@
   parent: DHClothingOuterVestBase
   id: DHEKClothingOuterVestLight
   name: EC light vest
-  description: "A light vest of the Expeditionary Corps with soft panels over the chest and shoulders. Class 1 for the torso and arms."
+  description: "A light soft vest of the Expeditionary Corps. Class 1 for the torso only with a matching ultra-light plate inserted (support soft armour + plates)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/CCAF/armorstripped.rsi
   - type: Clothing
     sprite: _CMU14/Clothing/CCAF/armorstripped.rsi
   - type: DHPartArmor
-    classes:
-      Torso: 1
-      ArmLeft: 1
-      ArmRight: 1
+    parts: [ Torso ]
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 1
+    startingPlate: DHArmorPlateClass1
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHEKClothingOuterVest
   name: EC plate vest
-  description: "The standard vest of the Expeditionary Corps: steel plates on the chest and back, soft shoulder guards. Class 2 for the torso, class 1 for the arms."
+  description: "The standard vest of the Expeditionary Corps: soft carrier with a class-2 plate. Class 2 for the torso only with a matching plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/CCAF/armornopadss.rsi
   - type: Clothing
     sprite: _CMU14/Clothing/CCAF/armornopadss.rsi
   - type: DHPartArmor
-    classes:
-      Torso: 2
-      ArmLeft: 1
-      ArmRight: 1
+    parts: [ Torso ]
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 2
+    startingPlate: DHArmorPlateClass2
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHEKClothingOuterVestPadded
   name: EC padded vest
-  description: "A plate vest with shoulder and thigh guards for squad leaders. Class 2 for the torso, class 1 for the arms and legs."
+  description: "A padded plate carrier for squad leaders. Class 2 for the torso only with a matching plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/CCAF/armor.rsi
   - type: Clothing
     sprite: _CMU14/Clothing/CCAF/armor.rsi
   - type: DHPartArmor
-    classes:
-      Torso: 2
-      ArmLeft: 1
-      ArmRight: 1
-      LegLeft: 1
-      LegRight: 1
+    parts: [ Torso ]
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 2
+    startingPlate: DHArmorPlateClass2
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHEKClothingOuterVestHeavy
   name: EC heavy vest
-  description: "A machine gunner's vest with thick ceramic plates and hard guards. Class 3 for the torso, class 2 for the arms, class 1 for the legs. Heavy."
+  description: "A machine gunner's vest with thick ceramic plates. Class 3 for the torso only with a matching heavy plate inserted. Heavy."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/CCAF/armor.rsi
@@ -91,12 +92,11 @@
   - type: Clothing
     sprite: _CMU14/Clothing/CCAF/armor.rsi
   - type: DHPartArmor
-    classes:
-      Torso: 3
-      ArmLeft: 2
-      ArmRight: 2
-      LegLeft: 1
-      LegRight: 1
+    parts: [ Torso ]
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 3
+    startingPlate: DHArmorPlateClass3
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9

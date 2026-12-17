@@ -325,6 +325,7 @@
     possibleSets:
     - DHRepublicSetSniperAntiMateriel
     - DHRepublicSetSniperMarksman
+    - DHRepublicSetSniperRail
 
 - type: thiefBackpackSet
   id: DHRepublicSetSniperAntiMateriel
@@ -359,6 +360,23 @@
   - DHMagazine10x51FMG
   - DHMagazine10x51SVP
   - DHMagazine10x51SVP
+  - Binoculars
+
+- type: thiefBackpackSet
+  id: DHRepublicSetSniperRail
+  name: dh-republic-set-sniper-rail-name
+  description: dh-republic-set-sniper-rail-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11r.rsi
+    state: base
+  content:
+  - DHClothingOuterModularRepReconAutoMed
+  - DHClothingHeadHelmetMB3RRep
+  - DHWeaponRifleRARM11R
+  - DHMagazineRARM11RR
+  - DHMagazineRARM11RR
+  - DHMagazineRARM11RR
+  - DHBatteryRARM11R
   - Binoculars
 
 - type: entity

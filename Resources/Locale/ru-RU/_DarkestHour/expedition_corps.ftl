@@ -61,3 +61,14 @@ dh-ek-set-engineer-carbine-description = Укороченный Firestarter с �
 dh-ek-set-engineer-expedition-name = Карабин: Firestarter-2E
 dh-ek-set-engineer-expedition-description = Лёгкий экспедиционный карабин с четырьмя магазинами RAS.
 dh-loadout-group-ek-webbing = Разгрузка
+
+dh-ek-set-rifleman-rail-name = Рельсотрон: Firestarter-2R
+dh-ek-set-rifleman-rail-description = Hitscan-рельсовая винтовка с тремя магазинами и запасной батареей. Между имперским и республиканским рельсом.
+dh-ek-set-armor-modular-standard-name = Комплект МБ-4 стандарт
+dh-ek-set-armor-modular-standard-description = Средний экзоскелет МБ-4 с пластинами и автомедиком; шлем в комплекте.
+dh-ek-set-armor-modular-light-name = Комплект МБ-4Л лёгкий
+dh-ek-set-armor-modular-light-description = Лёгкая модульная броня с автомедиком и лёгким шлемом.
+dh-ek-set-armor-modular-heavy-name = Комплект МБ-4Т тяжёлый
+dh-ek-set-armor-modular-heavy-description = Тяжёлая модульная броня с автомедиком и тяжёлым шлемом.
+dh-ek-set-armor-modular-pilot-name = Комплект МБ-4КП пилот
+dh-ek-set-armor-modular-pilot-description = Модульная броня пилота/КП со шлемом пилота.

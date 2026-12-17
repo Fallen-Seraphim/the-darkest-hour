@@ -1,0 +1,423 @@
+# DarkestHour: unique Imp / Rep infantry railguns (hitscan, plan F) + magazines/batteries.
+
+# --- Imperial IR-17R ---
+- type: entity
+  parent: BasePowerCell
+  id: DHBatteryIR17R
+  name: "IR-17R coil battery"
+  description: "A coil battery for the Imperial IR-17R rail rifle: one magazine per charge."
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.PowerCellVisualLayers.Base" ]
+      state: medium
+      color: "#d0d0d8"
+    - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
+      state: o2
+      shader: unshaded
+  - type: Battery
+    maxCharge: 1500
+    startingCharge: 1500
+  - type: Tag
+    tags:
+    - PowerCell
+    - DHBatteryIR17R
+  - type: StaticPrice
+    price: 180
+
+- type: entity
+  parent: [ BaseCartridge, BaseSyndicateContraband ]
+  id: DHCartridgeIR17RR
+  name: "cartridge (8.42 Imp-R rail)"
+  description: "Imperial rail slug: hitscan coil shot. Needs a charged IR-17R battery."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - DHCartridgeIR17R
+  - type: CartridgeAmmo
+    proto: DHHitscanRailSlugImperial
+    deleteOnSpawn: true
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Casings/caseless_ammo_casing.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#f0e800"
+  - type: Appearance
+  - type: SpentAmmoVisuals
+
+- type: entity
+  abstract: true
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHMagazineIR17RBase
+  name: "IR-17R magazine"
+  components:
+  - type: Tag
+    tags:
+    - DHMagazineIR17R
+  - type: Item
+    size: Small
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridgeIR17R
+    capacity: 12
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x54mmR/7.62x54mmR_mag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazineIR17RBase
+  id: DHMagazineIR17RR
+  name: "IR-17R magazine (rail)"
+  description: "12-round magazine of Imperial rail slugs."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridgeIR17RR
+
+- type: entity
+  parent: [ DHBaseWeaponRifle, BaseGunWieldable, BaseSyndicateContraband ]
+  id: DHWeaponRifleIR17R
+  name: IR-17R
+  description: "Imperial infantry railgun on the IR-17 chassis: copper coils throw a hitscan slug through armour. Unique IMC specialist weapon."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17r.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - map: ["gripAttachment"]
+    - map: ["opticAttachment"]
+    - map: ["accessoryAttachment"]
+  - type: Item
+    size: Huge
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17r_inhands.rsi
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17r_inhands.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: GunWieldBonus
+    minAngle: -1
+    maxAngle: -20
+  - type: Gun
+    fireRate: 1.8
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 1
+    maxAngle: 22
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+  - type: ChamberMagazineAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: "Magazine"
+        startingItem: DHMagazineIR17RR
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/sfrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - DHMagazineIR17R
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: "Chamber"
+        startingItem: DHCartridgeIR17RR
+        priority: 1
+        whitelist:
+          tags:
+          - DHCartridgeIR17R
+      cell_slot:
+        name: "dh-gun-slot-battery"
+        startingItem: DHBatteryIR17R
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHBatteryIR17R
+      attachment_grip:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentGrip
+      attachment_optic:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentOpticHolo
+          - DHAttachmentOptic2x
+          - DHAttachmentOptic3x
+          - DHAttachmentOptic4x
+          - DHAttachmentOptic8x
+      attachment_accessory:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentAccessory
+  - type: ContainerContainer
+    containers:
+      attachment_grip: !type:ContainerSlot
+      attachment_optic: !type:ContainerSlot
+      attachment_accessory: !type:ContainerSlot
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+      cell_slot: !type:ContainerSlot
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: DHGunChargePerShot
+    charge: 125
+  - type: CursorOffsetRequiresWield
+  - type: EyeCursorOffset
+  - type: StaticPrice
+    price: 4500
+  - type: Tag
+    tags:
+    - Rifle
+
+# --- Republic RAR-M-11-R ---
+- type: entity
+  parent: BasePowerCell
+  id: DHBatteryRARM11R
+  name: "RAR-M-11-R coil battery"
+  description: "A coil battery for the Republic RAR-M-11-R rail rifle: one magazine per charge."
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.PowerCellVisualLayers.Base" ]
+      state: medium
+      color: "#6a7a50"
+    - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
+      state: o2
+      shader: unshaded
+  - type: Battery
+    maxCharge: 1400
+    startingCharge: 1400
+  - type: Tag
+    tags:
+    - PowerCell
+    - DHBatteryRARM11R
+  - type: StaticPrice
+    price: 180
+
+- type: entity
+  parent: [ BaseCartridge, BaseSyndicateContraband ]
+  id: DHCartridgeRARM11RR
+  name: "cartridge (5.56 Rep-R rail)"
+  description: "Republic rail slug: hitscan coil shot. Needs a charged RAR-M-11-R battery."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - DHCartridgeRARM11R
+  - type: CartridgeAmmo
+    proto: DHHitscanRailSlugRepublic
+    deleteOnSpawn: true
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Casings/caseless_ammo_casing.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#6ef05a"
+  - type: Appearance
+  - type: SpentAmmoVisuals
+
+- type: entity
+  abstract: true
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: DHMagazineRARM11RBase
+  name: "RAR-M-11-R magazine"
+  components:
+  - type: Tag
+    tags:
+    - DHMagazineRARM11R
+  - type: Item
+    size: Small
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - DHCartridgeRARM11R
+    capacity: 12
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/5.56x45mm/5.56x45mm_mag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
+  - type: Appearance
+
+- type: entity
+  parent: DHMagazineRARM11RBase
+  id: DHMagazineRARM11RR
+  name: "RAR-M-11-R magazine (rail)"
+  description: "12-round magazine of Republic rail slugs."
+  components:
+  - type: BallisticAmmoProvider
+    proto: DHCartridgeRARM11RR
+
+- type: entity
+  parent: [ DHBaseWeaponRifle, BaseGunWieldable, BaseSyndicateContraband ]
+  id: DHWeaponRifleRARM11R
+  name: RAR-M-11-R
+  description: "Republic infantry railgun on the RAR-M-11 chassis: navy-olive coils fire a hitscan slug. Unique RAC specialist weapon."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11r.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - map: ["gripAttachment"]
+    - map: ["opticAttachment"]
+    - map: ["accessoryAttachment"]
+  - type: Item
+    size: Huge
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11r_inhands.rsi
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11r_inhands.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: GunWieldBonus
+    minAngle: -1
+    maxAngle: -18
+  - type: Gun
+    fireRate: 2
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 1
+    maxAngle: 20
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+  - type: ChamberMagazineAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: "Magazine"
+        startingItem: DHMagazineRARM11RR
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/sfrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - DHMagazineRARM11R
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: "Chamber"
+        startingItem: DHCartridgeRARM11RR
+        priority: 1
+        whitelist:
+          tags:
+          - DHCartridgeRARM11R
+      cell_slot:
+        name: "dh-gun-slot-battery"
+        startingItem: DHBatteryRARM11R
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHBatteryRARM11R
+      attachment_grip:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentGrip
+      attachment_optic:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentOpticHolo
+          - DHAttachmentOptic2x
+          - DHAttachmentOptic3x
+          - DHAttachmentOptic4x
+          - DHAttachmentOptic8x
+      attachment_accessory:
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        priority: 0
+        whitelist:
+          tags:
+          - DHAttachmentAccessory
+  - type: ContainerContainer
+    containers:
+      attachment_grip: !type:ContainerSlot
+      attachment_optic: !type:ContainerSlot
+      attachment_accessory: !type:ContainerSlot
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+      cell_slot: !type:ContainerSlot
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: DHGunChargePerShot
+    charge: 115
+  - type: CursorOffsetRequiresWield
+  - type: EyeCursorOffset
+  - type: StaticPrice
+    price: 4200
+  - type: Tag
+    tags:
+    - Rifle

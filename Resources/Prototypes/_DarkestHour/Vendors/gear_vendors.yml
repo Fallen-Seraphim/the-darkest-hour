@@ -92,6 +92,7 @@
       entries:
       - set: DHRepublicSetSniperAntiMateriel
       - set: DHRepublicSetSniperMarksman
+      - set: DHRepublicSetSniperRail
     - id: primary
       name: dh-gear-section-primary
       jobs: [ DHGarrisonMedic ]

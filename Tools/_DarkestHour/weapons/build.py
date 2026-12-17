@@ -80,6 +80,7 @@ def stamp(kind, g):
 
 SLOTS = {
     'rar_m11_1': ['suppressed', 'flashhider', 'compensator', 'vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
+    'rar_m11r': ['vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
     'rar_m11_2': ['suppressed', 'flashhider', 'compensator', 'vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
     'rar_m11_3': ['suppressed', 'flashhider', 'compensator', 'vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
     'ramg_m14_1': ['optic2x', 'optic4x'],
@@ -90,6 +91,7 @@ SLOTS = {
     'rmad_in_m91_19': ['optic2x', 'optic4x', 'optic8x'],
     'rpr_m9_02': ['suppressed', 'flashhider', 'compensator', 'optic2x'],
     'ir17': ['suppressed', 'vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
+    'ir17r': ['vgrip', 'agrip', 'optic2x', 'optic4x', 'optic8x'],
     'img17l': ['suppressed', 'optic2x'],
     'img17t': ['optic2x', 'optic4x'],
     'imp17': ['ext_barrel', 'stock', 'optic2x', 'optic4x', 'gyro'],

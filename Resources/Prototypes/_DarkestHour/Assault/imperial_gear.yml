@@ -122,6 +122,10 @@
       - type: DHFieldRole
         actions: [ DHActionAimedFire ]
         spreadMultiplier: 0.85
+      DHImperialSetWeaponsSpecialistRail:
+      - type: DHFieldRole
+        actions: [ DHActionAimedFire ]
+        spreadMultiplier: 0.8
       DHImperialSetWeaponsSpecialistFlamer:
       - type: DHFieldRole
         actions: [ DHActionFireWall ]
@@ -136,6 +140,7 @@
     possibleSets:
     - DHImperialSetWeaponsSpecialistAssault
     - DHImperialSetWeaponsSpecialistRifle
+    - DHImperialSetWeaponsSpecialistRail
     - DHImperialSetWeaponsSpecialistFlamer
 
 - type: thiefBackpackSet
@@ -170,6 +175,22 @@
   - DHMagazine842x54ImpS
   - DHMagazine842x54ImpR
   - DHMagazine842x54ImpZ
+
+- type: thiefBackpackSet
+  id: DHImperialSetWeaponsSpecialistRail
+  name: dh-imperial-set-weapons-rail-name
+  description: dh-imperial-set-weapons-rail-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17r.rsi
+    state: base
+  content:
+  - DHClothingOuterModularImpStandardStorage
+  - DHClothingHeadHelmetMB4Imp
+  - DHWeaponRifleIR17R
+  - DHMagazineIR17RR
+  - DHMagazineIR17RR
+  - DHMagazineIR17RR
+  - DHBatteryIR17R
 
 - type: thiefBackpackSet
   id: DHImperialSetWeaponsSpecialistFlamer

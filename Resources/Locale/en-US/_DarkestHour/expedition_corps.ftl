@@ -61,3 +61,14 @@ dh-ek-set-engineer-carbine-description = The shortened Firestarter with four RAS
 dh-ek-set-engineer-expedition-name = Carbine: Firestarter-2E
 dh-ek-set-engineer-expedition-description = The light expedition carbine with four RAS magazines.
 dh-loadout-group-ek-webbing = Webbing
+
+dh-ek-set-rifleman-rail-name = Railgun: Firestarter-2R
+dh-ek-set-rifleman-rail-description = Hitscan coil rifle with three magazines and a spare battery. Midway between Imperial and Republic rails.
+dh-ek-set-armor-modular-standard-name = MB-4 standard kit
+dh-ek-set-armor-modular-standard-description = Medium MB-4 exoskeleton with composite/light plates and auto-medic; matching helmet.
+dh-ek-set-armor-modular-light-name = MB-4L light kit
+dh-ek-set-armor-modular-light-description = Light modular armour with auto-medic and light helmet.
+dh-ek-set-armor-modular-heavy-name = MB-4T heavy kit
+dh-ek-set-armor-modular-heavy-description = Heavy modular armour with auto-medic and heavy helmet.
+dh-ek-set-armor-modular-pilot-name = MB-4KP pilot kit
+dh-ek-set-armor-modular-pilot-description = Command/pilot modular armour (CP) with pilot helmet.

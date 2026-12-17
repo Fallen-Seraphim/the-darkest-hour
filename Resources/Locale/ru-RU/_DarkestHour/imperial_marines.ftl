@@ -36,3 +36,5 @@ dh-imperial-set-squadleader-smg-name = ПП: IMG-17L
 dh-imperial-set-squadleader-smg-description = Пистолет-пулемёт IMG-17L с пятью магазинами. МБ-4; особая система: ком-модуль с приказами.
 dh-imperial-set-squadleader-shotgun-name = Дробовик: IMPSH-17P
 dh-imperial-set-squadleader-shotgun-description = Помповый дробовик IMPSH-17P с тремя коробками патронов. МБ-4; особая система: ком-модуль с приказами.
+dh-imperial-set-weapons-rail-name = Рельсотрон: IR-17R
+dh-imperial-set-weapons-rail-description = Имперский пехотный рельсотрон с тремя магазинами и запасной батареей. Hitscan-болванка сквозь броню. МБ-4 с доп. хранилищем.
