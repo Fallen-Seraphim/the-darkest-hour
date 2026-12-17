@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-V2 (2026-12-17): full faction resprite — Imp Ve-Yu/ИТМ OD plates (not white clone); ONC Prodigy dusty grey-beige;
-Rep USMC/CBRN woodland olive. Helmets: tank shell + integrated gas mask for all modular kits.
+V2 (2026-12-17): Imp Ve-Yu/ИТМ OD plates; ONC Prodigy dusty beige; Rep USMC/CBRN woodland.
+V3 (2026-12-17): clean tank+gasmask helmets (TWE L1 + M40 read); weapons fully redrawn (not retints).
 
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
@@ -423,61 +423,200 @@ def segmented(body, step, phase):
 
 
 # --------------------------------------------------------------------------------------------------------------------
-# Шлемы (y 1..9, x от 8). У каждого класса свой, чтобы броню различали.
+# Шлемы (y 2..10). V3: clean tanker dome + ear cups + integrated gas mask (dual lenses, side filter, chin).
+# Drawn with absolute grid() so silhouette stays readable in-game (TWE L1 + M40 CBRN read).
 # --------------------------------------------------------------------------------------------------------------------
 def hgrid(rows):
     return grid({y: (8 + x, s) for y, (x, s) in ((y, (len(r) - len(r.lstrip('.')), r.strip('.'))) for y, r in rows.items())})
 
 
+# V3 tank+gasmask — absolute 32x32 grids (no hgrid strip/re-center mush).
 HELMETS = {
-    # V2b: larger tank helmet + integrated gas mask — ear cups, dual lenses, cheek filters, chin breather.
     'mb4': {
-        S: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '..WWKkKkKkKkWv',
-            5: '.GwWdKYYKYdWwG', 6: '.GvvGkDkDkGvvG', 7: '..GGkKkDDkKkGG', 8: '...gKdGGGGdKg', 9: '....gKKGGKKg'},
-        N: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '..WWWWWWWWWWWv',
-            5: '.GwwWWWWwWWwvG', 6: '.GvvWwwwwwwvvG', 7: '..GGvvvvvvvvGG', 8: '...gKDDDDDKg', 9: '....gKDDDKg'},
-        E: {1: '.....wWWWWwv', 2: '....wWWWWWWwv', 3: '...wWWWWWWWWwv', 4: '...wWWWWWkkKkK',
-            5: '..GwWWWKkYYKkG', 6: '..GvWWwGkDkGkG', 7: '...gvwwGKkDkGG', 8: '....gvvKdGGGg', 9: '.....gvKKGGg'},
+        # Front: TWE-like tanker dome + hanging ear pads; M40 dual round lenses; side filter cans; chin cup.
+        S: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (8, 'dWKk......kWWd'),
+            6: (8, 'dv.kYYkkYYk.vd'),
+            7: (8, 'dv.kDk..kDk.vd'),
+            8: (9, 'gkDDggggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (8, 'dWWWWWWWWWWwd'),
+            6: (8, 'dvvwwwwwwwvvd'),
+            7: (8, 'dvvvvvvvvvvvd'),
+            8: (9, 'gvvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            2: (12, 'wwWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (10, 'dWWw....kK'),
+            6: (9, 'dvWWwkYYkKk'),
+            7: (9, 'dvvwwkDkDkg'),
+            8: (10, 'gvvDgggDKD'),
+            9: (11, 'DKKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
     'mb4t': {
-        S: {0: '...wwWWWWWWwv', 1: '..wWWWWWWWWWwv', 2: '.wwWWWWWWWWWWwv', 3: '.WWKKKKKKKKKWv',
-            4: '.WKYYYYYYYYYKv', 5: 'GwWdKYYKYYKdWwG', 6: 'GvvGkDkDkDkGvvG', 7: '.GGKkKkDDKkKkGG', 8: '..gKdGGGGGGdKg', 9: '...gKKKGGKKKg'},
-        N: {0: '...wwWWWWWWwv', 1: '..wWWWWWWWWWwv', 2: '.wwWWWWWWWWWWwv', 3: '.WWWWWWgWWWWWv',
-            4: '.wWWWgWwwwwvv', 5: 'GwwWWWgwwvvvgG', 6: 'GvvvvvgvvvvvvG', 7: '.GGvvvvvvvvvvGG', 8: '..gDDDDDDDDDg', 9: '...gDDDDDDDDg'},
-        E: {0: '....wWWWWWWWv', 1: '...wWWWWWWWWwv', 2: '..wWWWWWWWWWWwv', 3: '..wWWWWKKKKKKK',
-            4: '..wWWWKYYYYYYK', 5: '.GwWWWwwKYYYKG', 6: '.GvWWwGGKkDkKG', 7: '..gvwvGGKkKkGG', 8: '...gDDDDDDDDg', 9: '....gDDDDDDDg'},
+        S: grid({
+            1: (10, 'wwWWWWWWwv'),
+            2: (9, 'wWWWWWWWWWwv'),
+            3: (8, 'dWWWWWWWWWWWwd'),
+            4: (7, 'dWWWWWWWWWWWWWwd'),
+            5: (7, 'dWKk........kWWd'),
+            6: (7, 'dv.kYYkkYYkk.vd'),
+            7: (7, 'dv.kDk..kDk..vd'),
+            8: (8, 'gkDDggggggDDkg'),
+            9: (9, 'DKKDGGGGDKKD'),
+            10: (10, 'gKKKKKKKKg'),
+        }),
+        N: grid({
+            1: (10, 'wwWWWWWWwv'),
+            2: (9, 'wWWWWWWWWWwv'),
+            3: (8, 'dWWWWWWWWWWWwd'),
+            4: (7, 'dWWWWWWWWWWWWWwd'),
+            5: (7, 'dWWWWWWWWWWWWWwd'),
+            6: (7, 'dvvwwwwwwwwwwvvd'),
+            7: (7, 'dvvvvvvvvvvvvvd'),
+            8: (8, 'gvvvvvvvvvvvg'),
+            9: (9, 'DKKDDDDDDKKD'),
+            10: (10, 'gKKKKKKKKg'),
+        }),
+        E: grid({
+            1: (11, 'wWWWWWWv'),
+            2: (10, 'wWWWWWWWwv'),
+            3: (9, 'dWWWWWWWWWd'),
+            4: (9, 'dWWWWWWWWWd'),
+            5: (9, 'dWWw......kK'),
+            6: (8, 'dvWWwkYYkkKk'),
+            7: (8, 'dvvwwkDkDDkg'),
+            8: (9, 'gvvDggggDKD'),
+            9: (10, 'DKKKDDDDKK'),
+            10: (11, 'gKKKKKKKg'),
+        }),
     },
     'mb4l': {
-        S: {2: '....wwWWWWwv', 3: '...wWWWWWWWwv', 4: '..wwWWWWWWWWwv', 5: '..WWKKKKKKKKWv',
-            6: '..WKYYYYYYYYKv', 7: '.GwGKkKkKkKwG', 8: '..gkKDGGDKkg', 9: '...gkKGGKkg'},
-        N: {2: '....wwWWWWwv', 3: '...wWWWWWWWwv', 4: '..wwWWWWWWWWwv', 5: '..WWWWWWWWWWWv',
-            6: '..wWWWWwwWWwv', 7: '.GvWwwwwwwvvG', 8: '..gkDDDDDDkg', 9: '...gkDDDDkg'},
-        E: {2: '.....wWWWWwv', 3: '....wWWWWWWwv', 4: '...wWWWWWWWWwv', 5: '...wWWWWKKKKK',
-            6: '...wWWWKYYYYK', 7: '..GvWWwGKkKkG', 8: '...gvwwkKDGG', 9: '....gvkkKGG'},
+        S: grid({
+            3: (11, 'wwWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (9, 'dWKk....kWWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            3: (11, 'wwWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            3: (12, 'wwWWWWv'),
+            4: (11, 'dWWWWWWwd'),
+            5: (10, 'dWWw...kKk'),
+            6: (10, 'dvWWkYYkKk'),
+            7: (10, 'dvvwkDkDkg'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'DKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
     'mb3r': {
-        S: {1: '............K', 2: '....wwWWWWwv.K', 3: '...wWWWWWWWwvK', 4: '..wwWWWWWWWWwv',
-            5: '..gKKKKKvvwwg', 6: '..kGYYGkYYkkk', 7: '..kGGGGGkkkkk', 8: '...kKDDDDKk', 9: '....kDGGDk'},
-        N: {1: '..K', 2: '..K..wwWWWWwv', 3: '..K.wWWWWWWWwv', 4: '..KwwWWWWWWWWwv',
-            5: '...gwwvvvvvvwg', 6: '...kkkDDDDDkkk', 7: '...kkkkkkkkkkk', 8: '....kkDDDDkk', 9: '.....kkkkkk'},
-        E: {1: '.......K', 2: '.....wKWWWwv', 3: '....wWWWWWWwv', 4: '...wWWWWWWWWwv',
-            5: '...gwwvvKKKKKg', 6: '...kkkkkGYYGk', 7: '...kkkkkGGGGK', 8: '...kkkkkKDDK', 9: '....kkkkKDGG'},
+        S: grid({
+            1: (21, 'K'),
+            2: (11, 'wwWWWWwvK'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'dWWWWWWWWWwd'),
+            5: (9, 'dWKk....kWWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'DKKDGGDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            1: (10, 'K'),
+            2: (10, 'KwwWWWWwv'),
+            3: (10, 'KwWWWWWWWwv'),
+            4: (9, 'KdWWWWWWWWWwd'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'DKKDDDDKKD'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            1: (16, 'K'),
+            2: (12, 'wKWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWWwd'),
+            5: (10, 'dWWw...kKk'),
+            6: (10, 'dvWWkYYkKk'),
+            7: (10, 'dvvwkDkDkg'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'DKKDDKK'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
     'mb4kp': {
-        S: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '.CwWKKKKKKKKvC',
-            5: '.GKQQQQWQQQQKG', 6: '.GKdKYYKYYKdKG', 7: '..vGkDkDkDkGg', 8: '..vwKKKKKKKwg', 9: '...GDvvvvvDG'},
-        N: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wwWWWWWWWWwv', 4: '.GwWWWWWWWWWwvG',
-            5: '.GWWWWWgWWWWwvG', 6: '.GwWWWgWwwvvvgG', 7: '..vwWWgwwvvvg', 8: '..gvvvgvvvvgg', 9: '...GDDDDDDDG'},
-        E: {1: '....wwWWWWwv', 2: '...wWWWWWWWwv', 3: '..wWWWWWWWWWv', 4: '..wWWWWWWKKKKK',
-            5: '..wCWWWWKWQQQK', 6: '..wWWWdKYYKQG', 7: '..vWWWwvKdDkG', 8: '..gvwwvvKKKKg', 9: '...GDvvvGDDG'},
+        S: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'CdWWWWWWWWdC'),
+            5: (9, 'dWKQQQQQQKWd'),
+            6: (9, 'dv.kYYkYYk.vd'),
+            7: (9, 'dv.kDk.kDk.vd'),
+            8: (10, 'gkDDggDDkg'),
+            9: (10, 'gKvvvvvvKg'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        N: grid({
+            2: (11, 'wwWWWWwv'),
+            3: (10, 'wWWWWWWWwv'),
+            4: (9, 'CdWWWWWWWWdC'),
+            5: (9, 'dWWWWWWWWWwd'),
+            6: (9, 'dvvwwwwwwvvd'),
+            7: (9, 'dvvvvvvvvvvd'),
+            8: (10, 'gvvvvvvvvg'),
+            9: (10, 'gKvvvvvvKg'),
+            10: (11, 'gKKKKKKg'),
+        }),
+        E: grid({
+            2: (12, 'wwWWWWv'),
+            3: (11, 'wWWWWWWwv'),
+            4: (10, 'dWWWWWWKC'),
+            5: (10, 'dWWWKQQQK'),
+            6: (10, 'dvWWkYYkQ'),
+            7: (10, 'dvvwkDkDk'),
+            8: (11, 'gvDgggDKD'),
+            9: (12, 'gKvvvvKg'),
+            10: (12, 'gKKKKKg'),
+        }),
     },
 }
 
 
-
 def helmet_grids(cls):
     h = HELMETS[cls]
-    g = {d: hgrid(h[d]) for d in (S, N, E)}
+    g = {d: h[d] for d in (S, N, E)}
     g[W] = mirror(g[E])
     return g
 

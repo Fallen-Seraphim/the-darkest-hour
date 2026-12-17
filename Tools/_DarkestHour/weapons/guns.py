@@ -1,8 +1,7 @@
-"""Weapon designs v2 (pixel grids, 48x32 icon canvas, muzzle right, y down).
+"""Weapon designs V3 (pixel grids, 48x32 / 64x32, muzzle right, y down).
 
-Republic: colonial-marine look (CM-SS13 / RMC-14): chunky gunmetal housings, shrouded barrels, under-barrel tubes,
-red ammo displays, coyote-tan furniture.
-Empire: PDV look (Monolith): black angular steel, white polymer, yellow markings, green emitters. No wood.
+Republic: USMC / US CBRN — flat-top carbines, coyote polymer, green-tinted gunmetal, red LEDs.
+Empire: Ve-Yu / Three Worlds Shock Corps (ИТМ) — black steel, OD polymer (NOT white clone/PDV), ochre marks.
 Station security (Metallistick): gunmetal, navy polymer, white trim.
 All drawings are original; references were only looked at."""
 from pixart import Art
@@ -99,55 +98,48 @@ def ammo_box(x, y, w, h, r=DMET, strap='v'):
     return m
 
 
-# ================================================================== Republic
+# ================================================================== Republic (USMC / CBRN V3)
+def rep_stock(a, x=2, y=10):
+    """Collapsible USMC carbine stock — coyote tube + butt pad."""
+    a.hline(x, x + 8, y + 1, '2').hline(x, x + 8, y + 4, '1')
+    a.vline(x, y + 1, y + 4, '3')
+    a.bevel(x + 8, y, x + 11, y + 5, FUR, left=True)
+    a.vline(x + 11, y, y + 5, 'a')
+    a.dot(x + 3, y + 2, '4').dot(x + 6, y + 3, '0')
+    return a
+
+
 def rar_m11_1():
-    """RAR-M-11-1 - 5.56x45 assault rifle. Pulse-rifle style: one-piece receiver, perforated shroud,
-    under-barrel tube with tan pump, red ammo display."""
+    """RAR-M-11-1 — USMC 5.56 carbine V3: collapsible coyote stock, flat-top receiver, ribbed handguard,
+    gas block + A2 flash hider, red ammo window. Fully new silhouette (not pulse-rifle retint)."""
     a = Art()
-    # stock
-    a.shade_poly([(2, 10), (10, 9), (13, 10), (13, 15), (9, 15), (5, 18), (2, 18)], FUR)
-    a.erase(6, 12, 9, 13).erase(6, 14, 7, 14)
-    a.vline(2, 10, 18, '1').vline(3, 11, 17, 'a')
-    # receiver
-    a.bevel(12, 8, 28, 14, MET, left=True)
+    rep_stock(a)
+    a.bevel(13, 8, 27, 14, MET, left=True)
     a.rail(15, 26, 7)
-    a.hline(13, 27, 13, '1')
-    a.rect(13, 10, 16, 11, '0').dot(14, 10, 'R').dot(15, 10, 'R').dot(14, 11, 'r')
-    a.hline(19, 23, 10, '0').hline(19, 23, 11, '2')          # ejection port
-    a.dot(25, 10, '0').dot(26, 10, '0')
-    # shroud
-    a.bevel(28, 9, 38, 14, MET)
-    a.erase(38, 9, 38, 9)
-    a.pattern(29, 37, 11, '0.')
-    a.pattern(30, 36, 12, '1.')
-    a.hline(28, 38, 14, '0')
-    # barrel
-    a.bevel(39, 11, 40, 12, MET)
-    a.bevel(41, 10, 42, 13, DMET, right=True)
-    # under-barrel tube + pump
-    a.bevel(22, 15, 37, 16, MET)
-    a.vline(37, 15, 16, '0')
-    a.bevel(28, 15, 34, 17, FUR, left=True, right=True)
-    a.pattern(29, 33, 17, 'b.')
-    # front sight
-    a.dot(36, 8, '2').dot(36, 7, 'R')
-    # grip + guard
-    grip(a, 13, 15, h=6, w=4, slant=2)
-    guard(a, 16, 20, 18, 15)
-    mag = box_mag(21, 15, 3, 8, curve=2)
+    a.hline(14, 26, 13, '1')
+    a.rect(14, 10, 17, 11, '0').dot(15, 10, 'R').dot(16, 10, 'r')
+    a.hline(19, 23, 10, '0').hline(19, 23, 11, '2')
+    a.dot(25, 11, '4')
+    a.bevel(28, 9, 36, 14, FUR)
+    a.pattern(29, 35, 11, 'a.').pattern(29, 35, 12, '.a')
+    a.hline(28, 36, 8, '2')
+    a.rect(33, 8, 34, 9, '2')
+    a.bevel(37, 11, 40, 12, MET)
+    a.bevel(41, 10, 43, 13, DMET, right=True)
+    a.vline(42, 10, 10, '0').vline(42, 13, 13, '0')
+    a.dot(34, 7, 'R')
+    grip(a, 14, 15, h=6, w=4, slant=2)
+    guard(a, 17, 21, 18, 15)
+    mag = box_mag(22, 15, 3, 8, curve=2)
     bolt = Art().hline(19, 23, 10, '0').hline(19, 23, 11, '0').dot(20, 11, 'Y').dot(21, 11, 'Y')
-    bolt.hline(24, 26, 7, '3').hline(24, 26, 8, '2')
-    return Gun('rar_m11_1', 'rep', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(15, 26, 6), under=(31, 18))
+    return Gun('rar_m11_1', 'rep', 'rifle', a, mag, bolt, muzzle=(44, 11), rail=(15, 26, 6), under=(31, 15))
 
 
 def rar_m11r():
-    """RAR-M-11-R — Republic infantry railgun: RAR pulse-rifle stock/receiver, navy-olive coil shroud,
-    cyan muzzle glow window, unique Rep specialist rail. 64 px."""
+    """RAR-M-11-R — USMC infantry railgun V3: same carbine lower, long coil shroud, cyan window. 64 px."""
     a = Art()
-    a.shade_poly([(2, 10), (10, 9), (13, 10), (13, 15), (9, 15), (5, 18), (2, 18)], FUR)
-    a.erase(6, 12, 9, 13).erase(6, 14, 7, 14)
-    a.vline(2, 10, 18, '1').vline(3, 11, 17, 'a')
-    a.bevel(12, 8, 28, 14, MET, left=True)
+    rep_stock(a)
+    a.bevel(13, 8, 27, 14, MET, left=True)
     a.rail(15, 27, 7)
     a.hline(13, 27, 13, '1')
     a.rect(13, 10, 16, 11, '0').dot(14, 10, 'R').dot(15, 10, 'R')
@@ -172,63 +164,47 @@ def rar_m11r():
 
 
 def rar_m11_2():
-    """RAR-M-11-2 - 7.62x51 battle rifle. Long rounded shroud with cooling ports, cheek-rest stock, long rail."""
+    """RAR-M-11-2 — USMC 7.62 battle rifle V3: fixed coyote stock with cheek riser, long free-float handguard,
+    brake. New silhouette."""
     a = Art()
-    a.shade_poly([(1, 9), (9, 9), (12, 10), (12, 15), (8, 15), (4, 18), (1, 18)], FUR)
-    a.hline(2, 8, 10, 'b').hline(2, 8, 11, 'd')                    # cheek rest
-    a.erase(5, 13, 8, 14)
-    a.vline(1, 9, 18, '1').vline(2, 12, 17, 'a')
-    a.bevel(12, 8, 24, 14, MET, left=True)
-    a.rail(13, 31, 7)
-    a.hline(16, 21, 10, '0').hline(16, 21, 11, '2')
-    a.dot(13, 10, 'R').dot(13, 11, 'r')
-    a.hline(13, 23, 13, '1')
-    # long shroud
-    a.bevel(24, 9, 36, 14, MET)
-    for x in (26, 29, 32):
-        a.rect(x, 11, x + 1, 12, '0').dot(x, 11, '1')
-    a.dot(36, 9, '3')
-    a.hline(24, 36, 14, '0')
-    a.bevel(37, 10, 38, 13, DMET)
-    a.bevel(39, 11, 40, 12, MET)
-    a.bevel(41, 10, 42, 13, DMET, right=True)
-    a.dot(35, 7, '2').dot(35, 6, 'R')
-    grip(a, 13, 15, h=6, w=4, slant=2)
-    guard(a, 16, 20, 18, 15)
-    # bipod folded under the shroud
-    a.hline(29, 35, 15, '1').dot(35, 15, '0')
-    mag = box_mag(21, 15, 3, 7, curve=0)
-    bolt = Art().hline(16, 21, 10, '0').hline(16, 21, 11, '0').dot(18, 11, 'Y').dot(19, 11, 'Y')
-    return Gun('rar_m11_2', 'rep', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(13, 31, 6), under=(27, 16))
+    a.shade_poly([(1, 9), (11, 9), (13, 11), (13, 15), (9, 16), (3, 18), (1, 18)], FUR)
+    a.hline(3, 10, 8, '2').hline(3, 10, 7, '3')
+    a.vline(1, 9, 18, 'a')
+    a.bevel(13, 8, 26, 14, MET, left=True)
+    a.rail(14, 34, 7)
+    a.hline(17, 22, 10, '0').hline(17, 22, 11, '2')
+    a.dot(14, 10, 'R').dot(14, 11, 'r')
+    a.bevel(27, 9, 38, 14, FUR)
+    a.pattern(28, 37, 11, 'a..').pattern(28, 37, 12, '.a.')
+    a.bevel(39, 11, 42, 12, MET)
+    a.bevel(43, 10, 45, 13, DMET, right=True)
+    a.vline(44, 10, 10, '0').vline(44, 13, 13, '0')
+    a.hline(30, 36, 15, '1')
+    grip(a, 14, 15, h=6, w=4, slant=2)
+    guard(a, 17, 21, 18, 15)
+    mag = box_mag(22, 15, 3, 7, curve=0)
+    bolt = Art().hline(17, 22, 10, '0').hline(17, 22, 11, '0').dot(18, 11, 'Y').dot(19, 11, 'Y')
+    return Gun('rar_m11_2', 'rep', 'rifle', a, mag, bolt, muzzle=(46, 11), rail=(14, 34, 6), under=(32, 15))
 
 
 def rar_m11_3():
-    """RAR-M-11-3 - 9x51 liquidator rifle. Compact boxy all-black housing, thick integral barrel sleeve,
-    folding wire stock."""
+    """RAR-M-11-3 — USMC CBRN liquidator V3: folding stock, sealed boxy receiver, thick barrel sleeve."""
     a = Art()
-    # folding wire stock
-    a.hline(4, 12, 10, '2').hline(4, 12, 11, '1')
-    a.vline(4, 10, 17, '2').vline(5, 11, 17, '1')
-    a.hline(5, 11, 16, '1').hline(4, 9, 17, '0')
-    a.dot(11, 15, '1').dot(10, 16, '1')
-    # receiver
-    a.bevel(12, 8, 27, 15, DMET, left=True)
-    a.rail(14, 26, 7, '0', '2')
-    a.hline(17, 21, 10, '0').hline(17, 21, 11, '1')
-    a.dot(13, 10, 'R')
-    a.hline(13, 26, 13, '0')
-    # thick barrel sleeve
-    a.bevel(27, 9, 39, 14, MET)
-    for x in (29, 32, 35):
-        a.rect(x, 11, x + 1, 12, '0').dot(x, 11, '1')
-    a.hline(27, 39, 14, '0').vline(27, 9, 14, '0')
-    a.bevel(40, 9, 42, 14, DMET, right=True)
-    a.vline(41, 10, 13, '1')
-    grip(a, 13, 16, h=5, w=4, slant=2, r=FUR)
-    guard(a, 16, 19, 18, 16)
-    mag = box_mag(20, 16, 3, 7, curve=3)
-    bolt = Art().hline(17, 21, 10, '0').hline(17, 21, 11, '0').dot(18, 11, 'Y')
-    return Gun('rar_m11_3', 'rep', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(14, 26, 6), under=(31, 15))
+    a.hline(3, 12, 10, '2').hline(3, 12, 14, '1').vline(3, 10, 14, '3')
+    a.bevel(12, 8, 28, 15, DMET, left=True)
+    a.rail(14, 27, 7, '0', '2')
+    a.hline(14, 27, 13, '0')
+    a.hline(18, 23, 10, '0').hline(18, 23, 11, '1')
+    a.dot(15, 10, 'R')
+    a.bevel(29, 9, 40, 14, MET)
+    for x in (31, 34, 37):
+        a.vline(x, 11, 12, '0')
+    a.bevel(41, 9, 43, 14, DMET, right=True)
+    grip(a, 14, 16, h=5, w=4, slant=2)
+    guard(a, 17, 20, 18, 16)
+    mag = box_mag(21, 16, 3, 7, curve=2)
+    bolt = Art().hline(18, 23, 10, '0').hline(18, 23, 11, '0').dot(19, 11, 'Y')
+    return Gun('rar_m11_3', 'rep', 'rifle', a, mag, bolt, muzzle=(44, 11), rail=(14, 27, 6), under=(33, 15))
 
 
 
@@ -427,27 +403,26 @@ for f in (rar_m11_1, rar_m11r, rar_m11_2, rar_m11_3, ramg_m14_1, ramg_m14_2, rap
 
 
 # ================================================================== Empire (PDV look: black steel, white polymer, ochre)
-# v3 (2026-11-26): same silhouettes and attachment points, more detail — panel seams, screws, rubber pads,
-# ochre bands and orange markings (imperial palette: yellow / ochre / orange / white / black).
+# Empire V3 — Ve-Yu / ИТМ: OD polymer furniture (NOT white), black steel, ochre marks.
 EM = '1234'      # black steel
-WH = 'abcd'      # white polymer
+OD = 'abcd'      # OD polymer
 YE = 'uvxy'      # ochre
 
 
-def emp_stock(a, x, y, w=11, h=9, hole=True):
-    """Big white skeleton stock, butt at x, top at y, joining the receiver at x + w."""
+def emp_stock(a, x=1, y=9, w=11, h=9, hole=True):
+    """OD skeleton stock (Ve-Yu) — rubber butt, ochre hinge band. Replaces old white PDV stock."""
     a.shade_poly([(x, y), (x + w - 2, y), (x + w + 1, y + 2), (x + w + 1, y + 6), (x + w - 3, y + 6),
-                  (x + 3, y + h), (x, y + h)], WH)
+                  (x + 3, y + h), (x, y + h)], OD)
     if hole:
         a.poly([(x + 3, y + 3), (x + w - 3, y + 3), (x + w - 3, y + 4), (x + 4, y + 6), (x + 3, y + 6)], ' ')
         for k in [k for k, c in a.px.items() if c == ' ']:
             del a.px[k]
-        a.hline(x + 3, x + w - 3, y + 2, 'b')                       # shadow over the cut-out
+        a.hline(x + 3, x + w - 3, y + 2, 'b')
         a.vline(x + 2, y + 3, y + 6, 'b')
-    a.vline(x, y, y + h, 'z').vline(x + 1, y + 1, y + h - 1, '1')   # rubber butt pad
+    a.vline(x, y, y + h, 'z').vline(x + 1, y + 1, y + h - 1, '1')
     a.dot(x + 1, y + 2, '3').dot(x + 1, y + h - 2, '3')
-    a.hline(x + w - 4, x + w - 2, y, 'x').hline(x + w - 4, x + w - 2, y + 1, 'v')   # ochre band
-    a.dot(x + w, y + 4, '1').dot(x + w - 1, y + 5, 'b')                              # hinge pin
+    a.hline(x + w - 4, x + w - 2, y, 'x').hline(x + w - 4, x + w - 2, y + 1, 'v')
+    a.dot(x + w, y + 4, '1').dot(x + w - 1, y + 5, 'b')
     return a
 
 
@@ -464,7 +439,6 @@ def emp_screws(a, pts, c='4'):
 
 
 def emp_mag(x, y, w, h, curve=0):
-    """Black magazine with an ochre index band and a lit base plate."""
     m = box_mag(x, y, w, h, curve=curve)
     m.hline(x + 1, x + w - 1, y + 2, 'v').hline(x + 1, x + w - 1, y + 3, 'u')
     m.hline(x + curve, x + w + curve, y + h, '2').dot(x + w + curve, y + h, '3')
@@ -472,64 +446,56 @@ def emp_mag(x, y, w, h, curve=0):
 
 
 def ir17():
-    """IR-17 - 8.42x54 ImpS battle rifle. White skeleton stock, black angular receiver,
-    long slotted white handguard with an ochre band, integrated slotted compensator, green emitters."""
+    """IR-17 V3 — Ve-Yu 8.42 battle rifle: OD skeleton stock, stepped black receiver, ribbed OD handguard,
+    ochre band, slotted compensator. Fully new (not white-PDV retint)."""
     a = Art()
     emp_stock(a, 1, 9)
-    a.shade_poly([(12, 8), (27, 8), (29, 10), (29, 15), (12, 15)], EM)
+    a.bevel(12, 8, 28, 14, EM, left=True)
     a.rail(14, 27, 7, '0', '3')
     a.hline(13, 28, 13, '0').hline(13, 28, 14, '1')
-    a.rect(13, 9, 16, 12, '1').hline(13, 16, 9, '2')                 # side plate with status LEDs
-    a.dot(14, 10, 'R').dot(15, 10, 'r').dot(14, 11, 'G').dot(15, 11, 'g')
-    a.hline(18, 23, 10, '0').hline(18, 23, 11, '2').hline(18, 23, 9, '4')   # ejection port
+    a.rect(13, 9, 16, 12, '1').dot(14, 10, 'R').dot(15, 10, 'G')
+    a.hline(18, 23, 10, '0').hline(18, 23, 11, '2')
     emp_seams(a, (17, 25), 9, 12)
-    a.hline(26, 28, 11, 'v').hline(26, 28, 12, 'u')                 # ochre receiver mark
+    a.hline(25, 28, 11, 'v').hline(25, 28, 12, 'u')
     emp_screws(a, [(13, 14), (24, 14), (28, 10)])
-    a.dot(16, 14, 'O')                                               # selector
-    a.bevel(29, 9, 37, 14, WH)
-    for x in (30, 32, 34):
-        a.vline(x, 11, 12, '1').dot(x, 13, 'b')                      # cooling slots
-    a.hline(29, 35, 14, 'a')
-    a.rect(36, 9, 37, 14, 'x').vline(37, 10, 13, 'v').dot(36, 9, 'y')
-    a.bevel(38, 10, 42, 13, EM, right=True)
-    a.vline(40, 10, 11, '0').vline(42, 10, 11, '0').dot(39, 10, '4')
-    a.dot(14, 6, 'G').dot(36, 8, '2').dot(36, 7, 'G')
-    grip(a, 13, 15, h=6, w=4, slant=2, r=WH)
-    a.pattern(12, 15, 17, 'b.').pattern(12, 15, 19, 'b.')
-    a.hline(11, 14, 21, 'z')
+    a.dot(16, 14, 'O')
+    a.bevel(29, 9, 38, 14, OD)
+    for x in (30, 32, 34, 36):
+        a.vline(x, 11, 12, '1')
+    a.rect(37, 9, 38, 14, 'x').vline(38, 10, 13, 'v')
+    a.bevel(39, 10, 43, 13, EM, right=True)
+    a.vline(41, 10, 11, '0').vline(43, 10, 11, '0')
+    a.dot(14, 6, 'G').dot(37, 7, 'G')
+    grip(a, 13, 15, h=6, w=4, slant=2, r=OD)
+    a.pattern(12, 15, 17, 'b.').hline(11, 14, 21, 'z')
     guard(a, 16, 20, 18, 15, c='1')
     mag = emp_mag(21, 15, 3, 8, curve=2)
     bolt = Art().hline(18, 23, 10, '0').hline(18, 23, 11, '0').dot(19, 11, 'Y').dot(20, 11, 'Y')
-    return Gun('ir17', 'emp', 'rifle', a, mag, bolt, muzzle=(43, 11), rail=(14, 27, 6), under=(32, 15))
+    return Gun('ir17', 'emp', 'rifle', a, mag, bolt, muzzle=(44, 11), rail=(14, 27, 6), under=(33, 15))
 
 
 def ir17r():
-    """IR-17R — Imperial infantry railgun: IR-17 white skeleton stock and black receiver, copper coil cage,
-    cyan capacitor window, ochre band. Unique Imp specialist rail. 64 px."""
+    """IR-17R V3 — Ve-Yu infantry railgun: OD stock/grip, black receiver, copper coil cage, cyan window. 64 px."""
     a = Art()
     emp_stock(a, 1, 9)
-    a.shade_poly([(12, 8), (28, 8), (30, 10), (30, 15), (12, 15)], EM)
+    a.bevel(12, 8, 29, 14, EM, left=True)
     a.rail(14, 28, 7, '0', '3')
     a.hline(13, 29, 13, '0').hline(13, 29, 14, '1')
     a.rect(13, 9, 16, 12, '1').dot(14, 10, 'R').dot(15, 10, 'G')
     a.hline(18, 23, 10, '0').hline(18, 23, 11, '2')
     emp_seams(a, (17, 26), 9, 12)
     a.hline(26, 29, 11, 'v').hline(26, 29, 12, 'u')
-    emp_screws(a, [(13, 14), (24, 14), (29, 10)])
-    # capacitor under receiver
     a.bevel(19, 15, 25, 18, EM, left=True, right=True)
     a.hline(20, 24, 16, 'B').hline(20, 24, 17, 'C')
-    grip(a, 13, 15, h=6, w=4, slant=2, r=WH)
-    a.pattern(12, 15, 17, 'b.').pattern(12, 15, 19, 'b.')
+    grip(a, 13, 15, h=6, w=4, slant=2, r=OD)
     a.hline(11, 14, 21, 'z')
     guard(a, 16, 20, 18, 15, c='1')
-    # coil cage barrel
     a.hline(31, 55, 9, '2').hline(31, 55, 14, '1')
     a.bevel(31, 11, 55, 12, EM)
     for x in range(32, 55, 2):
         a.vline(x, 10, 13, 'O')
         a.dot(x, 10, 'Y')
-    a.bevel(56, 10, 58, 13, WH, right=True)
+    a.bevel(56, 10, 58, 13, OD, right=True)
     a.dot(57, 11, 'B').dot(57, 12, 'C')
     mag = emp_mag(26, 15, 3, 6, curve=0)
     bolt = Art().hline(20, 24, 16, 'C').hline(20, 24, 17, 'C')
@@ -537,163 +503,131 @@ def ir17r():
 
 
 def img17l():
-    """IMG-17L - 10.4x16 ImpB submachine gun. Angular black block, short white skeleton stock, flash hider."""
+    """IMG-17L V3 — Ve-Yu SMG: short OD stock, compact black receiver, OD forend, flash hider."""
     a = Art()
-    emp_stock(a, 6, 9, w=8, h=7)
-    a.shade_poly([(14, 8), (29, 8), (31, 10), (31, 15), (14, 15)], EM)
+    emp_stock(a, 5, 9, w=9, h=7)
+    a.bevel(14, 8, 30, 14, EM, left=True)
     a.rail(16, 28, 7, '0', '3')
-    a.hline(20, 24, 10, '0').hline(20, 24, 11, '2').hline(20, 24, 9, '4')
+    a.hline(20, 24, 10, '0').hline(20, 24, 11, '2')
     a.rect(15, 9, 18, 11, '1').dot(16, 10, 'R').dot(17, 10, 'G')
-    a.hline(15, 30, 13, '0').hline(15, 30, 14, '1')
+    a.hline(15, 30, 13, '0')
     emp_seams(a, (19, 26), 9, 12)
     a.hline(27, 30, 11, 'v').hline(27, 30, 12, 'u')
-    emp_screws(a, [(15, 14), (25, 14), (30, 10)])
     a.dot(18, 14, 'O')
-    a.bevel(31, 10, 36, 14, WH)
-    a.hline(32, 35, 12, 'b').dot(33, 13, 'b').dot(35, 13, 'b')
-    a.vline(36, 10, 14, 'x').dot(36, 10, 'y').dot(36, 14, 'u')
+    a.bevel(31, 10, 36, 14, OD)
+    a.pattern(32, 35, 12, 'b.')
+    a.vline(36, 10, 14, 'x')
     a.bevel(37, 11, 38, 12, EM)
     a.bevel(39, 10, 41, 13, EM, right=True)
-    a.dot(40, 11, '0').dot(40, 12, '0').dot(39, 10, '4')
-    a.dot(16, 6, 'G').dot(35, 9, 'G')
-    grip(a, 15, 16, h=5, w=4, slant=2, r=WH)
-    a.pattern(14, 17, 18, 'b.').pattern(14, 17, 20, 'b.')
+    a.dot(16, 6, 'G')
+    grip(a, 15, 15, h=6, w=4, slant=2, r=OD)
     a.hline(13, 16, 21, 'z')
-    guard(a, 18, 21, 18, 16)
-    mag = emp_mag(22, 16, 3, 9, curve=0)
+    guard(a, 18, 21, 18, 15)
+    mag = emp_mag(22, 15, 3, 9, curve=0)
     bolt = Art().hline(20, 24, 10, '0').hline(20, 24, 11, '0').dot(21, 11, 'Y')
     return Gun('img17l', 'emp', 'smg', a, mag, bolt, muzzle=(42, 11), rail=(16, 28, 6), under=(33, 15))
 
 
 def img17t():
-    """IMG-17T - 8.42x54 ImpS light machine gun. IR-17 family: heavier receiver with an ochre carry handle,
-    long white handguard, bipod, 45-round drum."""
+    """IMG-17T V3 — Ve-Yu LMG: OD stock, ochre carry handle, long OD handguard, bipod, drum."""
     a = Art()
     emp_stock(a, 0, 9)
-    a.shade_poly([(11, 7), (28, 7), (30, 9), (30, 16), (11, 16)], EM)
-    a.hline(15, 24, 4, 'y').hline(15, 24, 5, 'v').vline(15, 5, 6, '2').vline(24, 5, 6, '2')   # carry handle
-    a.dot(16, 4, 'x').dot(23, 4, 'x')
-    a.hline(12, 29, 14, '0').hline(12, 29, 15, '1')
-    a.rect(12, 8, 15, 11, '1').hline(12, 15, 8, '2')
-    a.dot(13, 9, 'R').dot(14, 9, 'r').dot(13, 10, 'G').dot(14, 10, 'g')
-    a.hline(17, 23, 10, '0').hline(17, 23, 11, '2').hline(17, 23, 9, '4')
+    a.bevel(11, 7, 30, 15, EM, left=True)
+    a.hline(15, 24, 4, 'y').hline(15, 24, 5, 'v').vline(15, 5, 6, '2').vline(24, 5, 6, '2')
+    a.hline(12, 29, 14, '0')
+    a.rect(12, 8, 15, 11, '1').dot(13, 9, 'R').dot(14, 9, 'G')
+    a.hline(17, 23, 10, '0').hline(17, 23, 11, '2')
     emp_seams(a, (16, 25), 8, 12)
     a.hline(26, 29, 11, 'v').hline(26, 29, 12, 'u')
-    emp_screws(a, [(12, 15), (24, 15), (29, 9), (19, 13)])
     a.dot(15, 15, 'O')
-    a.bevel(30, 9, 42, 14, WH)
-    for x in range(32, 41, 2):
-        a.vline(x, 11, 12, '1').dot(x, 13, 'b')
-    a.hline(30, 40, 14, 'a')
-    a.rect(41, 9, 42, 14, 'x').vline(42, 10, 13, 'v').dot(41, 9, 'y')
-    a.bevel(43, 11, 44, 12, EM)
-    a.bevel(45, 10, 47, 13, EM, right=True)
-    a.dot(46, 11, '0').dot(46, 12, '0').dot(45, 10, '4')
-    a.dot(13, 6, 'G').dot(41, 8, 'G')
-    # folded bipod
-    a.hline(33, 41, 15, '1').hline(34, 40, 16, '2').dot(41, 16, '1').dot(33, 16, '3')
-    grip(a, 12, 17, h=5, w=4, slant=2, r=WH)
-    a.pattern(11, 14, 19, 'b.').pattern(11, 14, 21, 'b.')
+    a.bevel(31, 9, 43, 14, OD)
+    for x in range(32, 42, 2):
+        a.vline(x, 11, 12, '1')
+    a.rect(42, 9, 43, 14, 'x')
+    a.bevel(44, 11, 45, 12, EM)
+    a.bevel(46, 10, 48, 13, EM, right=True)
+    a.hline(34, 42, 15, '1').hline(35, 41, 16, '2')
+    grip(a, 12, 16, h=5, w=4, slant=2, r=OD)
     a.hline(10, 13, 22, 'z')
-    guard(a, 15, 18, 19, 17)
+    guard(a, 15, 18, 19, 16)
     mag = drum(23, 20, 4)
-    mag.dot(23, 20, 'x').dot(22, 20, 'v').dot(24, 20, 'v').dot(23, 19, 'v').dot(23, 21, 'u')
-    mag.dot(23, 16, '1').dot(22, 16, '1').dot(24, 16, '1').dot(20, 18, '4')
-    bolt = Art().hline(17, 23, 10, '0').hline(17, 23, 11, '0').dot(18, 11, 'Y').dot(19, 11, 'Y').dot(20, 11, 'Y')
-    return Gun('img17t', 'emp', 'lmg', a, mag, bolt, muzzle=(48, 11), rail=(15, 24, 3), under=(36, 16))
+    mag.dot(23, 20, 'x').dot(22, 20, 'v').dot(24, 20, 'v')
+    bolt = Art().hline(17, 23, 10, '0').hline(17, 23, 11, '0').dot(18, 11, 'Y').dot(19, 11, 'Y')
+    return Gun('img17t', 'emp', 'lmg', a, mag, bolt, muzzle=(49, 11), rail=(15, 24, 3), under=(36, 16))
 
 
 def imp17():
-    """IMP-17 - 14.5x114 modular pistol. Huge angular black slide with an ochre stripe, white grip,
-    slotted compensator, green emitter."""
+    """IMP-17 V3 — Ve-Yu modular pistol: black slide, ochre stripe, OD grip, compensator."""
     a = Art()
-    a.shade_poly([(14, 9), (32, 9), (33, 10), (33, 14), (14, 14)], EM)          # slide
-    a.hline(15, 32, 12, 'x').hline(15, 32, 13, 'v').dot(15, 12, 'y')
-    a.vline(17, 10, 11, '0').vline(19, 10, 11, '0').vline(21, 10, 11, '0')    # cocking serrations
-    a.dot(18, 10, '4').dot(20, 10, '4')
-    a.hline(25, 28, 10, '0').hline(25, 28, 11, '2')                           # ejection port
-    a.vline(30, 10, 11, '1').dot(31, 10, '4')
+    a.bevel(14, 9, 33, 14, EM, left=True, right=True)
+    a.hline(15, 32, 12, 'x').hline(15, 32, 13, 'v')
+    a.vline(17, 10, 11, '0').vline(19, 10, 11, '0').vline(21, 10, 11, '0')
+    a.hline(25, 28, 10, '0').hline(25, 28, 11, '2')
     a.dot(15, 8, 'G').dot(31, 8, '2')
-    a.bevel(34, 10, 37, 13, EM, right=True)                                    # compensator
-    a.vline(35, 10, 11, '0').dot(36, 10, '4').dot(37, 12, '0')
-    a.bevel(16, 15, 30, 16, EM)                                                # frame + rail
-    a.pattern(22, 30, 16, '0.')
-    a.dot(17, 15, 'O').dot(28, 15, '4')
-    a.shade_poly([(15, 15), (21, 15), (19, 23), (14, 23), (13, 22)], WH)       # grip
-    a.pattern(14, 18, 18, 'b.').pattern(15, 19, 19, '.b').pattern(14, 18, 20, 'b.').pattern(14, 18, 21, '.b')
-    a.vline(20, 16, 18, 'a')
+    a.bevel(34, 10, 37, 13, EM, right=True)
+    a.vline(35, 10, 11, '0')
+    a.bevel(16, 15, 30, 16, EM)
+    a.dot(17, 15, 'O')
+    a.shade_poly([(15, 15), (21, 15), (19, 23), (14, 23), (13, 22)], OD)
+    a.pattern(14, 18, 18, 'b.').pattern(14, 18, 20, 'b.')
     guard(a, 20, 24, 18, 16)
-    mag = Art().bevel(13, 23, 19, 24, '0123').dot(13, 23, '2').hline(15, 17, 24, 'v')
+    mag = Art().bevel(13, 23, 19, 24, '0123').hline(15, 17, 24, 'v')
     bolt = Art().erase(14, 9, 16, 14)
-    bolt.bevel(11, 9, 13, 14, EM).hline(11, 13, 12, 'x').hline(11, 13, 13, 'v')
+    bolt.bevel(11, 9, 13, 14, EM).hline(11, 13, 12, 'x')
     bolt.hline(25, 28, 10, '0').dot(26, 10, 'Y')
     return Gun('imp17', 'emp', 'pistol', a, mag, bolt, muzzle=(38, 11), rail=(18, 30, 8), under=(26, 17),
                stock_at=(14, 15))
 
 
 def imsh17():
-    """IMSH-17 - 14 gauge automatic shotgun. Tall white top shroud over a black body and barrel,
-    skeleton stock, 12-round drum."""
+    """IMSH-17 V3 — Ve-Yu auto shotgun: OD top shroud + stock, black body, drum."""
     a = Art()
     emp_stock(a, 1, 9)
-    a.shade_poly([(12, 9), (30, 9), (30, 16), (12, 16)], EM)
-    a.shade_poly([(14, 9), (16, 6), (36, 6), (39, 8), (39, 10), (14, 10)], WH)  # top shroud
+    a.bevel(12, 9, 30, 16, EM, left=True)
+    a.shade_poly([(14, 9), (16, 6), (36, 6), (39, 8), (39, 10), (14, 10)], OD)
     a.hline(17, 35, 8, 'b').pattern(18, 34, 8, 'a.')
-    a.hline(16, 37, 9, 'a')
-    a.rect(33, 7, 35, 8, 'x').dot(35, 7, 'y')
+    a.rect(33, 7, 35, 8, 'x')
     a.dot(37, 6, 'G')
-    a.hline(13, 29, 15, '0')
     a.rect(13, 11, 16, 13, '1').dot(14, 12, 'R').dot(15, 12, 'G')
     emp_seams(a, (18, 26), 11, 14)
-    a.hline(20, 24, 12, '0').hline(20, 24, 11, '4')                            # loading port
-    a.hline(27, 29, 13, 'v').hline(27, 29, 14, 'u')
-    emp_screws(a, [(13, 15), (25, 15), (29, 11)])
+    a.hline(20, 24, 12, '0')
+    a.hline(27, 29, 13, 'v')
     a.dot(17, 15, 'O')
     a.bevel(30, 11, 43, 13, EM)
-    a.dot(31, 11, '4').vline(36, 11, 12, '1').vline(40, 11, 12, '1')
-    a.bevel(30, 14, 39, 15, EM)                                                 # under tube
-    a.rect(33, 14, 35, 15, 'v').dot(33, 14, 'x')
+    a.bevel(30, 14, 39, 15, EM)
+    a.rect(33, 14, 35, 15, 'v')
     a.bevel(44, 10, 45, 14, EM, right=True)
-    a.dot(44, 12, '0').dot(45, 10, '4')
-    grip(a, 13, 16, h=5, w=4, slant=2, r=WH)
-    a.pattern(12, 15, 18, 'b.').pattern(12, 15, 20, 'b.')
+    grip(a, 13, 16, h=5, w=4, slant=2, r=OD)
     a.hline(11, 14, 21, 'z')
     guard(a, 16, 19, 18, 16)
     mag = drum(24, 20, 4)
-    mag.dot(24, 20, 'x').dot(23, 20, 'v').dot(25, 20, 'v').dot(24, 19, 'v').dot(24, 21, 'u')
-    mag.hline(22, 26, 16, '1').dot(21, 18, '4')
-    bolt = Art().hline(19, 25, 12, '0').hline(19, 25, 13, '0').dot(21, 13, 'r').dot(22, 13, 'r')
+    mag.dot(24, 20, 'x').dot(23, 20, 'v').dot(25, 20, 'v')
+    bolt = Art().hline(19, 25, 12, '0').hline(19, 25, 13, '0').dot(21, 13, 'r')
     return Gun('imsh17', 'emp', 'rifle', a, mag, bolt, muzzle=(46, 11), rail=(18, 33, 5), under=None)
 
 
 def impsh17p():
-    """IMPSH-17P - 14 gauge pump shotgun. Long and slim, white skeleton stock, ochre pump, choke."""
+    """IMPSH-17P V3 — Ve-Yu pump shotgun: OD stock/grip, ochre pump, long barrel, choke."""
     a = Art()
     emp_stock(a, 1, 9)
-    a.shade_poly([(12, 9), (24, 9), (25, 10), (25, 15), (12, 15)], EM)
+    a.bevel(12, 9, 25, 15, EM, left=True)
     a.rail(14, 24, 8, '0', '3')
-    a.hline(16, 21, 11, '0').hline(16, 21, 10, '4')
+    a.hline(16, 21, 11, '0')
     a.rect(13, 10, 14, 12, '1').dot(13, 11, 'R')
-    a.hline(13, 24, 14, '0')
     emp_seams(a, (15, 22), 10, 13)
-    emp_screws(a, [(13, 14), (23, 13), (24, 10)])
     a.dot(16, 14, 'O')
-    a.bevel(25, 10, 43, 11, EM)                                                 # barrel
-    a.dot(26, 10, '4').dot(38, 10, '4')
-    a.bevel(25, 12, 40, 13, EM)                                                 # magazine tube
-    a.dot(40, 12, '3')
-    a.bevel(28, 12, 35, 14, YE, left=True, right=True)                         # pump
-    a.pattern(29, 34, 14, 'u.').pattern(29, 34, 13, '.u')
-    a.bevel(44, 9, 46, 12, EM, right=True)                                      # choke
-    a.dot(45, 10, '0').dot(45, 11, '0').dot(44, 9, '4')
+    a.bevel(25, 10, 43, 11, EM)
+    a.bevel(25, 12, 40, 13, EM)
+    a.bevel(28, 12, 35, 14, YE, left=True, right=True)
+    a.pattern(29, 34, 14, 'u.')
+    a.bevel(44, 9, 46, 12, EM, right=True)
     a.dot(42, 9, 'G')
-    grip(a, 13, 15, h=6, w=4, slant=2, r=WH)
-    a.pattern(12, 15, 17, 'b.').pattern(12, 15, 19, 'b.')
+    grip(a, 13, 15, h=6, w=4, slant=2, r=OD)
     a.hline(11, 14, 21, 'z')
     guard(a, 16, 20, 18, 15)
     bolt = Art().erase(28, 12, 35, 14).bevel(25, 12, 32, 14, YE, left=True, right=True).bevel(33, 12, 40, 13, EM)
     bolt.pattern(26, 31, 14, 'u.')
-    bolt.hline(16, 21, 11, '0').dot(17, 11, 'r').dot(18, 11, 'r')
+    bolt.hline(16, 21, 11, '0').dot(17, 11, 'r')
     return Gun('impsh17p', 'emp', 'rifle', a, None, bolt, muzzle=(47, 10), rail=(14, 24, 7), under=None)
 
 
