@@ -18,13 +18,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: DHBallistics
-    penetrationClass: 6
+    penetrationClass: 3
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    scale: 1.2, 1.2
+    sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
-    - state: ltb
-      shader: unshaded
+    - state: 90mmAP
   - type: Projectile
     damage:
       types:
@@ -53,10 +51,6 @@
   name: vehicle anti-tank missile
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
-    layers:
-    - state: m5_84mm_ap
   - type: DHAntiArmor
     hitsToKill:
       Tank: 3
@@ -76,9 +70,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    sprite: _DarkestHour/Objects/Weapons/AntiTank/atgm_missile.rsi
     layers:
-    - state: m5_84mm_he
+    - state: projectile
   - type: Projectile
     angle: 180
     damage:
@@ -114,10 +108,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: shrapnelshot
-      shader: unshaded
+    - state: grenade
   - type: Projectile
     damage:
       types:
@@ -148,9 +141,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi
+    sprite: Effects/fire.rsi
     layers:
-    - state: pulse0
+    - state: fire
       shader: unshaded
   - type: Projectile
     damage:
@@ -188,7 +181,6 @@
         maxDistance: 50
   - type: DHVehicleGun
     muzzleOffset: 2.6
-    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleSlugRailgun
     capacity: 3
@@ -210,9 +202,6 @@
   - type: DHVehicleGun
     muzzleOffset: 2.2
     turret: false # пусковую ведёт командир, башню не поворачивает
-  # Прицел ПТУР (осада P1b): zoom + сетка при управлении; ракета по-прежнему F&F.
-  - type: DHSightMode
-    zoom: 2.5
   - type: BasicEntityAmmoProvider
     proto: DHVehicleMissileAT
     capacity: 2
@@ -331,7 +320,6 @@
     muzzleOffset: 2.6
     turret: false
     arc: 60
-    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleShellIM30
     capacity: 6
@@ -357,7 +345,7 @@
     vehicleState: railgun_0
     damagedVehicleState: railgun_1
     gun: DHVehicleGunRailgun
-    spareAmmo: [ DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun ]
+    spareAmmo: [ DHVehicleAmmoRailgun, DHVehicleAmmoRailgun ]
 
 - type: entity
   parent: DHHardpointBase
@@ -419,7 +407,7 @@
     gun: DHVehicleGunFlamer
     spareAmmo: [ DHVehicleAmmoFlamerTank ]
 
-# ОНК: колониальный мод того же огнемёта для ОБТ Колоний (2026-12-11).
+# ОНК: колониальный мод того же огнемёта для ОБТ Колоний (2026-12-11 / штаб 2026-12-17).
 - type: entity
   parent: DHHardpointTankEmpireFlamer
   id: DHHardpointTankExpeditionFlamer
@@ -544,7 +532,7 @@
     vehicleState: frontalcannon_0
     damagedVehicleState: frontalcannon_1
     gun: DHVehicleGunIM30Bow
-    spareAmmo: [ DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell ]
+    spareAmmo: [ DHVehicleAmmoIM30Shell ]
 
 # ------------------------------------------------------------------ модули поддержки (оба танка, вместо дыма)
 
@@ -606,46 +594,20 @@
     damagedVehicleState: artillerymod_1
     gunnerZoomBonus: 1
 
-# EW suite (MVP РЭБ 2026-12-10): LWR о пуске ПТУР в секторе + 1 авто-дым; не полный jammer.
-- type: entity
-  parent: DHHardpointBase
-  id: DHHardpointTankEwSuite
-  name: tank EW suite
-  description: A laser-warning receiver and a single automatic smoke charge. Warns the crew of an ATGM launch in the forward arc and pops a brief stern smoke. Takes the place of the smoke dischargers — not a full onboard jammer.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
-    state: warray
-  - type: DHHardpoint
-    slot: Support
-    families: [ TankRepublic, TankEmpire ]
-    maxIntegrity: 200
-    integrity: 200
-    damageShare: 0.08
-    vehicleState: warray_0
-    damagedVehicleState: warray_1
-    ewSuite: true
-    autoSmokeCharges: 1
-    autoSmokeRemaining: 1
-
 # ------------------------------------------------------------------ ящики боеприпасов
 
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoRailgun
-  name: railgun slug
-  description: One slug for the tank railgun. Load it into the vehicle's ammunition loader.
+  name: railgun slug crate
+  description: Three slugs for the tank railgun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
-    state: mortar_ammo_frag
-  - type: Item
-    size: Huge
-    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: ltbcannon_1
   - type: DHVehicleAmmo
     ammo: DHVehicleSlugRailgun
-    amount: 1
-    loadTime: 2
+    amount: 3
+    loadTime: 4
 
 - type: entity
   parent: DHVehicleAmmoBase
