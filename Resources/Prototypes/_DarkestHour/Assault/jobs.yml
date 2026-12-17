@@ -328,6 +328,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   - DHImperialCommand
   - DHImperialSupply
   # ranks: build_ranks.py
@@ -361,6 +363,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   # ranks: build_ranks.py
   ranks:
     DHRankImperialFlagLieutenant:
@@ -393,6 +397,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   # ranks: build_ranks.py
   ranks:
     DHRankImperialFlagLieutenant:
@@ -424,6 +430,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   # ranks: build_ranks.py
   ranks:
     DHRankImperialMasterSeaman:
@@ -459,6 +467,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   # ranks: build_ranks.py
   ranks:
     DHRankImperialMasterSeaman:
@@ -497,6 +507,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   - DHImperialCommand
   - DHImperialSupply
   # ranks: build_ranks.py
@@ -531,6 +542,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -566,6 +578,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -600,6 +613,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -634,6 +648,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -672,6 +687,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialInfantryOfficer:
@@ -968,6 +984,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   - DHImperialCommand
   - DHImperialSupply
   # ranks: build_ranks.py
@@ -1002,6 +1020,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   - DHImperialCommand
   - DHImperialSupply
   # ranks: build_ranks.py
@@ -1036,6 +1056,8 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
+  - DHImperialCarrier
   - DHImperialCommand
   - DHImperialSupply
   # ranks: build_ranks.py
@@ -1100,6 +1122,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCommandor:
@@ -1131,6 +1154,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -1166,6 +1190,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -1202,6 +1227,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCommandor:
@@ -1233,6 +1259,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:
@@ -1269,6 +1296,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialCommandor:
@@ -1300,6 +1328,7 @@
   access:
   - NuclearOperative
   - SyndicateAgent
+  - DHImperial
   # ranks: build_ranks.py
   ranks:
     DHRankImperialJuniorInfantryOfficer:

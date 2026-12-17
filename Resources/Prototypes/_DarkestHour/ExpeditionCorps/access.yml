@@ -1,0 +1,173 @@
+# Экспедиционный Корпус ОНК (ЭК): дополнительные доступы носителя/транспорта/склада + шлюзы для маппинга.
+# Базовые DHExpeditionCorps / DHExpeditionCorpsCommand остаются в jobs.yml (роли уже на них завязаны).
+# Спрайты RMC — Structures/Doors/rmc_airlocks.yml (hybrisa colony).
+
+- type: accessLevel
+  id: DHExpeditionCorpsSupply
+  name: dh-access-expedition-corps-supply
+
+- type: accessLevel
+  id: DHExpeditionCorpsCarrier
+  name: dh-access-expedition-corps-carrier
+
+- type: accessLevel
+  id: DHExpeditionCorpsTransport
+  name: dh-access-expedition-corps-transport
+
+- type: accessGroup
+  id: DHExpeditionCorpsAccess
+  tags:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsSupply
+  - DHExpeditionCorpsCarrier
+  - DHExpeditionCorpsTransport
+
+- type: accessGroup
+  id: DHExpeditionCorpsCommandAccess
+  tags:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+  - DHExpeditionCorpsSupply
+  - DHExpeditionCorpsCarrier
+  - DHExpeditionCorpsTransport
+
+# --- Door electronics ---
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsExpeditionCorps
+  suffix: Expedition Corps, Locked
+  components:
+  - type: AccessReader
+    access: [["DHExpeditionCorps"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsExpeditionCorpsCommand
+  suffix: Expedition Corps Command, Locked
+  components:
+  - type: AccessReader
+    access: [["DHExpeditionCorpsCommand"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsExpeditionCorpsSupply
+  suffix: Expedition Corps Supply, Locked
+  components:
+  - type: AccessReader
+    access: [["DHExpeditionCorpsSupply"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsExpeditionCorpsCarrier
+  suffix: Expedition Corps Carrier, Locked
+  components:
+  - type: AccessReader
+    access: [["DHExpeditionCorpsCarrier"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsExpeditionCorpsTransport
+  suffix: Expedition Corps Transport, Locked
+  components:
+  - type: AccessReader
+    access: [["DHExpeditionCorpsTransport"]]
+
+# --- Airlocks ---
+
+- type: entity
+  parent: Airlock
+  id: DHAirlockExpeditionCorps
+  suffix: Expedition Corps
+  components:
+  - type: Paintable
+    group: null
+
+- type: entity
+  parent: AirlockGlass
+  id: DHAirlockExpeditionCorpsGlass
+  suffix: Expedition Corps
+  components:
+  - type: Paintable
+    group: null
+
+- type: entity
+  parent: DHAirlockExpeditionCorps
+  id: DHAirlockExpeditionCorpsLocked
+  suffix: Expedition Corps, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorps ]
+
+- type: entity
+  parent: DHAirlockExpeditionCorpsGlass
+  id: DHAirlockExpeditionCorpsGlassLocked
+  suffix: Expedition Corps, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorps ]
+
+- type: entity
+  parent: AirlockCommand
+  id: DHAirlockExpeditionCorpsCommandLocked
+  suffix: Expedition Corps Command, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsCommand ]
+
+- type: entity
+  parent: AirlockCommandGlass
+  id: DHAirlockExpeditionCorpsCommandGlassLocked
+  suffix: Expedition Corps Command, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsCommand ]
+
+- type: entity
+  parent: AirlockCargo
+  id: DHAirlockExpeditionCorpsSupplyLocked
+  suffix: Expedition Corps Supply, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsSupply ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockExpeditionCorpsCarrierLocked
+  suffix: Expedition Corps Carrier, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockExpeditionCorpsCarrierGlassLocked
+  suffix: Expedition Corps Carrier, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockExpeditionCorpsTransportLocked
+  suffix: Expedition Corps Transport, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsTransport ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockExpeditionCorpsTransportGlassLocked
+  suffix: Expedition Corps Transport, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsExpeditionCorpsTransport ]

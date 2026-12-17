@@ -1,9 +1,54 @@
-# Командный доступ Империи (решение автора 2026-11-13): каюты командования, коридор штаба и пост ПВО авианосца —
-# только командующему операцией, капитану, командиру десанта и офицеру поддержки. Остальной экипаж в каюты не войдёт.
+# Империя / ИМП: доступы, платы и шлюзы для носителя, транспорта и планетарных карт.
+# Базовый DHImperial — пехота и экипаж; Command/Supply уже использовались на авианосце.
+# Спрайты RMC — Structures/Doors/rmc_airlocks.yml (sec_door / com_door).
+
+- type: accessLevel
+  id: DHImperial
+  name: id-card-access-level-dh-imperial
 
 - type: accessLevel
   id: DHImperialCommand
   name: id-card-access-level-dh-imperial-command
+
+# Склад (решение автора 2026-12-04): кто вкладывает бланки заявок в компьютер склада — командование и интендант.
+- type: accessLevel
+  id: DHImperialSupply
+  name: id-card-access-level-dh-imperial-supply
+
+- type: accessLevel
+  id: DHImperialCarrier
+  name: id-card-access-level-dh-imperial-carrier
+
+- type: accessLevel
+  id: DHImperialTransport
+  name: id-card-access-level-dh-imperial-transport
+
+- type: accessGroup
+  id: DHImperialAccess
+  tags:
+  - DHImperial
+  - DHImperialSupply
+  - DHImperialCarrier
+  - DHImperialTransport
+
+- type: accessGroup
+  id: DHImperialCommandAccess
+  tags:
+  - DHImperial
+  - DHImperialCommand
+  - DHImperialSupply
+  - DHImperialCarrier
+  - DHImperialTransport
+
+# --- Door electronics ---
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsImperial
+  suffix: Imperial, Locked
+  components:
+  - type: AccessReader
+    access: [["DHImperial"]]
 
 - type: entity
   parent: DoorElectronics
@@ -14,6 +59,66 @@
     access: [["DHImperialCommand"]]
 
 - type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsImperialSupply
+  suffix: Imperial Supply, Locked
+  components:
+  - type: AccessReader
+    access: [["DHImperialSupply"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsImperialCarrier
+  suffix: Imperial Carrier, Locked
+  components:
+  - type: AccessReader
+    access: [["DHImperialCarrier"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsImperialTransport
+  suffix: Imperial Transport, Locked
+  components:
+  - type: AccessReader
+    access: [["DHImperialTransport"]]
+
+# --- Standard / glass airlocks (mapping; RMC skins in rmc_airlocks.yml) ---
+
+- type: entity
+  parent: AirlockSecurity
+  id: DHAirlockImperial
+  suffix: Imperial
+  components:
+  - type: Paintable
+    group: null
+
+- type: entity
+  parent: AirlockSecurityGlass
+  id: DHAirlockImperialGlass
+  suffix: Imperial
+  components:
+  - type: Paintable
+    group: null
+
+- type: entity
+  parent: DHAirlockImperial
+  id: DHAirlockImperialLocked
+  suffix: Imperial, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperial ]
+
+- type: entity
+  parent: DHAirlockImperialGlass
+  id: DHAirlockImperialGlassLocked
+  suffix: Imperial, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperial ]
+
+- type: entity
   parent: AirlockCommandGlass
   id: DHAirlockImperialCommandGlassLocked
   suffix: Imperial Command, Locked
@@ -22,7 +127,56 @@
     containers:
       board: [ DHDoorElectronicsImperialCommand ]
 
-# Склад (решение автора 2026-12-04): кто вкладывает бланки заявок в компьютер склада — командование и интендант.
-- type: accessLevel
-  id: DHImperialSupply
-  name: id-card-access-level-dh-imperial-supply
+- type: entity
+  parent: AirlockCommand
+  id: DHAirlockImperialCommandLocked
+  suffix: Imperial Command, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialCommand ]
+
+- type: entity
+  parent: AirlockCargo
+  id: DHAirlockImperialSupplyLocked
+  suffix: Imperial Supply, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialSupply ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockImperialCarrierLocked
+  suffix: Imperial Carrier, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialCarrier ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockImperialCarrierGlassLocked
+  suffix: Imperial Carrier, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialCarrier ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockImperialTransportLocked
+  suffix: Imperial Transport, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialTransport ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockImperialTransportGlassLocked
+  suffix: Imperial Transport, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsImperialTransport ]

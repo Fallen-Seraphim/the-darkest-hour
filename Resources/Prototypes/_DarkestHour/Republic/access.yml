@@ -80,3 +80,97 @@
 - type: accessLevel
   id: DHRepublicSupply
   name: id-card-access-level-dh-republic-supply
+
+- type: accessLevel
+  id: DHRepublicCarrier
+  name: id-card-access-level-dh-republic-carrier
+
+- type: accessLevel
+  id: DHRepublicTransport
+  name: id-card-access-level-dh-republic-transport
+
+- type: accessGroup
+  id: DHRepublicAccess
+  tags:
+  - DHRepublic
+  - DHRepublicSupply
+  - DHRepublicCarrier
+  - DHRepublicTransport
+
+- type: accessGroup
+  id: DHRepublicCommandAccess
+  tags:
+  - DHRepublic
+  - DHRepublicCommand
+  - DHRepublicSupply
+  - DHRepublicCarrier
+  - DHRepublicTransport
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsRepublicSupply
+  suffix: Republic Supply, Locked
+  components:
+  - type: AccessReader
+    access: [["DHRepublicSupply"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsRepublicCarrier
+  suffix: Republic Carrier, Locked
+  components:
+  - type: AccessReader
+    access: [["DHRepublicCarrier"]]
+
+- type: entity
+  parent: DoorElectronics
+  id: DHDoorElectronicsRepublicTransport
+  suffix: Republic Transport, Locked
+  components:
+  - type: AccessReader
+    access: [["DHRepublicTransport"]]
+
+- type: entity
+  parent: AirlockCargo
+  id: DHAirlockRepublicSupplyLocked
+  suffix: Republic Supply, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicSupply ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockRepublicCarrierLocked
+  suffix: Republic Carrier, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicCarrier ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockRepublicCarrierGlassLocked
+  suffix: Republic Carrier, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicCarrier ]
+
+- type: entity
+  parent: AirlockShuttle
+  id: DHAirlockRepublicTransportLocked
+  suffix: Republic Transport, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicTransport ]
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: DHAirlockRepublicTransportGlassLocked
+  suffix: Republic Transport, Glass, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DHDoorElectronicsRepublicTransport ]

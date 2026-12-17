@@ -1,6 +1,8 @@
 ## Соединённая Республика
 
 id-card-access-level-dh-republic = Republican Army Corps
+id-card-access-level-dh-republic-carrier = Republican Carrier
+id-card-access-level-dh-republic-transport = Republican Transport
 
 dh-job-republic-commander-name = Republic sweep team commander
 dh-job-republic-sniper-name = Republic sweep team marksman
