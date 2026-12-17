@@ -1007,16 +1007,8 @@ def build():
                 states.append(('patch' + lvl, sheet([render(pg[d], GRAY) for d in range(4)]), 4))
             write_rsi(os.path.join(OUT_OUTER, f'{fac}_{cls}.rsi'), states)
 
+            # Helmets: V4 CMU composite written after build() via helmets_v4.py
             hg = helmet_grids(helm)
-            hpal = HELMET_PALETTES.get(fac, pal)
-            hframes = [render(hg[d], hpal) for d in range(4)]
-            glow = [render(hg[d], hpal, GLOW) for d in range(4)]
-            write_rsi(os.path.join(OUT_HEAD, f'{fac}_{cls}_helmet.rsi'), [
-                ('icon', centered(hframes[S]), 1),
-                ('icon-unshaded', centered_like(hframes[S], glow[S]), 1),
-                ('equipped-head', sheet(hframes), 4),
-                ('equipped-head-unshaded', sheet(glow), 4),
-            ])
             preview[(fac, cls)] = (exo, layers, hg)
 
         sp_states = []
@@ -1032,6 +1024,9 @@ def build():
             ('equipped-BACKPACK', sheet([render(mg[d], pal) for d in range(4)]), 4),
         ])
     preview[('emb5', 'emb5')] = build_emb5()
+    # V4 helmets: CMU M40 gasmask + TWE/IVAS/CLF shell (overwrites grid helmets)
+    import helmets_v4
+    helmets_v4.build()
     return preview
 
 

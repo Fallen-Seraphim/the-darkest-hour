@@ -20,15 +20,15 @@ def ramp(*cols):
     return cols
 
 PAL = {
-    # Republic V3 — USMC / US CBRN: green-tinted gunmetal, coyote furniture, woodland accent, red LEDs
-    'rep': dict(BASE, **dict(zip('012345', [(22, 26, 24), (40, 48, 44), (58, 68, 62), (82, 94, 86), (112, 126, 116), (150, 166, 154)])),
+    # Republic V4 — USMC/CBRN CMU-craft: green-tinted gunmetal, coyote polymer, red LEDs
+    'rep': dict(BASE, **dict(zip('012345', [(18, 22, 20), (36, 44, 40), (54, 64, 58), (78, 90, 82), (108, 122, 112), (148, 164, 152)])),
                 **dict(zip('abcd', [(86, 68, 42), (114, 92, 58), (144, 118, 78), (176, 148, 104)])),
                 **dict(zip('uvxy', [(40, 52, 34), (56, 72, 46), (74, 94, 60), (98, 120, 80)]))),
-    # Empire V3 — Ve-Yu / Three Worlds Shock Corps (ИТМ): black steel, OD polymer (NOT white), ochre marks
-    'emp': dict(BASE, **dict(zip('012345', [(10, 11, 12), (22, 24, 26), (36, 38, 40), (52, 56, 58), (76, 82, 84), (112, 118, 120)])),
-                **dict(zip('abcd', [(36, 42, 30), (52, 60, 42), (72, 82, 56), (96, 108, 74)])),
-                **dict(zip('uvxy', [(118, 80, 24), (164, 116, 36), (204, 158, 56), (236, 200, 106)])),
-                O=(236, 120, 30), o=(166, 76, 20), z=(28, 26, 24), W=(220, 222, 224)),
+    # Empire V4 — Ve-Yu / ИТМ CMU-craft: BLACK steel + WHITE polymer + YELLOW marks (user palette)
+    'emp': dict(BASE, **dict(zip('012345', [(10, 10, 12), (22, 22, 26), (36, 36, 42), (54, 54, 62), (80, 80, 92), (120, 120, 132)])),
+                **dict(zip('abcd', [(150, 150, 156), (186, 186, 192), (216, 216, 220), (242, 242, 244)])),
+                **dict(zip('uvxy', [(140, 110, 20), (180, 150, 30), (220, 190, 40), (245, 220, 70)])),
+                O=(236, 120, 30), o=(166, 76, 20), z=(28, 26, 24), W=(242, 242, 244)),
     # Metallistick corporate security: gunmetal, khaki polymer, beige trim
     'corp': dict(BASE, **dict(zip('012345', [(22, 24, 28), (38, 41, 46), (56, 60, 66), (78, 83, 90), (108, 114, 122), (150, 156, 164)])),
                  **dict(zip('abcd', [(62, 58, 38), (88, 82, 56), (116, 108, 76), (146, 137, 100)])),
@@ -45,9 +45,9 @@ PAL = {
                    **dict(zip('abcd', [(58, 70, 86), (78, 92, 110), (100, 116, 136), (128, 144, 164)])),
                    **dict(zip('uvxy', [(120, 110, 86), (150, 140, 110), (176, 166, 134), (204, 196, 166)])),
                    T=(128, 240, 226), t=(52, 150, 142)),
-    # ONC V3 — CMU Prodigy: cool grey steel + grey polymer (серые), copper coil accents, cyan capacitors
-    'onk': dict(BASE, **dict(zip('012345', [(26, 27, 28), (42, 44, 46), (60, 62, 64), (82, 84, 86), (112, 114, 116), (150, 152, 154)])),
-                **dict(zip('abcd', [(58, 60, 62), (78, 80, 82), (102, 104, 106), (130, 132, 134)])),
+    # ONC V4 — Prodigy grey (серые) steel + grey polymer, copper coils, cyan capacitors
+    'onk': dict(BASE, **dict(zip('012345', [(22, 22, 24), (38, 38, 40), (56, 56, 58), (78, 78, 80), (108, 108, 110), (148, 148, 150)])),
+                **dict(zip('abcd', [(54, 54, 56), (74, 74, 76), (98, 98, 100), (128, 128, 130)])),
                 **dict(zip('uvxy', [(110, 72, 36), (148, 100, 48), (184, 132, 64), (214, 168, 92)])),
                 B=(120, 220, 255), C=(40, 120, 170)),
     # Republic Military Police: blued steel, dark navy polymer, white trim, red markings (marshal look)
