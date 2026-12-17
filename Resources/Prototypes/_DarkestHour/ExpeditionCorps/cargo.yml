@@ -43,6 +43,39 @@
       shader: unshaded
       visible: false
 
+# Лифты техники ОНК: ОБТ и БТР со старта в трюме (не через позднее открытие древа).
+- type: entity
+  parent: DHVehicleLift
+  id: DHEKVehicleLift
+  name: corps vehicle elevator
+  description: The Expeditionary Corps heavy vehicle elevator. Brings the Colonial MBT up from the hold.
+  components:
+  - type: DHVehicleLift
+    faction: Expedition
+    kind: Heavy
+    allowPallet: true
+    starting:
+    - DHVehicleDropPalletTankExpedition
+
+- type: entity
+  parent: DHVehicleLiftLight
+  id: DHEKVehicleLiftLight
+  name: corps light vehicle elevator
+  description: The Expeditionary Corps light vehicle elevator. Brings the Colonial APC up from the hold.
+  components:
+  - type: DHVehicleLift
+    faction: Expedition
+    kind: Light
+    allowPallet: true
+    starting:
+    - DHVehicleDropPalletAPCExpedition
+
+- type: entity
+  parent: DHComputerVehicleLift
+  id: DHEKComputerVehicleLift
+  name: corps vehicle elevator console
+  description: Drives the Expeditionary Corps vehicle elevators. Raise vehicles from the hold or lower the platform.
+
 # ---------------------------------------------------------------- ящики
 
 - type: entity
