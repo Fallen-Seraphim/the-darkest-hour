@@ -1,0 +1,210 @@
+# ONC infantry equipment, separate from the older shared expeditionary kits.
+
+- type: entity
+  parent: DHEKClothingBoots
+  id: DHEKInfantryBoots
+  name: ONC infantry boots
+  description: ONC combat boots sealed against contaminants.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/short_boots.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/short_boots.rsi
+
+- type: entity
+  parent: DHEKClothingHeadHelmet
+  id: DHEKInfantryHelmet
+  name: ONC infantry helmet
+  description: An ONC infantry helmet with ballistic protection.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/helmet.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/helmet.rsi
+
+- type: entity
+  parent: DHEKInfantryHelmet
+  id: DHEKInfantryLeaderHelmet
+  name: ONC infantry leader helmet
+  description: An ONC infantry helmet marked for a squad leader.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/sl_helmet.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/sl_helmet.rsi
+
+- type: entity
+  parent: DHEKInfantryHelmet
+  id: DHEKInfantryMedicHelmet
+  name: ONC infantry medic helmet
+  description: An ONC infantry helmet marked for a medic.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/medic_helmet.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/medic_helmet.rsi
+
+- type: entity
+  parent: DHEKClothingMaskGas
+  id: DHEKInfantryGasMask
+  name: ONC infantry gas mask
+  description: An ONC gas mask with filters that reduce exposure to spores.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/gasmask.rsi
+  - type: Clothing
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/gasmask.rsi
+
+- type: entity
+  parent: DHEKInfantryGasMask
+  id: DHEKInfantryFlamerGasMask
+  name: ONC infantry flamer gas mask
+  description: An ONC gas mask with a flash-resistant visor for incinerator crews.
+  components:
+  - type: FlashImmunity
+
+- type: entity
+  parent: DHClothingOuterVestOncHeavy
+  id: DHEKInfantryHeavyVest
+  components:
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsInfantryOfficer
+  suffix: EC infantry officer
+  components:
+  - type: PresetIdCard
+    job: DHEKInfantryOfficer
+
+- type: entity
+  parent: DHEKDogtags
+  id: DHEKDogtagsWeaponsSpecialist
+  suffix: EC weapons specialist
+  components:
+  - type: PresetIdCard
+    job: DHEKWeaponsSpecialist
+
+- type: startingGear
+  id: DHEKInfantryGearBase
+  equipment:
+    jumpsuit: DHOncClothingUniformFatigues
+    shoes: DHEKInfantryBoots
+    gloves: DHOncClothingHandsGlovesTactical
+    ears: DHEKClothingHeadset
+    back: DHOncClothingBackpackField
+    head: DHEKInfantryHelmet
+    mask: DHEKInfantryGasMask
+    pocket1: FlashlightLantern
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryCommanderGear
+  equipment:
+    id: DHEKDogtagsPlatoonCommander
+    ears: DHEKClothingHeadsetCommand
+    head: DHEKInfantryLeaderHelmet
+    outerClothing: DHClothingOuterVestOncMedium
+    pocket2: DHWeaponPistolABZ9
+  storage:
+    back:
+    - DHMagazineABZ9CLN
+    - Binoculars
+    - DHIFAKFilled
+    - DHCommandTabletExpedition
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantrySergeantGear
+  equipment:
+    id: DHEKDogtagsSergeant
+    ears: DHEKClothingHeadsetCommand
+    head: DHEKInfantryLeaderHelmet
+    outerClothing: DHClothingOuterVestOncMedium
+  storage:
+    back:
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryRiflemanGear
+  equipment:
+    id: DHEKDogtagsRifleman
+    outerClothing: DHClothingOuterVestOncMedium
+  storage:
+    back:
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantrySergeantGear
+  id: DHEKInfantryOfficerGear
+  equipment:
+    id: DHEKDogtagsInfantryOfficer
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryMachinegunnerGear
+  equipment:
+    id: DHEKDogtagsMachinegunner
+    outerClothing: DHEKInfantryHeavyVest
+    pocket2: DHWeaponPistolABZ9
+  storage:
+    back:
+    - DHMagazineABZ9CLN
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryMedicGear
+  equipment:
+    id: DHEKDogtagsMedic
+    back: DHOncClothingBackpackMedicalSatchel
+    head: DHEKInfantryMedicHelmet
+    outerClothing: DHClothingOuterVestOnc
+    belt: ClothingBeltMedical
+  storage:
+    back:
+    - MedkitFilled
+    - MedkitBruteFilled
+    - DHIFAKFilled
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryFlamerGear
+  equipment:
+    id: DHEKDogtagsFlamer
+    outerClothing: DHEKClothingOuterCBRN
+    mask: DHEKInfantryFlamerGasMask
+    pocket2: DHWeaponPistolABZ9
+  storage:
+    back:
+    - DHMagazineABZ9CLN
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryEngineerGear
+  equipment:
+    id: DHEKDogtagsEngineer
+    outerClothing: DHClothingOuterVestOnc
+    belt: ClothingBeltUtilityEngineering
+  storage:
+    back:
+    - C4
+    - C4
+    - DHIFAKFilled
+
+- type: startingGear
+  parent: DHEKInfantryGearBase
+  id: DHEKInfantryWeaponsSpecialistGear
+  equipment:
+    id: DHEKDogtagsWeaponsSpecialist
+    outerClothing: DHClothingOuterVestOncMedium
+    pocket2: DHWeaponPistolABZ9
+  storage:
+    back:
+    - DHMagazineABZ9CLN
+    - DHIFAKFilled

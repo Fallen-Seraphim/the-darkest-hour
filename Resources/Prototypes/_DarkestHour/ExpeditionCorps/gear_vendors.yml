@@ -196,6 +196,34 @@
   - DHFlamerTankWeldingFuel
 
 - type: thiefBackpackSet
+  id: DHEKSetWeaponsSpecialistRail
+  name: dh-ek-set-specialist-rail-name
+  description: dh-ek-set-specialist-rail-description
+  sprite:
+    sprite: _DarkestHour/Objects/Weapons/Guns/fs2r.rsi
+    state: base
+  content:
+  - DHWeaponRifleFS2R
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHMagazineFS2RR
+  - DHBatteryFS2R
+
+- type: thiefBackpackSet
+  id: DHEKSetWeaponsSpecialistFlamer
+  name: dh-ek-set-specialist-flamer-name
+  description: dh-ek-set-specialist-flamer-description
+  sprite:
+    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    state: base
+  content:
+  - DHWeaponFlamer
+  - DHFlamerTankNapalm
+  - DHFlamerTankNapalm
+  - DHEKClothingOuterCBRN
+  - DHEKInfantryFlamerGasMask
+
+- type: thiefBackpackSet
   id: DHEKSetEngineerCarbine
   name: dh-ek-set-engineer-carbine-name
   description: dh-ek-set-engineer-carbine-description
@@ -247,7 +275,7 @@
       - set: DHEKSetRiflemanRail
     - id: primary
       name: dh-gear-section-primary
-      jobs: [ DHEKSergeant ]
+      jobs: [ DHEKSergeant, DHEKInfantryOfficer ]
       entries:
       - set: DHEKSetSergeantRifle
       - set: DHEKSetSergeantCarbine
@@ -277,6 +305,16 @@
       - set: DHEKSetFlamerFuel
     - id: primary
       name: dh-gear-section-primary
+      jobs: [ DHEKWeaponsSpecialist ]
+      entries:
+      - set: DHEKSetWeaponsSpecialistRail
+      - set: DHEKSetWeaponsSpecialistFlamer
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionFireWall ]
+          heatDamageMultiplier: 0.5
+    - id: primary
+      name: dh-gear-section-primary
       jobs: [ DHEKEngineer ]
       entries:
       - set: DHEKSetEngineerCarbine
@@ -287,10 +325,10 @@
       entries:
       - proto: DHMagazineFS2RAS
         count: 2
-        jobs: [ DHEKRifleman, DHEKSergeant, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
+        jobs: [ DHEKRifleman, DHEKSergeant, DHEKInfantryOfficer, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
       - proto: DHMagazineFS2CLN
         count: 2
-        jobs: [ DHEKRifleman, DHEKSergeant, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
+        jobs: [ DHEKRifleman, DHEKSergeant, DHEKInfantryOfficer, DHEKPlatoonCommander, DHEKMedic, DHEKEngineer ]
       - proto: DHMagazineFS2ERAS
         count: 2
         jobs: [ DHEKMedic, DHEKEngineer ]
@@ -299,7 +337,7 @@
         jobs: [ DHEKRifleman ]
       - proto: DHMagazineFS2RR
         count: 2
-        jobs: [ DHEKPlatoonCommander ]
+        jobs: [ DHEKPlatoonCommander, DHEKWeaponsSpecialist ]
       - proto: DHMagazineFS2TRAS
         jobs: [ DHEKMachinegunner ]
       - proto: DHMagazineFS2TCLN
@@ -308,12 +346,12 @@
         count: 2
         jobs: [ DHEKMachinegunner ]
       - proto: DHFlamerTankNapalm
-        jobs: [ DHEKFlamer ]
+        jobs: [ DHEKFlamer, DHEKWeaponsSpecialist ]
       - proto: DHFlamerTankWeldingFuel
-        jobs: [ DHEKFlamer ]
+        jobs: [ DHEKFlamer, DHEKWeaponsSpecialist ]
       - proto: DHMagazineABZ9CLN
         count: 2
-        jobs: [ DHEKPlatoonCommander, DHEKMachinegunner, DHEKFlamer, DHEKQuartermaster, DHEKPilot ]
+        jobs: [ DHEKPlatoonCommander, DHEKMachinegunner, DHEKFlamer, DHEKWeaponsSpecialist, DHEKQuartermaster, DHEKPilot ]
 
 - type: entity
   parent: DHGearVendorBase
