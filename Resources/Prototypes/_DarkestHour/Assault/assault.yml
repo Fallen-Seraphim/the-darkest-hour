@@ -158,7 +158,7 @@
     - Handcuffs
     - DHIFAKFilled
 
-# Офицер разведки: сверхлёгкий жилет класса 1 для выхода (не снайперский комплект).
+# Офицер разведки: сверхлёгкий жилет класса 1 + сканер документов (CMU/RMC intel).
 - type: startingGear
   parent: DHRepublicGearBase
   id: DHGarrisonScoutOfficerGear
@@ -172,6 +172,7 @@
     - DHIFAKFilled
     - Binoculars
     - DHArmorPlateClass1
+    - DHDocumentScanner
 
 - type: startingGear
   parent: DHRepublicFlamerGear
@@ -871,7 +872,7 @@
     - DHOverwatchTabletEmpire
     - DHPocketScanner
 
-# Офицер разведки: сверхлёгкий жилет класса 1 для выхода / деплоя (не комплект РЭР).
+# Офицер разведки: сверхлёгкий жилет класса 1 + сканер документов (CMU/RMC intel).
 - type: startingGear
   parent: DHCarrierCommandGearBase
   id: DHCarrierScoutOfficerGear
@@ -891,6 +892,7 @@
     - Binoculars
     - DHArmorPlateClass1
     - DHOverwatchTabletEmpire
+    - DHDocumentScanner
 
 # Командир отряда десанта (решение автора 2026-11-19): снаряжение стрелка, плюс ЛЦУ, бинокль, планшет тактической
 # карты, детектор движения и сигнальные ракеты — как у офицера гарнизона Республики. Основное оружие — из вендомата.

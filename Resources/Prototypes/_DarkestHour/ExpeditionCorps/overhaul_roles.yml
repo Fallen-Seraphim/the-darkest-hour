@@ -163,6 +163,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
+        DHSkillIntel: 2
+    - type: DHViewIntel
   startingGear: DHEKScoutOfficerGear
   icon: JobIconDHEKSergeant
   supervisors: dh-job-ek-supervisors
