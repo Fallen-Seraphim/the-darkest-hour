@@ -372,7 +372,7 @@ def main() -> None:
             remap_rsi(dst)
             stamp(dst, f'RMC remapped OD for Empire Ve-Yu / ИТМ — {hint}')
         else:
-            stamp(dst, f'CMU/RMC port for {"ONC Prodigy" if fac=="onk" else "Republic USMC/CBRN"} — {hint}')
+            stamp(dst, f'CMU/RMC port for {"ONC" if fac=="onk" else "Republic USMC/CBRN"} — {hint}')
         n += 1
         meta_path = os.path.join(dst, 'meta.json')
         states = []
@@ -402,12 +402,26 @@ def main() -> None:
             eid += 'X'
         seen_ids.add(eid)
         sprite = dst_rel
-        name = {
+        # Player-facing: never say «Prodigy» (asset source only). Fix bulk camelCase (mP→MP).
+        hint_name = hint
+        for a, b in (
+            ('mP ', 'MP '), ('nVGs', 'NVGs'), ('cT ', 'CT '), ('sL ', 'SL '),
+            ('aRT ', 'ART '), ('pMC ', 'PMC '), ('Prodigy shirt', 'field shirt'),
+            ('prodigy shirt', 'field shirt'),
+        ):
+            hint_name = hint_name.replace(a, b)
+        fac_label = {
             'imp': 'Imperial',
             'rep': 'Republican',
-            'onk': 'ONC Prodigy',
-        }[fac] + ' ' + hint[0].lower() + hint[1:]
-        desc = f'{hint} ({"Ve-Yu / ИТМ" if fac=="imp" else "USMC / CBRN" if fac=="rep" else "Prodigy"}).'
+            'onk': 'ONC',
+        }[fac]
+        name = fac_label + ' ' + hint_name[0].lower() + hint_name[1:]
+        desc_tag = {
+            'imp': 'Ve-Yu / ИТМ',
+            'rep': 'Republican Army Corps',
+            'onk': 'Oceanic National Corporation',
+        }[fac]
+        desc = f'{hint_name} of the {desc_tag}.' if fac != 'imp' else f'{hint_name} ({desc_tag}).'
         block = [
             f'- type: entity',
             f'  parent: {parent}',
@@ -430,7 +444,7 @@ def main() -> None:
 
     header = (
         '# Auto-generated bulk faction clothing ports (quantity pass).\n'
-        '# Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC Prodigy. Do not hand-edit lightly;\n'
+        '# Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC (CMU Prodigy assets; never «Prodigy» in player text).\n'
         '# regenerate via Tools/_DarkestHour/modular_armor/port_faction_clothing_bulk.py\n'
         '\n'
     )

@@ -66,3 +66,18 @@ ent-DHActionAircraftExit = Вылезти
     .desc = На палубе — открыть фонарь и вылезти из кабины (3 секунды). В воздухе можно только катапультироваться.
 ent-DHAircraftDropTank = подвесной топливный бак
     .desc = ПТБ на 150 единиц для узла подвески штурмовика. Приходит полным; двигатель сначала берёт топливо из него. Выбери его узел и нажми «Огонь», чтобы сбросить бак в полёте.
+
+# ONC aircraft (colonial grey, 24-star — no «Prodigy»)
+ent-DHOncAttackAircraft = штурмовик ОНК «Грач»
+    .desc = Бронированный штурмовик ОНК по советским линиям: прямое крыло, два двигателя у корня, колониальный серый и кокарды с 24 звёздами.
+ent-DHOncFighterAircraft = истребитель ОНК «Стриж»
+    .desc = Лёгкий истребитель ОНК: дельтавидное крыло в духе советских схем, колониальный серый и круглая кокарда с 24 звёздами.
+ent-DHOncHeavyFighterAircraft = тяжёлый истребитель ОНК «Темпест»
+    .desc = Тяжёлый истребитель ОНК: схема «утка» с дельтой в духе Eurofighter, колониальный серый и круглая кокарда с 24 звёздами.
+
+ent-DHOncFighterAircraftCanopy = фонарь
+ent-DHOncAttackAircraftCanopy = фонарь
+ent-DHOncHeavyFighterAircraftCanopy = фонарь
+ent-DHOncFighterAircraftShadow = тень самолёта
+ent-DHOncAttackAircraftShadow = тень самолёта
+ent-DHOncHeavyFighterAircraftShadow = тень самолёта
