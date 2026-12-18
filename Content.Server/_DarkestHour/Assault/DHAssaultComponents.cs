@@ -30,7 +30,7 @@ public enum DHAssaultOutcome : byte
 /// <summary>
 /// Правило раунда «Штурм»: фаза подготовки, прыжок авианосца, образец, итоги, подкрепления волнами.
 /// </summary>
-[RegisterComponent, Access(typeof(DHAssaultRuleSystem))]
+[RegisterComponent, Access(typeof(DHAssaultRuleSystem), typeof(DHWaldenConflictSystem))]
 public sealed partial class DHAssaultRuleComponent : Component
 {
     #region Настройка
@@ -53,17 +53,21 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public LocId CarrierName = "dh-assault-carrier-name";
 
-    /// <summary>Соседняя система, откуда авианосец начинает раунд.</summary>
+    /// <summary>Соседняя система, откуда авианосец начинает раунд (Walden default: VAL-18 for VAL-7 conflict).</summary>
     [DataField]
-    public ProtoId<DHStarSystemPrototype> StartSystem = "DHSystemVarda";
+    public ProtoId<DHStarSystemPrototype> StartSystem = "DHSystemVAL18";
 
     /// <summary>Точка появления авианосца в соседней системе (метры от начала отсчёта системы).</summary>
     [DataField]
     public System.Numerics.Vector2 StartPosition = new(-2000f, 3000f);
 
-    /// <summary>Система базы Республики.</summary>
+    /// <summary>Система целевого landable (Walden default: VAL-7).</summary>
     [DataField]
-    public ProtoId<DHStarSystemPrototype> TargetSystem = "DHSystemREP27";
+    public ProtoId<DHStarSystemPrototype> TargetSystem = "DHSystemVAL7";
+
+    /// <summary>Id небесного тела целевого landable (Walden default: VAL-7-B).</summary>
+    [DataField]
+    public string TargetBody = "B";
 
     /// <summary>Фаза подготовки: разрывной генератор авианосца заблокирован, гарнизон укрепляется.</summary>
     [DataField]

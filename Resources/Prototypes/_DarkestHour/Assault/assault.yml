@@ -1239,7 +1239,7 @@
 
 # --- Станции сторон ---
 
-# Военная база Республики на поверхности REP-27-7 (gameMap DHTerminus задаёт должности гарнизона).
+# Военная база Республики на поверхности VAL-7-B (legacy Terminus map; Walden default conflict).
 - type: entity
   id: DHStationRepublicBase
   parent:
@@ -1250,8 +1250,8 @@
   components:
   - type: Transform
   - type: DHPlanetBase
-    system: DHSystemREP27
-    body: P7
+    system: DHSystemVAL7
+    body: B
     # Большой Терминус 640×768 (план автора 2026-11-27, claude/terminus-v3.md): −1 — бункер базы, трюм танкера, штольня,
     # подвалы АЭС, топливный склад космодрома, цеха завода; −2 — хранилище образца и коллекторы завода; +1 — этажи,
     # мостик танкера, эстакада терминала, вышки; +2 — диспетчерская космодрома и труба АЭС.
@@ -1344,6 +1344,7 @@
   parent: BaseGameRule
   components:
   - type: DHAssaultRule
+  - type: DHWaldenConflictRule
 
 - type: gamePreset
   id: DHAssault
@@ -1362,7 +1363,8 @@
 - type: gameMapPool
   id: DHAssaultMapPool
   maps:
-  - DHTerminus
+  # Active surface: Military Base on Walden VAL (legacy Terminus kept for admin/forced load).
+  - DHMilitaryBase
 
 - type: gameMap
   id: DHTerminus

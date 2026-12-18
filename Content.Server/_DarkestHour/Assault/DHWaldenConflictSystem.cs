@@ -1,8 +1,11 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
+using Content.Server.Station.Systems;
 using Content.Server.Voting;
 using Content.Server.Voting.Managers;
+using Content.Server._DarkestHour.Shuttles.Rift;
+using Content.Server._DarkestHour.Walden;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.CCVar;
 using Content.Shared.Database;
@@ -15,14 +18,19 @@ namespace Content.Server._DarkestHour.Assault;
 
 /// <summary>
 /// Walden sector conflict selection: lobby vote (VAL-18-E / VAL-7-B / VAL-24-2f) and lore Atk/Def lookup.
+/// Also wires campaign / cruise / planet-base star-system defaults away from legacy REP-27.
 /// </summary>
 public sealed partial class DHWaldenConflictSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private DHCarrierOrbitSystem _orbit = default!;
+    [Dependency] private DHLandingSystem _landing = default!;
+    [Dependency] private DHWaldenSectorMapSystem _plot = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private IVoteManager _votes = default!;
 
     /// <summary>Default conflict when no vote has run (VAL-7: Imp atk / Rep def — matches current Military Base).</summary>
@@ -60,13 +68,18 @@ public sealed partial class DHWaldenConflictSystem : EntitySystem
         if (!Resolve(rule, ref comp, false))
             return;
 
-        if (comp.Conflict != null)
+        if (comp.Conflict == null)
+        {
+            var id = PendingConflict ?? DefaultConflict;
+            comp.Conflict = id;
+            Dirty(rule, comp);
+            RaiseLocalEvent(new DHWaldenConflictSelectedEvent(id));
+        }
+
+        if (!_proto.TryIndex(comp.Conflict.Value, out DHWaldenConflictPrototype? conflict))
             return;
 
-        var id = PendingConflict ?? DefaultConflict;
-        comp.Conflict = id;
-        Dirty(rule, comp);
-        RaiseLocalEvent(new DHWaldenConflictSelectedEvent(id));
+        WireAssaultSystems(rule, conflict);
     }
 
     /// <summary>Legacy alias for <see cref="ApplyPendingOrDefault"/>.</summary>
@@ -161,6 +174,37 @@ public sealed partial class DHWaldenConflictSystem : EntitySystem
 
         PendingConflict = conflictId;
         RaiseLocalEvent(new DHWaldenConflictSelectedEvent(conflictId));
+    }
+
+    /// <summary>
+    /// Push conflict System/Body/StartSystem onto the Assault rule, campaign orbit state,
+    /// planet-base surface registration, and Walden sector-plot active conflict.
+    /// </summary>
+    private void WireAssaultSystems(EntityUid rule, DHWaldenConflictPrototype conflict)
+    {
+        if (TryComp<DHAssaultRuleComponent>(rule, out var assault))
+        {
+            assault.TargetSystem = conflict.System;
+            assault.TargetBody = conflict.Body;
+            assault.StartSystem = conflict.StartSystem;
+        }
+
+        _orbit.EnsureCampaign(rule, conflict.System.Id, conflict.Body);
+
+        var bases = EntityQueryEnumerator<DHPlanetBaseComponent>();
+        while (bases.MoveNext(out var baseUid, out var planetBase))
+        {
+            planetBase.System = conflict.System;
+            planetBase.Body = conflict.Body;
+
+            if (_station.GetLargestGrid(baseUid) is { } grid &&
+                Transform(grid).MapUid is { } map)
+            {
+                _landing.RegisterSurface(conflict.System.Id, conflict.Body, map);
+            }
+        }
+
+        _plot.ActiveConflictId = conflict.PlotId;
     }
 
     private string ConflictDisplayName(string conflictId)

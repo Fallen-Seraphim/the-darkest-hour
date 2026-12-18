@@ -114,7 +114,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             rule.Comp1.NextWave[faction] = now + interval;
         }
 
-        // Apply Walden lobby vote (or VAL-7 default) for lore Atk/Def slot mapping.
+        // Apply Walden lobby vote (or VAL-7 default) for lore Atk/Def + star-system wiring.
         EntityManager.System<DHWaldenConflictSystem>().ApplyPendingOrDefault(rule.Owner);
 
         // Правило добавили посреди раунда — карты систем уже есть.
@@ -137,6 +137,9 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     {
         if (rule.Comp.Carrier != null)
             return;
+
+        // RoundStarting can race Started — ensure Walden systems are wired before spawn.
+        EntityManager.System<DHWaldenConflictSystem>().ApplyPendingOrDefault(rule.Owner);
 
         if (_celestial.GetSystemMap(rule.Comp.StartSystem) is not { } map ||
             !_celestial.TryGetSystem(map, out _, out var origin) ||
@@ -165,8 +168,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         carrier.MaxHull = rule.Comp.CarrierHull;
         rule.Comp.Carrier = grid.Value;
 
-        // S0/S2: campaign orbit state for maneuver/cruise engine consoles.
-        var campaignEnt = _carrierOrbit.EnsureCampaign(rule, rule.Comp.TargetSystem.Id);
+        // S0/S2: campaign orbit state for maneuver/cruise engine consoles (Walden VAL target).
+        var campaignEnt = _carrierOrbit.EnsureCampaign(rule, rule.Comp.TargetSystem.Id, rule.Comp.TargetBody);
         _carrierOrbit.BindCarrier(rule, grid.Value, campaignEnt.Comp);
 
         var config = new StationConfig
