@@ -50,6 +50,24 @@ public sealed class DHCVars
         CVarDef.Create("dh.space_film_grain", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    /// Full-screen midtone clarity grade (Clarity look). Off leaves AO/rim/lights/grain alone.
+    /// </summary>
+    public static readonly CVarDef<bool> WorldGrade =
+        CVarDef.Create("dh.world_grade", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>World-grade contrast multiplier. Clarity default 1.08.</summary>
+    public static readonly CVarDef<float> WorldGradeContrast =
+        CVarDef.Create("dh.world_grade_contrast", 1.08f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Lift muddy midtones without blowing highlights. Clarity default 0.035.</summary>
+    public static readonly CVarDef<float> WorldGradeMidLift =
+        CVarDef.Create("dh.world_grade_mid_lift", 0.035f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Soft black crush toward Void Black. Clarity default 0.02.</summary>
+    public static readonly CVarDef<float> WorldGradeBlackPoint =
+        CVarDef.Create("dh.world_grade_black_point", 0.02f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// После Preset/Map в лобби запускать голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f),
     /// если выбран режим Осады (siege total overhaul §8 / §13).
     /// </summary>
