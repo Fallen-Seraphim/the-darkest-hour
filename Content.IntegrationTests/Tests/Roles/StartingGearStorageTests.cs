@@ -69,3 +69,41 @@ public sealed class StartingGearPrototypeStorageTest : GameTest
         });
     }
 }
+
+[TestFixture]
+public sealed class OncInfantryGearStorageTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Dirty = true };
+
+    [Test]
+    public async Task TestOncInfantryStorage()
+    {
+        var server = Pair.Server;
+        var storageSystem = server.System<StorageSystem>();
+        var gear = server.ProtoMan.EnumeratePrototypes<StartingGearPrototype>()
+            .Where(p => p.ID.StartsWith("DHEKInfantry") && p.Storage.Count > 0)
+            .ToList();
+        var testMap = await Pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(gear, Is.Not.Empty);
+            foreach (var prototype in gear)
+            {
+                foreach (var (slot, contents) in prototype.Storage)
+                {
+                    var bag = server.EntMan.SpawnEntity(((IEquipmentLoadout) prototype).GetGear(slot), testMap.GridCoords);
+                    foreach (var itemPrototype in contents)
+                    {
+                        var item = server.EntMan.SpawnEntity(itemPrototype, testMap.GridCoords);
+                        Assert.That(storageSystem.Insert(bag, item, out _, playSound: false, stackAutomatically: false),
+                            Is.True, $"{prototype.ID} could not store {itemPrototype}");
+                    }
+                    server.EntMan.DeleteEntity(bag);
+                }
+            }
+
+            server.System<SharedMapSystem>().DeleteMap(testMap.MapId);
+        });
+    }
+}
