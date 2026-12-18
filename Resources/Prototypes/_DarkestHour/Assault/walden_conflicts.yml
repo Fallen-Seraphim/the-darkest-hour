@@ -33,3 +33,7 @@
   body: P2F
   startSystem: DHSystemVAL7
   plotId: VAL-24
+  carrierPath: /Maps/_DarkestHour/Distress/onk_carrier.yml
+  carrierStation: DHStationEKCarrier
+  carrierName: dh-assault-carrier-name-onk
+  dropshipNames: []

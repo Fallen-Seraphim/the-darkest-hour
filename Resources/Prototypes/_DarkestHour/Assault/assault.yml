@@ -856,6 +856,12 @@
     - DHOverwatchTabletEmpire
     - DHPocketScanner
 
+- type: startingGear
+  parent: DHCarrierEWOfficerGear
+  id: DHCarrierScoutOfficerGear
+  equipment:
+    id: DHDogtagsCarrierScoutOfficer
+
 # Командир отряда десанта (решение автора 2026-11-19): снаряжение стрелка, плюс ЛЦУ, бинокль, планшет тактической
 # карты, детектор движения и сигнальные ракеты — как у офицера гарнизона Республики. Основное оружие — из вендомата.
 - type: startingGear
@@ -1101,6 +1107,14 @@
   components:
   - type: PresetIdCard
     job: DHCarrierEWOfficer
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsCarrierScoutOfficer
+  suffix: Scout Officer
+  components:
+  - type: PresetIdCard
+    job: DHCarrierScoutOfficer
 
 - type: entity
   parent: DHDogtags

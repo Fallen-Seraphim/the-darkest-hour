@@ -6,6 +6,7 @@ dh-assault-description = Имперский десантный авианосе�
 dh-planet-sector-terminus = Терминус
 
 dh-assault-carrier-name = IC-3 «Суверен»
+dh-assault-carrier-name-onk = Авианосец ОНК «Мидуэй»
 dh-celestial-rep27-7 = REP-27-7
 dh-celestial-rep27-7-desc = Жаркий пустынный мир системы REP-27 с разреженным, но пригодным для дыхания воздухом. Здесь стоит военная база Республиканского армейского корпуса «Терминус», её орудия ПКО врыты в горный массив.
 location-dh-experimental-sample = экспериментальный образец
