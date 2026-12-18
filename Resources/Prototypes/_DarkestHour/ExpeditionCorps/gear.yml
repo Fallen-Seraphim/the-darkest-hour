@@ -41,6 +41,14 @@
     - DHIFAKFilled
 
 - type: startingGear
+  parent: DHEKSergeantGear
+  id: DHEKScoutOfficerGear
+  storage:
+    back:
+    - DHIFAKFilled
+    - DHDocumentScanner
+
+- type: startingGear
   parent: DHEKGearBase
   id: DHEKRiflemanGear
   equipment:

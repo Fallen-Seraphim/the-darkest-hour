@@ -158,6 +158,20 @@
     - Handcuffs
     - DHIFAKFilled
 
+# Развед-офицер: снаряжение снайпера + сканер документов (CMU/RMC intel).
+- type: startingGear
+  parent: DHGarrisonSniperGear
+  id: DHGarrisonScoutOfficerGear
+  storage:
+    back:
+    - DHArmorSpecialCamo
+    - DHPainkillerAutoinjector
+    - DHMedipenOmnireazin
+    - Handcuffs
+    - Handcuffs
+    - DHIFAKFilled
+    - DHDocumentScanner
+
 - type: startingGear
   parent: DHRepublicFlamerGear
   id: DHGarrisonFlamerGear
@@ -855,6 +869,21 @@
     - DHMagazine145x114Std
     - DHOverwatchTabletEmpire
     - DHPocketScanner
+
+# Развед-офицер Империи: снаряжение офицера РЭР + сканер документов.
+- type: startingGear
+  parent: DHCarrierEWOfficerGear
+  id: DHCarrierScoutOfficerGear
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - PinpointerSyndicateNuclear
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - DHOverwatchTabletEmpire
+    - DHPocketScanner
+    - DHDocumentScanner
 
 # Командир отряда десанта (решение автора 2026-11-19): снаряжение стрелка, плюс ЛЦУ, бинокль, планшет тактической
 # карты, детектор движения и сигнальные ракеты — как у офицера гарнизона Республики. Основное оружие — из вендомата.
