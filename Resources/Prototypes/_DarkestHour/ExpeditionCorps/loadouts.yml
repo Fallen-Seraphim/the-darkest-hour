@@ -32,11 +32,30 @@
   - DHLoadoutEKWebbing
   - DHLoadoutEKWebbingAssault
 
+- type: loadout
+  id: DHLoadoutEKInfantryWebbing
+  equipment:
+    belt: DHOncClothingBeltWebbing
+
+- type: loadout
+  id: DHLoadoutEKInfantryMagazineBelt
+  equipment:
+    belt: DHOncClothingBeltMagazineBelt
+
+- type: loadoutGroup
+  id: DHLoadoutEKInfantryWebbingGroup
+  name: dh-loadout-group-ek-webbing
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - DHLoadoutEKInfantryWebbing
+  - DHLoadoutEKInfantryMagazineBelt
+
 - type: roleLoadout
   id: JobDHEKPlatoonCommander
   dhAfterStartingGear: true
   groups:
-  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks
@@ -47,7 +66,7 @@
   id: JobDHEKSergeant
   dhAfterStartingGear: true
   groups:
-  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks
@@ -58,7 +77,7 @@
   id: JobDHEKRifleman
   dhAfterStartingGear: true
   groups:
-  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks
@@ -69,7 +88,7 @@
   id: JobDHEKMachinegunner
   dhAfterStartingGear: true
   groups:
-  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks
@@ -90,7 +109,7 @@
   id: JobDHEKFlamer
   dhAfterStartingGear: true
   groups:
-  - DHLoadoutEKWebbingGroup
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks
@@ -101,6 +120,28 @@
   id: JobDHEKEngineer
   dhAfterStartingGear: true
   groups:
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKInfantryOfficer
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKInfantryWebbingGroup
+  - DHLoadoutEyewear
+  - DHLoadoutSmokables
+  - DHLoadoutFlasks
+  - DHLoadoutPersonal
+  - DHLoadoutKnife
+
+- type: roleLoadout
+  id: JobDHEKWeaponsSpecialist
+  dhAfterStartingGear: true
+  groups:
+  - DHLoadoutEKInfantryWebbingGroup
   - DHLoadoutEyewear
   - DHLoadoutSmokables
   - DHLoadoutFlasks

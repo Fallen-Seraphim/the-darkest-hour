@@ -92,7 +92,7 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
+  startingGear: DHEKInfantryOfficerGear
   icon: JobIconDHEKSergeant
   supervisors: dh-job-ek-supervisors
   access:
@@ -436,7 +436,7 @@
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
         DHSkillDemolitions: 1
-  startingGear: DHEKFlamerGear
+  startingGear: DHEKInfantryWeaponsSpecialistGear
   icon: JobIconDHEKFlamer
   supervisors: dh-job-ek-supervisors
   access:

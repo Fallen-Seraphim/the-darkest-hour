@@ -50,7 +50,7 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 3
-  startingGear: DHEKPlatoonCommanderGear
+  startingGear: DHEKInfantryCommanderGear
   icon: JobIconDHEKPlatoonCommander
   supervisors: dh-job-ek-supervisors
   access:
@@ -113,7 +113,7 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
+  startingGear: DHEKInfantrySergeantGear
   icon: JobIconDHEKSergeant
   supervisors: dh-job-ek-supervisors
   access:
@@ -165,7 +165,7 @@
       skills:
         DHSkillMedical: 1
         DHSkillEngineering: 1
-  startingGear: DHEKRiflemanGear
+  startingGear: DHEKInfantryRiflemanGear
   icon: JobIconDHEKRifleman
   supervisors: dh-job-ek-supervisors
   access:
@@ -221,7 +221,7 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionSuppressiveFire ]
       mountDelayMultiplier: 0.5
-  startingGear: DHEKMachinegunnerGear
+  startingGear: DHEKInfantryMachinegunnerGear
   icon: JobIconDHEKMachinegunner
   supervisors: dh-job-ek-supervisors
   access:
@@ -272,7 +272,7 @@
         DHSkillMedical: 3
         DHSkillSurgery: 2
         DHSkillEngineering: 1
-  startingGear: DHEKMedicGear
+  startingGear: DHEKInfantryMedicGear
   icon: JobIconDHEKMedic
   supervisors: dh-job-ek-supervisors
   access:
@@ -326,7 +326,7 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionFireWall ]
       heatDamageMultiplier: 0.5
-  startingGear: DHEKFlamerGear
+  startingGear: DHEKInfantryFlamerGear
   icon: JobIconDHEKFlamer
   supervisors: dh-job-ek-supervisors
   access:
@@ -378,7 +378,7 @@
         DHSkillEngineering: 2
         DHSkillDemolitions: 3
         DHSkillHeavyWeapons: 1
-  startingGear: DHEKEngineerGear
+  startingGear: DHEKInfantryEngineerGear
   icon: JobIconDHEKEngineer
   supervisors: dh-job-ek-supervisors
   access:
