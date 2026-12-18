@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Shell icons from RMC-14/cmss13 mortar ammo (CMU/RuCM LTB single-round style). Casing by DarkestHour matching that palette. CC-BY-SA-3.0.",
+  "copyright": "RuCM/CMU LTB-style single-round shells: grey projectile with yellow band (КС СНАРЯД АТБ / HEAT family). Sourced from _DarkestHour FieldGuns/shells.rsi (same palette). CC-BY-SA-3.0.",
   "size": {
     "x": 32,
     "y": 32

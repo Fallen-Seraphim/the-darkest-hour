@@ -364,7 +364,7 @@
   - type: DHHeavyGunBarrel
     caliber: 700
 
-# Single-round visuals: RuCM/CMU LTB-style shells (mortar lineage, red tip + grey case). Scaled by calibre.
+# Single-round visuals: RuCM/CMU LTB-style shells (grey round + yellow band, «КС СНАРЯД АТБ» family). Scaled by calibre.
 - type: entity
   abstract: true
   parent: BaseItem
