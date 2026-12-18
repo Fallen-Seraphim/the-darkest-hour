@@ -58,8 +58,8 @@ public sealed class DHCVars
 
     /// <summary>
     /// Длительность голосования за конфликт Вальдена (секунды).
-    /// Default 180s (~3 min) so lobby players can read cards and still use the map.
+    /// Default 30s — short enough to decide before lobby stalls; Hide/Show keeps the map usable.
     /// </summary>
     public static readonly CVarDef<float> WaldenConflictVoteTimer =
-        CVarDef.Create("dh.walden_conflict_vote_timer", 180f, CVar.SERVERONLY);
+        CVarDef.Create("dh.walden_conflict_vote_timer", 30f, CVar.SERVERONLY);
 }
