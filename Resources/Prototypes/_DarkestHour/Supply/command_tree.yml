@@ -1299,17 +1299,6 @@
   hardpoints: [ DHHardpointAPCExpeditionFreight, DHHardpointAPCExpeditionFlare, DHHardpointAPCExpeditionOptics, DHHardpointAPCExpeditionOverdrive ]
 
 - type: dhSupplyNode
-  id: DHNodeExpeditionMedical
-  faction: Expedition
-  branch: dh-command-branch-specials
-  name: dh-command-node-expedition-medical
-  description: dh-command-node-expedition-medical-desc
-  tier: 2
-  cost: 80
-  requires: [ DHNodeExpeditionArmor ]
-  unlocks: [ surgery, combat-stims ]
-
-- type: dhSupplyNode
   id: DHNodeExpeditionHeavyInfantry
   faction: Expedition
   branch: dh-command-branch-specials

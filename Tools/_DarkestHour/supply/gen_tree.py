@@ -567,10 +567,6 @@ n('DHNodeExpeditionApcModules', X, b, 2, 1, 90, 'apc-modules',
   requires=['DHNodeExpeditionAfv'],
   hardpoints=['DHHardpointAPCExpeditionFreight', 'DHHardpointAPCExpeditionFlare',
               'DHHardpointAPCExpeditionOptics', 'DHHardpointAPCExpeditionOverdrive'])
-n('DHNodeExpeditionMedical', X, b, 2, 0, 80, 'medical',
-  'Полевая хирургия', 'Хирургические наборы и стимуляторы.',
-  'Field surgery', 'Surgery kits and combat stims.',
-  requires=['DHNodeExpeditionArmor'], unlocks=['surgery', 'combat-stims'])
 n('DHNodeExpeditionHeavyInfantry', X, b, 3, 0, 145, 'heavy-infantry',
   'Тяжёлая пехота', 'Доктрина десанта: МБ-4Т.',
   'Heavy infantry', 'Landing doctrine: MB-4T.',
