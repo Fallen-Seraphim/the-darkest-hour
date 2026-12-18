@@ -1,12 +1,13 @@
 # Auto-generated bulk faction clothing ports (quantity pass).
-# Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC Prodigy. Do not hand-edit lightly;
+# Asset refs: Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC Prodigy (sprites only).
+# Player-facing names/descs: Imperial / Republican / ONC IC lore — never brand dumps.
 # regenerate via Tools/_DarkestHour/modular_armor/port_faction_clothing_bulk.py
 
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCommando
   name: "Imperial commando helmet"
-  description: "Commando helmet (Ve-Yu / ИТМ)."
+  description: "Commando helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_commando.rsi
@@ -17,7 +18,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCommandoAlt
   name: "Imperial commando alt helmet"
-  description: "Commando alt helmet (Ve-Yu / ИТМ)."
+  description: "Commando alt helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_commando_alt.rsi
@@ -28,7 +29,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCorporate
   name: "Imperial corporate helmet"
-  description: "Corporate helmet (Ve-Yu / ИТМ)."
+  description: "Corporate helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_corporate.rsi
@@ -39,7 +40,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadHeavy
   name: "Imperial heavy PMC helmet"
-  description: "Heavy PMC helmet (Ve-Yu / ИТМ)."
+  description: "Heavy PMC helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_heavy.rsi
@@ -50,7 +51,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadManager
   name: "Imperial manager helmet"
-  description: "Manager helmet (Ve-Yu / ИТМ)."
+  description: "Manager helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_manager.rsi
@@ -61,7 +62,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformCommando
   name: "Imperial pMC commando fatigues"
-  description: "PMC commando fatigues (Ve-Yu / ИТМ)."
+  description: "PMC commando fatigues of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_commando.rsi
@@ -72,7 +73,7 @@
   parent: ClothingHandsGlovesCombat
   id: DHImperialClothingHandsGlovesRoyal
   name: "Imperial royal combat gloves"
-  description: "Royal combat gloves (Ve-Yu / ИТМ)."
+  description: "Royal combat gloves of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Hands/Imperial/royal_gloves.rsi
@@ -83,7 +84,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadRoyalPeaked
   name: "Imperial royal peaked cap"
-  description: "Royal peaked cap (Ve-Yu / ИТМ)."
+  description: "Royal peaked cap of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/royal_peaked.rsi
@@ -94,7 +95,7 @@
   parent: ClothingShoesBootsCombat
   id: DHImperialClothingShoesBootsBrown
   name: "Imperial brown combat boots"
-  description: "Brown combat boots (Ve-Yu / ИТМ)."
+  description: "Brown combat boots of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Shoes/Imperial/boots_brown.rsi
@@ -105,7 +106,7 @@
   parent: ClothingShoesBootsCombat
   id: DHImperialClothingShoesJackboots
   name: "Imperial jackboots"
-  description: "Jackboots (Ve-Yu / ИТМ)."
+  description: "Jackboots of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Shoes/Imperial/jackboots.rsi
@@ -116,7 +117,7 @@
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialCommando
   name: "Imperial pMC commando vest"
-  description: "PMC commando vest (Ve-Yu / ИТМ)."
+  description: "PMC commando vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_commando.rsi
@@ -127,7 +128,7 @@
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialHeavy
   name: "Imperial pMC heavy vest"
-  description: "PMC heavy vest (Ve-Yu / ИТМ)."
+  description: "PMC heavy vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_heavy.rsi
@@ -138,7 +139,7 @@
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialCorporate
   name: "Imperial pMC corporate vest"
-  description: "PMC corporate vest (Ve-Yu / ИТМ)."
+  description: "PMC corporate vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_corporate.rsi
@@ -149,7 +150,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhCap
   name: "Republican patrol field cap"
-  description: "Patrol field cap (USMC / CBRN)."
+  description: "Patrol field cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_cap.rsi
@@ -160,7 +161,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhFlapcap
   name: "Republican flap cap"
-  description: "Flap cap (USMC / CBRN)."
+  description: "Flap cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_flapcap.rsi
@@ -171,7 +172,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM50Tankerhelmet
   name: "Republican m50 tanker helmet"
-  description: "M50 tanker helmet (USMC / CBRN)."
+  description: "M50 tanker helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m50tankerhelmet.rsi
@@ -182,7 +183,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhBooniehat
   name: "Republican jungle boonie"
-  description: "Jungle boonie (USMC / CBRN)."
+  description: "Jungle boonie of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_booniehat.rsi
@@ -193,7 +194,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM10Helmet
   name: "Republican m10 helmet (jungle hat pack)"
-  description: "M10 helmet (jungle hat pack) (USMC / CBRN)."
+  description: "M10 helmet (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m10helmet.rsi
@@ -204,7 +205,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM10Corpsmanhelmet
   name: "Republican m10 corpsman (jungle hat pack)"
-  description: "M10 corpsman (jungle hat pack) (USMC / CBRN)."
+  description: "M10 corpsman (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m10corpsmanhelmet.rsi
@@ -215,7 +216,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM11Helmet
   name: "Republican m11 helmet (jungle hat pack)"
-  description: "M11 helmet (jungle hat pack) (USMC / CBRN)."
+  description: "M11 helmet (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m11helmet.rsi
@@ -226,7 +227,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM30Pilothelmet
   name: "Republican M30 AA observer (jungle hat pack)"
-  description: "M30 air-defence observer helmet with jungle hat pack (USMC / CBRN)."
+  description: "M30 air-defence observer helmet with jungle hat pack of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m30pilothelmet.rsi
@@ -237,7 +238,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertCap
   name: "Republican desert patrol cap"
-  description: "Desert patrol cap (USMC / CBRN)."
+  description: "Desert patrol cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_cap.rsi
@@ -248,7 +249,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertFlapcap
   name: "Republican desert flap cap"
-  description: "Desert flap cap (USMC / CBRN)."
+  description: "Desert flap cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_flapcap.rsi
@@ -259,7 +260,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertBooniehat
   name: "Republican desert boonie"
-  description: "Desert boonie (USMC / CBRN)."
+  description: "Desert boonie of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_booniehat.rsi
@@ -270,7 +271,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Mphelmet
   name: "Republican m10 MP helmet"
-  description: "M10 MP helmet (USMC / CBRN)."
+  description: "M10 MP helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10mphelmet.rsi
@@ -281,7 +282,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM50Tankerhelmet
   name: "Republican desert M50 tanker helmet"
-  description: "Desert M50 tanker helmet (USMC / CBRN)."
+  description: "Desert M50 tanker helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m50tankerhelmet.rsi
@@ -292,7 +293,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Helmet
   name: "Republican desert M10 helmet"
-  description: "Desert M10 helmet (USMC / CBRN)."
+  description: "Desert M10 helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10helmet.rsi
@@ -303,7 +304,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Corpsmanhelmet
   name: "Republican desert M10 corpsman"
-  description: "Desert M10 corpsman (USMC / CBRN)."
+  description: "Desert M10 corpsman of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10corpsmanhelmet.rsi
@@ -314,7 +315,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM11Helmet
   name: "Republican desert M11 helmet"
-  description: "Desert M11 helmet (USMC / CBRN)."
+  description: "Desert M11 helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m11helmet.rsi
@@ -325,7 +326,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM30Pilothelmet
   name: "Republican desert M30 AA observer"
-  description: "Desert M30 air-defence observer helmet (USMC / CBRN)."
+  description: "Desert M30 air-defence observer helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m30pilothelmet.rsi
@@ -336,7 +337,7 @@
   parent: ClothingShoesBootsCombat
   id: DHRepublicClothingShoesSpikedBoots
   name: "Republican spiked combat boots"
-  description: "Spiked combat boots (USMC / CBRN)."
+  description: "Spiked combat boots of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/spiked_boots.rsi
@@ -347,7 +348,7 @@
   parent: ClothingHandsGlovesCombat
   id: DHRepublicClothingHandsGlovesBrown
   name: "Republican brown combat gloves"
-  description: "Brown combat gloves (USMC / CBRN)."
+  description: "Brown combat gloves of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/brown_gloves.rsi
@@ -357,8 +358,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformStandardJungle
-  name: "Republican marine standard jungle fatigues"
-  description: "Marine standard jungle fatigues (USMC / CBRN)."
+  name: "Republican standard jungle fatigues"
+  description: "Standard jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_standard_jungle.rsi
@@ -368,8 +369,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformMedicJungle
-  name: "Republican marine medic jungle fatigues"
-  description: "Marine medic jungle fatigues (USMC / CBRN)."
+  name: "Republican medic jungle fatigues"
+  description: "Medic jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_medic_jungle.rsi
@@ -379,8 +380,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformEngineerJungle
-  name: "Republican marine engineer jungle fatigues"
-  description: "Marine engineer jungle fatigues (USMC / CBRN)."
+  name: "Republican engineer jungle fatigues"
+  description: "Engineer jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_engineer_jungle.rsi
@@ -390,8 +391,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformTankerJungle
-  name: "Republican marine tanker jungle fatigues"
-  description: "Marine tanker jungle fatigues (USMC / CBRN)."
+  name: "Republican tanker jungle fatigues"
+  description: "Tanker jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_tanker_jungle.rsi

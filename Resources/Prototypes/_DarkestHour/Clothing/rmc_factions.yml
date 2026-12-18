@@ -191,7 +191,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformField
   name: "Imperial marine field fatigues"
-  description: "Standard Ve-Yu / ИТМ field fatigues of the Imperial Marine Corps in olive drab."
+  description: "Standard field fatigues of the Imperial Marine Corps in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
@@ -202,7 +202,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformOfficer
   name: "Imperial officer fatigues"
-  description: "Ve-Yu / ИТМ officer fatigues in olive drab."
+  description: "Officer fatigues of the Imperial Marine Corps in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/officer.rsi
@@ -213,7 +213,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadManagerCap
   name: "Imperial officer cap"
-  description: "A Ve-Yu / ИТМ officer field cap. No protection."
+  description: "An Imperial Marine Corps officer field cap. No protection."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/manager_cap.rsi
@@ -601,8 +601,8 @@
 - type: entity
   parent: ClothingMaskGas
   id: DHRepublicClothingMaskCBRN
-  name: "Republican CBRN mask"
-  description: "A US CBRN-pattern respirator issued to Republican chemical troops."
+  name: "Republican chem-defense mask"
+  description: "A chem-defense respirator issued to Republican chemical troops."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
@@ -613,7 +613,7 @@
   parent: ClothingOuterStorageBase
   id: DHRepublicClothingOuterMagazineWebbing
   name: "Republican magazine webbing"
-  description: "USMC-pattern chest webbing for rifle magazines."
+  description: "Republican chest webbing for rifle magazines."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/magazinewebbing.rsi
@@ -624,7 +624,7 @@
   parent: ClothingOuterStorageBase
   id: DHRepublicClothingOuterCorpsmanWebbing
   name: "Republican corpsman webbing"
-  description: "USMC corpsman chest webbing with medical pouches."
+  description: "Republican corpsman chest webbing with medical pouches."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/corpsmanwebbing.rsi
@@ -636,8 +636,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHImperialClothingBeltRcm
-  name: "Imperial RCM general belt"
-  description: "A Three Worlds Shock / Royal-pattern general purpose belt."
+  name: "Imperial general-purpose belt"
+  description: "A general-purpose belt of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_belt.rsi
@@ -648,8 +648,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
   id: DHImperialClothingBeltRcmMedic
-  name: "Imperial RCM medical belt"
-  description: "A Royal-pattern medical belt of the Imperial Marines."
+  name: "Imperial medical belt"
+  description: "A medical belt of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_medic_belt.rsi
@@ -663,7 +663,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformPmc
   name: "Imperial PMC fatigues"
-  description: "Ve-Yu / ИТМ contractor fatigues in olive drab."
+  description: "Imperial contractor fatigues in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_standard.rsi
@@ -674,7 +674,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformCorporate
   name: "Imperial corporate fatigues"
-  description: "Ve-Yu corporate-cut fatigues in olive drab."
+  description: "Imperial corporate-cut fatigues in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_corporate.rsi
@@ -685,7 +685,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformMedic
   name: "Imperial medic fatigues"
-  description: "Ve-Yu / ИТМ corpsman fatigues in olive drab."
+  description: "Imperial Marine Corps corpsman fatigues in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/medic.rsi
@@ -696,7 +696,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformEngineer
   name: "Imperial engineer fatigues"
-  description: "Ve-Yu / ИТМ combat engineer fatigues in olive drab."
+  description: "Imperial Marine Corps combat engineer fatigues in olive drab."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/engineer.rsi
@@ -707,7 +707,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadHelmetSoft
   name: "Imperial PMC ballistic helmet"
-  description: "A Ve-Yu / ИТМ soft ballistic helmet. Limited protection."
+  description: "An Imperial soft ballistic helmet. Limited protection."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_helmet.rsi
@@ -718,7 +718,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadHelmetHeavy
   name: "Imperial PMC heavy helmet"
-  description: "A Ve-Yu / ИТМ heavy ballistic helmet."
+  description: "An Imperial heavy ballistic helmet."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_helmet_heavy.rsi
@@ -729,7 +729,7 @@
   parent: ClothingShoesBootsCombat
   id: DHImperialClothingShoesBoots
   name: "Imperial combat boots"
-  description: "Ve-Yu / ИТМ olive-drab combat boots."
+  description: "Olive-drab combat boots of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Shoes/Imperial/boots.rsi
@@ -742,7 +742,7 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformDressBlues
   name: "Republican dress blues"
-  description: "USMC-pattern dress blues of a Republican enlisted trooper."
+  description: "Dress blues of a Republican enlisted trooper."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
@@ -753,7 +753,7 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformDressBluesSenior
   name: "Republican senior dress blues"
-  description: "USMC-pattern dress blues of a Republican senior NCO or officer."
+  description: "Dress blues of a Republican senior NCO or officer."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
@@ -764,7 +764,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadHelmetM10
   name: "Republican M10 helmet"
-  description: "A USMC-pattern M10 ballistic helmet."
+  description: "An M10 ballistic helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/m10_helmet.rsi
@@ -775,7 +775,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadHelmetM10Corpsman
   name: "Republican M10 corpsman helmet"
-  description: "A USMC-pattern M10 helmet marked for corpsmen."
+  description: "An M10 helmet marked for Republican corpsmen."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/m10_corpsman_helmet.rsi
@@ -786,7 +786,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadHelmetM11
   name: "Republican M11 helmet"
-  description: "A USMC-pattern M11 ballistic helmet."
+  description: "An M11 ballistic helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/m11_helmet.rsi
@@ -808,7 +808,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadHelmetPilot
   name: "Republican AA observer helmet"
-  description: "A USMC-pattern M30 helmet for air-defence observers and MANPADS crews."
+  description: "An M30 helmet for Republican air-defence observers and MANPADS crews."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/m30_pilot_helmet.rsi
@@ -819,7 +819,7 @@
   parent: ClothingShoesBootsCombat
   id: DHRepublicClothingShoesBoots
   name: "Republican jungle boots"
-  description: "USMC-pattern jungle combat boots."
+  description: "Jungle combat boots of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_boots.rsi
