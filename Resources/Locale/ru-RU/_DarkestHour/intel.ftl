@@ -16,6 +16,7 @@ dh-intel-clue-terminal = пароль терминала [bold]{$code}[/bold]
 dh-intel-clue-research = исследовательская ссылка [bold]{$code}[/bold]
 
 dh-intel-examine-code = Записанный код: [bold]{$code}[/bold].
+dh-intel-examine-id = Номер разведданных: [bold]{$id}[/bold].
 dh-intel-examine-submitted = Эти данные уже сданы.
 dh-intel-examine-ready = Можно сдать на intel-компьютер или релей на метрополию.
 dh-intel-examine-locked = Сначала обработайте (прочитайте или расшифруйте диск).
@@ -61,5 +62,5 @@ dh-intel-review-tab-documents = Документы
 dh-intel-review-tab-disks = Ключи дисков
 dh-intel-review-tab-passwords = Пароли терминалов
 dh-intel-review-tab-research = Исследования
-dh-intel-review-row = [bold]{$title}[/bold] — код [color=#7fc4e8]{$code}[/color]
-dh-intel-review-row-no-code = [bold]{$title}[/bold] — полезного кода нет
+dh-intel-review-row = [bold]{$title}[/bold] [color=gray]({$source})[/color] — код [color=#7fc4e8]{$code}[/color]
+dh-intel-review-row-no-code = [bold]{$title}[/bold] [color=gray]({$source})[/color] — полезного кода нет

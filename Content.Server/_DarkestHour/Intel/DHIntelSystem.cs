@@ -50,6 +50,7 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
 
     private bool _paired;
     private TimeSpan _pairAt = TimeSpan.MaxValue;
+    private ulong _nextIntelId = 1;
 
     public override void Initialize()
     {
@@ -62,6 +63,7 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
         SubscribeLocalEvent<DHIntelReadableComponent, DHIntelReadDoAfterEvent>(OnReadableRead);
         SubscribeLocalEvent<DHIntelReadableComponent, ExaminedEvent>(OnReadableExamined);
 
+        SubscribeLocalEvent<DHIntelItemComponent, MapInitEvent>(OnIntelItemMapInit);
         SubscribeLocalEvent<DHIntelItemComponent, ExaminedEvent>(OnItemExamined);
 
         SubscribeLocalEvent<DHIntelComputerComponent, InteractUsingEvent>(OnComputerUsing);
@@ -166,7 +168,7 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
         }
 
         _random.Shuffle(candidates);
-        var activate = Math.Min(candidates.Count, Math.Max(1, candidates.Count / 3));
+        var activate = Math.Min(candidates.Count, Math.Max(1, (candidates.Count + 1) / 2));
         for (var i = 0; i < activate; i++)
         {
             var terminal = EnsureComp<DHIntelDataTerminalComponent>(candidates[i]);
@@ -220,22 +222,21 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
             }
         }
 
-        for (; di < disks.Count; di++)
+        for (var i = 0; i < disks.Count; i++)
         {
-            if (!TryComp(disks[di], out DHIntelDiskComponent? disk))
+            if (!TryComp(disks[i], out DHIntelDiskComponent? disk))
                 continue;
 
             if (string.IsNullOrEmpty(disk.EncryptionKey) || disk.EncryptionKey.StartsWith("TMP-", StringComparison.Ordinal))
                 disk.EncryptionKey = GenerateCode(5);
 
-            if (string.IsNullOrEmpty(disk.TerminalPassword) && ti < terminals.Count &&
-                TryComp(terminals[ti], out DHIntelDataTerminalComponent? terminal))
+            if (string.IsNullOrEmpty(disk.TerminalPassword) && terminals.Count > 0 &&
+                TryComp(terminals[i % terminals.Count], out DHIntelDataTerminalComponent? terminal))
             {
                 disk.TerminalPassword = terminal.Password;
-                ti++;
             }
 
-            Dirty(disks[di], disk);
+            Dirty(disks[i], disk);
         }
     }
 
@@ -295,12 +296,12 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
                 ? Loc.GetString(loc, ("code", ent.Comp.RevealedCode))
                 : Loc.GetString("dh-intel-clue-generic", ("code", ent.Comp.RevealedCode));
             _popup.PopupEntity(Loc.GetString("dh-intel-clue-found", ("clue", clue)), ent, user, PopupType.Medium);
-            RecordClue(user, ClassifyClue(ent.Comp.Clue), Name(ent), ent.Comp.RevealedCode, Name(ent));
+            RecordClue(user, ClassifyClue(ent.Comp.Clue), Name(ent), ent.Comp.RevealedCode, GetIntelSource(ent));
         }
         else
         {
             _popup.PopupEntity(Loc.GetString("dh-intel-reading-no-code"), ent, user);
-            RecordClue(user, DHIntelClueKind.Document, Name(ent), string.Empty, Name(ent));
+            RecordClue(user, DHIntelClueKind.Document, Name(ent), string.Empty, GetIntelSource(ent));
         }
     }
 
@@ -314,6 +315,9 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
 
     private void OnItemExamined(Entity<DHIntelItemComponent> ent, ref ExaminedEvent args)
     {
+        if (!string.IsNullOrEmpty(ent.Comp.IntelId))
+            args.PushMarkup(Loc.GetString("dh-intel-examine-id", ("id", ent.Comp.IntelId)));
+
         if (ent.Comp.Submitted)
             args.PushMarkup(Loc.GetString("dh-intel-examine-submitted"));
         else if (ent.Comp.ReadyToSubmit)
@@ -505,7 +509,8 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
             Dirty(disk.Owner, item);
         }
 
-        RecordClue(args.Actor, DHIntelClueKind.DiskKey, Name(disk), disk.Comp.EncryptionKey, Name(disk));
+        var source = GetIntelSource(disk);
+        RecordClue(args.Actor, DHIntelClueKind.DiskKey, Name(disk), disk.Comp.EncryptionKey, source);
 
         if (!string.IsNullOrEmpty(disk.Comp.TerminalPassword))
         {
@@ -514,7 +519,7 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
                 ent,
                 args.Actor,
                 PopupType.Medium);
-            RecordClue(args.Actor, DHIntelClueKind.TerminalPassword, Name(disk), disk.Comp.TerminalPassword, Name(disk));
+            RecordClue(args.Actor, DHIntelClueKind.TerminalPassword, Name(disk), disk.Comp.TerminalPassword, source);
         }
 
         _popup.PopupEntity(Loc.GetString("dh-intel-disk-reader-finished"), ent, args.Actor, PopupType.Medium);
@@ -870,6 +875,28 @@ public sealed partial class DHIntelSystem : SharedDHIntelSystem
             ent.Comp.EncryptionKey = "TMP-" + GenerateCode(4);
             Dirty(ent);
         }
+    }
+
+    private void OnIntelItemMapInit(Entity<DHIntelItemComponent> ent, ref MapInitEvent args)
+    {
+        EnsureIntelId(ent);
+    }
+
+    private void EnsureIntelId(EntityUid uid)
+    {
+        if (!TryComp(uid, out DHIntelItemComponent? item) || !string.IsNullOrEmpty(item.IntelId))
+            return;
+
+        item.IntelId = $"INT-{_nextIntelId++:D4}";
+        Dirty(uid, item);
+    }
+
+    private string GetIntelSource(EntityUid uid)
+    {
+        EnsureIntelId(uid);
+        return TryComp(uid, out DHIntelItemComponent? item) && !string.IsNullOrEmpty(item.IntelId)
+            ? item.IntelId
+            : Name(uid);
     }
 
     private void OpenPasswordUi(EntityUid target, EntityUid user, string prompt)

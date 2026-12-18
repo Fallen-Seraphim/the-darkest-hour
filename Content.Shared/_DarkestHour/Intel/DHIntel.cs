@@ -20,6 +20,9 @@ public sealed partial class DHIntelItemComponent : Component
     public int Points = 15;
 
     [DataField, AutoNetworkedField]
+    public string IntelId = string.Empty;
+
+    [DataField, AutoNetworkedField]
     public bool Submitted;
 
     /// <summary>Диски после расшифровки; папки/записки — после чтения.</summary>
