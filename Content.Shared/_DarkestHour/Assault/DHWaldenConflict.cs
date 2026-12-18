@@ -38,7 +38,7 @@ public sealed partial class DHWaldenConflictPrototype : IPrototype
     [DataField(required: true)]
     public string Body = string.Empty;
 
-    /// <summary>Neighbor Walden system where the Imperial carrier starts the round.</summary>
+    /// <summary>Transit Walden system where the assault carrier starts the round (VAL-1).</summary>
     [DataField(required: true)]
     public ProtoId<DHStarSystemPrototype> StartSystem;
     /// <summary>Walden sector-plot node id (VAL-7 / VAL-18 / VAL-24) for tabletop FoW.</summary>
