@@ -1,8 +1,8 @@
 # DarkestHour: древо командования «Осады».
-# Shared skeleton (2026-12-17): intel → supply → fire → engineering → aviation → specials.
-# Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/CAS;
-# ONC chronite/OGC turrets/early AFV). Узлы — DHComputerCommandTree*.
-# 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина (requires + requiresAny).
+# Shared skeleton (2026-12-17): intel → supply → fire → engineering → aviation/air-defence → specials.
+# Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/ПВО+ПЗРК;
+# ONC chronite/OGC turrets/early AFV). Республика без авиации — слот 5 = ПВО и обнаружение.
+# Узлы — DHComputerCommandTree*. 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина.
 # unlocks / equipment / hardpoints / incomeBonus / maxBonus / elevatorTime / discount.
 # ОБТ со старта у всех сторон; премиум-обвесы танка/БТР — через hardpoints узлов.
 # Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py. Код — DHCommandPointsSystem.
@@ -627,24 +627,12 @@
   unlocks: [ atgm, atgm-missiles ]
 
 - type: dhSupplyNode
-  id: DHNodeRepublicManpads
-  faction: Republic
-  branch: dh-command-branch-fire
-  name: dh-command-node-republic-manpads
-  description: dh-command-node-republic-manpads-desc
-  tier: 2
-  cost: 100
-  requires: [ DHNodeRepublicMortarSpecial ]
-  unlocks: [ manpads, manpads-missiles ]
-
-- type: dhSupplyNode
   id: DHNodeRepublicFieldGuns
   faction: Republic
   branch: dh-command-branch-fire
   name: dh-command-node-republic-field-guns
   description: dh-command-node-republic-field-guns-desc
   tier: 2
-  slot: 1
   cost: 110
   requires: [ DHNodeRepublicMortarSpecial ]
   unlocks: [ field-gun-90 ]
@@ -749,87 +737,88 @@
   elevatorTime: 0.5
   discount: 0.3
 
-# Авиация и флот
+# ПВО и обнаружение
 - type: dhSupplyNode
-  id: DHNodeRepublicAircraftMissiles
+  id: DHNodeRepublicManpads
   faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-aircraft-missiles
-  description: dh-command-node-republic-aircraft-missiles-desc
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-manpads
+  description: dh-command-node-republic-manpads-desc
   tier: 1
-  cost: 70
-  unlocks: [ aircraft-missiles-at, aircraft-missiles-he ]
-
-- type: dhSupplyNode
-  id: DHNodeRepublicDropTanks
-  faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-drop-tanks
-  description: dh-command-node-republic-drop-tanks-desc
-  tier: 1
-  slot: 1
-  cost: 45
-  unlocks: [ aircraft-drop-tanks ]
-
-- type: dhSupplyNode
-  id: DHNodeRepublicAircraftBombs
-  faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-aircraft-bombs
-  description: dh-command-node-republic-aircraft-bombs-desc
-  tier: 2
   cost: 100
-  requires: [ DHNodeRepublicAircraftMissiles ]
-  unlocks: [ aircraft-bombs-area, aircraft-bombs-magnesium ]
+  unlocks: [ manpads, manpads-missiles ]
 
 - type: dhSupplyNode
-  id: DHNodeRepublicFighter
+  id: DHNodeRepublicAirSpotting
   faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-fighter
-  description: dh-command-node-republic-fighter-desc
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-air-spotting
+  description: dh-command-node-republic-air-spotting-desc
+  tier: 1
+  slot: 1
+  cost: 70
+  unlocks: [ air-spotters ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicFlakAmmo
+  faction: Republic
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-flak-ammo
+  description: dh-command-node-republic-flak-ammo-desc
+  tier: 2
+  cost: 90
+  requires: [ DHNodeRepublicManpads ]
+  unlocks: [ flak-30 ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicInterceptors
+  faction: Republic
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-interceptors
+  description: dh-command-node-republic-interceptors-desc
   tier: 2
   slot: 1
-  cost: 120
-  requires: [ DHNodeRepublicAircraftMissiles ]
-  unlocks: [ aircraft-pods ]
-  equipment: [ DHFighterAircraft ]
+  cost: 100
+  requires: [ DHNodeRepublicManpads ]
+  unlocks: [ interceptor-missiles ]
 
 - type: dhSupplyNode
-  id: DHNodeRepublicCasAssault
+  id: DHNodeRepublicLayeredAD
   faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-cas-assault
-  description: dh-command-node-republic-cas-assault-desc
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-layered-ad
+  description: dh-command-node-republic-layered-ad-desc
   tier: 3
-  cost: 140
-  requires: [ DHNodeRepublicAircraftBombs ]
-  unlocks: [ aircraft-cannon-pod, aircraft-thermobaric, aircraft-bunker-busters ]
-  exclusive: republic-aviation
+  cost: 150
+  requires: [ DHNodeRepublicFlakAmmo ]
+  exclusive: republic-ad
+  discountCategory: dh-supply-category-air-defence
+  discount: 0.4
 
 - type: dhSupplyNode
-  id: DHNodeRepublicCasPrecision
+  id: DHNodeRepublicOrbitalShield
   faction: Republic
-  branch: dh-command-branch-aviation
-  name: dh-command-node-republic-cas-precision
-  description: dh-command-node-republic-cas-precision-desc
+  branch: dh-command-branch-air-defence
+  name: dh-command-node-republic-orbital-shield
+  description: dh-command-node-republic-orbital-shield-desc
   tier: 3
   slot: 1
-  cost: 140
-  requires: [ DHNodeRepublicAircraftBombs ]
-  unlocks: [ aircraft-guided-bombs, aircraft-arm, aircraft-glide-cluster ]
-  exclusive: republic-aviation
+  cost: 150
+  requires: [ DHNodeRepublicFlakAmmo ]
+  exclusive: republic-ad
+  discountCategory: dh-supply-category-anti-orbital
+  discount: 0.4
 
 - type: dhSupplyNode
   id: DHNodeRepublicFlakDepots
   faction: Republic
-  branch: dh-command-branch-aviation
+  branch: dh-command-branch-air-defence
   name: dh-command-node-republic-flak-depots
   description: dh-command-node-republic-flak-depots-desc
   tier: 4
   cost: 180
-  requires: [ DHNodeRepublicManpads ]
-  requiresAny: [ DHNodeRepublicCasAssault, DHNodeRepublicCasPrecision ]
+  requires: [ DHNodeRepublicAirSpotting ]
+  requiresAny: [ DHNodeRepublicLayeredAD, DHNodeRepublicOrbitalShield ]
   discountCategory: dh-supply-category-air-defence
   discount: 0.4
 
@@ -1308,6 +1297,17 @@
   cost: 90
   requires: [ DHNodeExpeditionAfv ]
   hardpoints: [ DHHardpointAPCExpeditionFreight, DHHardpointAPCExpeditionFlare, DHHardpointAPCExpeditionOptics, DHHardpointAPCExpeditionOverdrive ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionMedical
+  faction: Expedition
+  branch: dh-command-branch-specials
+  name: dh-command-node-expedition-medical
+  description: dh-command-node-expedition-medical-desc
+  tier: 2
+  cost: 80
+  requires: [ DHNodeExpeditionArmor ]
+  unlocks: [ surgery, combat-stims ]
 
 - type: dhSupplyNode
   id: DHNodeExpeditionHeavyInfantry

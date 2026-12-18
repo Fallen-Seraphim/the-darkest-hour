@@ -174,7 +174,6 @@
   - { category: dh-supply-category-air-defence, price: 60 }
   - { category: dh-supply-category-artillery, price: 100 }
   - { category: dh-supply-category-anti-orbital, price: 100 }
-  - { category: dh-supply-category-aviation, price: 80 }
   - { category: dh-supply-category-vehicles, price: 150 }
   - { category: dh-supply-category-misc, price: 20 }
   # Поштучно по бланку (решение автора 2026-12-04): цена в очках командования, вес — для раскладки по ящикам.
@@ -306,22 +305,8 @@
   # Комплекты брони (решение автора 2026-12-03): МБ-3Р — 2 за раунд, «Молотобоец» (МБ-4Т + штурмовой молот) — 1.
   - { id: armor-mb3r, proto: DHSupplyCrateMB3RRep, category: dh-supply-category-misc, initial: 2, refill: 0, max: 2 }
   - { id: armor-molotoboets, proto: DHSupplyCrateMolotoboetsRep, category: dh-supply-category-misc, initial: 1, refill: 0, max: 1 }
-  # Авиация КМП-стиля — ветка «Авиация и флот» (штаб 2026-12-17).
-  - { id: aircraft-bombs-he, proto: DHSupplyCrateAircraftBombsHE, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }
-  - { id: aircraft-bombs-area, proto: DHSupplyCrateAircraftBombsArea, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 3 }
-  - { id: aircraft-bombs-magnesium, proto: DHSupplyCrateAircraftBombsMagnesium, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-guided-bombs, proto: DHSupplyCrateAircraftGuidedBombs, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-missiles-at, proto: DHSupplyCrateAircraftMissilesAT, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 3 }
-  - { id: aircraft-missiles-he, proto: DHSupplyCrateAircraftMissilesHE, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 3 }
-  - { id: aircraft-arm, proto: DHSupplyCrateAircraftARM, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-bunker-busters, proto: DHSupplyCrateAircraftBunkerBusters, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-thermobaric, proto: DHSupplyCrateAircraftThermobaric, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-glide-cluster, proto: DHSupplyCrateAircraftGlideCluster, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-pods, proto: DHSupplyCrateAircraftPods, category: dh-supply-category-aviation, initial: 1, refill: 0, max: 1 }
-  - { id: aircraft-cannon-ammo, proto: DHSupplyCrateAircraftCannonAmmo, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }
-  - { id: aircraft-cannon-pod, proto: DHSupplyCrateAircraftCannonPod, category: dh-supply-category-aviation, initial: 1, refill: 0, max: 1 }
-  - { id: aircraft-drop-tanks, proto: DHSupplyCrateAircraftDropTanks, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
-  - { id: aircraft-flares, proto: DHSupplyCrateAircraftFlares, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }
+  # ПВО / обнаружение — ветка «ПВО и обнаружение» (Республика без авиации, 2026-12-17).
+  - { id: air-spotters, proto: DHSupplyCrateAirSpotters, category: dh-supply-category-air-defence, initial: 1, refill: 1, max: 2 }
   # Разведка — ветка «Разведка» / intel (штаб 2026-12-17).
   - { id: pocket-scanners, proto: DHSupplyCratePocketScanners, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }

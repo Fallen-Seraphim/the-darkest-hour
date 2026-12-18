@@ -36,6 +36,9 @@ ent-DHSupplyCrateFoldingBarricades = ящик складных баррикад
 ent-DHSupplyCratePocketScanners = ящик карманных сканеров
     .desc = Четыре карманных сканера для отделений.
 
+ent-DHSupplyCrateAirSpotters = ящик воздушного наблюдения
+    .desc = Бинокли, сигнальные гранаты и карманные сканеры для засечки авиации противника под ПЗРК и зенитки.
+
 ent-DHSupplyCrateCamoGenerator = ящик с генератором маскировочного поля
     .desc = Генератор маскировочного поля.
 
