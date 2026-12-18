@@ -1,6 +1,7 @@
 # Экспедиционный Корпус ОНК (ЭК): дополнительные доступы носителя/транспорта/склада + шлюзы для маппинга.
 # Базовые DHExpeditionCorps / DHExpeditionCorpsCommand остаются в jobs.yml (роли уже на них завязаны).
-# Спрайты RMC — Structures/Doors/rmc_airlocks.yml (hybrisa colony).
+# Спрайты: RMC hybrisa/com/cargo (rmc_airlocks.yml) + CMU Midway hatch для carrier/transport.
+# Звуки open/close/deny — /Audio/_RMC14/Machines/.
 
 - type: accessLevel
   id: DHExpeditionCorpsSupply
@@ -73,23 +74,17 @@
   - type: AccessReader
     access: [["DHExpeditionCorpsTransport"]]
 
-# --- Airlocks ---
+# --- Airlocks: RMC colony/command/cargo skins + CMU Midway hatch for shuttle carrier/transport ---
 
 - type: entity
-  parent: Airlock
+  parent: DHAirlockRMCExpeditionCorps
   id: DHAirlockExpeditionCorps
   suffix: Expedition Corps
-  components:
-  - type: Paintable
-    group: null
 
 - type: entity
-  parent: AirlockGlass
+  parent: DHAirlockRMCExpeditionCorpsGlass
   id: DHAirlockExpeditionCorpsGlass
   suffix: Expedition Corps
-  components:
-  - type: Paintable
-    group: null
 
 - type: entity
   parent: DHAirlockExpeditionCorps
@@ -110,7 +105,7 @@
       board: [ DHDoorElectronicsExpeditionCorps ]
 
 - type: entity
-  parent: AirlockCommand
+  parent: DHAirlockRMCCommand
   id: DHAirlockExpeditionCorpsCommandLocked
   suffix: Expedition Corps Command, Locked
   components:
@@ -119,7 +114,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCommand ]
 
 - type: entity
-  parent: AirlockCommandGlass
+  parent: DHAirlockRMCExpeditionCorpsGlass
   id: DHAirlockExpeditionCorpsCommandGlassLocked
   suffix: Expedition Corps Command, Locked
   components:
@@ -128,7 +123,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCommand ]
 
 - type: entity
-  parent: AirlockCargo
+  parent: DHAirlockRMCCargoGlass
   id: DHAirlockExpeditionCorpsSupplyLocked
   suffix: Expedition Corps Supply, Locked
   components:
@@ -137,7 +132,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsSupply ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockExpeditionCorpsCarrierLocked
   suffix: Expedition Corps Carrier, Locked
   components:
@@ -146,7 +141,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockExpeditionCorpsCarrierGlassLocked
   suffix: Expedition Corps Carrier, Glass, Locked
   components:
@@ -155,7 +150,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsCarrier ]
 
 - type: entity
-  parent: AirlockShuttle
+  parent: DHAirlockCMUShuttle
   id: DHAirlockExpeditionCorpsTransportLocked
   suffix: Expedition Corps Transport, Locked
   components:
@@ -164,7 +159,7 @@
       board: [ DHDoorElectronicsExpeditionCorpsTransport ]
 
 - type: entity
-  parent: AirlockGlassShuttle
+  parent: DHAirlockCMUShuttleGlass
   id: DHAirlockExpeditionCorpsTransportGlassLocked
   suffix: Expedition Corps Transport, Glass, Locked
   components:
