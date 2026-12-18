@@ -877,7 +877,7 @@
   parent: DHCarrierCommandGearBase
   id: DHCarrierScoutOfficerGear
   equipment:
-    id: DHDogtagsCarrierEWOfficer
+    id: DHDogtagsCarrierScoutOfficer
     ears: DHClothingHeadsetAltImperialCommand
     jumpsuit: DHImperialClothingUniformSupportOfficer
     head: DHImperialClothingHeadCapSupportOfficer
@@ -1139,6 +1139,14 @@
   components:
   - type: PresetIdCard
     job: DHCarrierEWOfficer
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsCarrierScoutOfficer
+  suffix: Scout Officer
+  components:
+  - type: PresetIdCard
+    job: DHCarrierScoutOfficer
 
 - type: entity
   parent: DHDogtags
