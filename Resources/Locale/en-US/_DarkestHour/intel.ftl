@@ -16,6 +16,7 @@ dh-intel-clue-terminal = data terminal password [bold]{$code}[/bold]
 dh-intel-clue-research = research reference [bold]{$code}[/bold]
 
 dh-intel-examine-code = Noted code: [bold]{$code}[/bold].
+dh-intel-examine-id = Intelligence ID: [bold]{$id}[/bold].
 dh-intel-examine-submitted = This intelligence has already been filed.
 dh-intel-examine-ready = Ready to deposit at an intel computer or homeworld relay.
 dh-intel-examine-locked = Needs processing before it can be filed.
@@ -61,5 +62,5 @@ dh-intel-review-tab-documents = Documents
 dh-intel-review-tab-disks = Disk keys
 dh-intel-review-tab-passwords = Terminal passwords
 dh-intel-review-tab-research = Research
-dh-intel-review-row = [bold]{$title}[/bold] — code [color=#7fc4e8]{$code}[/color]
-dh-intel-review-row-no-code = [bold]{$title}[/bold] — no usable code
+dh-intel-review-row = [bold]{$title}[/bold] [color=gray]({$source})[/color] — code [color=#7fc4e8]{$code}[/color]
+dh-intel-review-row-no-code = [bold]{$title}[/bold] [color=gray]({$source})[/color] — no usable code
