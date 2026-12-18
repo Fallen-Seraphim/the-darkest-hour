@@ -40,6 +40,20 @@
     back:
     - DHIFAKFilled
 
+# Офицер разведки: сверхлёгкий жилет класса 1 для выхода / деплоя (не сержантский padded).
+- type: startingGear
+  parent: DHEKGearBase
+  id: DHEKScoutOfficerGear
+  equipment:
+    id: DHEKDogtagsSergeant
+    ears: DHEKClothingHeadsetCommand
+    outerClothing: DHClothingOuterVestOnc
+  storage:
+    back:
+    - DHIFAKFilled
+    - Binoculars
+    - DHArmorPlateClass1
+
 - type: startingGear
   parent: DHEKGearBase
   id: DHEKRiflemanGear
