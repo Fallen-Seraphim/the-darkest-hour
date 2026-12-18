@@ -4,12 +4,12 @@ dh-jobs-mode-other = Прочее
 # dh-jobs-mode-distress / dh-jobs-side-expedition-corps — expedition_corps.ftl
 # dh-jobs-side-survivors / dh-jobs-side-rastar — distress.ftl
 
-# Вкладки фракций осады (тотальная переработка §3 / §15)
-dh-jobs-faction-empire = Империя
-dh-jobs-faction-republic = Республика
+# Вкладки фракций осады (Walden / тотальная переработка)
+dh-jobs-faction-empire = Первая Империя
+dh-jobs-faction-republic = Соединённая Республика
 dh-jobs-faction-onc = ОНК
 
-# Подразделения
+# Подразделения (legacy keys; not shown as nested tabs)
 dh-jobs-sub-imp = ИМП
 dh-jobs-sub-kra = КРА
 dh-jobs-sub-ek = ЭК ОНК

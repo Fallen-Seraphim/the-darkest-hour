@@ -1,6 +1,6 @@
-# ОНК / ЭК — роли осады §15 (паритет с Imp/Rep). Distress mode departments остаются; siege lobby tabs use these.
+# ОНК — роли осады (паритет с Imp/Rep). Без вложенной вкладки «ЭК ОНК»; distress listing скрыт.
 
-# --- Departments: ОНК → ЭК ОНК ---
+# --- Departments: ОНК ---
 
 - type: department
   id: DHEKCommandStaff
@@ -10,8 +10,6 @@
   weight: 100
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
-  dhSide: dh-jobs-sub-ek
-  dhSideOrder: 1
   dhComponents:
   - type: DHOnkWarcry
   roles:
@@ -21,6 +19,8 @@
   - DHEKEngineeringOfficer
   - DHEKScoutOfficer
   - DHEKEWOfficer
+  - DHEKSupportOfficer
+  - DHEKQuartermaster
 
 - type: department
   id: DHEKTransportCrew
@@ -30,8 +30,6 @@
   weight: 90
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
-  dhSide: dh-jobs-sub-ek
-  dhSideOrder: 1
   dhComponents:
   - type: DHOnkWarcry
   roles:
@@ -48,19 +46,15 @@
   weight: 85
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
-  dhSide: dh-jobs-sub-ek
-  dhSideOrder: 1
   dhComponents:
   - type: DHOnkWarcry
   roles:
-  - DHEKSupportOfficer
   - DHEKTankCommander
   - DHEKTankCrew
   - DHEKAPCCommander
   - DHEKAPCCrew
   - DHEKMortarOperator
   - DHEKFieldArtillerist
-  - DHEKQuartermaster
 
 - type: department
   id: DHEKInfantry
@@ -70,8 +64,6 @@
   weight: 70
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
-  dhSide: dh-jobs-sub-ek
-  dhSideOrder: 1
   dhComponents:
   - type: DHOnkWarcry
   roles:
@@ -80,11 +72,8 @@
   - DHEKMachinegunner
   - DHEKEngineer
   - DHEKMedic
-  - DHEKRifleman
   - DHEKFlamer
-
-# Keep distress-mode listing (survivors tab) pointing at core EC jobs.
-# DHExpeditionCorps department in jobs.yml stays on distress mode for that preset.
+  - DHEKRifleman
 
 # --- New ONC jobs ---
 

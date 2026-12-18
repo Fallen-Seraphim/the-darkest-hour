@@ -1,3 +1,5 @@
+# ONC: Foxtrot / Omicron / Golf (3 squads). Hotel + merge junk removed.
+
 - type: radioChannel
   id: DHSquadFoxtrot
   name: dh-chat-radio-squad-foxtrot
@@ -17,17 +19,9 @@
 - type: radioChannel
   id: DHSquadGolf
   name: dh-chat-radio-squad-golf
-  keycode: 'G'
+  keycode: '0'
   frequency: 150.1
   color: "#7a9e6e"
-  longRange: true
-
-- type: radioChannel
-  id: DHSquadHotel
-  name: dh-chat-radio-squad-hotel
-  keycode: 'H'
-  frequency: 150.3
-  color: "#5fe07a"
   longRange: true
 
 - type: entity
@@ -56,15 +50,6 @@
   - type: EncryptionKey
     channels: [ DHSquadGolf ]
     defaultChannel: DHSquadGolf
-
-- type: entity
-  parent: EncryptionKey
-  id: DHEncryptionKeySquadHotel
-  name: Hotel squad encryption key
-  components:
-  - type: EncryptionKey
-    channels: [ DHSquadHotel ]
-    defaultChannel: DHSquadHotel
 
 - type: dhSquad
   id: Foxtrot
@@ -101,16 +86,6 @@
   trackerAlert: DHSquadTrackerGolf
   icon: DHSquadIconGolf
   leaderIcon: DHSquadIconGolfLeader
-
-- type: dhSquad
-  id: Hotel
-  name: dh-squad-name-hotel
-  faction: Expedition
-  channel: DHSquadHotel
-  key: DHEncryptionKeySquadHotel
-  color: "#5fe07a"
-  order: 3
-  trackerAlert: DHSquadTrackerDelta
 
 - type: dhSquadRoster
   id: Expedition
