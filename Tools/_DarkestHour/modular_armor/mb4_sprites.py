@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Спрайты МБ-4 (переработка 2026-12-03, рисунок автора — Fallen Seraphim).
 
-V2/V4: Imp Ve-Yu/ИТМ OD plates + black undersuit; ONC Prodigy dusty; Rep USMC/CBRN woodland.
-V3 (2026-12-17): clean tank+gasmask helmets (TWE L1 + M40 read); weapons fully redrawn (not retints).
-V4 final: Imp plates are OD (NOT white). Black undersuit under modules for ALL factions.
+Действующие полевые комплекты рисует mb4_field.py. Старые сетки оставлены
+для совместимости с генератором ЭМБ-5 и отдельными спецсистемами.
 
 Слои (каждый — свой state в RSI, все по 4 направления):
   * экзоскелет (`equipped-OUTERCLOTHING`) — комбинезон и рама; под снятыми пластинами виден комбинезон;
@@ -1104,4 +1103,5 @@ def compose(fac, cls, preview, d, damaged=None, special=None, patch=True, specia
 
 
 if __name__ == '__main__':
-    build()
+    from mb4_field import main
+    main()

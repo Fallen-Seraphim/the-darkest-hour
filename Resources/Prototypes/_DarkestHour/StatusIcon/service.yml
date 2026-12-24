@@ -1,0 +1,271 @@
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierArtillerist
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierArtillerist
+  jobName: dh-job-carrier-artillerist-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierAttackPilot
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierAttackPilot
+  jobName: dh-job-carrier-attack-pilot-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierCaptain
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierCaptain
+  jobName: dh-job-carrier-captain-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierPilot
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierPilot
+  jobName: dh-job-carrier-pilot-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierScoutOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierScoutOfficer
+  jobName: dh-job-carrier-scout-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHCarrierTechnician
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierTechnician
+  jobName: dh-job-carrier-technician-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKAPCCommander
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKAPCCommander
+  jobName: dh-job-ek-apc-commander-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKAPCCrew
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKAPCCrew
+  jobName: dh-job-ek-apc-crew-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKArtillerist
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKArtillerist
+  jobName: dh-job-ek-artillerist-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKAttackPilot
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKAttackPilot
+  jobName: dh-job-ek-attack-pilot-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKEWOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKEWOfficer
+  jobName: dh-job-ek-ew-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKEngineeringOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKEngineeringOfficer
+  jobName: dh-job-ek-engineering-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKFieldArtillerist
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKFieldArtillerist
+  jobName: dh-job-ek-field-artillerist-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKInfantryOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKInfantryOfficer
+  jobName: dh-job-ek-infantry-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKMortarOperator
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKMortarOperator
+  jobName: dh-job-ek-mortar-operator-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKScoutOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKScoutOfficer
+  jobName: dh-job-ek-scout-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKSupportOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKSupportOfficer
+  jobName: dh-job-ek-support-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKTankCommander
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKTankCommander
+  jobName: dh-job-ek-tank-commander-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKTankCrew
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKTankCrew
+  jobName: dh-job-ek-tank-crew-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKTechnician
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKTechnician
+  jobName: dh-job-ek-technician-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKTransportCaptain
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKTransportCaptain
+  jobName: dh-job-ek-transport-captain-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHEKWeaponsSpecialist
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKWeaponsSpecialist
+  jobName: dh-job-ek-weapons-specialist-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonAAGunner
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonAAGunner
+  jobName: dh-job-garrison-aa-gunner-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonEWOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonEWOfficer
+  jobName: dh-job-garrison-ew-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonEngineeringOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonEngineeringOfficer
+  jobName: dh-job-garrison-engineering-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonInfantryOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonInfantryOfficer
+  jobName: dh-job-garrison-infantry-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonOfficer
+  jobName: dh-job-garrison-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonRadioTechnician
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonRadioTechnician
+  jobName: dh-job-garrison-radio-technician-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonSapper
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonSapper
+  jobName: dh-job-garrison-sapper-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonScoutOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonScoutOfficer
+  jobName: dh-job-garrison-scout-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHGarrisonSupportOfficer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonSupportOfficer
+  jobName: dh-job-garrison-support-officer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHMarineCombatEngineer
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineCombatEngineer
+  jobName: dh-job-marine-combat-engineer-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHMarineFieldMedic
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineFieldMedic
+  jobName: dh-job-marine-field-medic-name
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconDHMarineWeaponsSpecialist
+  icon:
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineWeaponsSpecialist
+  jobName: dh-job-marine-weapons-specialist-name

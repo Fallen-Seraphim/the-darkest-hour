@@ -1,4 +1,5 @@
 # DarkestHour: снабжение стороны (DHSupplySystem)
+dh-supply-available = Доступные
 dh-supply-ui-title = Компьютер снабжения
 dh-supply-ui-elevator = Лифт: { $mode }. Заказов на подъём: { $pending }.
 dh-supply-ui-no-elevator = Грузового лифта поблизости нет.

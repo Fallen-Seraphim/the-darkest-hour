@@ -31,7 +31,7 @@ public sealed partial class DamageOverlay : Overlay
     /// <summary>
     /// PainLevel at which the bloody eye-veil starts (severe wounds). Below this, only the normal edge vignette.
     /// </summary>
-    private const float SevereWoundThreshold = 0.45f;
+    internal const float SevereWoundThreshold = 0.45f;
 
     public MobState State = MobState.Alive;
 

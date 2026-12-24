@@ -180,16 +180,8 @@ def main():
         L += [f'  - {loadout_id(it)}\n' for it in lst]
         en_ftl.append(f'{key} = {en}')
         ru_ftl.append(f'{key} = {ru_n}')
-    for side, jobs in (('Republic', REPUBLIC), ('Imperial', EMPIRE)):
-        for job in jobs:
-            groups = [f'DHLoadout{side}Head', 'DHLoadoutEyewear', f'DHLoadout{side}Mask', 'DHLoadoutSmokables',
-                      'DHLoadoutFlasks', 'DHLoadoutPersonal', 'DHLoadoutKnife']
-            if job in COMMAND:
-                groups.append(f'DHLoadout{side}Command')
-            if side == 'Imperial':
-                groups.append('DHLoadoutRiftJump')
-            L.append(f'\n- type: roleLoadout\n  id: Job{job}\n  dhAfterStartingGear: true\n  groups:\n')
-            L += [f'  - {g}\n' for g in groups]
+    from service_kits import main as generate_service_kits
+    generate_service_kits()
     open(f'{R}/Prototypes/_DarkestHour/Loadouts/assault_loadouts.yml', 'w', encoding='utf-8').write(''.join(L))
     hdr = '# Группы лоадаутов «Осады» (Tools/_DarkestHour/loadouts/build_assault_loadouts.py)\n'
     open(f'{R}/Locale/en-US/_DarkestHour/assault_loadouts.ftl', 'w', encoding='utf-8').write(hdr + '\n'.join(en_ftl) + '\n')

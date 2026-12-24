@@ -126,6 +126,10 @@ public sealed class DHOverwatchState : BoundUserInterfaceState
     /// <summary>Отряды стороны для выбора на консоли.</summary>
     public List<DHOverwatchSquad> Squads = new();
 
+    public bool CanOrder;
+    public int MaxOrderLength;
+    public TimeSpan NextOrder;
+
     /// <summary>С консоли можно приказывать всей стороне.</summary>
     public bool FactionOrders;
 
@@ -306,8 +310,12 @@ public sealed class DHOverwatchOrderMessage : BoundUserInterfaceMessage
 /// объявлений, цветом стороны (Империя — жёлтый, Республика — зелёный, Военная Полиция — синий), с отправителем.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class DHScreenAnnouncementEvent(string sender, string text, Color color) : EntityEventArgs
+public sealed class DHScreenAnnouncementEvent(string sender, string text, Color color,
+    DHAssaultFaction? briefingSide = null, string? objective = null) : EntityEventArgs
 {
+    // Only the Walden wake announcement carries an operation header.
+    public readonly DHAssaultFaction? BriefingSide = briefingSide;
+    public readonly string? Objective = objective;
     public readonly string Sender = sender;
     public readonly string Text = text;
     public readonly Color Color = color;

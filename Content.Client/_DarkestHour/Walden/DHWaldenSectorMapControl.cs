@@ -35,6 +35,7 @@ public sealed class DHWaldenSectorMapControl : Control
     public DHWaldenMapTool Tool { get; set; } = DHWaldenMapTool.Pan;
     public Color DrawColor { get; set; } = Amber;
     public float DrawThickness { get; set; } = 2.5f;
+    public bool AtlasMode { get; set; }
     public bool CanDraw { get; set; } = true;
     public bool CanIntel { get; set; } = true;
 
@@ -121,6 +122,16 @@ public sealed class DHWaldenSectorMapControl : Control
 
         handle.DrawRect(PixelSizeBox, VoidBlack);
 
+        if (AtlasMode)
+        {
+            // Fixed stars stay behind the moving chart.
+            for (var i = 1; i <= 180; i++)
+            {
+                var point = new Vector2((i * 0.75487766f) % 1f, (i * 0.5698403f) % 1f) * (Vector2) size;
+                handle.DrawRect(new UIBox2(point, point + new Vector2(i % 7 == 0 ? 2 : 1)),
+                    Cyan.WithAlpha(0.14f + i % 5 * 0.09f));
+            }
+        }
         DrawGrid(handle);
         DrawLinks(handle);
         DrawUserLines(handle);
@@ -128,7 +139,8 @@ public sealed class DHWaldenSectorMapControl : Control
         DrawMarkers(handle);
         DrawLabels(handle);
         DrawDraft(handle);
-        DrawHud(handle);
+        if (!AtlasMode)
+            DrawHud(handle);
     }
 
     private void DrawGrid(DrawingHandleScreen handle)
@@ -181,11 +193,17 @@ public sealed class DHWaldenSectorMapControl : Control
             var side = new Vector2(-dir.Y, dir.X);
             handle.DrawLine(mid - side * 5f, mid + side * 5f, Cyan.WithAlpha(0.7f));
 
-            if (link.Label is { } label)
+            if (link.Label is { } label && (!AtlasMode || (b - a).Length() > 175))
             {
                 var text = Loc.GetString(label);
                 var dims = handle.GetDimensions(_fontSmall, text, 1f);
-                handle.DrawString(_fontSmall, mid + new Vector2(-dims.X * 0.5f, -14f), text, Cyan.WithAlpha(0.85f));
+                var pos = mid + new Vector2(-dims.X * 0.5f, -14f);
+                if (AtlasMode)
+                {
+                    pos.Y -= 6;
+                    handle.DrawRect(new UIBox2(pos - new Vector2(4, 1), pos + dims + new Vector2(4, 1)), Color.Black.WithAlpha(0.85f));
+                }
+                handle.DrawString(_fontSmall, pos, text, Cyan.WithAlpha(0.95f));
             }
         }
     }
@@ -247,11 +265,11 @@ public sealed class DHWaldenSectorMapControl : Control
             var titleDims = handle.GetDimensions(_font, title, 1f);
             handle.DrawString(_font, p + new Vector2(-titleDims.X * 0.5f, radius + 6f), title, Amber);
 
-            if (system.Body is { } body)
+            if (system.Body is { } body && (!AtlasMode || PixelHeight > 320))
             {
                 var bodyText = Loc.GetString(body);
                 var bodyDims = handle.GetDimensions(_fontSmall, bodyText, 1f);
-                handle.DrawString(_fontSmall, p + new Vector2(-bodyDims.X * 0.5f, radius + 20f), bodyText, Cyan);
+                handle.DrawString(_fontSmall, p + new Vector2(-bodyDims.X * 0.5f, radius + (AtlasMode ? 25f : 20f)), bodyText, Cyan);
             }
         }
     }
@@ -380,10 +398,16 @@ public sealed class DHWaldenSectorMapControl : Control
         handle.DrawLine(a - side, b - side, color.WithAlpha(color.A * 0.55f));
     }
 
+    // The tactical canvas stays in its original 1000-unit space. Fit the public
+    // chart to the available lobby area, including when a vote opens above it.
+    private Vector2 ChartExtent => AtlasMode
+        ? new Vector2(Math.Max(1f, (PixelWidth - 120f) / 0.62f), Math.Max(1f, (PixelHeight - 128f) / 0.50f))
+        : new Vector2(CanvasSize);
+
     private Vector2 ToPixel(Vector2 normalized)
     {
         var mid = (Vector2) PixelSize * 0.5f;
-        var local = (normalized - new Vector2(0.5f)) * CanvasSize;
+        var local = (normalized - new Vector2(0.5f)) * ChartExtent;
         return mid + (local + _pan) * _zoom;
     }
 
@@ -391,7 +415,7 @@ public sealed class DHWaldenSectorMapControl : Control
     {
         var mid = (Vector2) PixelSize * 0.5f;
         var local = (pixel - mid) / _zoom - _pan;
-        return local / CanvasSize + new Vector2(0.5f);
+        return local / ChartExtent + new Vector2(0.5f);
     }
 
     private Vector2i ToCanvasKey(Vector2 normalized)
@@ -505,7 +529,7 @@ public sealed class DHWaldenSectorMapControl : Control
         var cursor = args.RelativePixelPosition;
         var before = FromPixel(cursor);
         _zoom = Math.Clamp(_zoom * (args.Delta.Y > 0 ? 1.12f : 0.9f), MinZoom, MaxZoom);
-        _pan += (before - FromPixel(cursor)) * CanvasSize;
+        _pan += (before - FromPixel(cursor)) * ChartExtent;
         args.Handle();
     }
 
@@ -515,7 +539,9 @@ public sealed class DHWaldenSectorMapControl : Control
         var bestDist = 0.045f;
         foreach (var system in Systems)
         {
-            var d = Vector2.Distance(system.Position, normalized);
+            var d = AtlasMode
+                ? ((system.Position - normalized) * ChartExtent).Length() / 600f
+                : Vector2.Distance(system.Position, normalized);
             if (d < bestDist)
             {
                 bestDist = d;

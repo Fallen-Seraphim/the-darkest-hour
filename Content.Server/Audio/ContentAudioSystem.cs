@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._DarkestHour.Assault;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Shared.Audio;
@@ -91,7 +92,10 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
         // at the end of a round, and this needs to be set before RestartRound
         // in order for the lobby song status display to be accurate.
         _lobbyPlaylist = ShuffleLobbyPlaylist();
-        RaiseNetworkEvent(new LobbyPlaylistChangedEvent(_lobbyPlaylist));
+        RaiseNetworkEvent(new LobbyPlaylistChangedEvent(_lobbyPlaylist)
+        {
+            RoundTheme = EntityManager.System<DHAssaultRuleSystem>().RoundTheme(),
+        });
     }
 
     private string[] ShuffleLobbyPlaylist()

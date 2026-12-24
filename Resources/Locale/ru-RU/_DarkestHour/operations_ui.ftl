@@ -1,0 +1,23 @@
+dh-briefing-title = ОПЕРАЦИЯ   /   { $body }
+dh-watch-critical = Критические
+dh-watch-search = Имя, должность или место
+dh-watch-recipient = Приказ → { $name }
+dh-watch-no-match = Нет бойцов с такими параметрами
+dh-watch-wait = Через { $seconds } с
+dh-tree-search = Название улучшения или ветки
+dh-tree-affordable = Можно открыть сейчас
+dh-tree-shortfall = Не хватает { $points } оч.
+dh-tree-eta = При текущем доходе потребуется около { $minutes } мин.
+dh-report-operation = [bold]ВАЛЬДЕН   /   { $body }[/bold]
+dh-report-roster = Участники   { $players }     /     Наблюдатели   { $observers }
+dh-report-losses = [bold]Потери и резервы[/bold]
+dh-report-side = [color={ $color }]{ $side }[/color]   ·   Потери { $lost } { $reserves }
+dh-report-reserves = ·   Осталось подкреплений { $count }
+dh-report-onc = ОНК
+dh-report-front = ОФСК
+dh-report-empire-major = Крупная победа Империи.
+dh-report-empire-minor = Малая победа Империи.
+dh-report-republic-major = Крупная победа Республики.
+dh-report-republic-minor = Малая победа Республики.
+dh-report-no-outcome = Исход боя не определён.
+dh-report-sample-kept = Экспериментальный образец остался на базе.

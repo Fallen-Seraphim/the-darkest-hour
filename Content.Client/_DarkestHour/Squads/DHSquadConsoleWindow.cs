@@ -18,6 +18,10 @@ public sealed class DHSquadConsoleWindow : DefaultWindow
     private static readonly Color Dead = Color.FromHex("#a05050");
     private static readonly Color Header = Color.FromHex("#E8B04A");
 
+    private DHSquadConsoleState? _state;
+    private readonly LineEdit _search = new() { HorizontalExpand = true };
+    private readonly Button _unassigned = new() { ToggleMode = true };
+    private readonly Label _count = new() { FontColorOverride = DHNavalPlot.Cyan };
     private readonly BoxContainer _list = new()
     {
         Orientation = BoxContainer.LayoutOrientation.Vertical,
@@ -33,44 +37,81 @@ public sealed class DHSquadConsoleWindow : DefaultWindow
 
         var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
         scroll.AddChild(_list);
-        Contents.AddChild(scroll);
+        var filters = new BoxContainer { Margin = new Thickness(8), SeparationOverride = 6 };
+        _search.PlaceHolder = Loc.GetString("dh-combat-search");
+        _unassigned.Text = Loc.GetString("dh-combat-free");
+        _search.OnTextChanged += _ => Refresh();
+        _unassigned.OnToggled += _ => Refresh();
+        filters.AddChild(_search);
+        filters.AddChild(_unassigned);
+        filters.AddChild(_count);
+        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        root.AddChild(filters);
+        root.AddChild(scroll);
+        Contents.AddChild(root);
     }
 
     public void UpdateState(DHSquadConsoleState state)
     {
+        _state = state;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (_state is not { } state)
+            return;
+
         _list.RemoveAllChildren();
+        var query = _search.Text.Trim();
+        var shown = 0;
+        bool Matches(DHSquadFighterEntry fighter) =>
+            fighter.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            fighter.Job.Contains(query, StringComparison.OrdinalIgnoreCase);
 
         // Сначала отряды (с составом), потом — бойцы без отряда.
         foreach (var squad in state.Squads)
         {
+            if (_unassigned.Pressed)
+                break;
             // Командир отряда — первым.
             var members = state.Fighters.Where(f => f.Squad == squad.Id).OrderByDescending(f => f.Leader).ToList();
+            var matches = squad.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                ? members : members.Where(Matches).ToList();
+            if (matches.Count == 0 && query.Length > 0)
+                continue;
+            shown += matches.Count;
             _list.AddChild(new Label
             {
                 Text = Loc.GetString("dh-squad-console-squad", ("squad", squad.Name), ("count", members.Count)),
                 FontColorOverride = squad.Color,
             });
 
-            foreach (var fighter in members)
+            foreach (var fighter in matches)
             {
                 _list.AddChild(Row(fighter, state.Squads));
             }
         }
 
         var free = state.Fighters.Where(f => f.Squad == null || state.Squads.All(s => s.Id != f.Squad)).ToList();
+        var available = free.Where(Matches).ToList();
+        shown += available.Count;
+        _count.Text = $"{shown} / {state.Fighters.Count}";
+        if (available.Count == 0 && query.Length > 0 && shown > 0)
+            return;
         _list.AddChild(new Label
         {
             Text = Loc.GetString("dh-squad-console-unassigned", ("count", free.Count)),
             FontColorOverride = Header,
         });
 
-        foreach (var fighter in free)
+        foreach (var fighter in available)
         {
             _list.AddChild(Row(fighter, state.Squads));
         }
 
-        if (state.Fighters.Count == 0)
-            _list.AddChild(new Label { Text = Loc.GetString("dh-squad-console-empty"), FontColorOverride = Dim });
+        if (shown == 0)
+            _list.AddChild(new Label { Text = Loc.GetString(state.Fighters.Count == 0 ? "dh-squad-console-empty" : "dh-watch-no-match"), FontColorOverride = Dim });
     }
 
     private Control Row(DHSquadFighterEntry fighter, List<DHSquadInfo> squads)

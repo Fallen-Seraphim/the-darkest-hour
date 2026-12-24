@@ -10,12 +10,12 @@
   parent: ClothingUniformBase
   id: DHLAVPmcClothingUniform
   name: LA-V PMC fatigues
-  description: Grey combat fatigues of the Lost Angels—Vanguard private military contractors.
+  description: Black and violet combat fatigues of the Lost Angels—Vanguard private military contractors.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/standard.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniform.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/standard.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniform.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -24,9 +24,9 @@
   description: Fatigues of an LA-V contractor team leader.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniformCommander.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniformCommander.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -35,9 +35,9 @@
   description: Dark fatigues of an LA-V contractor specialist.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniformSpecialist.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingUniformSpecialist.rsi
 
 # ---------------------------------------------------------------- броня
 
@@ -63,9 +63,9 @@
   description: Non-modular corporate combat armour with plates over the chest, arms and legs. Class 2 for the torso, class 1 for the limbs.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingOuterArmorLight.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingOuterArmorLight.rsi
   - type: DHPartArmor
     classes:
       Torso: 2
@@ -85,9 +85,9 @@
   description: Heavy non-modular corporate armour covering the whole body. Class 3 for the torso, class 2 for the limbs.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingOuterArmorHeavy.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingOuterArmorHeavy.rsi
   - type: DHPartArmor
     classes:
       Torso: 3
@@ -139,10 +139,10 @@
   description: A sealed corporate combat helmet with a built-in gas mask. Class 2 protection for the head. Takes the mask slot too.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/PMC/helmet.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmet.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/PMC/helmet.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 5
@@ -154,10 +154,10 @@
   description: A team leader's sealed combat helmet with a built-in gas mask. Class 2 protection for the head. Takes the mask slot too.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/PMC/commando_alt.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetCommander.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/PMC/commando_alt.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetCommander.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 5
@@ -169,10 +169,10 @@
   description: A heavy sealed helmet with a built-in gas mask. Class 3 protection for the head. Takes the mask slot too.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/PMC/heavy.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetHeavy.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/PMC/heavy.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetHeavy.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 6
@@ -184,10 +184,10 @@
   description: A sealed helmet with a built-in gas mask and a rangefinder mount. Class 3 protection for the head. Takes the mask slot too.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetSpecialist.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHeadHelmetSpecialist.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 6
@@ -204,10 +204,10 @@
     inhandVisuals: # у RMC-перчаток нет спрайтов в руках — берём ванильные боевые
       left:
       - state: inhand-left
-        sprite: Clothing/Hands/Gloves/combat.rsi
+        sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHandsGloves.rsi
       right:
       - state: inhand-right
-        sprite: Clothing/Hands/Gloves/combat.rsi
+        sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingHandsGloves.rsi
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/pmc.rsi
   - type: Clothing
@@ -223,10 +223,10 @@
   description: Heavy corporate assault boots. Class 1 protection for the feet.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingShoesBoots.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingShoesBoots.rsi
   - type: DHPartArmor
     parts: [ FootLeft, FootRight ]
     armorClass: 4
@@ -240,9 +240,9 @@
   description: Violet-tinted ballistic goggles of the LA-V contractors with a threat HUD and a flash filter.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/purple_ballistic_goggles.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesVisor.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/purple_ballistic_goggles.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesVisor.rsi
 
 - type: entity
   parent: [ ClothingEyesSunglassesBase, ShowMedicalIcons ]
@@ -251,9 +251,9 @@
   description: Polarised ballistic goggles of an LA-V contract medic with a medical HUD and a flash filter.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/blue_polarized_ballistic_goggles.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesVisorMedic.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/blue_polarized_ballistic_goggles.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesVisorMedic.rsi
 
 - type: entity
   parent: ClothingEyesGlassesSecurity
@@ -262,10 +262,10 @@
   description: A monocular sight of an LA-V contract specialist with a threat HUD and a flash filter.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/m42_scoutsight.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesScoutSight.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/m42_scoutsight.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingEyesScoutSight.rsi
 
 # ---------------------------------------------------------------- рюкзаки и пояса
 
@@ -276,10 +276,10 @@
   description: A grey assault pack of the LA-V contractors.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/standard.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpack.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/standard.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpack.rsi
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -288,10 +288,10 @@
   description: A dark heavy pack of the LA-V contractors.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpackCommando.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/commando.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpackCommando.rsi
 
 - type: entity
   parent: ClothingBackpackMerc
@@ -300,10 +300,10 @@
   description: A contract medic's satchel marked with the cross.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Back/Satchels/PMC/medic.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpackMedic.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Back/Satchels/PMC/medic.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBackpackMedic.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing
@@ -312,10 +312,10 @@
   description: A contractor's belt with magazine pouches.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Belt/pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBeltWebbing.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Belt/pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBeltWebbing.rsi
 
 - type: entity
   parent: ClothingBeltMilitaryWebbingMedFilled
@@ -324,10 +324,10 @@
   description: A contract medic's belt with medical pouches.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Belt/medicbag_pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBeltMedicFilled.rsi
     state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Belt/medicbag_pmc.rsi
+    sprite: _DarkestHour/Clothing/Reserves/lav/DHLAVPmcClothingBeltMedicFilled.rsi
 
 # ---------------------------------------------------------------- удостоверение
 
@@ -546,32 +546,32 @@
   parent: JobIcon
   id: JobIconDHLAVPmcCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_commander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcCommander
   jobName: dh-job-lav-pmc-commander-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHLAVPmcMedic
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_medic
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcMedic
   jobName: dh-job-lav-pmc-medic-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHLAVPmcSpecialist
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_specialist
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcSpecialist
   jobName: dh-job-lav-pmc-specialist-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHLAVPmcRifleman
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_rifleman
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcRifleman
   jobName: dh-job-lav-pmc-rifleman-name
 
 # ---------------------------------------------------------------- гост-роли (ставит DHUprisingRuleSystem на борт)

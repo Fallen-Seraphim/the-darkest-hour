@@ -146,3 +146,12 @@
 
 - type: Tag
   id: DHMachete # мачете (влезает в ножны DHMacheteScabbard)
+
+- type: Tag
+  id: DHMagazineIR17R
+
+- type: Tag
+  id: DHMagazineRARM11R
+
+- type: Tag
+  id: DHSword

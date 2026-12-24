@@ -92,7 +92,7 @@ public sealed partial class ContentAudioSystem
                 StartLobbyMusic();
                 break;
             default:
-                EndLobbyMusic();
+                EndLobbyMusic(true);
                 break;
         }
     }
@@ -128,17 +128,24 @@ public sealed partial class ContentAudioSystem
     private void OnLobbySongChanged(LobbyPlaylistChangedEvent playlistChangedEvent)
     {
         var playlist = playlistChangedEvent.Playlist;
+        if (playlistChangedEvent.RoundTheme is { } theme)
+        {
+            _serverSongs = playlist;
+            EndLobbyMusic();
+            if (_configManager.GetCVar(CCVars.LobbyMusicEnabled))
+                PlaySoundtrack(theme);
+            return;
+        }
         //playlist is already playing, no need to restart it
         if (_lobbySoundtrackInfo != null
-            && _lobbyPlaylist != null
-            && _lobbyPlaylist.SequenceEqual(playlist)
+            && _serverSongs.SequenceEqual(playlist)
            )
         {
             return;
         }
 
-        EndLobbyMusic();
-        StartLobbyMusic(playlistChangedEvent.Playlist);
+        _serverSongs = playlist;
+        SelectAlbum(_configManager.GetCVar(CCVars.LobbyAlbum));
     }
 
     /// <summary>
@@ -183,7 +190,7 @@ public sealed partial class ContentAudioSystem
             soundtrackFilename,
             Filter.Local(),
             false,
-            _lobbySoundtrackParams.AddVolume(_lobbySoundtrackParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
+            _lobbySoundtrackParams.AddVolume(SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
         );
         if (playResult == null)
         {
@@ -193,6 +200,9 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        Duration = audio.AudioStream.Length;
+        SongPaused = false;
+        _sawmill.Debug($"Lobby music: {soundtrackFilename} - {audio.AudioStream.Title} ({Duration})");
         var nextTrackOn = _timing.CurTime + audio.AudioStream.Length;
         _lobbySoundtrackInfo = new LobbySoundtrackInfo(soundtrackFilename, nextTrackOn, playResult.Value.Entity);
 
@@ -200,14 +210,19 @@ public sealed partial class ContentAudioSystem
         _lobbySoundtrackChanged?.Invoke(lobbySongChangedEvent);
     }
 
-    private void EndLobbyMusic()
+    private void EndLobbyMusic(bool fade = false)
     {
         if (_lobbySoundtrackInfo == null)
         {
             return;
         }
 
-        _audio.Stop(_lobbySoundtrackInfo.MusicStreamEntityUid);
+        if (fade && !SongPaused)
+            FadeOut(_lobbySoundtrackInfo.MusicStreamEntityUid, duration: 1.2f);
+        else
+            _audio.Stop(_lobbySoundtrackInfo.MusicStreamEntityUid);
+        SongPaused = false;
+        Duration = TimeSpan.Zero;
         _lobbySoundtrackInfo = null;
         var lobbySongChangedEvent = new LobbySoundtrackChangedEvent();
         _lobbySoundtrackChanged?.Invoke(lobbySongChangedEvent);
@@ -245,25 +260,15 @@ public sealed partial class ContentAudioSystem
     {
         if (
             _lobbySoundtrackInfo != null
-            && _timing.CurTime >= _lobbySoundtrackInfo.NextTrackOn
+            && !SongPaused && _timing.CurTime >= _lobbySoundtrackInfo.NextTrackOn
             && _lobbyPlaylist?.Length > 0
             )
         {
-            var nextSoundtrackFilename = GetNextSoundtrackFromPlaylist(_lobbySoundtrackInfo.Filename, _lobbyPlaylist);
-            PlaySoundtrack(nextSoundtrackFilename);
+            if (Array.IndexOf(_lobbyPlaylist, _lobbySoundtrackInfo.Filename) < 0)
+                EndLobbyMusic();
+            else
+                Skip(Repeat ? 0 : 1);
         }
-    }
-
-    private static string GetNextSoundtrackFromPlaylist(string currentSoundtrackFilename, string[] playlist)
-    {
-        var indexOfCurrent = Array.IndexOf(playlist, currentSoundtrackFilename);
-        var nextTrackIndex = indexOfCurrent + 1;
-        if (nextTrackIndex > playlist.Length - 1)
-        {
-            nextTrackIndex = 0;
-        }
-
-        return playlist[nextTrackIndex];
     }
 
     /// <summary> Container for lobby soundtrack information. </summary>

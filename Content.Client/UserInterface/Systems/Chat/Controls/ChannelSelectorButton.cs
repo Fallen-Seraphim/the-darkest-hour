@@ -70,6 +70,10 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
 
     public void UpdateChannelSelectButton(ChatSelectChannel channel, Shared.Radio.RadioChannelPrototype? radio)
     {
+        // DarkestHour: show the actual radio shortcut without widening the chat bar.
+        ToolTip = radio is { KeyCode: not '\0' }
+            ? $"{Loc.GetString(radio.Name)}   {SharedChatSystem.RadioChannelPrefix}{radio.KeyCode}"
+            : null;
         Text = radio != null ? Loc.GetString(radio.Name) : ChannelSelectorName(channel);
         Modulate = radio?.Color ?? ChannelSelectColor(channel);
     }

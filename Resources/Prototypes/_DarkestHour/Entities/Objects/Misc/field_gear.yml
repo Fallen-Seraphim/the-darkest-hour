@@ -41,7 +41,7 @@
   - type: Armable
 
 - type: entity
-  parent: BaseStorageItem
+  parent: DHFieldPouchMagazine
   id: DHPouchMagazine
   name: magazine pouch
   description: "A belt pouch. Holds four magazines."
@@ -49,15 +49,9 @@
   - type: Sprite
     sprite: _DarkestHour/Objects/Misc/field_gear.rsi
     state: pouch_magazine
-  - type: Item
-    size: Small
-  - type: Storage
-    grid:
-    - 0,0,3,1
-    maxItemSize: Small
 
 - type: entity
-  parent: BaseStorageItem
+  parent: DHFieldPouchGrenade
   id: DHPouchGrenade
   name: grenade pouch
   description: "A belt pouch. Holds four hand grenades."
@@ -65,18 +59,9 @@
   - type: Sprite
     sprite: _DarkestHour/Objects/Misc/field_gear.rsi
     state: pouch_grenade
-  - type: Item
-    size: Small
-  - type: Storage
-    grid:
-    - 0,0,3,1
-    maxItemSize: Small
-    whitelist:
-      tags:
-      - HandGrenade
 
 - type: entity
-  parent: BaseStorageItem
+  parent: DHFieldPouchMedical
   id: DHPouchMedical
   name: medical pouch
   description: "A belt pouch. Holds bandages, injectors and splints."
@@ -84,9 +69,3 @@
   - type: Sprite
     sprite: _DarkestHour/Objects/Misc/field_gear.rsi
     state: pouch_medical
-  - type: Item
-    size: Small
-  - type: Storage
-    grid:
-    - 0,0,3,1
-    maxItemSize: Small

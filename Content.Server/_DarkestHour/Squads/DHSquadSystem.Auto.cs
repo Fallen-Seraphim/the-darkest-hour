@@ -110,6 +110,7 @@ public sealed partial class DHSquadSystem
                 {
                     DHAssaultFaction.Republic => profile.DHDetails.RepublicSquad,
                     DHAssaultFaction.Empire => profile.DHDetails.EmpireSquad,
+                    DHAssaultFaction.Expedition => profile.DHDetails.ExpeditionSquad,
                     _ => null,
                 }
                 : null;

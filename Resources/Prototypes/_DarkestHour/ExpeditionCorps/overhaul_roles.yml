@@ -6,7 +6,7 @@
   id: DHEKCommandStaff
   name: dh-department-ek-command
   description: dh-department-ek-command-description
-  color: "#A8D06A"
+  color: "#B8BDC5"
   weight: 100
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
@@ -26,7 +26,7 @@
   id: DHEKTransportCrew
   name: dh-department-ek-transport
   description: dh-department-ek-transport-description
-  color: "#8FB35A"
+  color: "#B8BDC5"
   weight: 90
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
@@ -42,7 +42,7 @@
   id: DHEKSupport
   name: dh-department-ek-support
   description: dh-department-ek-support-description
-  color: "#6F9A40"
+  color: "#B8BDC5"
   weight: 85
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
@@ -60,7 +60,7 @@
   id: DHEKInfantry
   name: dh-department-ek-infantry
   description: dh-department-ek-infantry-description
-  color: "#5A8A30"
+  color: "#B8BDC5"
   weight: 70
   dhMode: dh-jobs-faction-onc
   dhModeOrder: 3
@@ -72,7 +72,6 @@
   - DHEKMachinegunner
   - DHEKEngineer
   - DHEKMedic
-  - DHEKFlamer
   - DHEKRifleman
 
 # --- New ONC jobs ---
@@ -92,12 +91,24 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
-  icon: JobIconDHEKSergeant
+  startingGear: DHEKInfantryOfficerServiceGear
+  icon: JobIconDHEKInfantryOfficer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCaptain:
+    - !type:RoleTimeRequirement
+      role: JobDHEKInfantryOfficer
+      time: 180000 # 50 ч
+    DHRankOncLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKInfantryOfficer
+      time: 90000 # 25 ч
+    DHRankOncEnsign: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKInfantryOfficer
@@ -115,13 +126,21 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 3
-  startingGear: DHEKPlatoonCommanderGear
-  icon: JobIconDHEKPlatoonCommander
+  startingGear: DHEKTransportCaptainServiceGear
+  icon: JobIconDHEKTransportCaptain
   supervisors: dh-job-ek-supervisors
   joinNotifyCrew: true
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncMajor:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTransportCaptain
+      time: 180000 # 50 ч
+    DHRankOncCaptain: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKTransportCaptain
@@ -140,12 +159,24 @@
         DHSkillEngineering: 3
         DHSkillDemolitions: 2
         DHSkillCommand: 2
-  startingGear: DHEKEngineerGear
-  icon: JobIconDHEKEngineer
+  startingGear: DHEKEngineeringOfficerServiceGear
+  icon: JobIconDHEKEngineeringOfficer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCaptain:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEngineeringOfficer
+      time: 180000 # 50 ч
+    DHRankOncLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEngineeringOfficer
+      time: 90000 # 25 ч
+    DHRankOncEnsign: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKEngineeringOfficer
@@ -165,12 +196,24 @@
         DHSkillCommand: 2
         DHSkillIntel: 2
     - type: DHViewIntel
-  startingGear: DHEKScoutOfficerGear
-  icon: JobIconDHEKSergeant
+  startingGear: DHEKScoutOfficerServiceGear
+  icon: JobIconDHEKScoutOfficer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCaptain:
+    - !type:RoleTimeRequirement
+      role: JobDHEKScoutOfficer
+      time: 180000 # 50 ч
+    DHRankOncLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKScoutOfficer
+      time: 90000 # 25 ч
+    DHRankOncEnsign: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKScoutOfficer
@@ -188,12 +231,24 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
-  startingGear: DHEKQuartermasterGear
-  icon: JobIconDHEKQuartermaster
+  startingGear: DHEKEWOfficerServiceGear
+  icon: JobIconDHEKEWOfficer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCaptain:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEWOfficer
+      time: 180000 # 50 ч
+    DHRankOncLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEWOfficer
+      time: 90000 # 25 ч
+    DHRankOncEnsign: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKEWOfficer
@@ -211,11 +266,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 3
-  startingGear: DHEKRiflemanGear
-  icon: JobIconDHEKRifleman
+  startingGear: DHEKArtilleristServiceGear
+  icon: JobIconDHEKArtillerist
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKArtillerist
+      time: 180000 # 50 ч
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKArtillerist
+      time: 90000 # 25 ч
+    DHRankOncSenior: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKArtillerist
@@ -233,11 +300,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillPiloting: 3
-  startingGear: DHEKPilotGear
-  icon: JobIconDHEKPilot
+  startingGear: DHEKAttackPilotServiceGear
+  icon: JobIconDHEKAttackPilot
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKAttackPilot
+      time: 180000 # 50 ч
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKAttackPilot
+      time: 90000 # 25 ч
+    DHRankOncSenior: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKAttackPilot
@@ -255,11 +334,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 3
         DHSkillDemolitions: 1
-  startingGear: DHEKEngineerGear
-  icon: JobIconDHEKEngineer
+  startingGear: DHEKTechnicianServiceGear
+  icon: JobIconDHEKTechnician
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTechnician
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTechnician
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKTechnician
@@ -278,12 +369,24 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 2
         DHSkillCommand: 2
-  startingGear: DHEKQuartermasterGear
-  icon: JobIconDHEKQuartermaster
+  startingGear: DHEKSupportOfficerServiceGear
+  icon: JobIconDHEKSupportOfficer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCaptain:
+    - !type:RoleTimeRequirement
+      role: JobDHEKSupportOfficer
+      time: 180000 # 50 ч
+    DHRankOncLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKSupportOfficer
+      time: 90000 # 25 ч
+    DHRankOncEnsign: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKSupportOfficer
@@ -302,11 +405,19 @@
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 2
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
-  icon: JobIconDHEKSergeant
+  startingGear: DHEKTankCommanderServiceGear
+  icon: JobIconDHEKTankCommander
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncMaster:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTankCommander
+      time: 90000 # 25 ч
+    DHRankOncSergeant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKTankCommander
@@ -324,11 +435,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillHeavyWeapons: 1
-  startingGear: DHEKRiflemanGear
-  icon: JobIconDHEKRifleman
+  startingGear: DHEKTankCrewServiceGear
+  icon: JobIconDHEKTankCrew
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTankCrew
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKTankCrew
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKTankCrew
@@ -347,11 +470,19 @@
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
-  icon: JobIconDHEKSergeant
+  startingGear: DHEKAPCCommanderServiceGear
+  icon: JobIconDHEKAPCCommander
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncMaster:
+    - !type:RoleTimeRequirement
+      role: JobDHEKAPCCommander
+      time: 90000 # 25 ч
+    DHRankOncSergeant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKAPCCommander
@@ -369,11 +500,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillHeavyWeapons: 1
-  startingGear: DHEKRiflemanGear
-  icon: JobIconDHEKRifleman
+  startingGear: DHEKAPCCrewServiceGear
+  icon: JobIconDHEKAPCCrew
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKAPCCrew
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKAPCCrew
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKAPCCrew
@@ -391,11 +534,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHEKRiflemanGear
-  icon: JobIconDHEKRifleman
+  startingGear: DHEKMortarOperatorServiceGear
+  icon: JobIconDHEKMortarOperator
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMortarOperator
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMortarOperator
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKMortarOperator
@@ -413,11 +568,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHEKRiflemanGear
-  icon: JobIconDHEKRifleman
+  startingGear: DHEKFieldArtilleristServiceGear
+  icon: JobIconDHEKFieldArtillerist
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKFieldArtillerist
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKFieldArtillerist
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKFieldArtillerist
@@ -433,14 +600,26 @@
     - type: DHSkills
       skills:
         DHSkillMedical: 1
-        DHSkillEngineering: 1
-        DHSkillHeavyWeapons: 2
-        DHSkillDemolitions: 1
-  startingGear: DHEKFlamerGear
-  icon: JobIconDHEKFlamer
+        DHSkillEngineering: 2
+        DHSkillDemolitions: 3
+        DHSkillHeavyWeapons: 3
+  startingGear: DHEKWeaponsSpecialistServiceGear
+  icon: JobIconDHEKWeaponsSpecialist
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKWeaponsSpecialist
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKWeaponsSpecialist
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKWeaponsSpecialist

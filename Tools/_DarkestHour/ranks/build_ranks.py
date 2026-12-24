@@ -101,7 +101,50 @@ JOBS['DHLAMPInvestigator'] = [(M + 'ChiefWarrantOfficer', 50), (M + 'WarrantOffi
 JOBS['DHLAMPDeputyChief'] = [(M + 'Captain', 0)]
 JOBS['DHLAMPChief'] = [(M + 'LieutenantColonel', 50), (M + 'Major', 0)]
 
+# Expeditionary Corps: the same job-time thresholds as the other services.
+ONC = [
+    ('Recruit', 'EC1', 'Новобранец', 'Нов.', 'Recruit', 'Rec.'),
+    ('Trooper', 'EC2', 'Экспедиционер', 'Эксп.', 'Trooper', 'Tpr.'),
+    ('Senior', 'EC3', 'Старший экспедиционер', 'Ст. эксп.', 'Senior Trooper', 'Sr.Tpr.'),
+    ('Corporal', 'EC4', 'Капрал', 'Кпр.', 'Corporal', 'Cpl.'),
+    ('Sergeant', 'EC5', 'Сержант', 'Серж.', 'Sergeant', 'Sgt.'),
+    ('Master', 'EC6', 'Старшина', 'Стш.', 'Master Sergeant', 'MSgt.'),
+    ('Ensign', 'ECO1', 'Младший лейтенант', 'Мл. л-т', 'Second Lieutenant', '2Lt.'),
+    ('Lieutenant', 'ECO2', 'Лейтенант', 'Л-т', 'Lieutenant', 'Lt.'),
+    ('Captain', 'ECO3', 'Капитан', 'Кап.', 'Captain', 'Capt.'),
+    ('Major', 'ECO4', 'Майор', 'Май.', 'Major', 'Maj.'),
+    ('Colonel', 'ECO5', 'Полковник', 'Полк.', 'Colonel', 'Col.'),
+]
+for rid,grade,*names in ONC:
+    RANKS['DHRankOnc'+rid] = (grade,*names,'_DarkestHour/Clothing/Insignia/onc.rsi',grade.lower())
+
+
+def expedition(jobs, *ladder):
+    for suffix in jobs.split():
+        JOBS['DHEK'+suffix] = [('DHRankOnc'+r,h) for r,h in ladder]
+
+
+expedition('Rifleman', ('Senior',50), ('Trooper',10), ('Recruit',0))
+expedition('Machinegunner Flamer Engineer WeaponsSpecialist MortarOperator FieldArtillerist TankCrew APCCrew Technician',
+           ('Corporal',50), ('Senior',10), ('Trooper',0))
+expedition('Medic Pilot AttackPilot Artillerist', ('Sergeant',50), ('Corporal',25), ('Senior',0))
+expedition('Sergeant TankCommander APCCommander Quartermaster', ('Master',25), ('Sergeant',0))
+expedition('InfantryOfficer EngineeringOfficer ScoutOfficer EWOfficer SupportOfficer',
+           ('Captain',50), ('Lieutenant',25), ('Ensign',0))
+expedition('TransportCaptain', ('Major',50), ('Captain',0))
+expedition('PlatoonCommander', ('Colonel',100), ('Major',30), ('Captain',0))
+
+JOBS['DHMarineCombatEngineer'] = JOBS['DHMarineRifleman']
+JOBS['DHCarrierScoutOfficer'] = JOBS['DHCarrierSupportOfficer']
+JOBS['DHImperialQuartermaster'] = [(I+'MasterSeaman',25),(I+'SeniorSeaman',0)]
+JOBS['DHGarrisonQuartermaster'] = [(R+'StaffSergeant',25),(R+'Sergeant',0)]
+JOBS['DHGarrisonOfficer'] = [(R+'StaffSergeant',25),(R+'Sergeant',0)]
+for officer in ('Infantry','Engineering','Scout','EW','Support'):
+    JOBS['DHGarrison'+officer+'Officer'] = [(R+'FirstLieutenant',25),(R+'SecondLieutenant',0)]
+
 JOB_FILES = ['Resources/Prototypes/_DarkestHour/Assault/jobs.yml', 'Resources/Prototypes/_DarkestHour/Uprising/jobs.yml']
+JOB_FILES.extend('Resources/Prototypes/_DarkestHour/'+path+'.yml' for path in
+                 ('Assault/overhaul_roles','Assault/quartermaster_roles','ExpeditionCorps/jobs','ExpeditionCorps/overhaul_roles'))
 BEGIN, END = '  # ranks: build_ranks.py', '  # /ranks'
 
 

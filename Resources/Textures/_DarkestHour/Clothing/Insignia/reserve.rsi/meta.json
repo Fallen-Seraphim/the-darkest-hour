@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "The Darkest Hour reserve insignia",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "DHReserveGuard0",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveGuard1",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveGuard2",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveLav0",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveLav1",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveLav2",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveRaid0",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveRaid1",
+      "directions": 4
+    },
+    {
+      "name": "DHReserveRaid2",
+      "directions": 4
+    }
+  ]
+}

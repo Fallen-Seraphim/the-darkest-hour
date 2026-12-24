@@ -11,6 +11,8 @@
   - DHLoreInterwar
   - DHLore2317
   - DHLore2318
+  - DHLoreFleet
+  - DHLoreArmy
 
 - type: guideEntry
   id: DHLore2317
@@ -42,3 +44,13 @@
   name: guide-entry-dh-lore-quick
   priority: 0
   text: "/ServerInfo/_DarkestHour/Guidebook/Lore/LoreQuick.xml"
+
+- type: guideEntry
+  id: DHLoreFleet
+  name: guide-entry-dh-lore-fleet
+  text: "/ServerInfo/_DarkestHour/Guidebook/Lore/LoreFleet.xml"
+
+- type: guideEntry
+  id: DHLoreArmy
+  name: guide-entry-dh-lore-army
+  text: "/ServerInfo/_DarkestHour/Guidebook/Lore/LoreArmy.xml"

@@ -184,6 +184,8 @@ public sealed partial class DHWaldenConflictSystem : EntitySystem
     {
         if (TryComp<DHAssaultRuleComponent>(rule, out var assault))
         {
+            assault.Attacker = conflict.Attacker;
+            assault.Defender = conflict.Defender;
             assault.TargetSystem = conflict.System;
             assault.TargetBody = conflict.Body;
             assault.StartSystem = conflict.StartSystem;

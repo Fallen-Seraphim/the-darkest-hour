@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original TDH ordnance pixel masters.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "imps"
+    },
+    {
+      "name": "impr"
+    },
+    {
+      "name": "impz"
+    },
+    {
+      "name": "tr"
+    },
+    {
+      "name": "exp"
+    }
+  ]
+}

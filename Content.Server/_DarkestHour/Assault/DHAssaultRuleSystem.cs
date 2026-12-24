@@ -220,15 +220,18 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             var minutes = Math.Max(0, (int) Math.Ceiling((rule.Comp.PrepEnd - Timing.CurTime).TotalMinutes));
             // Эскадра Республики приходит к концу раунда (лимит времени — малая победа Республики).
             var relief = Math.Max(0, (int) Math.Ceiling((rule.Comp.RoundLimit - Timing.CurTime).TotalMinutes));
-            var briefing = Loc.GetString(BriefingKey(faction), ("minutes", minutes), ("relief", relief));
+            var briefing = Loc.GetString(BriefingKey(faction, rule.Comp.Defender), ("minutes", minutes), ("relief", relief));
             _antag.SendBriefing(ev.Player, briefing, FactionColor(faction),
                 rule.Comp.BriefingSound.GetValueOrDefault(faction));
         }
     }
 
     /// <summary>Приветствие карты (план п. 23), иначе общее.</summary>
-    private string BriefingKey(DHAssaultFaction faction)
+    private string BriefingKey(DHAssaultFaction faction, DHAssaultFaction defender)
     {
+        if (faction == DHAssaultFaction.Expedition)
+            return faction == defender ? "dh-siege-onc-defense" : "dh-siege-onc-assault";
+
         var maps = EntityQueryEnumerator<DHAssaultMapBriefingComponent>();
         while (maps.MoveNext(out var map))
         {
@@ -316,7 +319,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     {
         foreach (var faction in Enum.GetValues<DHAssaultFaction>())
         {
-            if (faction is DHAssaultFaction.Front or DHAssaultFaction.Expedition)
+            if (faction == DHAssaultFaction.Front)
                 continue;
 
             foreach (var session in WaitingForWave(rule, faction))
@@ -356,8 +359,10 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
     private bool CanReinforce(DHAssaultRuleComponent rule, DHAssaultFaction faction)
     {
-        if (faction == DHAssaultFaction.Republic)
-            return FactionStation(DHAssaultFaction.Republic) != null;
+        if (FactionStation(faction) is not { } station)
+            return false;
+        if (station != rule.CarrierStationUid)
+            return true;
 
         return rule.CarrierStationUid != null &&
                rule.Carrier is { } carrier &&
@@ -475,8 +480,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         if (!component.PrepAnnounced && now >= component.PrepEnd)
         {
             component.PrepAnnounced = true;
-            Announce(DHAssaultFaction.Empire, "dh-assault-prep-over-empire");
-            Announce(DHAssaultFaction.Republic, "dh-assault-prep-over-republic");
+            Announce(component.Attacker, SiegeMessage(component, "prep-over-empire"));
+            Announce(component.Defender, SiegeMessage(component, "prep-over-republic"));
         }
 
         if (component.Carrier is { } carrier && TryComp<DHAssaultCarrierComponent>(carrier, out var carrierComp))
@@ -488,19 +493,19 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             {
                 component.Arrived = true;
                 // Звук прибытия авианосца в систему — обеим сторонам (решение автора 2026-11-26).
-                Announce(DHAssaultFaction.Republic, "dh-assault-carrier-arrived", CarrierArrivalSound);
-                Announce(DHAssaultFaction.Empire, "dh-assault-carrier-arrived-empire", CarrierArrivalSound);
+                Announce(component.Defender, SiegeMessage(component, "carrier-arrived"), CarrierArrivalSound);
+                Announce(component.Attacker, SiegeMessage(component, "carrier-arrived-empire"), CarrierArrivalSound);
             }
 
             // Авианосец ушёл из системы базы — итог по образцу и гарнизону.
             if (component.Arrived && !carrierComp.Downed && system != null && system != component.TargetSystem.Id)
             {
                 var sample = SampleAboard(carrier);
-                var republicDown = FactionDestroyed(component, DHAssaultFaction.Republic);
+                var defenderDown = FactionDestroyed(component, component.Defender);
                 component.SampleExtracted = sample;
                 Finish(component, sample
-                    ? (republicDown ? DHAssaultOutcome.ImperialMajor : DHAssaultOutcome.ImperialMinor)
-                    : (republicDown ? DHAssaultOutcome.ImperialMinor : DHAssaultOutcome.RepublicMinor));
+                    ? (defenderDown ? DHAssaultOutcome.ImperialMajor : DHAssaultOutcome.ImperialMinor)
+                    : (defenderDown ? DHAssaultOutcome.ImperialMinor : DHAssaultOutcome.RepublicMinor));
                 return;
             }
         }
@@ -508,7 +513,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         // Поисковая операция после падения авианосца.
         if (component.SearchEnd is { } searchEnd)
         {
-            if (now >= searchEnd || ActiveFighters(DHAssaultFaction.Empire) == 0)
+            if (now >= searchEnd || ActiveFighters(component.Attacker) == 0)
             {
                 component.SearchEnd = null;
                 Finish(component, DHAssaultOutcome.RepublicMajor);
@@ -519,14 +524,14 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
         if (component.Arrived)
         {
-            if (!component.RepublicDestroyedAnnounced && FactionDestroyed(component, DHAssaultFaction.Republic))
+            if (!component.RepublicDestroyedAnnounced && FactionDestroyed(component, component.Defender))
             {
                 component.RepublicDestroyedAnnounced = true;
-                Announce(DHAssaultFaction.Empire, "dh-assault-garrison-destroyed");
+                Announce(component.Attacker, SiegeMessage(component, "garrison-destroyed"));
             }
 
             var downed = component.Carrier is { } c && TryComp<DHAssaultCarrierComponent>(c, out var cc) && cc.Downed;
-            if (!downed && FactionDestroyed(component, DHAssaultFaction.Empire))
+            if (!downed && FactionDestroyed(component, component.Attacker))
             {
                 Finish(component, DHAssaultOutcome.RepublicMinor);
                 return;
@@ -535,7 +540,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
         if (now >= component.RoundLimit)
         {
-            Finish(component, FactionDestroyed(component, DHAssaultFaction.Republic)
+            Finish(component, FactionDestroyed(component, component.Defender)
                 ? DHAssaultOutcome.ImperialMinor
                 : DHAssaultOutcome.RepublicMinor);
             return;
@@ -573,11 +578,47 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             return;
 
         rule.Outcome = outcome;
-        _chat.DispatchGlobalAnnouncement(Loc.GetString(OutcomeText(outcome)), Loc.GetString("dh-assault-outcome-sender"),
-            true, null, outcome is DHAssaultOutcome.ImperialMajor or DHAssaultOutcome.ImperialMinor
-                ? ImperialYellow
-                : RepublicGreen);
+        var result = rule.Attacker == DHAssaultFaction.Expedition || rule.Defender == DHAssaultFaction.Expedition
+            ? ReportKey(rule)
+            : OutcomeText(outcome);
+        _chat.DispatchGlobalAnnouncement(Loc.GetString(result), Loc.GetString("dh-assault-outcome-sender"),
+            true, null, FactionColor(rule.Winner ?? rule.Defender));
         _roundEnd.EndRound(TimeSpan.FromMinutes(1));
+    }
+
+    private static string SiegeMessage(DHAssaultRuleComponent rule, string key)
+    {
+        return rule.Attacker == DHAssaultFaction.Expedition || rule.Defender == DHAssaultFaction.Expedition
+            ? $"dh-siege-{key}"
+            : $"dh-assault-{key}";
+    }
+
+    public string? RoundTheme()
+    {
+        foreach (var rule in ActiveRules())
+        {
+            return rule.Comp.Winner switch
+            {
+                DHAssaultFaction.Republic => "/Audio/_DarkestHour/Siege/05.ogg",
+                DHAssaultFaction.Empire => "/Audio/_DarkestHour/Siege/03.ogg",
+                DHAssaultFaction.Expedition => "/Audio/_DarkestHour/Siege/04.ogg",
+                _ => "/Audio/_DarkestHour/Siege/02.ogg",
+            };
+        }
+
+        return null;
+    }
+
+    private static string ReportKey(DHAssaultRuleComponent rule)
+    {
+        var major = rule.Outcome is DHAssaultOutcome.ImperialMajor or DHAssaultOutcome.RepublicMajor;
+        return rule.Winner switch
+        {
+            DHAssaultFaction.Expedition => major ? "dh-report-onc-major" : "dh-report-onc-minor",
+            DHAssaultFaction.Empire => major ? "dh-report-empire-major" : "dh-report-empire-minor",
+            DHAssaultFaction.Republic => major ? "dh-report-republic-major" : "dh-report-republic-minor",
+            _ => "dh-report-no-outcome",
+        };
     }
 
     private static string OutcomeText(DHAssaultOutcome outcome)
@@ -596,14 +637,41 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     {
         base.AppendRoundEndText(rule, ref args);
 
-        args.AddLine(Loc.GetString(OutcomeText(rule.Comp.Outcome)));
+        var sides = new List<DHAssaultFaction>();
+        if (EntityManager.System<DHWaldenConflictSystem>().TryGetSelected(rule.Owner, out var conflict))
+        {
+            args.AddLine(Loc.GetString("dh-report-operation", ("body", Loc.GetString(conflict.Name))));
+            sides.Add(conflict.Attacker);
+            sides.Add(conflict.Defender);
+        }
+        else
+        {
+            sides.Add(DHAssaultFaction.Empire);
+            sides.Add(DHAssaultFaction.Republic);
+        }
+
+        // Include actual participants even if the configured roster differs from the vote.
+        foreach (var side in rule.Comp.Players.Values.Concat(rule.Comp.Losses.Keys)
+                     .Concat(rule.Comp.FighterStats.Values.Select(x => x.Faction)).Distinct().OrderBy(x => x))
+        {
+            if (!sides.Contains(side))
+                sides.Add(side);
+        }
+
+        // Preserve the authoritative outcome, but omit REP-27-specific narrative on Walden.
+        if (conflict != null)
+        {
+            args.AddLine(Loc.GetString(ReportKey(rule.Comp)));
+        }
+        else
+        {
+            args.AddLine(Loc.GetString(OutcomeText(rule.Comp.Outcome)));
+        }
         args.AddLine(Loc.GetString(rule.Comp.SampleStolen ? "dh-assault-end-sample-stolen"
-            : rule.Comp.SampleExtracted ? "dh-assault-end-sample-taken" : "dh-assault-end-sample-kept"));
-        args.AddLine(Loc.GetString("dh-assault-end-tickets",
-            ("republic", rule.Comp.Tickets.GetValueOrDefault(DHAssaultFaction.Republic)),
-            ("empire", rule.Comp.Tickets.GetValueOrDefault(DHAssaultFaction.Empire))));
+            : rule.Comp.SampleExtracted ? "dh-assault-end-sample-taken"
+            : conflict != null ? "dh-report-sample-kept" : "dh-assault-end-sample-kept"));
         args.AddLine("");
-        AppendStats(rule.Comp, ref args);
+        AppendStats(rule.Comp, sides, ref args);
     }
 
     #endregion
@@ -638,7 +706,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             if (comp.Hull <= 0f)
                 Down(rule.Comp, (carrier, comp));
             else if (announce)
-                Announce(DHAssaultFaction.Empire, Loc.GetString("dh-assault-carrier-damaged", ("hull", (int) MathF.Ceiling(comp.Hull))));
+                Announce(rule.Comp.Attacker, Loc.GetString("dh-assault-carrier-damaged", ("hull", (int) MathF.Ceiling(comp.Hull))));
 
             return true;
         }
@@ -658,7 +726,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
             // Premature crash: тот же pipeline, что и при Hull=0 (ПКО / живучесть).
             carrier.Comp.Hull = 0f;
-            Announce(DHAssaultFaction.Empire, "dh-assault-carrier-atmosphere-timeout", AlarmSound);
+            Announce(rule.Comp.Attacker, "dh-assault-carrier-atmosphere-timeout", AlarmSound);
             Down(rule.Comp, carrier);
             return;
         }
@@ -670,8 +738,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         carrier.Comp.CrashAt = Timing.CurTime + CrashDelay;
         // Падает: трясёт, по палубам взрывы и пожары до самого удара (2026-12-04).
         _carrierDamage.StartFalling(carrier, Timing.CurTime + CrashDelay + ImpactDelay);
-        Announce(DHAssaultFaction.Empire, "dh-assault-carrier-falling", AlarmSound);
-        Announce(DHAssaultFaction.Republic, "dh-assault-carrier-hit");
+        Announce(rule.Attacker, "dh-assault-carrier-falling", AlarmSound);
+        Announce(rule.Defender, SiegeMessage(rule, "carrier-hit"));
     }
 
     private void UpdateCrash(DHAssaultRuleComponent rule, Entity<DHAssaultCarrierComponent> carrier, TimeSpan now)
@@ -692,8 +760,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             Impact(carrier);
             rule.Outcome = DHAssaultOutcome.RepublicMajor;
             rule.SearchEnd = now + rule.SearchTime;
-            Announce(DHAssaultFaction.Republic, "dh-assault-search-operation");
-            Announce(DHAssaultFaction.Empire, "dh-assault-crashed");
+            Announce(rule.Defender, SiegeMessage(rule, "search-operation"));
+            Announce(rule.Attacker, SiegeMessage(rule, "crashed"));
         }
     }
 
@@ -853,7 +921,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
     /// <summary>Сообщение только бойцам стороны (по радио, без утечки соседям): текст уже готовый, не ключ локали.</summary>
     public void AnnounceToFaction(DHAssaultFaction faction, string sender, string text, SoundSpecifier? sound = null,
-        Color? color = null, bool onScreen = false)
+        Color? color = null, bool onScreen = false, string? objective = null)
     {
         var sessions = new HashSet<ICommonSession>();
         var fighters = EntityQueryEnumerator<DHAssaultFighterComponent, ActorComponent>();
@@ -872,12 +940,13 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             }
         }
 
-        AnnounceTo(sessions, sender, text, sound, color ?? FactionColor(faction), onScreen);
+        AnnounceTo(sessions, sender, text, sound, color ?? FactionColor(faction), onScreen,
+            objective == null ? null : faction, objective);
     }
 
     /// <summary>Объявление выбранным игрокам: в чат цветом, звук и (при onScreen) крупно наверху экрана.</summary>
     public void AnnounceTo(IEnumerable<ICommonSession> players, string sender, string text, SoundSpecifier? sound,
-        Color announceColor, bool onScreen = false)
+        Color announceColor, bool onScreen = false, DHAssaultFaction? briefingSide = null, string? objective = null)
     {
         var sessions = new HashSet<ICommonSession>(players);
         if (sessions.Count == 0)
@@ -892,7 +961,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
         // Приказы с консоли наблюдения — ещё и крупно наверху экрана (решение автора 2026-11-05).
         if (onScreen)
-            RaiseNetworkEvent(new Content.Shared._DarkestHour.Overwatch.DHScreenAnnouncementEvent(sender, text, announceColor), filter);
+            RaiseNetworkEvent(new Content.Shared._DarkestHour.Overwatch.DHScreenAnnouncementEvent(sender, text, announceColor, briefingSide, objective), filter);
     }
 
     private static string SenderOf(DHAssaultFaction faction)
@@ -910,7 +979,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         return faction switch
         {
             DHAssaultFaction.Republic => RepublicGreen,
-            DHAssaultFaction.Expedition => Color.FromHex("#8fb35a"),
+            DHAssaultFaction.Expedition => Content.Shared._DarkestHour.Chat.DHSpeechColors.Expedition,
             _ => ImperialYellow,
         };
     }
@@ -924,6 +993,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         {
             DHAssaultFaction.Republic => Content.Shared._DarkestHour.Chat.DHSpeechColors.Republic,
             DHAssaultFaction.Empire => Content.Shared._DarkestHour.Chat.DHSpeechColors.Empire,
+            DHAssaultFaction.Expedition => Content.Shared._DarkestHour.Chat.DHSpeechColors.Expedition,
             _ => Content.Shared._DarkestHour.Chat.DHSpeechColors.Front,
         };
     }

@@ -219,7 +219,7 @@
   name: dh-imperial-set-weapons-flamer-name
   description: dh-imperial-set-weapons-flamer-description
   sprite:
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/ifl17.rsi
     state: base
   content:
   - DHClothingOuterModularImpStandardTanks
@@ -404,7 +404,7 @@
   name: IFL-17 incinerator
   description: An Imperial Marine Corps incinerator with a high-pressure pump and a long nozzle. Throws burning fuel twice as far as a civilian unit. Alt-click to light the pilot flame.
   components:
-  # DarkestHour: имперская расцветка (Tools/_DarkestHour/weapons/imperial_flamer.py)
+  # DarkestHour: имперская расцветка (Tools/_DarkestHour/weapons/armoury.py)
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/ifl17.rsi
     layers:

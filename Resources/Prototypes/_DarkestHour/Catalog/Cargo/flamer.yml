@@ -2,7 +2,7 @@
 - type: cargoProduct
   id: DHSecurityFlamer
   icon:
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     state: icon
   product: DHCrateFlamer
   cost: 5000

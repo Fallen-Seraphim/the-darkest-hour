@@ -234,9 +234,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -258,11 +258,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: bb
       map: ["enum.GunVisualLayers.Base"]
-    - state: steelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -283,11 +282,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: e
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -308,11 +306,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: ep
       map: ["enum.GunVisualLayers.Base"]
-    - state: RIP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -333,11 +330,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: ura
       map: ["enum.GunVisualLayers.Base"]
-    - state: uranium
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -358,11 +354,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -383,11 +378,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: a
       map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
   - type: Appearance
 # ---------------------------------------------------------------- 7.62x51mm
 - type: entity
@@ -597,9 +591,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -621,11 +615,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: bb
       map: ["enum.GunVisualLayers.Base"]
-    - state: steelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -646,11 +639,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: e
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -671,11 +663,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: ura
       map: ["enum.GunVisualLayers.Base"]
-    - state: uranium
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -696,11 +687,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -721,11 +711,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: a
       map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
   - type: Appearance
 # ---------------------------------------------------------------- 9x51mm
 - type: entity
@@ -841,11 +830,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/9x19mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/9x51.rsi
     layers:
-    - state: base
+    - state: eb
       map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -866,9 +854,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/9x19mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/9x51.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -890,11 +878,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/9x19mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/9x51.rsi
     layers:
-    - state: base
+    - state: dz
       map: ["enum.GunVisualLayers.Base"]
-    - state: practice
   - type: Appearance
 # ---------------------------------------------------------------- 7.62x39mm
 - type: entity
@@ -1104,9 +1091,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1128,11 +1115,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: bb
       map: ["enum.GunVisualLayers.Base"]
-    - state: steelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1153,11 +1139,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: e
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1178,11 +1163,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: ura
       map: ["enum.GunVisualLayers.Base"]
-    - state: uranium
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1203,11 +1187,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1228,11 +1211,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x39mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x39.rsi
     layers:
-    - state: base
+    - state: a
       map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
   - type: Appearance
 # ---------------------------------------------------------------- 10x24mm
 - type: entity
@@ -1331,11 +1313,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/45_ACP.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/10x24.rsi
     layers:
-    - state: base
+    - state: svp
       map: ["enum.GunVisualLayers.Base"]
-    - state: synthAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1356,11 +1337,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/45_ACP.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/10x24.rsi
     layers:
-    - state: base
+    - state: e
       map: ["enum.GunVisualLayers.Base"]
-    - state: HP
   - type: Appearance
 # ---------------------------------------------------------------- 10x51mm
 - type: entity
@@ -1449,11 +1429,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/68x52mm_caseless.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/10x51.rsi
     layers:
-    - state: base
+    - state: svp
       map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSecurityContraband ]
@@ -1474,9 +1453,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/68x52mm_caseless.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/10x51.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 # ---------------------------------------------------------------- 10.66mm
@@ -1579,9 +1558,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/6.35x40mm_caseless.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/1066.rsi
     layers:
-    - state: base
+    - state: epp
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1603,11 +1582,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/6.35x40mm_caseless.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/1066.rsi
     layers:
-    - state: base
+    - state: eppp
       map: ["enum.GunVisualLayers.Base"]
-    - state: base-b
   - type: Appearance
 # ---------------------------------------------------------------- 12.7x105mm
 - type: entity
@@ -1856,9 +1834,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: svp
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1880,9 +1858,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: eb
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1904,9 +1882,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: fmg
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1928,9 +1906,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: bb
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1952,9 +1930,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: ura
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -1976,9 +1954,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -2000,9 +1978,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12.7x99mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/127x105.rsi
     layers:
-    - state: base
+    - state: a
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 # ---------------------------------------------------------------- 8.42x54mm Imp
@@ -2137,9 +2115,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/842x54.rsi
     layers:
-    - state: base
+    - state: imps
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 - type: entity
@@ -2161,11 +2139,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/842x54.rsi
     layers:
-    - state: base
+    - state: impr
       map: ["enum.GunVisualLayers.Base"]
-    - state: steelAP
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSyndicateContraband ]
@@ -2186,11 +2163,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/842x54.rsi
     layers:
-    - state: base
+    - state: impz
       map: ["enum.GunVisualLayers.Base"]
-    - state: incendiary
   - type: Appearance
 # ---------------------------------------------------------------- 10.4x16mm Imp
 - type: entity
@@ -2259,9 +2235,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4.6x30mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/104x16.rsi
     layers:
-    - state: base
+    - state: impb
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 # ---------------------------------------------------------------- 14.5x114mm
@@ -2325,9 +2301,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/14.5x114mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/145x114.rsi
     layers:
-    - state: base
+    - state: std
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 # ---------------------------------------------------------------- 14 gauge
@@ -2474,11 +2450,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/14g.rsi
     layers:
-    - state: base
+    - state: shot
       map: ["enum.GunVisualLayers.Base"]
-    - state: lethal
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSyndicateContraband ]
@@ -2499,11 +2474,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/14g.rsi
     layers:
-    - state: base
+    - state: flech
       map: ["enum.GunVisualLayers.Base"]
-    - state: flechette
   - type: Appearance
 - type: entity
   parent: [ BaseItem, BaseSyndicateContraband ]
@@ -2524,11 +2498,10 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/14g.rsi
     layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
     - state: slug
+      map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 # ---------------------------------------------------------------- 18.9x110mm
 - type: entity
@@ -2599,8 +2572,8 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/14.5x114mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/189x110.rsi
     layers:
-    - state: base
+    - state: spc
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance

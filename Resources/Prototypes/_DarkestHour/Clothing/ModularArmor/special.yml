@@ -152,7 +152,7 @@
   description: "A special system for modular armour: a compact incinerator on the forearm with a 30-unit fuel reservoir. Extend it into your hand with the special system action."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/compact.rsi
     state: base
   - type: DHArmorSpecial
     kind: Weapon
@@ -210,7 +210,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/compact.rsi
     layers:
     - state: base
     - state: lit
@@ -218,7 +218,7 @@
       visible: false
       shader: unshaded
   - type: Item
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/compact.rsi
     size: Huge
   - type: Gun
     fireRate: 0.75

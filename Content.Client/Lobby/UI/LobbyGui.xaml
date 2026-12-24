@@ -8,6 +8,7 @@
     xmlns:vote="clr-namespace:Content.Client.Voting.UI"
     xmlns:lobbyUi="clr-namespace:Content.Client.Lobby.UI"
     xmlns:info="clr-namespace:Content.Client.Info"
+    xmlns:atlas="clr-namespace:Content.Client._DarkestHour.Lobby"
     xmlns:dhui="clr-namespace:Content.Client._DarkestHour.UI"
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets">
     <!-- Background -->
@@ -17,19 +18,18 @@
                   Margin="16 16 16 16" SeparationOverride="16">
         <!-- LHS Controls -->
         <BoxContainer Name="LeftSide" Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True">
-            <Control Name="DefaultState" VerticalExpand="True">
-                <BoxContainer Name="TopLeft" Orientation="Vertical" SeparationOverride="10" MaxWidth="660"
-                              HorizontalAlignment="Left">
+            <BoxContainer Name="DefaultState" Orientation="Vertical" SeparationOverride="8" VerticalExpand="True">
+                <BoxContainer Name="TopLeft" Orientation="Vertical" SeparationOverride="10" HorizontalExpand="True">
                     <!-- Заголовок, «Наблюдать», таймер, «Готов» -->
                     <PanelContainer Name="LeftSideTop">
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#0E0B07DB" BorderColor="#5A4120" BorderThickness="1" />
+                            <gfx:StyleBoxFlat BackgroundColor="#101A23F0" BorderColor="#364E60" BorderThickness="1" />
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Vertical" Margin="16 12 16 14" SeparationOverride="10">
                             <BoxContainer Orientation="Horizontal" SeparationOverride="12">
                                 <Label Name="ServerName" Access="Public" StyleClasses="LabelHeadingBigger"
                                        FontColorOverride="#E3A440" HorizontalExpand="True" VAlign="Center" />
-                                <Label Name="StationTime" Access="Public" FontColorOverride="#9C7A45"
+                                <Label Name="StationTime" Access="Public" FontColorOverride="#8AB6CA"
                                        VAlign="Center" />
                             </BoxContainer>
                             <BoxContainer Orientation="Horizontal" SeparationOverride="12">
@@ -40,7 +40,7 @@
                                 <Label Name="StartTime"
                                        Access="Public"
                                        Align="Left"
-                                       FontColorOverride="#E8E2D4"
+                                       FontColorOverride="#DCE4E8"
                                        StyleClasses="LabelBig" HorizontalExpand="True" />
                                 <Button Name="ReadyButton" Access="Public" ToggleMode="True"
                                         Text="{Loc 'ui-lobby-ready-up-button'}"
@@ -50,20 +50,27 @@
                             <info:LinkBanner Name="LinkBanner" VerticalExpand="false" HorizontalAlignment="Left" />
                         </BoxContainer>
                     </PanelContainer>
-                    <!-- Голосования (за карту и режим — автоматически при входе в лобби) -->
-                    <BoxContainer Orientation="Vertical" SeparationOverride="4" Name="VoteContainer"
-                                  Access="Public" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
                 </BoxContainer>
+                <PanelContainer VerticalExpand="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#090F16FF" BorderColor="#364E60" BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <atlas:DHWaldenAtlas Name="Atlas" VerticalExpand="True" Margin="8" />
+                </PanelContainer>
                 <!-- Низ слева: кнопки и сведения о музыке и фоне -->
-                <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                <BoxContainer Name="Footer" Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                               SeparationOverride="6">
                     <info:DevInfoBanner Name="DevInfoBanner" VerticalExpand="false" />
                     <PanelContainer>
                         <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#0E0B07C0" BorderColor="#5A4120" BorderThickness="1" />
+                            <gfx:StyleBoxFlat BackgroundColor="#101A23CE" BorderColor="#364E60" BorderThickness="1" />
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Vertical" Margin="8 6 8 6">
-                            <RichTextLabel Name="LobbySong" Access="Public" HorizontalAlignment="Left" />
+                            <BoxContainer SeparationOverride="6">
+                                <Button Name="MusicPlayer" Access="Public" Text="{Loc 'dh-music-button'}" />
+                                <RichTextLabel Name="LobbySong" Access="Public" VerticalAlignment="Center" HorizontalExpand="True" />
+                            </BoxContainer>
                             <RichTextLabel Name="LobbyBackground" Access="Public" HorizontalAlignment="Left" />
                         </BoxContainer>
                     </PanelContainer>
@@ -77,7 +84,7 @@
                                 Text="{Loc 'ui-lobby-leave-button'}" />
                     </BoxContainer>
                 </BoxContainer>
-            </Control>
+            </BoxContainer>
             <!-- Character setup state -->
             <!-- This is injected on startup. Funky! -->
             <Control Access="Public" Visible="False" Name="CharacterSetupState" VerticalExpand="True" />
@@ -86,7 +93,7 @@
         <PanelContainer Name="RightSide" Access="Public" HorizontalAlignment="Right" VerticalExpand="True"
                         VerticalAlignment="Stretch">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BackgroundColor="#0B0A07F2" BorderColor="#5A4120" BorderThickness="2" />
+                <gfx:StyleBoxFlat BackgroundColor="#0B1119F5" BorderColor="#364E60" BorderThickness="2" />
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="22 18 22 18" SeparationOverride="12">
                 <!-- Keep the existing character sprite preview + edit button; chat must not replace them. -->
@@ -96,12 +103,15 @@
                 <info:ServerInfo Name="ServerInfo" Access="Public" Visible="False" />
                 <PanelContainer MinSize="0 1">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
+                        <gfx:StyleBoxFlat BackgroundColor="#364E60" />
                     </PanelContainer.PanelOverride>
                 </PanelContainer>
                 <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" MinHeight="120"
                                  SizeFlagsStretchRatio="1" />
             </BoxContainer>
+            <!-- DarkestHour: keep votes out of the map's vertical layout. -->
+            <BoxContainer Orientation="Vertical" SeparationOverride="4" Name="VoteContainer"
+                          Access="Public" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="4" />
         </PanelContainer>
     </BoxContainer>
     <!-- Старый монитор поверх всего лобби -->

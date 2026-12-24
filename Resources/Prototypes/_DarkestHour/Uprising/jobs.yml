@@ -158,8 +158,8 @@
   parent: JobIcon
   id: JobIconDHLADistrictHead
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: HeadOfPersonnel
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLADistrictHead
   jobName: dh-job-la-district-head-name
 
 - type: entity
@@ -180,8 +180,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: HeadOfPersonnel
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLADistrictHead
 
 - type: job
   id: DHLADistrictStaff
@@ -201,8 +201,8 @@
   parent: JobIcon
   id: JobIconDHLADistrictStaff
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Lawyer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLADistrictStaff
   jobName: dh-job-la-district-staff-name
 
 - type: entity
@@ -223,8 +223,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Lawyer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLADistrictStaff
 
 - type: job
   id: DHLAOfficeWorker
@@ -242,8 +242,8 @@
   parent: JobIcon
   id: JobIconDHLAOfficeWorker
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Visitor
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAOfficeWorker
   jobName: dh-job-la-office-worker-name
 
 - type: entity
@@ -264,8 +264,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Visitor
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAOfficeWorker
 
 - type: job
   id: DHLAEntrepreneur
@@ -283,8 +283,8 @@
   parent: JobIcon
   id: JobIconDHLAEntrepreneur
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Bartender
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAEntrepreneur
   jobName: dh-job-la-entrepreneur-name
 
 - type: entity
@@ -305,8 +305,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Bartender
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAEntrepreneur
 
 - type: job
   id: DHLAFactoryWorker
@@ -326,8 +326,8 @@
   parent: JobIcon
   id: JobIconDHLAFactoryWorker
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: CargoTechnician
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFactoryWorker
   jobName: dh-job-la-factory-worker-name
 
 - type: entity
@@ -348,8 +348,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: CargoTechnician
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFactoryWorker
 
 - type: job
   id: DHLAUtilityWorker
@@ -369,8 +369,8 @@
   parent: JobIcon
   id: JobIconDHLAUtilityWorker
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: StationEngineer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAUtilityWorker
   jobName: dh-job-la-utility-worker-name
 
 - type: entity
@@ -391,8 +391,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: StationEngineer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAUtilityWorker
 
 - type: job
   id: DHLAMetroWorker
@@ -412,8 +412,8 @@
   parent: JobIcon
   id: JobIconDHLAMetroWorker
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: TramDriver
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMetroWorker
   jobName: dh-job-la-metro-worker-name
 
 - type: entity
@@ -434,8 +434,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: TramDriver
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMetroWorker
 
 - type: job
   id: DHLAResident
@@ -453,8 +453,8 @@
   parent: JobIcon
   id: JobIconDHLAResident
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Passenger
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAResident
   jobName: dh-job-la-resident-name
 
 - type: entity
@@ -475,8 +475,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Passenger
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAResident
 
 - type: job
   id: DHLAClinicHead
@@ -498,8 +498,8 @@
   parent: JobIcon
   id: JobIconDHLAClinicHead
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: ChiefMedicalOfficer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAClinicHead
   jobName: dh-job-la-clinic-head-name
 
 - type: entity
@@ -520,8 +520,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: ChiefMedicalOfficer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAClinicHead
 
 - type: job
   id: DHLAClinicDoctor
@@ -541,8 +541,8 @@
   parent: JobIcon
   id: JobIconDHLAClinicDoctor
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: MedicalDoctor
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAClinicDoctor
   jobName: dh-job-la-clinic-doctor-name
 
 - type: entity
@@ -563,8 +563,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: MedicalDoctor
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAClinicDoctor
 
 - type: job
   id: DHLAClinicNurse
@@ -584,8 +584,8 @@
   parent: JobIcon
   id: JobIconDHLAClinicNurse
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: MedicalIntern
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAClinicNurse
   jobName: dh-job-la-clinic-nurse-name
 
 - type: entity
@@ -606,8 +606,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: MedicalIntern
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAClinicNurse
 
 - type: job
   id: DHLAClinicPharmacist
@@ -628,8 +628,8 @@
   parent: JobIcon
   id: JobIconDHLAClinicPharmacist
   icon:
-    sprite: /Textures/Interface/Misc/job_icons.rsi
-    state: Chemist
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAClinicPharmacist
   jobName: dh-job-la-clinic-pharmacist-name
 
 - type: entity
@@ -650,8 +650,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: Interface/Misc/job_icons.rsi
-      state: Chemist
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAClinicPharmacist
 
 - type: job
   id: DHLAVRepresentative
@@ -672,8 +672,8 @@
   parent: JobIcon
   id: JobIconDHLAVRepresentative
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_representative
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVRepresentative
   jobName: dh-job-lav-representative-name
 
 - type: entity
@@ -697,8 +697,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: lav_representative
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAVRepresentative
 
 - type: job
   id: DHLAVAssistant
@@ -719,8 +719,8 @@
   parent: JobIcon
   id: JobIconDHLAVAssistant
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_assistant
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVAssistant
   jobName: dh-job-lav-assistant-name
 
 - type: entity
@@ -744,8 +744,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: lav_assistant
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAVAssistant
 
 - type: job
   id: DHLAVSecurity
@@ -766,8 +766,8 @@
   parent: JobIcon
   id: JobIconDHLAVSecurity
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_security
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVSecurity
   jobName: dh-job-lav-security-name
 
 - type: entity
@@ -791,8 +791,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: lav_security
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAVSecurity
 
 - type: job
   id: DHLAVEmployee
@@ -812,8 +812,8 @@
   parent: JobIcon
   id: JobIconDHLAVEmployee
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_employee
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVEmployee
   jobName: dh-job-lav-employee-name
 
 - type: entity
@@ -837,8 +837,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: lav_employee
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAVEmployee
 
 - type: job
   id: DHLAMPChief
@@ -868,8 +868,8 @@
   parent: JobIcon
   id: JobIconDHLAMPChief
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_chief
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPChief
   jobName: dh-job-lamp-chief-name
 
 - type: entity
@@ -890,8 +890,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_chief
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPChief
 
 - type: job
   id: DHLAMPDeputyChief
@@ -917,8 +917,8 @@
   parent: JobIcon
   id: JobIconDHLAMPDeputyChief
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_deputy_chief
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPDeputyChief
   jobName: dh-job-lamp-deputy-chief-name
 
 - type: entity
@@ -939,8 +939,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_deputy_chief
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPDeputyChief
 
 - type: job
   id: DHLAMPInvestigator
@@ -968,8 +968,8 @@
   parent: JobIcon
   id: JobIconDHLAMPInvestigator
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_investigator
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPInvestigator
   jobName: dh-job-lamp-investigator-name
 
 - type: entity
@@ -990,8 +990,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_investigator
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPInvestigator
 
 - type: job
   id: DHLAMPWarden
@@ -1017,8 +1017,8 @@
   parent: JobIcon
   id: JobIconDHLAMPWarden
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_warden
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPWarden
   jobName: dh-job-lamp-warden-name
 
 - type: entity
@@ -1039,8 +1039,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_warden
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPWarden
 
 - type: job
   id: DHLAMPOfficer
@@ -1068,8 +1068,8 @@
   parent: JobIcon
   id: JobIconDHLAMPOfficer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_officer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPOfficer
   jobName: dh-job-lamp-officer-name
 
 - type: entity
@@ -1090,8 +1090,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_officer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPOfficer
 
 - type: job
   id: DHLAMPCadet
@@ -1115,8 +1115,8 @@
   parent: JobIcon
   id: JobIconDHLAMPCadet
   icon:
-    sprite: /Textures/_DarkestHour/Interface/military_police_job_icons.rsi
-    state: mp_cadet
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAMPCadet
   jobName: dh-job-lamp-cadet-name
 
 - type: entity
@@ -1137,8 +1137,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/military_police_job_icons.rsi
-      state: mp_cadet
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAMPCadet
 
 - type: job
   id: DHLAFrontLeader
@@ -1157,8 +1157,8 @@
   parent: JobIcon
   id: JobIconDHLAFrontLeader
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: front_leader
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFrontLeader
   jobName: dh-job-la-front-leader-name
 
 - type: entity
@@ -1171,8 +1171,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: front_leader
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFrontLeader
 
 - type: job
   id: DHLAFrontSaboteur
@@ -1191,8 +1191,8 @@
   parent: JobIcon
   id: JobIconDHLAFrontSaboteur
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: front_saboteur
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFrontSaboteur
   jobName: dh-job-la-front-saboteur-name
 
 - type: entity
@@ -1205,8 +1205,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: front_saboteur
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFrontSaboteur
 
 - type: job
   id: DHLAFrontSpecialist
@@ -1225,8 +1225,8 @@
   parent: JobIcon
   id: JobIconDHLAFrontSpecialist
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: front_specialist
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFrontSpecialist
   jobName: dh-job-la-front-specialist-name
 
 - type: entity
@@ -1239,8 +1239,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: front_specialist
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFrontSpecialist
 
 - type: job
   id: DHLAFrontMachinegunner
@@ -1259,8 +1259,8 @@
   parent: JobIcon
   id: JobIconDHLAFrontMachinegunner
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: front_machinegunner
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFrontMachinegunner
   jobName: dh-job-la-front-machinegunner-name
 
 - type: entity
@@ -1273,8 +1273,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: front_machinegunner
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFrontMachinegunner
 
 - type: job
   id: DHLAFrontRebel
@@ -1293,8 +1293,8 @@
   parent: JobIcon
   id: JobIconDHLAFrontRebel
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: front_rebel
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAFrontRebel
   jobName: dh-job-la-front-rebel-name
 
 - type: entity
@@ -1307,5 +1307,5 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/uprising_job_icons.rsi
-      state: front_rebel
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHLAFrontRebel

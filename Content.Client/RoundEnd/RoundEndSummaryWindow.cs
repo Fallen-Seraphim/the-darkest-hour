@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Message;
+using Content.Client._DarkestHour.UI; // DarkestHour: operation report
 using RoundEndPlayerInfo = Content.Shared.GameTicking.RoundEndMessageEvent.RoundEndPlayerInfo;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -39,7 +40,8 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
         _playersInfo = info;
 
-        MinSize = SetSize = new Vector2(720, 580);
+        MinSize = new Vector2(700, 500);
+        SetSize = new Vector2(840, 620);
 
         Title = Loc.GetString("round-end-summary-window-title");
 
@@ -60,7 +62,7 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
         MoveToFront();
     }
 
-    private static BoxContainer MakeRoundEndSummaryTab(string gamemode, string roundEnd, TimeSpan roundDuration, int roundId)
+    private BoxContainer MakeRoundEndSummaryTab(string gamemode, string roundEnd, TimeSpan roundDuration, int roundId)
     {
         var roundEndSummaryTab = new BoxContainer
         {
@@ -71,7 +73,8 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
         var roundEndSummaryContainerScrollbox = new ScrollContainer
         {
             VerticalExpand = true,
-            Margin = new Thickness(10)
+            HScrollEnabled = false,
+            Margin = new Thickness(6)
         };
         var roundEndSummaryContainer = new BoxContainer
         {
@@ -85,7 +88,9 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
         gamemodeMessage.AddText(" ");
         gamemodeMessage.AddMarkupOrThrow(Loc.GetString("round-end-summary-window-gamemode-name-label", ("gamemode", gamemode)));
         gamemodeLabel.SetMessage(gamemodeMessage);
-        roundEndSummaryContainer.AddChild(gamemodeLabel);
+        // DarkestHour: keep operation metadata visible when scrolling through a long report.
+        var header = new BoxContainer { Orientation = LayoutOrientation.Vertical, SeparationOverride = 4 };
+        header.AddChild(gamemodeLabel);
 
         //Duration
         var roundTimeLabel = new RichTextLabel();
@@ -93,7 +98,11 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
                                                ("hours", roundDuration.Hours),
                                                ("minutes", roundDuration.Minutes),
                                                ("seconds", roundDuration.Seconds)));
-        roundEndSummaryContainer.AddChild(roundTimeLabel);
+        header.AddChild(roundTimeLabel);
+        var observers = _playersInfo.Count(player => player.Observer);
+        header.AddChild(DHNavalPlot.Readout(Loc.GetString("dh-report-roster",
+            ("players", _playersInfo.Length - observers), ("observers", observers))));
+        roundEndSummaryTab.AddChild(DHNavalPlot.Frame(header));
 
         //Round end text
         if (!string.IsNullOrEmpty(roundEnd))
@@ -104,7 +113,7 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
         }
 
         roundEndSummaryContainerScrollbox.AddChild(roundEndSummaryContainer);
-        roundEndSummaryTab.AddChild(roundEndSummaryContainerScrollbox);
+        roundEndSummaryTab.AddChild(DHNavalPlot.Frame(roundEndSummaryContainerScrollbox, true));
 
         return roundEndSummaryTab;
     }

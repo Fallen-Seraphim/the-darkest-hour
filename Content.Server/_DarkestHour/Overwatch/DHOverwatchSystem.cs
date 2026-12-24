@@ -322,6 +322,9 @@ public sealed partial class DHOverwatchSystem : EntitySystem
 
         var state = new DHOverwatchState(ent.Comp.Faction, fighters, watching, GetNetEntity(surface), version, markers)
         {
+            CanOrder = ent.Comp.CanOrder,
+            MaxOrderLength = ent.Comp.MaxOrderLength,
+            NextOrder = ent.Comp.NextOrder,
             FactionOrders = ent.Comp.FactionOrders && !ent.Comp.LAV,
             LAV = ent.Comp.LAV,
             Status = ent.Comp.LAV ? _lav.StatusText() : null,

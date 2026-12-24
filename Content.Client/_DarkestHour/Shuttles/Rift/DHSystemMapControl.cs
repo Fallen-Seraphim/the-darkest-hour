@@ -29,6 +29,17 @@ public sealed class DHSystemMapControl : Control
     private const float ClickTolerance = 4f;
 
     public event Action<Vector2>? OnTargetSelected;
+    // Atlas mode picks a body instead of setting a rift exit point.
+    public event Action<int>? OnBodySelected;
+    public int? AtlasSelection { get; set; }
+    private readonly List<UIBox2> _atlasLabels = new();
+
+    protected override void Resized()
+    {
+        base.Resized();
+        if (AtlasSelection != null)
+            Fit();
+    }
 
     public DHStarSystemPrototype? StarSystem { get; private set; }
     public List<DHRiftNavGrid> Grids = new();
@@ -65,14 +76,34 @@ public sealed class DHSystemMapControl : Control
         _font = new VectorFont(IoCManager.Resolve<IResourceCache>().GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 11);
     }
 
+    private List<DHCelestialBody>? _diagram;
+    private List<DHCelestialBody>? Bodies => _diagram ?? StarSystem?.Bodies;
+
+    internal void SetDiagram(List<DHCelestialBody> bodies)
+    {
+        StarSystem = null;
+        _diagram = bodies;
+        Target = null;
+        _needsFit = true;
+    }
+
     public void SetSystem(DHStarSystemPrototype? system)
     {
-        if (StarSystem?.ID == system?.ID)
+        if (_diagram == null && StarSystem?.ID == system?.ID)
             return;
 
+        _diagram = null;
         StarSystem = system;
         Target = null;
         _needsFit = true;
+    }
+
+    private bool OverlapsLabel(UIBox2 box)
+    {
+        foreach (var other in _atlasLabels)
+            if (other.Intersects(box))
+                return true;
+        return false;
     }
 
     public void Fit()
@@ -122,10 +153,16 @@ public sealed class DHSystemMapControl : Control
             any = true;
         }
 
-        if (StarSystem != null)
+        if (Bodies != null)
         {
-            foreach (var body in StarSystem.Bodies)
+            foreach (var body in Bodies)
             {
+                if (_diagram?.Find(b => b.Id == body.OrbitParent) is { } primary)
+                {
+                    var extentRadius = new Vector2(Vector2.Distance(primary.Position, body.Position));
+                    min = Vector2.Min(min, primary.Position - extentRadius);
+                    max = Vector2.Max(max, primary.Position + extentRadius);
+                }
                 min = Vector2.Min(min, body.Position - new Vector2(body.Radius));
                 max = Vector2.Max(max, body.Position + new Vector2(body.Radius));
                 any = true;
@@ -157,8 +194,8 @@ public sealed class DHSystemMapControl : Control
         }
 
         _center = (min + max) / 2f;
-        var extent = Vector2.Max(max - min, new Vector2(2000f));
-        _scale = MathF.Min(size.X / extent.X, size.Y / extent.Y) * 0.9f;
+        var extent = Vector2.Max(max - min, new Vector2(_diagram != null ? 250f : 2000f));
+        _scale = MathF.Min(size.X / extent.X, size.Y / extent.Y) * (AtlasSelection != null ? 0.78f : 0.9f);
     }
 
     #endregion
@@ -187,6 +224,25 @@ public sealed class DHSystemMapControl : Control
         _dragging = false;
         if (_dragDistance > ClickTolerance)
             return;
+
+        if (OnBodySelected != null && Bodies is { } bodies)
+        {
+            var nearest = -1;
+            var distance = float.PositiveInfinity;
+            for (var i = 0; i < bodies.Count; i++)
+            {
+                var body = bodies[i];
+                var d = Vector2.Distance(ToPixel(body.Position), args.RelativePixelPosition);
+                if (d < distance && d <= Math.Max(12f * UIScale, (body.VisualRadius ?? body.Radius) * _scale))
+                {
+                    nearest = i;
+                    distance = d;
+                }
+            }
+            if (nearest >= 0)
+                OnBodySelected.Invoke(nearest);
+            return;
+        }
 
         var target = FromPixel(args.RelativePixelPosition);
         if (ZoneHalfSize > 0f)
@@ -234,8 +290,8 @@ public sealed class DHSystemMapControl : Control
         var size = (Vector2) PixelSize;
         handle.DrawRect(new UIBox2(Vector2.Zero, size), Background);
 
-        if (StarSystem != null)
-            DrawSystem(handle, StarSystem, size);
+        if (Bodies != null)
+            DrawSystem(handle, Bodies, size);
 
         if (ZoneHalfSize > 0f)
             DrawZone(handle);
@@ -244,7 +300,8 @@ public sealed class DHSystemMapControl : Control
         DrawShells(handle);
         DrawGrids(handle);
         DrawTarget(handle);
-        DrawScale(handle, size);
+        if (AtlasSelection == null)
+            DrawScale(handle, size);
     }
 
     private void DrawShells(DrawingHandleScreen handle)
@@ -364,14 +421,14 @@ public sealed class DHSystemMapControl : Control
         return path.Length <= 64 ? path : path[..61] + "…";
     }
 
-    private void DrawSystem(DrawingHandleScreen handle, DHStarSystemPrototype system, Vector2 size)
+    private void DrawSystem(DrawingHandleScreen handle, List<DHCelestialBody> bodies, Vector2 size)
     {
-        foreach (var body in system.Bodies)
+        foreach (var body in bodies)
         {
             if (body.OrbitParent == null)
                 continue;
 
-            var parent = system.Bodies.Find(b => b.Id == body.OrbitParent);
+            var parent = bodies.Find(b => b.Id == body.OrbitParent);
             if (parent == null)
                 continue;
 
@@ -379,7 +436,7 @@ public sealed class DHSystemMapControl : Control
             DHCelestialDraw.Circle(handle, ToPixel(parent.Position), radius, size, OrbitColor, null, _buffer);
         }
 
-        foreach (var body in system.Bodies)
+        foreach (var body in bodies)
         {
             var center = ToPixel(body.Position);
 
@@ -418,7 +475,51 @@ public sealed class DHSystemMapControl : Control
             }
         }
 
-        foreach (var body in system.Bodies)
+        if (AtlasSelection is { } selected)
+        {
+            _atlasLabels.Clear();
+            _atlasLabels.Add(new UIBox2(0, size.Y - 36, 140, size.Y));
+            // Reserve the selected body's label first, then planets before crowded moons.
+            for (var pass = 0; pass < 3; pass++)
+            {
+                for (var i = 0; i < bodies.Count; i++)
+                {
+                    var item = bodies[i];
+                    var priority = i == selected ? 0 : item.Kind is DHCelestialKind.Moon or DHCelestialKind.Asteroid ? 2 : 1;
+                    if (priority != pass)
+                        continue;
+
+                    var point = ToPixel(item.Position);
+                    var r = MathF.Max(item.Radius * _scale, MinBodyPixels);
+                    if (point.X < 0 || point.Y < 0 || point.X > size.X || point.Y > size.Y)
+                        continue;
+                    if (i == selected)
+                        handle.DrawCircle(point, r + 4, Color.White, false);
+
+                    var label = Loc.GetString(item.Name);
+                    var boxSize = handle.GetDimensions(_font, label, 1f) + new Vector2(10, 4);
+                    if (boxSize.X > size.X)
+                        continue;
+                    for (var side = 0; side < 2; side++)
+                    {
+                        var x = Math.Clamp(point.X - boxSize.X / 2, 0, size.X - boxSize.X);
+                        var y = side == 0 ? point.Y + r + 6 : point.Y - r - 6 - boxSize.Y;
+                        var pos = new Vector2(x, y);
+                        var box = new UIBox2(pos, pos + boxSize);
+                        if (y < 0 || y + boxSize.Y > size.Y || OverlapsLabel(box))
+                            continue;
+                        _atlasLabels.Add(box);
+                        handle.DrawRect(box, Color.Black.WithAlpha(0.78f));
+                        handle.DrawString(_font, pos + new Vector2(5, 2), label,
+                            i == selected ? Color.White : Color.FromHex("#B2CFDC"));
+                        break;
+                    }
+                }
+            }
+            return;
+        }
+
+        foreach (var body in bodies)
         {
             var center = ToPixel(body.Position);
             var radius = MathF.Max(body.Radius * _scale, MinBodyPixels);

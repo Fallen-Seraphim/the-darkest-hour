@@ -16,7 +16,10 @@ public sealed partial class DHSupplyWindow : DefaultWindow
     public event Action<string>? OnRestock;
 
     private readonly Label _elevator = new();
-    private readonly Label _refill = new();
+    private readonly RichTextLabel _refill = new() { HorizontalExpand = true };
+    private readonly LineEdit _search = new() { HorizontalExpand = true };
+    private readonly Button _available = new() { ToggleMode = true };
+    private DHSupplyBuiState? _state;
     private readonly Button _toggle = new() { HorizontalExpand = true };
     private readonly BoxContainer _restocks = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
     private readonly BoxContainer _list = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
@@ -26,7 +29,7 @@ public sealed partial class DHSupplyWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
         DHFonts.RegisterTerminal(this);
         Title = Loc.GetString("dh-supply-ui-title");
-        MinSize = new System.Numerics.Vector2(460, 520);
+        MinSize = new System.Numerics.Vector2(540, 550);
 
         var root = new BoxContainer
         {
@@ -35,28 +38,36 @@ public sealed partial class DHSupplyWindow : DefaultWindow
             Margin = new Thickness(6),
         };
 
-        root.AddChild(_elevator);
-        root.AddChild(_refill);
+        root.AddChild(DHNavalPlot.StatusStrip(_elevator));
+        root.AddChild(DHNavalPlot.Frame(_refill, true));
         _toggle.OnPressed += _ => OnToggleElevator?.Invoke();
         root.AddChild(_toggle);
         root.AddChild(_restocks);
 
+        _search.PlaceHolder = Loc.GetString("dh-requisition-ui-search");
+        _search.OnTextChanged += _ => RefreshCatalog();
+        _available.Text = Loc.GetString("dh-supply-available");
+        _available.OnToggled += _ => RefreshCatalog();
+        root.AddChild(new BoxContainer { SeparationOverride = 6, Children = { _search, _available } });
+
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         scroll.AddChild(_list);
-        root.AddChild(scroll);
+        root.AddChild(DHNavalPlot.Frame(scroll));
 
         Contents.AddChild(root);
     }
 
     public void UpdateState(DHSupplyBuiState state)
     {
+        _state = state;
+        _elevator.FontColorOverride = state.HasElevator ? DHNavalPlot.Amber : DHNavalPlot.Caution;
         _elevator.Text = state.HasElevator
             ? Loc.GetString("dh-supply-ui-elevator", ("mode", Loc.GetString("dh-supply-mode-" + state.Mode.ToString().ToLowerInvariant())),
                 ("pending", state.Pending))
             : Loc.GetString("dh-supply-ui-no-elevator");
-        _refill.Text = state.Paid
+        _refill.SetMessage(state.Paid
             ? Loc.GetString("dh-supply-ui-balance", ("account", state.Account), ("balance", state.Balance))
-            : Loc.GetString("dh-supply-ui-points", ("points", state.Points));
+            : Loc.GetString("dh-supply-ui-points", ("points", state.Points)), DHNavalPlot.Cyan);
 
         // Пополнение разделов за очки командования.
         _restocks.RemoveAllChildren();
@@ -87,33 +98,53 @@ public sealed partial class DHSupplyWindow : DefaultWindow
             ? "dh-supply-ui-lower"
             : "dh-supply-ui-raise");
 
+        RefreshCatalog();
+    }
+
+    private void RefreshCatalog()
+    {
+        if (_state is not { } state)
+            return;
+        var query = _search.Text.Trim();
         _list.RemoveAllChildren();
         string? category = null;
         foreach (var row in state.Rows)
         {
+            var unavailable = state.Paid ? row.Price > state.Balance : row.Count <= 0;
+            if (_available.Pressed && unavailable)
+                continue;
+            var name = _proto.TryIndex<EntityPrototype>(row.Proto, out var proto) ? proto.Name : row.Proto;
+            var categoryName = Loc.GetString(row.Category);
+            if (query.Length > 0 && !name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                && !categoryName.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                continue;
             if (row.Category != category)
             {
                 category = row.Category;
-                _list.AddChild(new Label { Text = Loc.GetString(category), FontColorOverride = Color.FromHex("#9fd6a0") });
+                _list.AddChild(DHNavalPlot.SectionHeader(categoryName));
             }
 
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-            var name = _proto.TryIndex<EntityPrototype>(row.Proto, out var proto) ? proto.Name : row.Proto;
-            line.AddChild(new Label { Text = name, HorizontalExpand = true, ClipText = true });
+            if (proto != null)
+                line.AddChild(DHCatalogIcon.Create(proto, 32));
+            line.AddChild(new Label { Text = name, ToolTip = name, HorizontalExpand = true, ClipText = true });
             line.AddChild(new Label
             {
                 Text = state.Paid
                     ? Loc.GetString("dh-supply-ui-price", ("price", row.Price))
                     : Loc.GetString("dh-supply-ui-count-max", ("count", row.Count), ("max", row.Max)),
                 MinWidth = 70,
+                FontColorOverride = unavailable ? DHNavalPlot.Caution : DHNavalPlot.Ready,
             });
 
             var id = row.Id;
-            var unavailable = state.Paid ? row.Price > state.Balance : row.Count <= 0;
             var order = new Button { Text = Loc.GetString("dh-supply-ui-order"), Disabled = unavailable || !state.HasElevator };
             order.OnPressed += _ => OnOrder?.Invoke(id);
             line.AddChild(order);
             _list.AddChild(line);
         }
+
+        if (_list.ChildCount == 0)
+            _list.AddChild(DHNavalPlot.Readout(Loc.GetString("dh-requisition-ui-nothing")));
     }
 }

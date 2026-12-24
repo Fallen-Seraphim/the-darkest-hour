@@ -8,11 +8,11 @@
         <BoxContainer Orientation="Horizontal">
             <Label Name="Header" Text="{Loc 'dh-lobby-file-header'}" FontColorOverride="#E3A440"
                    StyleClasses="LabelBig" HorizontalExpand="True" />
-            <Label Name="FileNumber" FontColorOverride="#9C7A45" VAlign="Center" />
+            <Label Name="FileNumber" FontColorOverride="#8AB6CA" VAlign="Center" />
         </BoxContainer>
         <PanelContainer MinSize="0 1">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
+                <gfx:StyleBoxFlat BackgroundColor="#364E60" />
             </PanelContainer.PanelOverride>
         </PanelContainer>
         <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="10"
@@ -38,15 +38,15 @@
                 <Button Name="NextButton" Access="Public" Text="▶" MinSize="48 48"
                         ToolTip="{Loc 'dh-lobby-file-next'}" VerticalAlignment="Center" />
             </BoxContainer>
-            <Label Name="SlotLabel" FontColorOverride="#9C7A45" HorizontalAlignment="Center" />
+            <Label Name="SlotLabel" FontColorOverride="#8AB6CA" HorizontalAlignment="Center" />
             <GridContainer Name="Fields" Columns="2" HorizontalExpand="True" HSeparationOverride="16" VSeparationOverride="6">
-                <Label Text="{Loc 'dh-lobby-file-name'}" FontColorOverride="#9C7A45" MinWidth="180" />
-                <Label Name="NameValue" FontColorOverride="#F0C470" ClipText="True" HorizontalExpand="True" />
-                <Label Text="{Loc 'dh-lobby-file-age'}" FontColorOverride="#9C7A45" />
+                <Label Text="{Loc 'dh-lobby-file-name'}" FontColorOverride="#8AB6CA" MinWidth="180" />
+                <Label Name="NameValue" FontColorOverride="#DCE4E8" ClipText="True" HorizontalExpand="True" />
+                <Label Text="{Loc 'dh-lobby-file-age'}" FontColorOverride="#8AB6CA" />
                 <Label Name="AgeValue" FontColorOverride="#E3A440" />
-                <Label Text="{Loc 'dh-lobby-file-birthplace'}" FontColorOverride="#9C7A45" />
+                <Label Text="{Loc 'dh-lobby-file-birthplace'}" FontColorOverride="#8AB6CA" />
                 <Label Name="BirthplaceValue" FontColorOverride="#E3A440" ClipText="True" HorizontalExpand="True" />
-                <Label Text="{Loc 'dh-lobby-file-playtime'}" FontColorOverride="#9C7A45" />
+                <Label Text="{Loc 'dh-lobby-file-playtime'}" FontColorOverride="#8AB6CA" />
                 <Label Name="PlaytimeValue" FontColorOverride="#E3A440" />
             </GridContainer>
             <!-- Spacer keeps the edit button pinned to the bottom of the preview panel. -->
@@ -54,7 +54,7 @@
             <Button Name="CharacterSetup" Text="{Loc 'dh-lobby-file-edit'}" MinSize="0 48" />
         </BoxContainer>
         <Label Name="Unloaded" Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}"
-               FontColorOverride="#9C7A45" />
+               FontColorOverride="#8AB6CA" />
         <Label Name="Footer" FontColorOverride="#7A6238" />
     </BoxContainer>
 </Control>

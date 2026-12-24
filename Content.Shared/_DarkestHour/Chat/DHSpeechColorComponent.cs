@@ -16,6 +16,7 @@ public sealed partial class DHSpeechColorComponent : Component
 
 public static class DHSpeechColors
 {
+    public static readonly Color Expedition = Color.FromHex("#B8BDC5");
     public static readonly Color Republic = Color.FromHex("#6FE08A");
     public static readonly Color Empire = Color.FromHex("#FFB02E");
     public static readonly Color Police = Color.FromHex("#B9C0C8");

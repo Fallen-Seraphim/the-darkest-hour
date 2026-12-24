@@ -1,5 +1,5 @@
 # DarkestHour: версии оружия сторон (решение автора 2026-12-04, по образцу RuCM/RMC-14): марксманская и карабин.
-# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там. Спрайт — от основной винтовки.
+# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там. Спрайты — Tools/_DarkestHour/weapons/armoury.py.
 
 - type: entity
   parent: DHWeaponRifleRARM111
@@ -16,6 +16,12 @@
     maxAngle: 24
   - type: DHGunDamageMultiplier
     multiplier: 1.2
+  - type: Item
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1d_inhands.rsi
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1d.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1d_inhands.rsi
 
 - type: entity
   parent: DHWeaponRifleRARM111
@@ -31,6 +37,11 @@
     multiplier: 0.9
   - type: Item
     size: Large
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1k_inhands.rsi
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1k.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/rar_m11_1k_inhands.rsi
 
 - type: entity
   parent: DHWeaponRifleIR17
@@ -47,6 +58,12 @@
     maxAngle: 22
   - type: DHGunDamageMultiplier
     multiplier: 1.2
+  - type: Item
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17d_inhands.rsi
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17d.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17d_inhands.rsi
 
 - type: entity
   parent: DHWeaponRifleIR17
@@ -62,3 +79,8 @@
     multiplier: 0.9
   - type: Item
     size: Large
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17k_inhands.rsi
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17k.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/ir17k_inhands.rsi

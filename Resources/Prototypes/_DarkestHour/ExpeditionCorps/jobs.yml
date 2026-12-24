@@ -5,7 +5,7 @@
   id: DHExpeditionCorps
   name: dh-department-expedition-corps
   description: dh-department-expedition-corps-description
-  color: "#8fb35a"
+  color: "#B8BDC5"
   weight: 80
   dhMode: dh-jobs-mode-distress
   dhModeOrder: 3
@@ -17,10 +17,10 @@
   roles:
   - DHEKPlatoonCommander
   - DHEKSergeant
+  - DHEKWeaponsSpecialist
   - DHEKRifleman
   - DHEKMachinegunner
   - DHEKMedic
-  - DHEKFlamer
   - DHEKEngineer
   - DHEKQuartermaster
   - DHEKPilot
@@ -50,13 +50,25 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 3
-  startingGear: DHEKPlatoonCommanderGear
+  startingGear: DHEKPlatoonCommanderServiceGear
   icon: JobIconDHEKPlatoonCommander
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
   - DHExpeditionCorpsSupply
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncColonel:
+    - !type:RoleTimeRequirement
+      role: JobDHEKPlatoonCommander
+      time: 360000 # 100 ч
+    DHRankOncMajor:
+    - !type:RoleTimeRequirement
+      role: JobDHEKPlatoonCommander
+      time: 108000 # 30 ч
+    DHRankOncCaptain: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKPlatoonCommander
@@ -65,8 +77,8 @@
   parent: JobIcon
   id: JobIconDHEKPlatoonCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_platoon_commander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKPlatoonCommander
   jobName: dh-job-ek-platoon-commander-name
 
 - type: entity
@@ -95,8 +107,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_platoon_commander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKPlatoonCommander
 
 - type: job
   id: DHEKSergeant
@@ -113,13 +125,21 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHEKSergeantGear
+  startingGear: DHEKSergeantServiceGear
   icon: JobIconDHEKSergeant
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
   - DHExpeditionCorpsSupply
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncMaster:
+    - !type:RoleTimeRequirement
+      role: JobDHEKSergeant
+      time: 90000 # 25 ч
+    DHRankOncSergeant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKSergeant
@@ -128,8 +148,8 @@
   parent: JobIcon
   id: JobIconDHEKSergeant
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_sergeant
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKSergeant
   jobName: dh-job-ek-sergeant-name
 
 - type: entity
@@ -150,8 +170,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_sergeant
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKSergeant
 
 - type: job
   id: DHEKRifleman
@@ -165,11 +185,23 @@
       skills:
         DHSkillMedical: 1
         DHSkillEngineering: 1
-  startingGear: DHEKRiflemanGear
+  startingGear: DHEKRiflemanServiceGear
   icon: JobIconDHEKRifleman
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKRifleman
+      time: 180000 # 50 ч
+    DHRankOncTrooper:
+    - !type:RoleTimeRequirement
+      role: JobDHEKRifleman
+      time: 36000 # 10 ч
+    DHRankOncRecruit: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKRifleman
@@ -178,8 +210,8 @@
   parent: JobIcon
   id: JobIconDHEKRifleman
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_rifleman
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKRifleman
   jobName: dh-job-ek-rifleman-name
 
 - type: entity
@@ -202,8 +234,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_rifleman
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKRifleman
 
 - type: job
   id: DHEKMachinegunner
@@ -221,11 +253,23 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionSuppressiveFire ]
       mountDelayMultiplier: 0.5
-  startingGear: DHEKMachinegunnerGear
+  startingGear: DHEKMachinegunnerServiceGear
   icon: JobIconDHEKMachinegunner
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMachinegunner
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMachinegunner
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKMachinegunner
@@ -234,8 +278,8 @@
   parent: JobIcon
   id: JobIconDHEKMachinegunner
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_machinegunner
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKMachinegunner
   jobName: dh-job-ek-machinegunner-name
 
 - type: entity
@@ -256,8 +300,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_machinegunner
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKMachinegunner
 
 - type: job
   id: DHEKMedic
@@ -272,11 +316,23 @@
         DHSkillMedical: 3
         DHSkillSurgery: 2
         DHSkillEngineering: 1
-  startingGear: DHEKMedicGear
+  startingGear: DHEKMedicServiceGear
   icon: JobIconDHEKMedic
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMedic
+      time: 180000 # 50 ч
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKMedic
+      time: 90000 # 25 ч
+    DHRankOncSenior: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKMedic
@@ -285,8 +341,8 @@
   parent: JobIcon
   id: JobIconDHEKMedic
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_medic
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKMedic
   jobName: dh-job-ek-medic-name
 
 - type: entity
@@ -307,8 +363,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_medic
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKMedic
 
 - type: job
   id: DHEKFlamer
@@ -326,11 +382,23 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionFireWall ]
       heatDamageMultiplier: 0.5
-  startingGear: DHEKFlamerGear
+  startingGear: DHEKFlamerServiceGear
   icon: JobIconDHEKFlamer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKFlamer
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKFlamer
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKFlamer
@@ -339,8 +407,8 @@
   parent: JobIcon
   id: JobIconDHEKFlamer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_flamer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKFlamer
   jobName: dh-job-ek-flamer-name
 
 - type: entity
@@ -361,8 +429,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_flamer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKFlamer
 
 - type: job
   id: DHEKEngineer
@@ -378,11 +446,23 @@
         DHSkillEngineering: 2
         DHSkillDemolitions: 3
         DHSkillHeavyWeapons: 1
-  startingGear: DHEKEngineerGear
+  startingGear: DHEKEngineerServiceGear
   icon: JobIconDHEKEngineer
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEngineer
+      time: 180000 # 50 ч
+    DHRankOncSenior:
+    - !type:RoleTimeRequirement
+      role: JobDHEKEngineer
+      time: 36000 # 10 ч
+    DHRankOncTrooper: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKEngineer
@@ -391,8 +471,8 @@
   parent: JobIcon
   id: JobIconDHEKEngineer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_engineer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKEngineer
   jobName: dh-job-ek-engineer-name
 
 - type: entity
@@ -415,8 +495,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_engineer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKEngineer
 
 - type: job
   id: DHEKQuartermaster
@@ -431,13 +511,21 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
-  startingGear: DHEKQuartermasterGear
+  startingGear: DHEKQuartermasterServiceGear
   icon: JobIconDHEKQuartermaster
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
   - DHExpeditionCorpsCommand
   - DHExpeditionCorpsSupply
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncMaster:
+    - !type:RoleTimeRequirement
+      role: JobDHEKQuartermaster
+      time: 90000 # 25 ч
+    DHRankOncSergeant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKQuartermaster
@@ -446,8 +534,8 @@
   parent: JobIcon
   id: JobIconDHEKQuartermaster
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_quartermaster
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKQuartermaster
   jobName: dh-job-ek-quartermaster-name
 
 - type: entity
@@ -468,8 +556,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_quartermaster
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKQuartermaster
 
 - type: job
   id: DHEKPilot
@@ -484,11 +572,23 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillPiloting: 3
-  startingGear: DHEKPilotGear
+  startingGear: DHEKPilotServiceGear
   icon: JobIconDHEKPilot
   supervisors: dh-job-ek-supervisors
   access:
   - DHExpeditionCorps
+  # ranks: build_ranks.py
+  ranks:
+    DHRankOncSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHEKPilot
+      time: 180000 # 50 ч
+    DHRankOncCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHEKPilot
+      time: 90000 # 25 ч
+    DHRankOncSenior: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHEKPilot
@@ -497,8 +597,8 @@
   parent: JobIcon
   id: JobIconDHEKPilot
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: ek_pilot
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHEKPilot
   jobName: dh-job-ek-pilot-name
 
 - type: entity
@@ -521,8 +621,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_pilot
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKPilot
 
 - type: entity
   parent: SpawnPointJobBase
@@ -541,5 +641,5 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: ek_rifleman
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHEKArtillerist

@@ -20,7 +20,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/5.56x45mm/5.56x45mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -92,7 +92,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/5.56x45mm/5.56x45mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2medium.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -164,7 +164,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x39mm/7.62x39mm_cap_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2short.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -236,7 +236,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x39mm/dp29.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2t.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -308,7 +308,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x51mm/7.62x51mm_cap_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2e.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -380,7 +380,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/6.35x40mm_caseless/6.35x40mm_caseless_rifle_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/fs2r.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -428,7 +428,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x51mm/7.62x51mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/ds3.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -476,7 +476,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/12.7x99mm/12.7x99mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/ds3r.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -524,10 +524,16 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/357_magnum/357_magnum_pistol_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/abz9.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
   - type: Appearance
 - type: entity
   parent: DHMagazineABZ9Base
@@ -566,7 +572,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_smg_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/9x19.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -622,7 +628,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/5.56x45mm/5.56x45mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/lavr55.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -686,7 +692,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x51mm/7.62x51mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/lavr61.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -750,7 +756,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_smg_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/lavsmg23.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -814,7 +820,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x51mm/7.62x51mm_cap_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/lavr90.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]

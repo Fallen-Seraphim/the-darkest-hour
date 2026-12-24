@@ -85,6 +85,7 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public Dictionary<DHAssaultFaction, int> Tickets = new()
     {
+        { DHAssaultFaction.Expedition, 20 },
         { DHAssaultFaction.Republic, 15 },
         { DHAssaultFaction.Empire, 25 },
     };
@@ -93,6 +94,7 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public Dictionary<DHAssaultFaction, TimeSpan> WaveInterval = new()
     {
+        { DHAssaultFaction.Expedition, TimeSpan.FromMinutes(5) },
         { DHAssaultFaction.Republic, TimeSpan.FromMinutes(6) },
         { DHAssaultFaction.Empire, TimeSpan.FromMinutes(5) },
     };
@@ -109,6 +111,7 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public Dictionary<DHAssaultFaction, ProtoId<JobPrototype>> ReinforcementJob = new()
     {
+        { DHAssaultFaction.Expedition, "DHEKRifleman" },
         { DHAssaultFaction.Republic, "DHGarrisonRifleman" },
         { DHAssaultFaction.Empire, "DHMarineRifleman" },
     };
@@ -145,6 +148,16 @@ public sealed partial class DHAssaultRuleComponent : Component
 
     [DataField]
     public DHAssaultOutcome Outcome = DHAssaultOutcome.None;
+    public DHAssaultFaction Attacker = DHAssaultFaction.Empire;
+    public DHAssaultFaction Defender = DHAssaultFaction.Republic;
+
+    // Legacy outcomes encode the assaulting and defending sides respectively.
+    public DHAssaultFaction? Winner => Outcome switch
+    {
+        DHAssaultOutcome.ImperialMajor or DHAssaultOutcome.ImperialMinor => Attacker,
+        DHAssaultOutcome.RepublicMajor or DHAssaultOutcome.RepublicMinor => Defender,
+        _ => null,
+    };
 
     [DataField]
     public bool SampleExtracted;

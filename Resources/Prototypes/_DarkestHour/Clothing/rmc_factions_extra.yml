@@ -65,9 +65,10 @@
   description: "PMC commando fatigues of the Imperial Marine Corps."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_commando.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformcommando.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_commando.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformcommando.rsi
 
 - type: entity
   parent: ClothingHandsGlovesCombat
@@ -153,9 +154,10 @@
   description: "Patrol field cap of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/jh_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headjhcap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/jh_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headjhcap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -241,9 +243,10 @@
   description: "Desert patrol cap of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/desert_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headdesertcap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/desert_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headdesertcap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -362,9 +365,10 @@
   description: "Standard jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/marine_standard_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformstandardjungle.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/marine_standard_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformstandardjungle.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -373,9 +377,10 @@
   description: "Medic jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/marine_medic_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformmedicjungle.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/marine_medic_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformmedicjungle.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -384,9 +389,10 @@
   description: "Engineer jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/marine_engineer_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformengineerjungle.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/marine_engineer_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformengineerjungle.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -395,9 +401,10 @@
   description: "Tanker jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/marine_tanker_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformtankerjungle.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/marine_tanker_jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformtankerjungle.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -417,9 +424,10 @@
   description: "Medic cap (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medic_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headmediccap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medic_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headmediccap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -428,9 +436,10 @@
   description: "Engineer cap (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/engineer_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headengineercap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/engineer_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headengineercap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -527,20 +536,22 @@
   description: "Prodigy shirt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/prodigy_shirt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformshirt.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/prodigy_shirt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformshirt.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestWebbing
   id: DHOncClothingOuterExternalWebbing
   name: "ONC Prodigy external webbing"
   description: "External webbing (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerexternalwebbing.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerexternalwebbing.rsi
 
 - type: entity
   parent: ClothingOuterBase
@@ -565,15 +576,16 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_jacket.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMedical
   id: DHOncClothingOuterMedicalVest
   name: "ONC Prodigy medical vest"
   description: "Medical vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outermedicalvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outermedicalvest.rsi
 
 - type: entity
   parent: ClothingOuterBase
@@ -598,103 +610,112 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/scientist_coat.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestGeneral
   id: DHOncClothingOuterBlackGeneralVest
   name: "ONC Prodigy black general vest"
   description: "Black general vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_general_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackgeneralvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_general_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackgeneralvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestGeneral
   id: DHOncClothingOuterGreenGeneralVest
   name: "ONC Prodigy green general vest"
   description: "Green general vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_general_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreengeneralvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_general_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreengeneralvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMagazine
   id: DHOncClothingOuterBlackMagazineVest
   name: "ONC Prodigy black magazine vest"
   description: "Black magazine vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_magazine_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackmagazinevest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_magazine_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackmagazinevest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMagazine
   id: DHOncClothingOuterGreenMagazineVest
   name: "ONC Prodigy green magazine vest"
   description: "Green magazine vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_magazine_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreenmagazinevest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_magazine_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreenmagazinevest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestHandgun
   id: DHOncClothingOuterBlackSidearmVest
   name: "ONC Prodigy black sidearm vest"
   description: "Black sidearm vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblacksidearmvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblacksidearmvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestHandgun
   id: DHOncClothingOuterGreenSidearmVest
   name: "ONC Prodigy green sidearm vest"
   description: "Green sidearm vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreensidearmvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreensidearmvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMedical
   id: DHOncClothingOuterAttachMedicalVest
   name: "ONC Prodigy medical attachment vest"
   description: "Medical attachment vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/attach_medical_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerattachmedicalvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/attach_medical_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerattachmedicalvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestTool
   id: DHOncClothingOuterCtToolVest
   name: "ONC Prodigy cT tool vest"
   description: "CT tool vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/ct_tool_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outercttoolvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/ct_tool_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outercttoolvest.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestWebbing
   id: DHOncClothingOuterPointmanVest
   name: "ONC Prodigy pointman armor vest"
   description: "Pointman armor vest (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/pointman_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerpointmanvest.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/pointman_vest.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerpointmanvest.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -703,9 +724,10 @@
   description: "Jeans (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/jeans.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformjeans.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/jeans.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformjeans.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -714,9 +736,10 @@
   description: "White shirt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/white_shirt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformwhiteshirt.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/white_shirt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformwhiteshirt.rsi
 
 - type: entity
   parent: ClothingMaskPullableBase
@@ -785,100 +808,100 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_satchel.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltGrenade
   id: DHOncClothingBeltGrenadeBelt
   name: "ONC Prodigy grenade belt"
   description: "Grenade belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/grenade_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgrenade.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/grenade_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgrenade.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltHandgun
   id: DHOncClothingBeltHandgunBelt
   name: "ONC Prodigy handgun belt"
   description: "Handgun belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/handgun_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belthandgun.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/handgun_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belthandgun.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltMagazine
   id: DHOncClothingBeltMagazineBelt
   name: "ONC Prodigy magazine belt"
   description: "Magazine belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/magazine_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmagazine.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/magazine_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmagazine.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltTool
   id: DHOncClothingBeltToolBelt
   name: "ONC Prodigy tool belt"
   description: "Tool belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/tool_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belttool.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/tool_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belttool.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltGrenade
   id: DHOncClothingBeltSlGrenadeBelt
   name: "ONC Prodigy sL grenade belt"
   description: "SL grenade belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sl_grenade_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgrenade.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sl_grenade_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgrenade.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltSword
   id: DHOncClothingBeltSwordBelt
   name: "ONC Prodigy sword belt"
   description: "Sword belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sword_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltsword.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sword_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltsword.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltMedical
   id: DHOncClothingBeltMedicalBelt
   name: "ONC Prodigy medical belt"
   description: "Medical belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmedical.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmedical.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltGeneral
   id: DHOncClothingBeltGeneralBelt
   name: "ONC Prodigy general belt"
   description: "General belt (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/general_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgeneral.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/general_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltgeneral.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -947,81 +970,88 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_armor_snow.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchGeneral
   id: DHOncClothingOuterUniformPouch
   name: "ONC Prodigy uniform pouch"
   description: "Uniform pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/uniform_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outeruniformpouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/uniform_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outeruniformpouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchGeneral
   id: DHOncClothingOuterBlackDropPouch
   name: "ONC Prodigy black drop pouch"
   description: "Black drop pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_drop_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackdroppouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_drop_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackdroppouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchGeneral
   id: DHOncClothingOuterGreenDropPouch
   name: "ONC Prodigy green drop pouch"
   description: "Green drop pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_drop_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreendroppouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_drop_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreendroppouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchMagazine
   id: DHOncClothingOuterBlackMagLegPouch
   name: "ONC Prodigy black mag leg pouch"
   description: "Black mag leg pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_mag_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackmaglegpouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_mag_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblackmaglegpouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchMagazine
   id: DHOncClothingOuterGreenMagLegPouch
   name: "ONC Prodigy green mag leg pouch"
   description: "Green mag leg pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_mag_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreenmaglegpouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_mag_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreenmaglegpouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchHandgun
   id: DHOncClothingOuterBlackSidearmLegPouch
   name: "ONC Prodigy black sidearm leg pouch"
   description: "Black sidearm leg pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblacksidearmlegpouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerblacksidearmlegpouch.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterPouchHandgun
   id: DHOncClothingOuterGreenSidearmLegPouch
   name: "ONC Prodigy green sidearm leg pouch"
   description: "Green sidearm leg pouch (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreensidearmlegpouch.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_leg_pouch.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outergreensidearmlegpouch.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -1041,9 +1071,10 @@
   description: "Security cap (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headseccap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headseccap.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -1052,9 +1083,10 @@
   description: "Security fatigues (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_fatigues.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformsecfatigues.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_fatigues.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformsecfatigues.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -1107,9 +1139,10 @@
   description: "ART fatigues (Prodigy)."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/art_partfatigues.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformartpartfatigues.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/art_partfatigues.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformartpartfatigues.rsi
 
 - type: entity
   parent: ClothingHeadBase

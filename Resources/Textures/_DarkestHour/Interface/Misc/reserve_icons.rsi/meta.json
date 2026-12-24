@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "The Darkest Hour reserve insignia",
+  "size": {
+    "x": 8,
+    "y": 8
+  },
+  "states": [
+    {
+      "name": "DHReserveGuardCommander"
+    },
+    {
+      "name": "DHReserveGuardMedic"
+    },
+    {
+      "name": "DHReserveGuardSpecialist"
+    },
+    {
+      "name": "DHReserveGuardGunner"
+    },
+    {
+      "name": "DHReserveGuardRifleman"
+    },
+    {
+      "name": "DHReserveLavCommander"
+    },
+    {
+      "name": "DHReserveLavMedic"
+    },
+    {
+      "name": "DHReserveLavTechnician"
+    },
+    {
+      "name": "DHReserveLavSpecialist"
+    },
+    {
+      "name": "DHReserveLavRifleman"
+    },
+    {
+      "name": "DHReserveRaidCommander"
+    },
+    {
+      "name": "DHReserveRaidMedic"
+    },
+    {
+      "name": "DHReserveRaidTechnician"
+    },
+    {
+      "name": "DHReserveRaidSpecialist"
+    },
+    {
+      "name": "DHReserveRaidGunner"
+    },
+    {
+      "name": "DHReserveRaidRifleman"
+    }
+  ]
+}

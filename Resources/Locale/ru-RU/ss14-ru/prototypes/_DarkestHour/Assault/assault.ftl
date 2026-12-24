@@ -15,7 +15,7 @@ ent-DHRiftSupercapacitorShip = суперконденсатор разрыва
 
 ent-DHDogtagsGarrisonCommander = жетоны
     .desc = Пара штампованных металлических жетонов на цепочке.
-    .suffix = Гарнизон, командир базы
+    .suffix = Гарнизон, командующий офицер
 
 ent-DHDogtagsGarrisonOfficer = жетоны
     .desc = Пара штампованных металлических жетонов на цепочке.

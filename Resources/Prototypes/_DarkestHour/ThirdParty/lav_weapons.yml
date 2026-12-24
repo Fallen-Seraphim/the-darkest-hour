@@ -137,11 +137,16 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x39mm/pk_box.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/lavmg14.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
-    color: "#9c8acb" # фиолетовый LA-V
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
   - type: Appearance
 
 - type: entity

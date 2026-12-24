@@ -5,7 +5,7 @@
 - ещё два уровня — только над «Зоной вылета 1» (палуба с вырезом под кабину «Мидуэя» и галерея над ней),
   над остальным кораблём — крыша;
 - светлые переборки (ОНК — белый и серый), точки появления должностей ЭК;
-- мини-карго: консоль снабжения корпуса и грузовой лифт (DHEKCargoLift) вместо снабжения «Осады»;
+- снабжение: консоль снабжения корпуса и грузовой лифт (DHEKCargoLift);
 - в кают-компании — пульт кобальтовой торпеды.
 
 Запуск из корня репозитория:  python3 Tools/_DarkestHour/distress/build_onk_carrier.py
@@ -360,12 +360,13 @@ put('Rack', mx0 + 2, my0)
 # --- карго
 x0, y0, x1, y1 = ibox('cargo')
 ex, ey = x0 + 5, (y0 + y1) // 2
-# ОНК: мини-карго — заказы с консоли корпуса поднимаются из трюма грузовым лифтом.
+# ОНК: снабжение — заказы с консоли корпуса поднимаются из трюма грузовым лифтом.
 put('DHEKCargoLift', ex, ey)
 for dx, dy in ((4, -3), (4, 3), (-3, -3), (-3, 3), (5, 0)):   # погрузчик у грузового лифта
     if put('DHPowerLoader', ex + dx, ey + dy):
         break
 put('DHEKComputerCargoOrders', ex + 5, ey + 3, FACE['S'])
+put('DHComputerRequisitionsExpedition', ex + 6, ey + 3, FACE['S'])
 put('ChairOfficeDark', ex + 5, ey + 2, FACE['N'])
 spawn('SpawnPointDHEKQuartermaster', [(ex + 4, ey + 1), (ex + 6, ey + 1)], 1)
 for i in range(4):
@@ -822,11 +823,9 @@ def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=
     by_proto = {}
     for proto, x, y, rot in ents:
         by_proto.setdefault(proto, []).append((x, y, rot))
-    cargo_lift_uid = None
     if level == 0:
         assert len(by_proto.get('DHEKCargoLift', ())) == 1
         assert len(by_proto.get('DHEKComputerCargoOrders', ())) == 1
-        cargo_lift_uid = 2 + sum(len(by_proto[p]) for p in sorted(by_proto) if p < 'DHEKCargoLift')
     uid = 2
     for proto in sorted(by_proto):
         w('- proto: %s' % proto)
@@ -839,12 +838,6 @@ def write(level, path, name, carrier, roof_tiles=None, roof_ents=(), roof_flags=
                 w('      rot: %r rad' % rot)
             w('      pos: %s,%s' % (x + 0.5, y + 0.5))
             w('      parent: 1')
-            if proto == 'DHEKComputerCargoOrders' and cargo_lift_uid is not None:
-                w('    - type: DeviceLinkSource')
-                w('      linkedPorts:')
-                w('        %d:' % cargo_lift_uid)
-                w('        - - OrderSender')
-                w('          - OrderReceiver')
             uid += 1
     w('...')
     text = '\n'.join(lines) + '\n'

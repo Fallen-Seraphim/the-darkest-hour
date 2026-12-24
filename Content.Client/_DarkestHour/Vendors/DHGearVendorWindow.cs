@@ -25,12 +25,14 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
     private DHGearVendorUserState? _state;
     private readonly BoxContainer _list = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
 
-    private static readonly Color HeaderColor = Color.FromHex("#d6c38f");
-    private static readonly Color DimColor = Color.FromHex("#8a8a8a");
+    private readonly LineEdit _search = new() { HorizontalExpand = true };
+    private readonly Button _available = new() { ToggleMode = true };
+    private static readonly Color HeaderColor = DHNavalPlot.Cyan;
+    private static readonly Color DimColor = Color.FromHex("#ABC0CF");
     // CMU-style framed option groups
-    private static readonly Color SectionBg = Color.FromHex("#1a1c1e");
-    private static readonly Color SectionBorder = Color.FromHex("#4a5540");
-    private static readonly Color EntryBg = Color.FromHex("#22262a");
+    private static readonly Color SectionBg = DHNavalPlot.Chassis;
+    private static readonly Color SectionBorder = DHNavalPlot.Hairline;
+    private static readonly Color EntryBg = DHNavalPlot.PanelWell;
     private static readonly Color EntryBorder = Color.FromHex("#3a4048");
 
     public DHGearVendorWindow()
@@ -40,7 +42,17 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
         MinSize = new System.Numerics.Vector2(560, 640);
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Margin = new Thickness(8) };
         scroll.AddChild(_list);
-        Contents.AddChild(scroll);
+        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        var filters = new BoxContainer { Margin = new Thickness(8, 6, 8, 0), SeparationOverride = 6 };
+        _search.PlaceHolder = Loc.GetString("dh-kit-search");
+        _available.Text = Loc.GetString("dh-kit-available");
+        _search.OnTextChanged += _ => Rebuild();
+        _available.OnToggled += _ => Rebuild();
+        filters.AddChild(_search);
+        filters.AddChild(_available);
+        root.AddChild(filters);
+        root.AddChild(scroll);
+        Contents.AddChild(root);
     }
 
     public void SetVendor(DHGearVendorComponent vendor)
@@ -67,6 +79,7 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
             return;
         }
 
+        var query = _search.Text.Trim();
         var sprites = _entMan.System<SpriteSystem>();
 
         for (var s = 0; s < _vendor.Sections.Count && s < _state.Sections.Count; s++)
@@ -107,7 +120,7 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
             {
                 var entry = section.Entries[e];
                 var entryState = sectionState.Entries[e];
-                if (!entryState.Allowed)
+                if (!entryState.Allowed || _available.Pressed && (left == 0 || entryState.Stock == 0))
                     continue;
 
                 var line = new BoxContainer
@@ -151,7 +164,12 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
                     continue;
                 }
 
-                text.AddChild(new Label { Text = name, ClipText = true });
+                if (!name.Contains(query, StringComparison.OrdinalIgnoreCase) &&
+                    details?.Contains(query, StringComparison.OrdinalIgnoreCase) != true &&
+                    !Loc.GetString(section.Name).Contains(query, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                text.AddChild(new Label { Text = name, ClipText = true, ToolTip = name });
                 if (details != null)
                 {
                     var detailsLabel = new RichTextLabel { HorizontalExpand = true };
@@ -190,6 +208,9 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
                 sectionBox.AddChild(entryPanel);
             }
 
+            if (sectionBox.ChildCount == 2)
+                continue;
+
             var frame = new PanelContainer
             {
                 HorizontalExpand = true,
@@ -203,6 +224,9 @@ public sealed partial class DHGearVendorWindow : DefaultWindow
             frame.AddChild(sectionBox);
             _list.AddChild(frame);
         }
+
+        if (_list.ChildCount == 0)
+            _list.AddChild(new Label { Text = Loc.GetString("dh-kit-empty"), FontColorOverride = DimColor });
     }
 
     private IEnumerable<string> DescribeSet(ThiefBackpackSetPrototype set)

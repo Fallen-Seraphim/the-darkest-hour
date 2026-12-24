@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original TDH armoury pixel art, using the TDH weapon pose templates and attachment masters.",
+  "size": {
+    "x": 64,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "base"
+    },
+    {
+      "name": "bolt-open"
+    },
+    {
+      "name": "mag-0"
+    },
+    {
+      "name": "vgrip"
+    },
+    {
+      "name": "agrip"
+    },
+    {
+      "name": "optic2x"
+    },
+    {
+      "name": "optic4x"
+    },
+    {
+      "name": "bipod"
+    },
+    {
+      "name": "compensator"
+    },
+    {
+      "name": "flashhider"
+    },
+    {
+      "name": "handstop"
+    },
+    {
+      "name": "laser"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "longbarrel"
+    },
+    {
+      "name": "muzzlebrake"
+    },
+    {
+      "name": "optic3x"
+    },
+    {
+      "name": "opticholo"
+    },
+    {
+      "name": "suppressed"
+    }
+  ]
+}

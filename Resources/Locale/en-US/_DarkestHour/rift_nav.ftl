@@ -38,6 +38,6 @@ dh-rift-nav-ready-rift = READY · rift equipment
 dh-system-map-legend = ★ body · ◆ ship · ─ orbit · ✦ shell · ··· transit
 dh-rift-nav-no-shuttle = This computer is not on a ship.
 dh-rift-nav-no-map = The rift cannot be anchored in that system.
-dh-rift-nav-exit-body = The exit point is inside {$body}.
+dh-rift-nav-exit-body = The exit point is inside {$body} or too close to its surface.
 dh-rift-nav-exit-radiation = The exit point is in the radiation zone of {$body}.
 dh-rift-nav-exit-blocked = The exit point is blocked.

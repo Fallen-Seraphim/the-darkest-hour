@@ -1,0 +1,11 @@
+dh-music-title = Music player
+dh-music-all = All albums
+dh-music-stars = Favorites
+dh-music-mix = Shuffle
+dh-music-loop = Repeat
+dh-music-volume = Music
+dh-music-button = Player
+dh-music-previous = Previous track
+dh-music-next = Next track
+dh-music-empty = Use the star to add favorites
+dh-music-off = Playback off

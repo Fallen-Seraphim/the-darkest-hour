@@ -66,3 +66,10 @@
   id: DHWeaponFlamerRepublic
   name: RFL-M-13 incinerator
   description: A Republican Army Corps incinerator with a high-pressure pump and a long nozzle. Throws burning fuel twice as far as a civilian unit. Alt-click to light the pilot flame.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/rfl13.rsi
+  - type: Item
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/rfl13.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/rfl13.rsi

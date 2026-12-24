@@ -1,0 +1,105 @@
+- type: dhSupplyNode
+  id: DHNodeEmpireWaveReserve
+  faction: Empire
+  branch: dh-command-branch-deployment
+  name: dh-reserve-reserve
+  description: dh-reserve-reserve-desc
+  tier: 1
+  slot: 0
+  cost: 80
+  reserveTickets: 5
+
+- type: dhSupplyNode
+  id: DHNodeEmpireMobilize
+  faction: Empire
+  branch: dh-command-branch-deployment
+  name: dh-reserve-mobilize
+  description: dh-reserve-mobilize-desc
+  tier: 2
+  slot: 0
+  cost: 150
+  requires: [ DHNodeEmpireWaveReserve ]
+  reserveTickets: 10
+
+- type: dhSupplyNode
+  id: DHNodeEmpireSpecial
+  faction: Empire
+  branch: dh-command-branch-deployment
+  name: dh-reserve-empire
+  description: dh-reserve-empire-desc
+  tier: 2
+  slot: 1
+  cost: 240
+  requires: [ DHNodeEmpireWaveReserve ]
+  specialDeployment: true
+
+- type: dhSupplyNode
+  id: DHNodeRepublicWaveReserve
+  faction: Republic
+  branch: dh-command-branch-deployment
+  name: dh-reserve-reserve
+  description: dh-reserve-reserve-desc
+  tier: 1
+  slot: 0
+  cost: 80
+  reserveTickets: 5
+
+- type: dhSupplyNode
+  id: DHNodeRepublicMobilize
+  faction: Republic
+  branch: dh-command-branch-deployment
+  name: dh-reserve-mobilize
+  description: dh-reserve-mobilize-desc
+  tier: 2
+  slot: 0
+  cost: 150
+  requires: [ DHNodeRepublicWaveReserve ]
+  reserveTickets: 10
+
+- type: dhSupplyNode
+  id: DHNodeRepublicSpecial
+  faction: Republic
+  branch: dh-command-branch-deployment
+  name: dh-reserve-republic
+  description: dh-reserve-republic-desc
+  tier: 2
+  slot: 1
+  cost: 240
+  requires: [ DHNodeRepublicWaveReserve ]
+  specialDeployment: true
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionWaveReserve
+  faction: Expedition
+  branch: dh-command-branch-deployment
+  name: dh-reserve-reserve
+  description: dh-reserve-reserve-desc
+  tier: 1
+  slot: 0
+  cost: 80
+  reserveTickets: 5
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionMobilize
+  faction: Expedition
+  branch: dh-command-branch-deployment
+  name: dh-reserve-mobilize
+  description: dh-reserve-mobilize-desc
+  tier: 2
+  slot: 0
+  cost: 150
+  requires: [ DHNodeExpeditionWaveReserve ]
+  reserveTickets: 10
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionSpecial
+  faction: Expedition
+  branch: dh-command-branch-deployment
+  name: dh-reserve-expedition
+  description: dh-reserve-expedition-desc
+  tier: 2
+  slot: 1
+  cost: 240
+  requires: [ DHNodeExpeditionWaveReserve ]
+  specialDeployment: true
+

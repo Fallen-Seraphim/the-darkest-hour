@@ -47,6 +47,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);
+        InitHistorySearch(); // DarkestHour: client-side only.
     }
 
     private void OnTextEntered(LineEditEventArgs args)
@@ -70,6 +71,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         var color = msg.MessageColorOverride ?? msg.Channel.TextColor();
 
         AddLine(msg.WrappedMessage, color);
+        QueueSearch(); // DarkestHour: include incoming messages in an open search.
     }
 
     private void OnHighlightsUpdated(string highlights)
@@ -85,6 +87,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     public void Repopulate()
     {
         Contents.Clear();
+        QueueSearch(); // DarkestHour: clear stale results on history or filter changes.
 
         foreach (var message in _controller.History)
         {
@@ -108,12 +111,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
-        Contents.Clear();
-
-        foreach (var message in _controller.History)
-        {
-            OnMessageAdded(message.Item2);
-        }
+        Repopulate(); // DarkestHour: also refresh the search results.
 
         if (active)
         {
@@ -137,6 +135,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     public void Focus(ChatSelectChannel? channel = null)
     {
+        CloseHistorySearch(); // DarkestHour: chat hotkeys always return to live output.
         var input = ChatInput.Input;
         var selectStart = Index.End;
 
@@ -219,6 +218,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnFocusEnter(LineEditEventArgs args)
     {
+        CloseHistorySearch(); // DarkestHour: restore live output before typing.
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(true);
 
@@ -228,6 +228,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnFocusExit(LineEditEventArgs args)
     {
+        CloseHistorySearch(); // DarkestHour: restore live output before typing.
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);
 

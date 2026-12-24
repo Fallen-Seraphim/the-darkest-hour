@@ -286,6 +286,9 @@ public sealed partial class ChatUIController : UIController
 
         panel.PanelOverride = new StyleBoxFlat
         {
+            // DarkestHour: keep the outline in sync with the user's opacity setting.
+            BorderColor = Color.FromHex("#364E60").WithAlpha(opacity),
+            BorderThickness = new Thickness(1),
             BackgroundColor = color.WithAlpha(opacity)
         };
     }

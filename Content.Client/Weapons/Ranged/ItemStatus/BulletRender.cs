@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Resources;
+using Content.Client._DarkestHour.UI; // DarkestHour: ammunition indicators
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -176,10 +177,10 @@ public sealed class BulletRender : BaseBulletRenderer
         MinCountPerRow = MinCountPerRow
     };
 
-    private static readonly Color ColorA = Color.FromHex("#b68f0e");
-    private static readonly Color ColorB = Color.FromHex("#d7df60");
-    private static readonly Color ColorGoneA = Color.FromHex("#000000");
-    private static readonly Color ColorGoneB = Color.FromHex("#222222");
+    private static readonly Color ColorA = Color.FromHex("#5099B4");
+    private static readonly Color ColorB = DHNavalPlot.Cyan;
+    private static readonly Color ColorGoneA = DHNavalPlot.Hairline;
+    private static readonly Color ColorGoneB = Color.FromHex("#394859");
 
     private readonly Texture _bulletTiny;
     private readonly Texture _bulletNormal;
@@ -220,7 +221,7 @@ public sealed class BulletRender : BaseBulletRenderer
         if (spent)
             color = altColor ? ColorGoneA : ColorGoneB;
         else
-            color = altColor ? ColorA : ColorB;
+            color = Count <= Capacity * 0.2f ? DHNavalPlot.Amber : altColor ? ColorA : ColorB;
 
         var texture = _type == BulletType.Tiny ? _bulletTiny : _bulletNormal;
         handle.DrawTexture(texture, renderPos, color);
@@ -236,8 +237,7 @@ public sealed class BulletRender : BaseBulletRenderer
 
 public sealed class BatteryBulletRenderer : BaseBulletRenderer
 {
-    private static readonly Color ItemColor = Color.FromHex("#E00000");
-    private static readonly Color ItemColorGone = Color.Black;
+    private static readonly Color ItemColorGone = DHNavalPlot.Hairline;
 
     private const int SizeH = 10;
     private const int SizeV = 10;
@@ -257,7 +257,7 @@ public sealed class BatteryBulletRenderer : BaseBulletRenderer
 
     protected override void DrawItem(DrawingHandleScreen handle, Vector2 renderPos, bool spent, bool altColor)
     {
-        var color = spent ? ItemColorGone : ItemColor;
+        var color = spent ? ItemColorGone : DHNavalPlot.ReserveColor(Count, Capacity);
         handle.DrawRect(UIBox2.FromDimensions(renderPos, new Vector2(SizeH, SizeV)), color);
     }
 }

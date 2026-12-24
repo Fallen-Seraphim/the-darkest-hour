@@ -91,7 +91,7 @@
   id: Expedition
   faction: Expedition
   leaders: [ DHEKSergeant ]
-  spread: [ DHEKMedic, DHEKMachinegunner, DHEKWeaponsSpecialist, DHEKEngineer, DHEKFlamer ]
+  spread: [ DHEKMedic, DHEKMachinegunner, DHEKWeaponsSpecialist, DHEKEngineer ]
   members: [ DHEKRifleman ]
 
 - type: entity

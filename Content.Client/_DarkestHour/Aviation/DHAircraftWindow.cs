@@ -29,6 +29,8 @@ public sealed class DHAircraftWindow : DefaultWindow
     public event Action? OnDescend;
 
     private readonly Label _status = new();
+    private readonly DHReadoutBar _fuelGauge = new();
+    private readonly DHReadoutBar _hullGauge = new();
     private readonly Label _fuel = new();
     private readonly Label _integrity = new();
     private readonly Label _flares = new();
@@ -74,7 +76,9 @@ public sealed class DHAircraftWindow : DefaultWindow
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, Margin = new Thickness(6) };
         root.AddChild(_status);
         root.AddChild(_fuel);
+        root.AddChild(_fuelGauge);
         root.AddChild(_integrity);
+        root.AddChild(_hullGauge);
 
         var flares = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
         flares.AddChild(_flares);
@@ -172,6 +176,10 @@ public sealed class DHAircraftWindow : DefaultWindow
         var flying = airborne || inSpace || state.State == DHAircraftState.Pass;
 
         _status.Text = Loc.GetString("dh-aircraft-ui-status", ("state", Loc.GetString("dh-aircraft-state-" + state.State.ToString().ToLowerInvariant())));
+        _fuelGauge.SetReserve(state.Fuel, state.FuelMax, state.TakeoffFuel);
+        _hullGauge.SetReserve(state.Integrity, state.MaxIntegrity);
+        _fuel.FontColorOverride = _fuelGauge.Visible ? _fuelGauge.Fill : null;
+        _integrity.FontColorOverride = _hullGauge.Visible ? _hullGauge.Fill : null;
         _fuel.Text = Loc.GetString("dh-aircraft-ui-fuel", ("fuel", (int) state.Fuel), ("max", (int) state.FuelMax), ("takeoff", (int) state.TakeoffFuel));
         _integrity.Text = Loc.GetString("dh-aircraft-ui-integrity", ("integrity", (int) state.Integrity), ("max", (int) state.MaxIntegrity));
         var dispenser = state.Modules.Contains(DHAircraftModule.FlareDispenser);

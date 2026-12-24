@@ -55,9 +55,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: inc
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -121,9 +121,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/556x45.rsi
     layers:
-    - state: base
+    - state: tr
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -142,6 +142,8 @@
   name: "RAR-M-11 extended magazine (5.56x45mm FMG)"
   description: "45-round extended magazine. Heavier and slower to change, but lasts half as long again."
   components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/556x45extended.rsi
   - type: BallisticAmmoProvider
     proto: DHCartridge556x45FMG
     capacity: 45
@@ -202,9 +204,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: inc
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -268,9 +270,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x51mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/762x51.rsi
     layers:
-    - state: base
+    - state: tr
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -289,6 +291,8 @@
   name: "RAR-M-11-2 extended magazine (7.62x51mm FMG)"
   description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
   components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/762x51extended.rsi
   - type: BallisticAmmoProvider
     proto: DHCartridge762x51FMG
     capacity: 30
@@ -346,9 +350,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/842x54.rsi
     layers:
-    - state: base
+    - state: tr
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -412,9 +416,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/7.62x54mmR.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/842x54.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -433,6 +437,8 @@
   name: "IR-17 extended magazine (8.42x54mm Imp ImpS)"
   description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
   components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/842x54extended.rsi
   - type: BallisticAmmoProvider
     proto: DHCartridge842x54ImpS
     capacity: 30
@@ -493,9 +499,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4.6x30mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/104x16.rsi
     layers:
-    - state: base
+    - state: inc
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -559,9 +565,9 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4.6x30mm.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Boxes/104x16.rsi
     layers:
-    - state: base
+    - state: exp
       map: ["enum.GunVisualLayers.Base"]
   - type: Appearance
 
@@ -580,6 +586,8 @@
   name: "IMG-17L extended magazine (10.4x16mm Imp ImpB)"
   description: "30-round extended magazine. Heavier and slower to change, but lasts half as long again."
   components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/104x16extended.rsi
   - type: BallisticAmmoProvider
     proto: DHCartridge104x16ImpB
     capacity: 30

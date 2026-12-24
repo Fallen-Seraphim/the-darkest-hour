@@ -20,7 +20,7 @@
         DHSkillHeavyWeapons: 1
         DHSkillArtillery: 1
         DHSkillCommand: 3
-  startingGear: DHGarrisonCommanderGear
+  startingGear: DHGarrisonCommanderServiceGear
   icon: JobIconDHGarrisonCommander
   supervisors: dh-job-garrison-supervisors
   joinNotifyCrew: true
@@ -57,8 +57,8 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHGarrisonOfficerGear
-  icon: JobIconDHRepublicOfficer
+  startingGear: DHGarrisonOfficerServiceGear
+  icon: JobIconDHGarrisonOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
@@ -66,11 +66,11 @@
   - DHRepublicSupply
   # ranks: build_ranks.py
   ranks:
-    DHRankRepublicFirstLieutenant:
+    DHRankRepublicStaffSergeant:
     - !type:RoleTimeRequirement
       role: JobDHGarrisonOfficer
       time: 90000 # 25 ч
-    DHRankRepublicSecondLieutenant: []
+    DHRankRepublicSergeant: []
   # /ranks
 
 - type: job
@@ -86,7 +86,7 @@
       skills:
         DHSkillMedical: 1
         DHSkillEngineering: 1
-  startingGear: DHGarrisonRiflemanGear
+  startingGear: DHGarrisonRiflemanServiceGear
   icon: JobIconDHGarrisonRifleman
   supervisors: dh-job-garrison-supervisors
   access:
@@ -121,7 +121,7 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionSuppressiveFire ]
       mountDelayMultiplier: 0.5
-  startingGear: DHGarrisonMachinegunnerGear
+  startingGear: DHGarrisonMachinegunnerServiceGear
   icon: JobIconDHGarrisonMachinegunner
   supervisors: dh-job-garrison-supervisors
   access:
@@ -151,12 +151,13 @@
     - type: DHSkills
       skills:
         DHSkillMedical: 1
-        DHSkillEngineering: 1
-        DHSkillHeavyWeapons: 1
+        DHSkillEngineering: 2
+        DHSkillDemolitions: 3
+        DHSkillHeavyWeapons: 3
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionHoldBreath, DHActionMarkTarget ]
       stillConcealDelay: 5
-  startingGear: DHGarrisonSniperGear
+  startingGear: DHGarrisonSniperServiceGear
   icon: JobIconDHGarrisonSniper
   supervisors: dh-job-garrison-supervisors
   access:
@@ -191,7 +192,7 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionFireWall ]
       heatDamageMultiplier: 0.5
-  startingGear: DHGarrisonFlamerGear
+  startingGear: DHGarrisonFlamerServiceGear
   icon: JobIconDHGarrisonFlamer
   supervisors: dh-job-garrison-supervisors
   access:
@@ -226,8 +227,8 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionAirAlert ]
       manpadsLockMultiplier: 0.6
-  startingGear: DHGarrisonAAGunnerGear
-  icon: JobIconDHRepublicAAGunner
+  startingGear: DHGarrisonAAGunnerServiceGear
+  icon: JobIconDHGarrisonAAGunner
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
@@ -258,7 +259,7 @@
         DHSkillMedical: 3
         DHSkillSurgery: 2
         DHSkillEngineering: 1
-  startingGear: DHGarrisonMedicGear
+  startingGear: DHGarrisonMedicServiceGear
   icon: JobIconDHGarrisonMedic
   supervisors: dh-job-garrison-supervisors
   access:
@@ -287,8 +288,8 @@
         DHSkillEngineering: 2
         DHSkillDemolitions: 3
         DHSkillHeavyWeapons: 1
-  startingGear: DHGarrisonSapperGear
-  icon: JobIconDHRepublicSapper
+  startingGear: DHGarrisonSapperServiceGear
+  icon: JobIconDHGarrisonSapper
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
@@ -319,8 +320,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 3
-  startingGear: DHCarrierCaptainGear
-  icon: JobIconDHImperialCaptain
+  startingGear: DHCarrierCaptainServiceGear
+  icon: JobIconDHCarrierCaptain
   supervisors: dh-job-empire-supervisors
   joinNotifyCrew: true
   accessGroups:
@@ -355,8 +356,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillPiloting: 3
-  startingGear: DHCarrierPilotGear
-  icon: JobIconDHImperialPilot
+  startingGear: DHCarrierPilotServiceGear
+  icon: JobIconDHCarrierPilot
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -389,8 +390,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillPiloting: 3
-  startingGear: DHCarrierAttackPilotGear
-  icon: JobIconDHImperialPilot
+  startingGear: DHCarrierAttackPilotServiceGear
+  icon: JobIconDHCarrierAttackPilot
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -422,8 +423,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 3
-  startingGear: DHCarrierArtilleristGear
-  icon: JobIconDHImperialArtillerist
+  startingGear: DHCarrierArtilleristServiceGear
+  icon: JobIconDHCarrierArtillerist
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -459,8 +460,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 3
         DHSkillDemolitions: 1
-  startingGear: DHCarrierTechnicianGear
-  icon: JobIconDHImperialTechnician
+  startingGear: DHCarrierTechnicianServiceGear
+  icon: JobIconDHCarrierTechnician
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -498,7 +499,7 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 3
-  startingGear: DHImperialCommanderGear
+  startingGear: DHMarineCommanderServiceGear
   icon: JobIconDHMarineCommander
   supervisors: dh-job-empire-supervisors
   joinNotifyCrew: true
@@ -534,8 +535,8 @@
         DHSkillEngineering: 2
         DHSkillDemolitions: 3
         DHSkillHeavyWeapons: 3
-  startingGear: DHImperialWeaponsSpecialistGear
-  icon: JobIconDHMarineWeapons
+  startingGear: DHMarineWeaponsSpecialistServiceGear
+  icon: JobIconDHMarineWeaponsSpecialist
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -570,8 +571,8 @@
         DHSkillMedical: 3
         DHSkillSurgery: 2
         DHSkillEngineering: 1
-  startingGear: DHImperialFieldMedicGear
-  icon: JobIconDHMarineMedic
+  startingGear: DHMarineFieldMedicServiceGear
+  icon: JobIconDHMarineFieldMedic
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -605,7 +606,7 @@
     - type: DHFieldRole # способности роли (решение автора 2026-12-04)
       actions: [ DHActionSuppressiveFire ]
       mountDelayMultiplier: 0.5
-  startingGear: DHImperialMachinegunnerGear
+  startingGear: DHMarineMachinegunnerServiceGear
   icon: JobIconDHMarineMachinegunner
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -640,7 +641,7 @@
       skills:
         DHSkillMedical: 1
         DHSkillEngineering: 1
-  startingGear: DHImperialRiflemanGear
+  startingGear: DHMarineRiflemanServiceGear
   icon: JobIconDHMarineRifleman
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -679,7 +680,7 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHMarineSquadLeaderGear
+  startingGear: DHMarineSquadLeaderServiceGear
   icon: JobIconDHMarineSquadLeader
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -714,7 +715,7 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 3
         DHSkillCommand: 2
-  startingGear: DHGarrisonArtilleryOfficerGear
+  startingGear: DHGarrisonArtilleryOfficerServiceGear
   icon: JobIconDHGarrisonArtilleryOfficer
   supervisors: dh-job-garrison-supervisors
   joinNotifyCrew: true
@@ -746,7 +747,7 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 3
         DHSkillCommand: 1
-  startingGear: DHGarrisonMortarCommanderGear
+  startingGear: DHGarrisonMortarCommanderServiceGear
   icon: JobIconDHGarrisonMortarCommander
   supervisors: dh-job-garrison-supervisors
   access:
@@ -778,7 +779,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHGarrisonMortarOperatorGear
+  startingGear: DHGarrisonMortarOperatorServiceGear
   icon: JobIconDHGarrisonMortarOperator
   supervisors: dh-job-garrison-supervisors
   access:
@@ -810,7 +811,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHGarrisonFieldArtilleristGear
+  startingGear: DHGarrisonFieldArtilleristServiceGear
   icon: JobIconDHGarrisonFieldArtillerist
   supervisors: dh-job-garrison-supervisors
   access:
@@ -843,7 +844,7 @@
         DHSkillEngineering: 2
         DHSkillVehicles: 3
         DHSkillCommand: 1
-  startingGear: DHGarrisonTankCommanderGear
+  startingGear: DHGarrisonTankCommanderServiceGear
   icon: JobIconDHGarrisonTankCommander
   supervisors: dh-job-garrison-supervisors
   access:
@@ -875,7 +876,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillVehicles: 2
-  startingGear: DHGarrisonTankCrewGear
+  startingGear: DHGarrisonTankCrewServiceGear
   icon: JobIconDHGarrisonTankCrew
   supervisors: dh-job-garrison-supervisors
   access:
@@ -908,7 +909,7 @@
         DHSkillEngineering: 2
         DHSkillVehicles: 3
         DHSkillCommand: 1
-  startingGear: DHGarrisonAPCCommanderGear
+  startingGear: DHGarrisonAPCCommanderServiceGear
   icon: JobIconDHGarrisonAPCCommander
   supervisors: dh-job-garrison-supervisors
   access:
@@ -940,7 +941,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillVehicles: 2
-  startingGear: DHGarrisonAPCCrewGear
+  startingGear: DHGarrisonAPCCrewServiceGear
   icon: JobIconDHGarrisonAPCCrew
   supervisors: dh-job-garrison-supervisors
   access:
@@ -975,7 +976,7 @@
         DHSkillHeavyWeapons: 1
         DHSkillArtillery: 1
         DHSkillCommand: 3
-  startingGear: DHCarrierOperationCommanderGear
+  startingGear: DHCarrierOperationCommanderServiceGear
   icon: JobIconDHCarrierOperationCommander
   supervisors: dh-job-empire-supervisors
   joinNotifyCrew: true
@@ -1012,7 +1013,7 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 2
         DHSkillCommand: 2
-  startingGear: DHCarrierSupportOfficerGear
+  startingGear: DHCarrierSupportOfficerServiceGear
   icon: JobIconDHCarrierSupportOfficer
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1048,7 +1049,7 @@
         DHSkillEngineering: 2
         DHSkillArtillery: 1
         DHSkillCommand: 1
-  startingGear: DHCarrierEWOfficerGear
+  startingGear: DHCarrierEWOfficerServiceGear
   icon: JobIconDHCarrierEWOfficer
   supervisors: dh-job-ew-officer-supervisors
   accessGroups:
@@ -1083,8 +1084,8 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillHeavyWeapons: 1
-  startingGear: DHGarrisonRadioTechnicianGear
-  icon: JobIconDHRepublicRadioTechnician
+  startingGear: DHGarrisonRadioTechnicianServiceGear
+  icon: JobIconDHGarrisonRadioTechnician
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
@@ -1114,7 +1115,7 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 3
         DHSkillCommand: 1
-  startingGear: DHMarineMortarCommanderGear
+  startingGear: DHMarineMortarCommanderServiceGear
   icon: JobIconDHMarineMortarCommander
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1146,7 +1147,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHMarineMortarOperatorGear
+  startingGear: DHMarineMortarOperatorServiceGear
   icon: JobIconDHMarineMortarOperator
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1182,7 +1183,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillArtillery: 2
-  startingGear: DHMarineFieldArtilleristGear
+  startingGear: DHMarineFieldArtilleristServiceGear
   icon: JobIconDHMarineFieldArtillerist
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1219,7 +1220,7 @@
         DHSkillEngineering: 2
         DHSkillVehicles: 3
         DHSkillCommand: 1
-  startingGear: DHMarineTankCommanderGear
+  startingGear: DHMarineTankCommanderServiceGear
   icon: JobIconDHMarineTankCommander
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1251,7 +1252,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillVehicles: 2
-  startingGear: DHMarineTankCrewGear
+  startingGear: DHMarineTankCrewServiceGear
   icon: JobIconDHMarineTankCrew
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1288,7 +1289,7 @@
         DHSkillEngineering: 2
         DHSkillVehicles: 3
         DHSkillCommand: 1
-  startingGear: DHMarineAPCCommanderGear
+  startingGear: DHMarineAPCCommanderServiceGear
   icon: JobIconDHMarineAPCCommander
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1320,7 +1321,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 2
         DHSkillVehicles: 2
-  startingGear: DHMarineAPCCrewGear
+  startingGear: DHMarineAPCCrewServiceGear
   icon: JobIconDHMarineAPCCrew
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -1398,11 +1399,10 @@
   - type: DHRepublicWarcry
   roles:
   - DHGarrisonOfficer
+  - DHGarrisonSniper
   - DHGarrisonMachinegunner
   - DHGarrisonSapper
   - DHGarrisonMedic
-  - DHGarrisonSniper
-  - DHGarrisonFlamer
   - DHGarrisonRifleman
 
 # --- Первая Империя ---

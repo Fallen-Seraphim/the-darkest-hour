@@ -1,4 +1,5 @@
 # DarkestHour: side supply (DHSupplySystem)
+dh-supply-available = Available
 dh-supply-ui-title = Supply console
 dh-supply-ui-elevator = Elevator: { $mode }. Orders waiting on it: { $pending }.
 dh-supply-ui-no-elevator = No cargo elevator nearby.

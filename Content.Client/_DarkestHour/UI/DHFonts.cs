@@ -61,8 +61,34 @@ public static class DHFonts
     /// </summary>
     public static void RegisterTerminal(Control root)
     {
-        if (!Terminals.Contains(root))
-            Terminals.Add(root);
+        if (Terminals.Contains(root))
+            return;
+
+        Terminals.Add(root);
+        if (root is DefaultWindow window)
+            StyleFrame(window);
+    }
+
+    private static void StyleFrame(Control root)
+    {
+        foreach (var child in root.Children)
+        {
+            if (child is BoxContainer)
+                StyleFrame(child);
+            if (child is not PanelContainer panel || panel.PanelOverride != null)
+                continue;
+
+            var header = panel.HasStyleClass(DefaultWindow.StyleClassWindowHeader);
+            if (!header && !panel.HasStyleClass(DefaultWindow.StyleClassWindowPanel))
+                continue;
+
+            panel.PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = header ? DHNavalPlot.PanelWell : DHNavalPlot.Chassis.WithAlpha(0.97f),
+                BorderColor = header ? DHNavalPlot.Cyan : DHNavalPlot.Hairline,
+                BorderThickness = header ? new Thickness(3, 0, 0, 1) : new Thickness(1),
+            };
+        }
     }
 
     /// <summary>Вызывается каждый кадр из <see cref="DHTerminalFontSystem"/>.</summary>

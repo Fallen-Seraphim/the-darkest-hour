@@ -9,6 +9,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Graphics;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client._DarkestHour.Overwatch;
@@ -34,7 +35,15 @@ public sealed class DHOverwatchWindow : DefaultWindow
 
     private readonly FixedEye _defaultEye = new();
 
-    private readonly Label _summary = new() { HorizontalExpand = true };
+    private readonly RichTextLabel _summary = new() { HorizontalExpand = true };
+    private readonly LineEdit _search = new() { HorizontalExpand = true };
+    private readonly CheckBox _critical = new();
+    private readonly Button _send = new() { MinWidth = 110 };
+    private readonly Label _recipient = DHNavalPlot.AmberLabel();
+    private readonly Label _length = DHNavalPlot.Readout("");
+    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
+    private readonly BoxContainer _orderRow = new() { SeparationOverride = 6, Visible = false };
+    private int _seconds = -1;
 
     /// <summary>Планшет LA-V: задание и ход операции.</summary>
     private readonly RichTextLabel _status = new() { HorizontalExpand = true, Visible = false };
@@ -45,7 +54,7 @@ public sealed class DHOverwatchWindow : DefaultWindow
         SeparationOverride = 2,
     };
 
-    private readonly Label _viewTitle = new() { HorizontalExpand = true };
+    private readonly Label _viewTitle = new() { HorizontalExpand = true, ClipText = true, FontColorOverride = DHNavalPlot.Cyan };
     private readonly ScalingViewport _view = new()
     {
         MinSize = new Vector2(420, 420),
@@ -81,6 +90,10 @@ public sealed class DHOverwatchWindow : DefaultWindow
         MinSize = new Vector2(860, 560);
         SetSize = new Vector2(960, 620);
 
+        _critical.Text = Loc.GetString("dh-watch-critical");
+        _critical.OnToggled += _ => Rebuild();
+        _search.PlaceHolder = Loc.GetString("dh-watch-search");
+        _search.OnTextChanged += _ => Rebuild();
         _hideDead.Text = Loc.GetString("dh-overwatch-ui-hide-dead");
         _hideDead.OnToggled += _ => Rebuild();
         _noSignal.Text = Loc.GetString("dh-overwatch-ui-no-signal");
@@ -106,7 +119,8 @@ public sealed class DHOverwatchWindow : DefaultWindow
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 4,
-            MinWidth = 360,
+            MinWidth = 330,
+            MaxWidth = 390,
         };
         _squad.OnItemSelected += args =>
         {
@@ -117,12 +131,13 @@ public sealed class DHOverwatchWindow : DefaultWindow
         };
         left.AddChild(_squad);
         left.AddChild(_status);
-        left.AddChild(_summary);
-        left.AddChild(_hideDead);
+        left.AddChild(DHNavalPlot.Frame(_summary, true));
+        left.AddChild(_search);
+        left.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _hideDead, _critical } });
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         scroll.AddChild(_list);
         left.AddChild(scroll);
-        body.AddChild(left);
+        body.AddChild(DHNavalPlot.SideRail(left, 350));
 
         // Правая колонка: камера.
         var right = new BoxContainer
@@ -142,13 +157,13 @@ public sealed class DHOverwatchWindow : DefaultWindow
         var disconnect = new Button { Text = Loc.GetString("dh-overwatch-ui-disconnect") };
         disconnect.OnPressed += _ => OnWatch?.Invoke(null);
         viewHeader.AddChild(disconnect);
-        right.AddChild(viewHeader);
+        right.AddChild(DHNavalPlot.Frame(viewHeader));
 
         var viewPanel = new PanelContainer
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#0b0d0f") },
+            PanelOverride = DHNavalPlot.PlotFrameStyle(),
         };
         viewPanel.AddChild(_noSignal);
         viewPanel.AddChild(_view);
@@ -158,27 +173,54 @@ public sealed class DHOverwatchWindow : DefaultWindow
         root.AddChild(body);
 
         // Низ: приказ стороне.
-        var orderRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
-        orderRow.AddChild(new Label { Text = Loc.GetString("dh-overwatch-ui-order") });
-        orderRow.AddChild(_order);
-        var send = new Button { Text = Loc.GetString("dh-overwatch-ui-order-send") };
-        send.OnPressed += _ => SendOrder();
+        _orderRow.AddChild(_recipient);
+        _orderRow.AddChild(_order);
+        _length.HorizontalExpand = false;
+        _orderRow.AddChild(_length);
+        _send.OnPressed += _ => SendOrder();
         _order.OnTextEntered += _ => SendOrder();
-        orderRow.AddChild(send);
-        root.AddChild(orderRow);
+        _order.OnTextChanged += _ => UpdateOrder();
+        _orderRow.AddChild(_send);
+        root.AddChild(_orderRow);
 
         Contents.AddChild(root);
         SetView(null, null);
     }
 
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        if (_seconds > 0)
+            UpdateOrder();
+    }
+
+    private void UpdateOrder()
+    {
+        if (_state is not { CanOrder: true } state)
+            return;
+        var length = _order.Text.Trim().Length;
+        var seconds = Math.Max(0, (int) Math.Ceiling((state.NextOrder - _timing.CurTime).TotalSeconds));
+        if (_seconds != seconds)
+        {
+            _seconds = seconds;
+            _send.Text = seconds > 0 ? Loc.GetString("dh-watch-wait", ("seconds", seconds))
+                : Loc.GetString("dh-overwatch-ui-order-send");
+        }
+        _length.Text = $"{length}/{state.MaxOrderLength}";
+        _length.FontColorOverride = length > state.MaxOrderLength ? Bad : DHNavalPlot.Cyan;
+        _send.Disabled = seconds > 0 || length == 0 || length > state.MaxOrderLength;
+    }
+
     private void SendOrder()
     {
-        var text = _order.Text.Trim();
-        if (text.Length == 0)
+        UpdateOrder();
+        if (_state is not { CanOrder: true } || _send.Disabled)
             return;
+        var text = _order.Text.Trim();
 
         OnOrder?.Invoke(text, _selectedSquad);
         _order.Text = string.Empty;
+        UpdateOrder();
     }
 
     /// <summary>Отряд по умолчанию (свой отряд командира, открывшего планшет).</summary>
@@ -188,7 +230,9 @@ public sealed class DHOverwatchWindow : DefaultWindow
     {
         _state = state;
         _watching = watching;
+        _orderRow.Visible = state.CanOrder;
         UpdateSquads(state);
+        UpdateOrder();
         Rebuild();
 
         DHOverwatchEntry? entry = null;
@@ -285,12 +329,16 @@ public sealed class DHOverwatchWindow : DefaultWindow
         if (_state.Status != null)
             _status.SetMessage(FormattedMessage.FromMarkupPermissive(_state.Status));
 
-        _summary.Text = Loc.GetString("dh-overwatch-ui-summary",
+        var recipient = _state.LAV ? Loc.GetString("dh-overwatch-faction-lav")
+            : _selectedSquad == null ? Loc.GetString("dh-overwatch-squad-all")
+            : _state.Squads.Find(q => q.Id == _selectedSquad)?.Name ?? Loc.GetString("dh-overwatch-squad-none");
+        _recipient.Text = Loc.GetString("dh-watch-recipient", ("name", recipient));
+        _summary.SetMessage(Loc.GetString("dh-overwatch-ui-summary",
             ("faction", Loc.GetString(_state.LAV ? "dh-overwatch-faction-lav"
                 : _state.Faction == DHAssaultFaction.Expedition ? "dh-overwatch-faction-expedition"
                 : _state.Faction == DHAssaultFaction.Republic ? "dh-overwatch-faction-republic"
                 : "dh-overwatch-faction-empire")),
-            ("alive", alive), ("crit", crit), ("dead", dead));
+            ("alive", alive), ("crit", crit), ("dead", dead)), DHNavalPlot.Cyan);
 
         if (alive + crit + dead == 0)
         {
@@ -298,13 +346,20 @@ public sealed class DHOverwatchWindow : DefaultWindow
             return;
         }
 
+        var query = _search.Text.Trim();
         foreach (var fighter in _state.Fighters)
         {
-            if (!InSelection(fighter) || _hideDead.Pressed && fighter.Status == DHOverwatchStatus.Dead)
+            if (!InSelection(fighter) || _hideDead.Pressed && fighter.Status == DHOverwatchStatus.Dead ||
+                _critical.Pressed && fighter.Status != DHOverwatchStatus.Critical)
                 continue;
-
+            if (query.Length > 0 && !fighter.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                && !fighter.Job.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                && !fighter.Location.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                continue;
             _list.AddChild(Row(fighter));
         }
+        if (_list.ChildCount == 0)
+            _list.AddChild(DHNavalPlot.Readout(Loc.GetString("dh-watch-no-match")));
     }
 
     private Control Row(DHOverwatchEntry fighter)
@@ -332,7 +387,7 @@ public sealed class DHOverwatchWindow : DefaultWindow
             Margin = new Thickness(6, 2),
         };
         var top = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-        top.AddChild(new Label { Text = fighter.Name, HorizontalExpand = true, ClipText = true });
+        top.AddChild(new Label { Text = fighter.SquadLeader ? "★ " + fighter.Name : fighter.Name, HorizontalExpand = true, ClipText = true });
         top.AddChild(new Label { Text = statusText, FontColorOverride = color });
         content.AddChild(top);
 
@@ -342,6 +397,8 @@ public sealed class DHOverwatchWindow : DefaultWindow
             detail += " " + Loc.GetString("dh-overwatch-ui-ssd");
 
         content.AddChild(new Label { Text = detail, FontColorOverride = Dim, ClipText = true });
+        content.AddChild(new DHReadoutBar { Fraction = fighter.Health / 100f, Fill = color, MinHeight = 3 });
+        button.ToolTip = fighter.Name + "\n" + detail;
         button.AddChild(content);
 
         var target = fighter.Entity;

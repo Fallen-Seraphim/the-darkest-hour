@@ -74,6 +74,11 @@ public sealed class InventoryDisplay : LayoutContainer
 
     public void ClearButtons()
     {
+        // DarkestHour: detached slots must not be reused after a character change.
+        _buttons.Clear();
         Children.Clear();
+        Columns = Rows = 0;
+        resizer.SetHeight = resizer.SetWidth = 0;
+        AddChild(resizer);
     }
 }

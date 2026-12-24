@@ -38,6 +38,6 @@ dh-rift-nav-ready-rift = ГОТОВ · оборудование разрыва
 dh-system-map-legend = ★ тело · ◆ корабль · ─ орбита · ✦ снаряд · ··· транзит
 dh-rift-nav-no-shuttle = Этот компьютер не на корабле.
 dh-rift-nav-no-map = В этой системе разрыв не закрепить.
-dh-rift-nav-exit-body = Точка выхода внутри {$body}.
+dh-rift-nav-exit-body = Точка выхода внутри {$body} или слишком близко к поверхности.
 dh-rift-nav-exit-radiation = Точка выхода в зоне излучения {$body}.
 dh-rift-nav-exit-blocked = Точка выхода заблокирована.

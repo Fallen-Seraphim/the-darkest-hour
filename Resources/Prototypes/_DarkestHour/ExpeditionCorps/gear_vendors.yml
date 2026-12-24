@@ -175,7 +175,7 @@
   name: dh-ek-set-flamer-napalm-name
   description: dh-ek-set-flamer-napalm-description
   sprite:
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     state: base
   content:
   - DHWeaponFlamer
@@ -187,7 +187,7 @@
   name: dh-ek-set-flamer-fuel-name
   description: dh-ek-set-flamer-fuel-description
   sprite:
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     state: base
   content:
   - DHWeaponFlamer
@@ -271,8 +271,10 @@
       - set: DHEKSetMedicCompact
     - id: primary
       name: dh-gear-section-primary
-      jobs: [ DHEKFlamer ]
+      jobs: [ DHEKWeaponsSpecialist ]
       entries:
+      - set: DHEKSetRiflemanMarksman
+      - set: DHEKSetRiflemanRail
       - set: DHEKSetFlamerNapalm
       - set: DHEKSetFlamerFuel
     - id: primary
@@ -308,12 +310,12 @@
         count: 2
         jobs: [ DHEKMachinegunner ]
       - proto: DHFlamerTankNapalm
-        jobs: [ DHEKFlamer ]
+        jobs: [ DHEKWeaponsSpecialist ]
       - proto: DHFlamerTankWeldingFuel
-        jobs: [ DHEKFlamer ]
+        jobs: [ DHEKWeaponsSpecialist ]
       - proto: DHMagazineABZ9CLN
         count: 2
-        jobs: [ DHEKPlatoonCommander, DHEKMachinegunner, DHEKFlamer, DHEKQuartermaster, DHEKPilot ]
+        jobs: [ DHEKPlatoonCommander, DHEKMachinegunner, DHEKWeaponsSpecialist, DHEKQuartermaster, DHEKPilot ]
 
 - type: entity
   parent: DHGearVendorBase
@@ -369,6 +371,19 @@
       name: dh-gear-section-equipment
       choices: 3
       entries:
+      - proto: DHOncClothingBeltMagazineBelt
+      - proto: DHOncClothingBeltGrenadeBelt
+      - proto: DHOncClothingBeltMedicalBelt
+      - proto: DHOncClothingBeltToolBelt
+      - proto: DHOncClothingBeltGeneralBelt
+      - proto: DHOncClothingBeltHandgunBelt
+      - proto: DHOncClothingBeltWebbing
+      - proto: DHOncClothingBeltWebbingAssault
+      - proto: DHOncPouchMagazine
+      - proto: DHOncPouchGrenade
+      - proto: DHOncPouchMedical
+      - proto: DHOncPouchTool
+      - proto: DHOncPouchGeneral
       - proto: ExGrenade
         count: 2
       - proto: SmokeGrenade

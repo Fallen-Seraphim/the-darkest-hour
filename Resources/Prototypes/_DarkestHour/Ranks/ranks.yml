@@ -342,3 +342,102 @@
   insignia:
     sprite: _CMU14/Clothing/Accessory/Chevrons/universal.rsi
     state: equipped-ranks_flagofficer
+
+- type: rank
+  id: DHRankOncRecruit
+  name: dh-rank-onc-recruit
+  prefix: dh-rank-onc-recruit-prefix
+  paygrade: EC1
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec1
+
+- type: rank
+  id: DHRankOncTrooper
+  name: dh-rank-onc-trooper
+  prefix: dh-rank-onc-trooper-prefix
+  paygrade: EC2
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec2
+
+- type: rank
+  id: DHRankOncSenior
+  name: dh-rank-onc-senior
+  prefix: dh-rank-onc-senior-prefix
+  paygrade: EC3
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec3
+
+- type: rank
+  id: DHRankOncCorporal
+  name: dh-rank-onc-corporal
+  prefix: dh-rank-onc-corporal-prefix
+  paygrade: EC4
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec4
+
+- type: rank
+  id: DHRankOncSergeant
+  name: dh-rank-onc-sergeant
+  prefix: dh-rank-onc-sergeant-prefix
+  paygrade: EC5
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec5
+
+- type: rank
+  id: DHRankOncMaster
+  name: dh-rank-onc-master
+  prefix: dh-rank-onc-master-prefix
+  paygrade: EC6
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_ec6
+
+- type: rank
+  id: DHRankOncEnsign
+  name: dh-rank-onc-ensign
+  prefix: dh-rank-onc-ensign-prefix
+  paygrade: ECO1
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_eco1
+
+- type: rank
+  id: DHRankOncLieutenant
+  name: dh-rank-onc-lieutenant
+  prefix: dh-rank-onc-lieutenant-prefix
+  paygrade: ECO2
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_eco2
+
+- type: rank
+  id: DHRankOncCaptain
+  name: dh-rank-onc-captain
+  prefix: dh-rank-onc-captain-prefix
+  paygrade: ECO3
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_eco3
+
+- type: rank
+  id: DHRankOncMajor
+  name: dh-rank-onc-major
+  prefix: dh-rank-onc-major-prefix
+  paygrade: ECO4
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_eco4
+
+- type: rank
+  id: DHRankOncColonel
+  name: dh-rank-onc-colonel
+  prefix: dh-rank-onc-colonel-prefix
+  paygrade: ECO5
+  insignia:
+    sprite: _DarkestHour/Clothing/Insignia/onc.rsi
+    state: equipped-ranks_eco5

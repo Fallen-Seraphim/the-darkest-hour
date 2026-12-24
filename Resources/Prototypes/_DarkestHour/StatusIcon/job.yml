@@ -252,32 +252,32 @@
   parent: JobIcon
   id: JobIconDHMetallArmedCommander
   icon:
-    sprite: *icon-rsi
-    state: MetallArmedCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMetallArmedCommander
   jobName: dh-job-metall-armed-commander-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMetallArmedWeapons
   icon:
-    sprite: *icon-rsi
-    state: MetallArmedWeapons
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMetallArmedWeapons
   jobName: dh-job-metall-armed-weapons-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMetallArmedMedic
   icon:
-    sprite: *icon-rsi
-    state: MetallArmedMedic
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMetallArmedMedic
   jobName: dh-job-metall-armed-medic-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMetallArmedRifleman
   icon:
-    sprite: *icon-rsi
-    state: MetallArmedRifleman
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMetallArmedRifleman
   jobName: dh-job-metall-armed-rifleman-name
 
 - type: jobIcon
@@ -443,50 +443,50 @@
   parent: JobIcon
   id: JobIconDHGarrisonCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonCommander
   jobName: dh-job-garrison-commander-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonRifleman
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicRifleman
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonRifleman
   jobName: dh-job-garrison-rifleman-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonMachinegunner
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicMachinegunner
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonMachinegunner
   jobName: dh-job-garrison-machinegunner-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonSniper
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicSniper
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonSniper
   jobName: dh-job-garrison-sniper-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonFlamer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicFlamer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonFlamer
   jobName: dh-job-garrison-flamer-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonMedic
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicMedic
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonMedic
   jobName: dh-job-garrison-medic-name
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMarineCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineCommander
   jobName: dh-job-marine-commander-name
   isCrewJob: false
 - type: jobIcon
@@ -509,24 +509,24 @@
   parent: JobIcon
   id: JobIconDHMarineMachinegunner
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialMachinegunner
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineMachinegunner
   jobName: dh-job-marine-machinegunner-name
   isCrewJob: false
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMarineRifleman
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialRifleman
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineRifleman
   jobName: dh-job-marine-rifleman-name
   isCrewJob: false
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHMarineSquadLeader
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialSquadLeader
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineSquadLeader
   jobName: dh-job-marine-squad-leader-name
   isCrewJob: false
 
@@ -534,72 +534,72 @@
   parent: JobIcon
   id: JobIconDHGarrisonArtilleryOfficer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicArtilleryOfficer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonArtilleryOfficer
   jobName: dh-job-garrison-artillery-officer-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonMortarCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicMortarCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonMortarCommander
   jobName: dh-job-garrison-mortar-commander-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonMortarOperator
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicMortar
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonMortarOperator
   jobName: dh-job-garrison-mortar-operator-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonFieldArtillerist
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicFieldArtillerist
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonFieldArtillerist
   jobName: dh-job-garrison-field-artillerist-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonTankCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicTankCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonTankCommander
   jobName: dh-job-garrison-tank-commander-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonTankCrew
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicTankCrew
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonTankCrew
   jobName: dh-job-garrison-tank-crew-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonAPCCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicAPCCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonAPCCommander
   jobName: dh-job-garrison-apc-commander-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHGarrisonAPCCrew
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: RepublicAPCCrew
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonAPCCrew
   jobName: dh-job-garrison-apc-crew-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHCarrierOperationCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialOperationCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierOperationCommander
   jobName: dh-job-carrier-operation-commander-name
   isCrewJob: false
 
@@ -607,8 +607,8 @@
   parent: JobIcon
   id: JobIconDHCarrierEWOfficer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialEWOfficer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierEWOfficer
   jobName: dh-job-carrier-ew-officer-name
   isCrewJob: false
 
@@ -625,8 +625,8 @@
   parent: JobIcon
   id: JobIconDHCarrierSupportOfficer
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialSupportOfficer
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHCarrierSupportOfficer
   jobName: dh-job-carrier-support-officer-name
   isCrewJob: false
 
@@ -634,8 +634,8 @@
   parent: JobIcon
   id: JobIconDHMarineMortarCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialMortarCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineMortarCommander
   jobName: dh-job-marine-mortar-commander-name
   isCrewJob: false
 
@@ -643,8 +643,8 @@
   parent: JobIcon
   id: JobIconDHMarineMortarOperator
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialMortar
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineMortarOperator
   jobName: dh-job-marine-mortar-operator-name
   isCrewJob: false
 
@@ -652,8 +652,8 @@
   parent: JobIcon
   id: JobIconDHMarineFieldArtillerist
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialFieldArtillerist
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineFieldArtillerist
   jobName: dh-job-marine-field-artillerist-name
   isCrewJob: false
 
@@ -661,8 +661,8 @@
   parent: JobIcon
   id: JobIconDHMarineTankCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialTankCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineTankCommander
   jobName: dh-job-marine-tank-commander-name
   isCrewJob: false
 
@@ -670,8 +670,8 @@
   parent: JobIcon
   id: JobIconDHMarineTankCrew
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialTankCrew
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineTankCrew
   jobName: dh-job-marine-tank-crew-name
   isCrewJob: false
 
@@ -679,8 +679,8 @@
   parent: JobIcon
   id: JobIconDHMarineAPCCommander
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialAPCCommander
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineAPCCommander
   jobName: dh-job-marine-apc-commander-name
   isCrewJob: false
 
@@ -688,7 +688,7 @@
   parent: JobIcon
   id: JobIconDHMarineAPCCrew
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: ImperialAPCCrew
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHMarineAPCCrew
   jobName: dh-job-marine-apc-crew-name
   isCrewJob: false

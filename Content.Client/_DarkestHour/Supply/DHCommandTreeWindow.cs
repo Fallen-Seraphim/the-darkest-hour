@@ -21,16 +21,24 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
 
-    public static readonly Color OpenedColor = Color.FromHex("#7fd890");
-    public static readonly Color AvailableColor = Color.FromHex("#e8c35a");
-    public static readonly Color LockedColor = Color.FromHex("#7a7a7a");
-    public static readonly Color BlockedColor = Color.FromHex("#a04848");
-    private static readonly Color BranchColor = Color.FromHex("#9fd6a0");
-    private static readonly Color Dim = Color.FromHex("#9a9a9a");
+    public static readonly Color OpenedColor = Color.FromHex("#68D6AC");
+    public static readonly Color AvailableColor = Color.FromHex("#FFBB66");
+    public static readonly Color LockedColor = Color.FromHex("#7189A1");
+    public static readonly Color BlockedColor = Color.FromHex("#DE7175");
+    private static readonly Color BranchColor = DHNavalPlot.Cyan;
+    private static readonly Color Dim = Color.FromHex("#ACBFD2");
 
     public event Action<string>? OnUnlock;
 
-    private readonly Label _points = new();
+    private readonly Label _reserve = new() { FontColorOverride = DHNavalPlot.Cyan };
+    private readonly BoxContainer _branches = new() { SeparationOverride = 5 };
+    private readonly Label _points = DHNavalPlot.AmberLabel();
+    private readonly ScrollContainer _scroll = new() { HorizontalExpand = true, VerticalExpand = true };
+    private readonly LineEdit _search = new() { HorizontalExpand = true };
+    private readonly CheckBox _affordable = new();
+    private readonly Label _matches = new() { FontColorOverride = DHNavalPlot.Cyan };
+    private readonly Button _previous = new() { Text = "◀" };
+    private readonly Button _next = new() { Text = "▶" };
     private readonly DHCommandTreeCanvas _canvas = new();
     private readonly BoxContainer _details = new()
     {
@@ -47,7 +55,8 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
         DHFonts.RegisterTerminal(this);
         Title = Loc.GetString("dh-command-tree-ui-title");
-        MinSize = new Vector2(1180, 680);
+        MinSize = new Vector2(940, 580);
+        SetSize = new Vector2(1140, 660);
 
         var root = new BoxContainer
         {
@@ -58,12 +67,30 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
 
         var top = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 14 };
         _points.HorizontalExpand = true;
-        top.AddChild(_points);
+        root.AddChild(new BoxContainer
+        {
+            HorizontalExpand = true,
+            Children = { DHNavalPlot.StatusStrip(_points), DHNavalPlot.StatusStrip(_reserve) },
+        });
+        root.AddChild(new ScrollContainer { VScrollEnabled = false, MinHeight = 46, Children = { _branches } });
         top.AddChild(Legend(OpenedColor, "dh-command-tree-ui-legend-opened"));
         top.AddChild(Legend(AvailableColor, "dh-command-tree-ui-legend-available"));
         top.AddChild(Legend(LockedColor, "dh-command-tree-ui-legend-locked"));
         top.AddChild(Legend(BlockedColor, "dh-command-tree-ui-legend-blocked"));
         root.AddChild(top);
+
+        _search.PlaceHolder = Loc.GetString("dh-tree-search");
+        _search.OnTextChanged += _ => Navigate(0);
+        _search.OnTextEntered += _ => Navigate(1);
+        _affordable.Text = Loc.GetString("dh-tree-affordable");
+        _affordable.OnToggled += _ => Navigate(0);
+        _previous.OnPressed += _ => Navigate(-1);
+        _next.OnPressed += _ => Navigate(1);
+        root.AddChild(new BoxContainer
+        {
+            SeparationOverride = 8,
+            Children = { _search, _affordable, _matches, _previous, _next },
+        });
 
         var split = new BoxContainer
         {
@@ -72,20 +99,14 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
             SeparationOverride = 6,
         };
 
-        var scroll = new ScrollContainer { HorizontalExpand = true, VerticalExpand = true };
-        scroll.AddChild(_canvas);
-        split.AddChild(scroll);
+        _scroll.AddChild(_canvas);
+        split.AddChild(DHNavalPlot.Frame(_scroll, true));
 
         var side = new PanelContainer
         {
             MinWidth = 320,
             MaxWidth = 320,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#14181a"),
-                BorderColor = Color.FromHex("#3a4a40"),
-                BorderThickness = new Thickness(1),
-            },
+            PanelOverride = DHNavalPlot.PanelStyle(),
         };
         var sideScroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
         sideScroll.AddChild(_details);
@@ -117,9 +138,63 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
 
     public void UpdateState(DHCommandTreeState state)
     {
+        if (_state == null || !_state.Nodes.Select(n => n.Branch).SequenceEqual(state.Nodes.Select(n => n.Branch)))
+        {
+            _branches.RemoveAllChildren();
+            foreach (var group in state.Nodes.GroupBy(n => n.Branch))
+            {
+                var tab = new Button { Text = Loc.GetString(group.Key) };
+                tab.OnPressed += _ =>
+                {
+                    if (_state == null)
+                        return;
+                    _search.Text = "";
+                    _affordable.Pressed = false;
+                    var nodes = _state.Nodes.Where(n => n.Branch == group.Key);
+                    _selected = (nodes.FirstOrDefault(n => n.State == DHCommandTreeNodeState.Available) ?? nodes.First()).Id;
+                    Refresh();
+                    if (_canvas.TryGetCard(_selected, out var box))
+                    {
+                        _scroll.HScrollTarget = Math.Max(0, box.Center.X - _scroll.Width / 2);
+                        _scroll.VScrollTarget = Math.Max(0, box.Center.Y - _scroll.Height / 2);
+                    }
+                };
+                _branches.AddChild(tab);
+            }
+        }
+        _reserve.Text = Loc.GetString("dh-reserve-status", ("count", state.Tickets)) +
+            (state.Recruiting ? "   •   " + Loc.GetString("dh-reserve-recruiting") : "");
         _state = state;
         _points.Text = Loc.GetString("dh-command-tree-ui-points", ("points", state.Points), ("income", state.Income));
         Refresh();
+    }
+
+    private List<DHCommandTreeNodeRow> Matches(DHCommandTreeState state)
+    {
+        var query = _search.Text.Trim();
+        return state.Nodes.Where(node =>
+            (!_affordable.Pressed || node.State == DHCommandTreeNodeState.Available && node.Cost <= state.Points)
+            && (query.Length == 0 || Loc.GetString(node.Name).Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || Loc.GetString(node.Branch).Contains(query, StringComparison.CurrentCultureIgnoreCase))).ToList();
+    }
+
+    // Keep the entire dependency graph visible. Searching only focuses matching cards.
+    private void Navigate(int step)
+    {
+        if (_state is not { } state)
+            return;
+        var matches = Matches(state);
+        if (matches.Count > 0)
+        {
+            var current = matches.FindIndex(n => n.Id == _selected);
+            var index = step == 0 || current < 0 ? 0 : (current + step + matches.Count) % matches.Count;
+            _selected = matches[index].Id;
+        }
+        Refresh();
+        if (matches.Count == 0 || _selected == null || !_canvas.TryGetCard(_selected, out var box))
+            return;
+        _scroll.HScrollTarget = Math.Max(0, box.Center.X - _scroll.Width / 2);
+        _scroll.VScrollTarget = Math.Max(0, box.Center.Y - _scroll.Height / 2);
     }
 
     private void Refresh()
@@ -127,7 +202,12 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
         if (_state is not { } state)
             return;
 
-        _selected ??= state.Nodes.FirstOrDefault(n => n.State == DHCommandTreeNodeState.Available)?.Id;
+        if (!state.Nodes.Any(n => n.Id == _selected))
+            _selected = state.Nodes.FirstOrDefault(n => n.State == DHCommandTreeNodeState.Available)?.Id
+                ?? state.Nodes.FirstOrDefault()?.Id;
+        var matches = Matches(state);
+        _matches.Text = $"{matches.FindIndex(n => n.Id == _selected) + 1} / {matches.Count}";
+        _next.Disabled = _previous.Disabled = matches.Count == 0;
         _canvas.SetNodes(state.Nodes, _selected);
         FillDetails(state);
     }
@@ -194,19 +274,30 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
         if (node.Doctrine)
             AddText(Loc.GetString("dh-command-tree-ui-doctrine-note"), AvailableColor);
 
+        var deployment = node.Branch == "dh-command-branch-deployment";
+        var special = deployment && node.Id.EndsWith("Special", StringComparison.Ordinal);
+        if (special)
+            AddText(Loc.GetString("dh-reserve-conditions"), Dim);
         switch (node.State)
         {
             case DHCommandTreeNodeState.Opened:
-                _details.AddChild(new Label { Text = Loc.GetString("dh-command-tree-ui-opened"), FontColorOverride = OpenedColor });
+                _details.AddChild(new Label { Text = Loc.GetString(special ? state.Recruiting ? "dh-reserve-recruiting" : "dh-reserve-deployed" : "dh-command-tree-ui-opened"), FontColorOverride = OpenedColor });
                 break;
             case DHCommandTreeNodeState.Blocked:
                 _details.AddChild(new Label { Text = Loc.GetString("dh-command-tree-ui-blocked"), FontColorOverride = BlockedColor });
                 break;
             default:
                 var id = node.Id;
+                if (node.Cost > state.Points)
+                {
+                    var missing = node.Cost - state.Points;
+                    AddText(Loc.GetString("dh-tree-shortfall", ("points", missing)), AvailableColor);
+                    if (state.Income > 0)
+                        AddText(Loc.GetString("dh-tree-eta", ("minutes", (int) Math.Ceiling((double) missing / state.Income))), Dim);
+                }
                 var button = new Button
                 {
-                    Text = Loc.GetString("dh-command-tree-ui-open", ("cost", node.Cost)),
+                    Text = Loc.GetString(special ? "dh-reserve-call" : deployment ? "dh-reserve-buy" : "dh-command-tree-ui-open", ("cost", node.Cost)),
                     Disabled = node.State != DHCommandTreeNodeState.Available || node.Cost > state.Points,
                     MinHeight = 32,
                 };
@@ -295,6 +386,8 @@ public sealed class DHCommandTreeCanvas : LayoutContainer
     private readonly Dictionary<string, UIBox2> _boxes = new();
     private List<DHCommandTreeNodeRow> _nodes = new();
 
+    public bool TryGetCard(string id, out UIBox2 bounds) => _boxes.TryGetValue(id, out bounds);
+
     public void SetNodes(List<DHCommandTreeNodeRow> nodes, string? selected)
     {
         _nodes = nodes;
@@ -366,7 +459,7 @@ public sealed class DHCommandTreeCanvas : LayoutContainer
             _ => DHCommandTreeWindow.LockedColor,
         };
 
-        var button = new ContainerButton { ToggleMode = false };
+        var button = new ContainerButton { ToggleMode = false, ToolTip = Loc.GetString(node.Name) };
         var panel = new PanelContainer
         {
             PanelOverride = new StyleBoxFlat

@@ -25,7 +25,7 @@
   description: A bulky industrial incinerator. Sprays burning fuel from a swappable tank; the fuel decides how far, how hot and how long it burns. Alt-click to light the pilot flame.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
@@ -36,12 +36,12 @@
       visible: false
       shader: unshaded
   - type: Item
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     size: Huge
     shape:
     - 0,0,3,1
   - type: Clothing
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/fl9.rsi
     quickEquip: false
     slots:
     - Back

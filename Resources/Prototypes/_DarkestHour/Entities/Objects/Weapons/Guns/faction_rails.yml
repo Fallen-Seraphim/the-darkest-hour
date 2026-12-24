@@ -70,7 +70,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/7.62x54mmR/7.62x54mmR_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/ir17r.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -281,7 +281,7 @@
     containers:
       ballistic-ammo: !type:Container
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/5.56x45mm/5.56x45mm_mag.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/FieldAmmo/Magazines/rarm11r.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
