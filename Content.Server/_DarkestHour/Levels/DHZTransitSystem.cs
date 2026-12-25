@@ -697,9 +697,12 @@ public sealed partial class DHZTransitSystem : EntitySystem
         }
 
         var ground = _z.LevelMap(here.Stack, 0) ?? anyLevelMap;
-        var map = _map.CreateMap(out var createdMapId);
-        // Mapping sessions keep the surface paused; the new level must match or it ticks alone.
-        if (Transform(anyLevelMap).MapID is { } sourceMapId && _map.IsPaused(sourceMapId))
+        var sourceMapId = Transform(anyLevelMap).MapID;
+        var sourceReady = _map.IsInitialized(sourceMapId) && !_map.IsPaused(sourceMapId);
+        // Mapping maps are paused and uninitialized. CreateMap() would map-init the new floor, so a later
+        // mapinit reports "already initialized" while the floor can still sit paused.
+        var map = _map.CreateMap(out var createdMapId, runMapInit: sourceReady);
+        if (!sourceReady)
             _map.SetPaused(createdMapId, true);
         _meta.SetEntityName(map, level > 0
             ? Loc.GetString("dh-zlevel-map-up", ("level", level))
