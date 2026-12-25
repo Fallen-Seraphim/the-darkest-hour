@@ -60,7 +60,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// <summary>Карта уровня <paramref name="level"/> стопки <paramref name="stack"/>.</summary>
     public EntityUid? LevelMap(int stack, int level)
     {
-        // Mapping maps stay paused; default queries skip them and drop level 0 from the stack.
+        // Mapping maps stay paused; default queries skip them and drop those levels from the stack.
         var query = AllEntityQuery<DHZLevelComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -354,6 +354,32 @@ public sealed partial class DHZLevelSystem : EntitySystem
         }
 
         return max + 1;
+    }
+
+    /// <summary>
+    /// Gives a just-loaded map a fresh runtime stack so serialized stack IDs cannot reattach leftover maps
+    /// from a previous mapping session.
+    /// </summary>
+    public int IsolateLoadedMap(EntityUid map)
+    {
+        var newStack = NewStack();
+        if (!TryComp(map, out DHZLevelComponent? level))
+        {
+            level = AddComp<DHZLevelComponent>(map);
+            level.Level = 0;
+            if (string.IsNullOrWhiteSpace(level.MapKey))
+                level.MapKey = "ground";
+        }
+
+        var oldStack = level.Stack;
+        level.Stack = newStack;
+        Dirty(map, level);
+
+        if (oldStack > 0 && oldStack != newStack)
+            RebuildMapLinks(oldStack);
+
+        RebuildMapLinks(newStack);
+        return newStack;
     }
 
     /// <summary>Уровень воздуха (штурмовик на бреющем): оттуда видно всю стопку до земли, здания — крышами.</summary>
