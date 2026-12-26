@@ -1,0 +1,112 @@
+- type: tile
+  id: TDHOptics32
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Optics/control.png
+
+- type: entity
+  id: TDHOpticsWall32
+  name: optics test Wall 32
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    layers:
+    - sprite: _TDH/Optics/bay32.rsi
+      state: wall
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsMarine32
+  name: optics test Marine 32
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _TDH/Optics/bay32.rsi
+      state: body
+    - sprite: _TDH/Optics/bay32.rsi
+      state: armor
+    - sprite: _TDH/Optics/bay32.rsi
+      state: rifle
+
+- type: entity
+  id: TDHOpticsKit32
+  name: optics test Kit 32
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _TDH/Optics/bay32.rsi
+      state: rifle
+
+- type: tile
+  id: TDHOptics64
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Optics/deck.png
+
+- type: entity
+  id: TDHOpticsWall64
+  name: optics test Wall 64
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    layers:
+    - sprite: _TDH/Optics/bay64.rsi
+      state: wall
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsMarine64
+  name: optics test Marine 64
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _TDH/Optics/bay64.rsi
+      state: body
+    - sprite: _TDH/Optics/bay64.rsi
+      state: armor
+    - sprite: _TDH/Optics/bay64.rsi
+      state: rifle
+
+- type: entity
+  id: TDHOpticsHybrid64
+  name: optics test Hybrid 64
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _TDH/Optics/bay32.rsi
+      state: body
+    - sprite: _TDH/Optics/bay64.rsi
+      state: armor
+    - sprite: _TDH/Optics/bay64.rsi
+      state: rifle
+
+- type: entity
+  id: TDHOpticsKit64
+  name: optics test Kit 64
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _TDH/Optics/bay64.rsi
+      state: rifle
+
+- type: entity
+  id: TDHOpticsLamp
+  name: optics test lamp
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#ffe0ae"
+    radius: 5
+    energy: 2.45
