@@ -1,0 +1,120 @@
+- type: entity
+  id: DHFXFlash
+  name: flash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: flash
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.095
+  - type: PointLight
+    radius: 3.2
+    energy: 4.8
+    color: "#ffbc6b"
+    castShadows: true
+
+- type: entity
+  id: DHFXSmoke
+  name: smoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: smoke
+  - type: TimedDespawn
+    lifetime: 0.78
+
+- type: entity
+  id: DHFXMetal
+  name: metal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: metal
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.41
+
+- type: entity
+  id: DHFXArmor
+  name: armor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: armor
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.41
+
+- type: entity
+  id: DHFXWood
+  name: wood
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: wood
+  - type: TimedDespawn
+    lifetime: 0.41
+
+- type: entity
+  id: DHFXGlass
+  name: glass
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: glass
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.41
+
+- type: entity
+  id: DHFXConcrete
+  name: concrete
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: concrete
+  - type: TimedDespawn
+    lifetime: 0.41
+
+- type: entity
+  id: DHFXScar
+  name: scar
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    castGroundShadow: false
+    sprite: _TDH/Combat/ballistics.rsi
+    layers:
+    - state: scar
+  - type: TimedDespawn
+    lifetime: 28

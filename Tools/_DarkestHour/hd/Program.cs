@@ -5,6 +5,11 @@ using SixLabors.ImageSharp.PixelFormats;
 
 const string root = "Resources/Textures/_DarkestHour";
 if (!Directory.Exists(root)) throw new Exception("Run from project root");
+if (args.Contains("--combat"))
+{
+    Combat.Build();
+    return;
+}
 if (args.Contains("--bay"))
 {
     Bay.Build();

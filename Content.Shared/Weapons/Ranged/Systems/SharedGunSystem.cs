@@ -533,7 +533,11 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             var ejectAngle = angle.Value;
             ejectAngle += 3.7f; // 212 degrees; casings should eject slightly to the right and behind of a gun
-            ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f);
+            // Use the already spent, ejected entity. Caseless rounds never reach this branch.
+            if (MetaData(entity).EntityPrototype?.ID.StartsWith("DHCartridge", StringComparison.Ordinal) == true)
+                ThrowingSystem.TryThrow(entity, (angle.Value - 1.94f).ToVec() * 0.48f, 3.3f, playSound: false);
+            else
+                ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f);
         }
         if (playSound && TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
         {

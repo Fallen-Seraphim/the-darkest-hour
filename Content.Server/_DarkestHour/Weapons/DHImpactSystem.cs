@@ -17,6 +17,7 @@ using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -109,6 +110,7 @@ public sealed partial class DHImpactSystem : EntitySystem
             {
                 // Броня не пробита: звон пластины, крови нет.
                 _audio.PlayPvs(ArmorSound, target);
+                ShowImpact(ent.Owner, args, DHImpactMaterial.Metal, true);
                 return;
             }
 
@@ -117,7 +119,21 @@ public sealed partial class DHImpactSystem : EntitySystem
             return;
         }
 
-        _audio.PlayPvs(MaterialSounds[MaterialOf(target)], target);
+        var material = MaterialOf(target);
+        _audio.PlayPvs(MaterialSounds[material], target);
+        if (material != DHImpactMaterial.Flesh)
+            ShowImpact(ent.Owner, args, material, false);
+    }
+
+    private void ShowImpact(EntityUid projectile, DHProjectileImpactEvent hit, DHImpactMaterial material, bool armor)
+    {
+        var coords = Transform(projectile).Coordinates;
+        if (!coords.IsValid(EntityManager))
+            return;
+        var angle = hit.Velocity.LengthSquared() > 0.0001f ? hit.Velocity.ToAngle() : Angle.Zero;
+        var leaveMark = !armor && Transform(hit.Target).Anchored && HasComp<OccluderComponent>(hit.Target);
+        RaiseNetworkEvent(new DHImpactVisualEvent(GetNetCoordinates(coords), angle, material, armor, leaveMark),
+            Filter.Pvs(coords, entityMan: EntityManager));
     }
 
     #region Кровь

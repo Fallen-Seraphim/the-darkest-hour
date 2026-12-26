@@ -1,5 +1,6 @@
 using Content.Shared.DoAfter;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Weapons.Impacts;
@@ -16,6 +17,17 @@ public enum DHImpactMaterial : byte
     Wood,
     Glass,
     Flesh,
+}
+
+[Serializable, NetSerializable]
+public sealed class DHImpactVisualEvent(NetCoordinates position, Angle angle, DHImpactMaterial material,
+    bool armor, bool leaveMark) : EntityEventArgs
+{
+    public readonly NetCoordinates Position = position;
+    public readonly Angle Angle = angle;
+    public readonly DHImpactMaterial Material = material;
+    public readonly bool Armor = armor;
+    public readonly bool LeaveMark = leaveMark;
 }
 
 /// <summary>Явно заданный материал (если не задан — по прототипу, набору модификаторов урона или «живое — плоть»).</summary>

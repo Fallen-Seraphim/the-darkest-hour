@@ -189,6 +189,7 @@ public sealed partial class ContentReplayPlaybackManager
             case MeleeLungeEvent:
             case SharedGunSystem.HitscanEvent:
             case ImpactEffectEvent:
+            case Content.Shared._DarkestHour.Weapons.Impacts.DHImpactVisualEvent:
             case MuzzleFlashEvent:
             case ColorFlashEffectEvent:
             case InstrumentStartMidiEvent:

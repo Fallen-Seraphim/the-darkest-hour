@@ -332,6 +332,15 @@ public sealed partial class GunSystem : SharedGunSystem
             return;
         }
 
+        if (message.Prototype == "MuzzleFlashEffect" &&
+            MetaData(gunUid).EntityPrototype?.ID is { } id &&
+            Content.Client._DarkestHour.Effects.DHCombatEffectsSystem.IsBallisticWeapon(id))
+        {
+            EntityManager.System<Content.Client._DarkestHour.Effects.DHCombatEffectsSystem>()
+                .Muzzle(gunUid, message.Angle, id.StartsWith("DHWeaponPistol", StringComparison.Ordinal));
+            return;
+        }
+
         var gunXform = Transform(gunUid);
         var gridUid = gunXform.GridUid;
         EntityCoordinates coordinates;
