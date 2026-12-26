@@ -1,0 +1,248 @@
+- type: shader
+  id: TDHDeckMetal
+  kind: source
+  path: /Textures/Shaders/tdh-metal.swsl
+
+- type: tile
+  id: TDHDeckDeck
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Deck07/deck.png
+
+- type: tile
+  id: TDHDeckLane
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Deck07/lane.png
+
+- type: tile
+  id: TDHDeckLeft
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Deck07/left.png
+
+- type: tile
+  id: TDHDeckRight
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Deck07/right.png
+
+- type: tile
+  id: TDHDeckDrain
+  parent: BaseStationTile
+  name: tiles-steel-floor
+  sprite: /Textures/_TDH/Deck07/drain.png
+
+- type: entity
+  id: TDHOpticsDeckRib
+  name: Deck 07 rib
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: rib
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckWall
+  name: Deck 07 wall
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: wall
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckSill
+  name: Deck 07 sill
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: sill
+    - state: sill-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckLamp
+  name: Deck 07 lamp
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: lamp
+    - state: lamp-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckRack
+  name: Deck 07 rack
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: rack
+    - state: rack-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckGate0
+  name: Deck 07 gate0
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: gate0
+    - state: gate0-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckGate1
+  name: Deck 07 gate1
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: gate1
+    - state: gate1-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckGate2
+  name: Deck 07 gate2
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: gate2
+    - state: gate2-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckGate3
+  name: Deck 07 gate3
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: gate3
+    - state: gate3-lit
+      shader: unshaded
+  - type: Occluder
+
+- type: entity
+  id: TDHOpticsDeckConsole
+  name: Deck 07 console
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: console
+    - state: console-lit
+      shader: unshaded
+    shadowFoot: 0.34
+
+- type: entity
+  id: TDHOpticsDeckCase
+  name: Deck 07 case
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: case
+    shadowFoot: 0.34
+
+- type: entity
+  id: TDHOpticsDeckCrate
+  name: Deck 07 crate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: crate
+    shadowFoot: 0.34
+
+- type: entity
+  id: TDHOpticsDeckBeacon
+  name: Deck 07 beacon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    sprite: _TDH/Deck07/fixtures.rsi
+    layers:
+    - state: beacon
+    - state: beacon-lit
+      shader: unshaded
+    shadowFoot: 0.34
+
+- type: entity
+  id: TDHOpticsDeckAmber
+  name: Deck 07 amber light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#ffb95a"
+    radius: 5.7
+    energy: 2.4
+
+- type: entity
+  id: TDHOpticsDeckBlue
+  name: Deck 07 blue light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#69cfff"
+    radius: 4.4
+    energy: 2.4
+
+- type: entity
+  id: TDHOpticsDeckRed
+  name: Deck 07 red light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#ff4427"
+    radius: 2.2
+    energy: 2.4
+
+- type: entity
+  id: TDHOpticsDeckWhite
+  name: Deck 07 white light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#ffe7bb"
+    radius: 5.8
+    energy: 1.8

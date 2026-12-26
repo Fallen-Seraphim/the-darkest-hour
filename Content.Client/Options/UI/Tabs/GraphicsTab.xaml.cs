@@ -23,6 +23,10 @@ public sealed partial class GraphicsTab : Control
         var vSync = Control.AddOptionCheckBox(CVars.DisplayVSync, VSyncCheckBox);
         Control.AddOption(new OptionSliderIntInput(Control, _cfg, CVars.DisplayMaxFPS, MaxFpsInput, 0, 500));
         Control.AddOptionCheckBox(CCVars.AmbientOcclusion, AmbientOcclusionCheckBox);
+        Control.AddOptionCheckBox(CVars.ContactShadows, ContactShadowsCheckBox);
+        Control.AddOptionCheckBox(CVars.ReadableShadows, CastShadowsCheckBox);
+        Control.AddOptionCheckBox(CVars.SourceGlow, SourceGlowCheckBox);
+        Control.AddOptionCheckBox(CVars.TileMaterials, MaterialsCheckBox);
         Control.AddOption(new OptionFullscreen(Control, _cfg, FullscreenCheckBox));
         Control.AddOption(new OptionLightingQuality(Control, _cfg, DropDownLightingQuality));
 

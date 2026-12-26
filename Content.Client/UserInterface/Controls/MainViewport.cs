@@ -25,7 +25,6 @@ namespace Content.Client.UserInterface.Controls
             Viewport = new ScalingViewport
             {
                 AlwaysRender = true,
-                MinimumRenderScale = 2,
                 RenderScaleMode = ScalingViewportRenderScaleMode.CeilInt,
                 MouseFilter = MouseFilterMode.Stop
             };
@@ -53,6 +52,7 @@ namespace Content.Client.UserInterface.Controls
         {
             var stretch = _cfg.GetCVar(CCVars.ViewportStretch);
             var renderScaleUp = _cfg.GetCVar(CCVars.ViewportScaleRender);
+            Viewport.MinimumRenderScale = renderScaleUp ? 2 : 1;
             var fixedFactor = _cfg.GetCVar(CCVars.ViewportFixedScaleFactor);
             var verticalFit = _cfg.GetCVar(CCVars.ViewportVerticalFit);
             var filterMode = _cfg.GetCVar(CCVars.ViewportScalingFilterMode);

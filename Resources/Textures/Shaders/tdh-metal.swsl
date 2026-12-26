@@ -1,0 +1,31 @@
+// Estimate a bevel from adjacent texels and use the local light gradient.
+// Alpha remains untouched, including holes in modular armour.
+highp float relief(highp vec2 point)
+{
+    highp vec4 pixel = zTexture(point);
+    return pixel.a * dot(pixel.rgb, vec3(0.30, 0.57, 0.13));
+}
+
+void fragment()
+{
+    highp vec4 paint = zTexture(UV);
+    COLOR = paint;
+    if (paint.a > 0.01)
+    {
+        highp vec2 dx = vec2(TEXTURE_PIXEL_SIZE.x, 0.0);
+        highp vec2 dy = vec2(0.0, TEXTURE_PIXEL_SIZE.y);
+        highp vec2 slope = vec2(relief(UV - dx) - relief(UV + dx),
+                                relief(UV + dy) - relief(UV - dy));
+        highp vec3 n = normalize(vec3(slope * 1.65, 1.0));
+        highp vec3 weights = vec3(0.30, 0.57, 0.13);
+        highp vec2 sx = vec2(0.02, 0.0);
+        highp vec2 sy = vec2(0.0, 0.035);
+        highp vec2 grad = vec2(dot(texture2D(lightMap, Pos + sx).rgb - texture2D(lightMap, Pos - sx).rgb, weights),
+                               dot(texture2D(lightMap, Pos + sy).rgb - texture2D(lightMap, Pos - sy).rgb, weights));
+        highp vec3 ray = normalize(vec3(grad * 4.0, 0.72));
+        highp vec3 halfRay = normalize(ray + vec3(0.0, 0.0, 1.0));
+        highp float rim = min(length(slope) * 2.5, 1.0);
+        highp float spec = pow(max(dot(n, halfRay), 0.0), 22.0) * rim;
+        COLOR.rgb = paint.rgb * (1.0 + 0.48 * dot(n.xy, ray.xy)) + vec3(0.15 * spec);
+    }
+}

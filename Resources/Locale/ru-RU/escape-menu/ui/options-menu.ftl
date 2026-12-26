@@ -79,6 +79,10 @@ ui-options-ambience-volume = Громкость окружения:
 ui-options-ambient-music-volume = Громкость музыки окружения:
 
 ui-options-ambient-occlusion = Отображать окружающее затенение
+tdh-graphics-contact = Контактные тени
+tdh-graphics-cast = Падающие тени предметов и персонажей
+tdh-graphics-glow = Свечение источников света
+tdh-graphics-materials = Рельеф и блики HD-материалов
 
 ui-options-apply = Сохранить и применить
 

@@ -3,6 +3,7 @@
   id: BaseSpeciesLayers
   components:
   - type: Sprite
+    shadowFoot: 0.44
     layers:
     # Torso
     - map: [ "enum.HumanoidVisualLayers.Chest" ]

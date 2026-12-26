@@ -24,6 +24,10 @@
                 <CheckBox Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
                 <CheckBox Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />
                 <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-ambient-occlusion'}" />
+                <CheckBox Name="ContactShadowsCheckBox" Text="{Loc 'tdh-graphics-contact'}" />
+                <CheckBox Name="CastShadowsCheckBox" Text="{Loc 'tdh-graphics-cast'}" />
+                <CheckBox Name="SourceGlowCheckBox" Text="{Loc 'tdh-graphics-glow'}" />
+                <CheckBox Name="MaterialsCheckBox" Text="{Loc 'tdh-graphics-materials'}" />
                 <ui:OptionSlider Name="SharpnessSlider" Title="{Loc 'ui-options-sharpness'}" />
 
                 <!-- Interface -->

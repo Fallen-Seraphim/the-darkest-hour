@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original TDH Deck 07 art, Tools/_DarkestHour/hd/Bay.cs",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "pixelsPerMeter": 64,
+  "states": [
+    {
+      "name": "wall"
+    },
+    {
+      "name": "rib"
+    },
+    {
+      "name": "lamp"
+    },
+    {
+      "name": "lamp-lit"
+    },
+    {
+      "name": "rack"
+    },
+    {
+      "name": "rack-lit"
+    },
+    {
+      "name": "gate0"
+    },
+    {
+      "name": "gate0-lit"
+    },
+    {
+      "name": "gate1"
+    },
+    {
+      "name": "gate1-lit"
+    },
+    {
+      "name": "gate2"
+    },
+    {
+      "name": "gate2-lit"
+    },
+    {
+      "name": "gate3"
+    },
+    {
+      "name": "gate3-lit"
+    },
+    {
+      "name": "sill"
+    },
+    {
+      "name": "sill-lit"
+    },
+    {
+      "name": "console"
+    },
+    {
+      "name": "console-lit"
+    },
+    {
+      "name": "case"
+    },
+    {
+      "name": "crate"
+    },
+    {
+      "name": "beacon"
+    },
+    {
+      "name": "beacon-lit"
+    }
+  ]
+}

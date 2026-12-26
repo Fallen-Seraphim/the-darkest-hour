@@ -48,7 +48,19 @@ namespace Content.Client.Viewport
 
         public int CurrentRenderScale => _curRenderScale;
 
-        public int MinimumRenderScale { get; init; } = 1;
+        public int MinimumRenderScale
+        {
+            get => _minimumRenderScale;
+            set
+            {
+                if (_minimumRenderScale == value)
+                    return;
+                _minimumRenderScale = Math.Max(1, value);
+                InvalidateViewport();
+            }
+        }
+
+        private int _minimumRenderScale = 1;
 
         /// <summary>
         ///     The eye to render.
