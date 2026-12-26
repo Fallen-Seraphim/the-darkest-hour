@@ -11,9 +11,9 @@
   description: "Patched work fatigues of a Liberation Front fighter."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/clf.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformFighter.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/clf.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformFighter.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -22,9 +22,9 @@
   description: "A combat uniform issued to the Front by the Independent Colonies."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspec.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformCommando.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspec.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformCommando.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -33,9 +33,9 @@
   description: "A combat uniform of a Front squad leader."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspeclead.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformLeader.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspeclead.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformLeader.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -44,9 +44,9 @@
   description: "A combat uniform of a Front specialist."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecmed.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformSpecialist.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecmed.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingUniformSpecialist.rsi
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -55,10 +55,9 @@
   description: "A colonial vest with soft armour panels. Class 1 protection for the torso only."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
-    color: "#b8b8a0"
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVestLight.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVestLight.rsi
   - type: DHPartArmor
     parts: [ Torso ]
     armorClass: 4
@@ -70,9 +69,9 @@
   description: "A colonial plate carrier with steel plates. Class 2 protection for the torso only."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVest.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVest.rsi
   - type: DHPartArmor
     parts: [ Torso ]
     armorClass: 5
@@ -84,10 +83,9 @@
   description: "A machine gunner's colonial carrier with thick ceramic plates. Class 3 protection for the torso only."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
-    color: "#9a8a78"
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVestHeavy.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingOuterVestHeavy.rsi
   - type: DHPartArmor
     parts: [ Torso ]
     armorClass: 6
@@ -99,10 +97,9 @@
   description: "A light colonial helmet. Class 1 protection for the head."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
-    color: "#b8b8a0"
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingHeadHelmetLight.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingHeadHelmetLight.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 4
@@ -114,9 +111,9 @@
   description: "A colonial combat helmet. Class 2 protection for the head."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingHeadHelmet.rsi
   - type: Clothing
-    sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
+    sprite: _DarkestHour/Clothing/Reserves/raid/DHLFClothingHeadHelmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
     armorClass: 5

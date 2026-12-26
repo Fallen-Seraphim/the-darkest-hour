@@ -233,7 +233,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/compact.rsi
     scale: 0.8,0.8
     layers:
     - state: base
@@ -242,7 +242,7 @@
       visible: false
       shader: unshaded
   - type: Item
-    sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi
+    sprite: _DarkestHour/Objects/Weapons/Guns/Flamers/compact.rsi
     size: Huge
   - type: Gun
     fireRate: 0.75

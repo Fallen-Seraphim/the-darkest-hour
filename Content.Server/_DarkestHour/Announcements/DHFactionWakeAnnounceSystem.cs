@@ -92,12 +92,13 @@ public sealed partial class DHFactionWakeAnnounceSystem : EntitySystem
             walden.WakeFired = true;
             walden.WakeAt = null;
 
-            AnnounceWake(conflict.Attacker, conflict.ID);
-            AnnounceWake(conflict.Defender, conflict.ID);
+            var objective = Loc.GetString(conflict.Name);
+            AnnounceWake(conflict.Attacker, conflict.ID, objective);
+            AnnounceWake(conflict.Defender, conflict.ID, objective);
         }
     }
 
-    private void AnnounceWake(DHAssaultFaction faction, string conflictId)
+    private void AnnounceWake(DHAssaultFaction faction, string conflictId, string objective)
     {
         if (!TryGetWakeLocale(faction, conflictId, out var senderKey, out var textKey))
             return;
@@ -105,7 +106,12 @@ public sealed partial class DHFactionWakeAnnounceSystem : EntitySystem
         var sender = Loc.GetString(senderKey);
         var text = Loc.GetString(textKey);
         // Faction radio + sting + on-screen — same path as overwatch / command announces, not SendBriefing.
-        _assault.AnnounceToFaction(faction, sender, text, SoundOf(faction), onScreen: true);
+        _assault.AnnounceToFaction(faction, sender, text, SoundOf(faction), onScreen: true, objective: objective);
+    }
+
+    public void AnnounceReserve(DHAssaultFaction side, string message)
+    {
+        _assault.AnnounceToFaction(side, Loc.GetString(SenderKey(side)), message, SoundOf(side), onScreen: true);
     }
 
     private static bool TryGetWakeLocale(DHAssaultFaction faction, string conflictId,

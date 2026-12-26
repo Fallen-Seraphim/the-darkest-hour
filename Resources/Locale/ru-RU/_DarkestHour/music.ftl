@@ -1,0 +1,11 @@
+dh-music-title = Музыкальный проигрыватель
+dh-music-all = Все альбомы
+dh-music-stars = Избранное
+dh-music-mix = Перемешать
+dh-music-loop = Повтор
+dh-music-volume = Музыка
+dh-music-button = Плеер
+dh-music-previous = Предыдущий трек
+dh-music-next = Следующий трек
+dh-music-empty = Добавь треки в избранное с помощью звезды
+dh-music-off = Воспроизведение выключено

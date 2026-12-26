@@ -272,16 +272,16 @@
   parent: JobIcon
   id: JobIconDHLAVPmcDeputy
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_deputy
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcDeputy
   jobName: dh-job-lav-pmc-deputy-name
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconDHLAVPmcTechnician
   icon:
-    sprite: /Textures/_DarkestHour/Interface/uprising_job_icons.rsi
-    state: lav_pmc_technician
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHLAVPmcTechnician
   jobName: dh-job-lav-pmc-technician-name
 
 # ---------------------------------------------------------------- интерфейс

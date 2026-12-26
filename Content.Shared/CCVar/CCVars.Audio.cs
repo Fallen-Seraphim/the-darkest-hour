@@ -51,6 +51,8 @@ public sealed partial class CCVars
         /// <summary>
         ///     Lobby / round end music volume.
         /// </summary>
+        public static readonly CVarDef<int> LobbyAlbum = CVarDef.Create("ambience.album", 0, CVar.ARCHIVE | CVar.CLIENTONLY);
+        public static readonly CVarDef<string> LobbyFavorites = CVarDef.Create("ambience.favorites", "", CVar.ARCHIVE | CVar.CLIENTONLY);
         public static readonly CVarDef<float> LobbyMusicVolume =
             CVarDef.Create("ambience.lobby_music_volume", 0.50f, CVar.ARCHIVE | CVar.CLIENTONLY);
 

@@ -17,6 +17,8 @@ public sealed class DHFieldPhoneWindow : DefaultWindow
     private static readonly Color Warn = Color.FromHex("#E8B04A");
     private static readonly Color Dim = Color.FromHex("#8A8A8A");
 
+    private DHFieldPhoneState? _state;
+    private readonly LineEdit _search = new() { PlaceHolder = Loc.GetString("dh-link-search") };
     private readonly Label _status = new();
     private readonly Button _answer = new() { HorizontalExpand = true };
     private readonly Button _hangUp = new() { HorizontalExpand = true };
@@ -46,6 +48,8 @@ public sealed class DHFieldPhoneWindow : DefaultWindow
         root.AddChild(buttons);
 
         root.AddChild(new Label { Text = Loc.GetString("dh-phone-ui-book"), FontColorOverride = Warn });
+        _search.OnTextChanged += _ => RefreshBook();
+        root.AddChild(_search);
         var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
         scroll.AddChild(_book);
         root.AddChild(scroll);
@@ -73,9 +77,20 @@ public sealed class DHFieldPhoneWindow : DefaultWindow
         _answer.Disabled = state.Status != DHFieldPhoneStatus.Ringing;
         _hangUp.Disabled = state.Status == DHFieldPhoneStatus.Idle;
 
+        _state = state;
+        RefreshBook();
+    }
+
+    private void RefreshBook()
+    {
+        if (_state is not { } state)
+            return;
+        var query = _search.Text.Trim();
         _book.RemoveAllChildren();
         foreach (var entry in state.Book)
         {
+            if (!entry.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                continue;
             var button = new Button
             {
                 Text = entry.Busy ? Loc.GetString("dh-phone-ui-entry-busy", ("name", entry.Name)) : entry.Name,
@@ -87,7 +102,7 @@ public sealed class DHFieldPhoneWindow : DefaultWindow
             _book.AddChild(button);
         }
 
-        if (state.Book.Count == 0)
-            _book.AddChild(new Label { Text = Loc.GetString("dh-phone-ui-empty"), FontColorOverride = Dim });
+        if (_book.ChildCount == 0)
+            _book.AddChild(new Label { Text = Loc.GetString(state.Book.Count == 0 ? "dh-phone-ui-empty" : "dh-link-empty"), FontColorOverride = Dim });
     }
 }

@@ -1,5 +1,4 @@
-// Перенесено из RMC-14 (github.com/RMC-14/RMC-14, MIT): RankSystem. DarkestHour: без выбора звания в профиле
-// (даётся высшее заслуженное), повтор, если наигранное время ещё не загрузилось (как в CMU), знаки различия на форме.
+// Adapted from RMC-14 (MIT).
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._DarkestHour.Ranks;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
@@ -81,33 +80,8 @@ public sealed partial class RankSystem : SharedRankSystem
     private void AssignRank(EntityUid mob, JobPrototype job, HumanoidCharacterProfile? profile,
         IReadOnlyDictionary<string, TimeSpan> playTimes)
     {
-        if (job.Ranks == null)
-            return;
-
-        foreach (var (rankId, requirements) in job.Ranks)
-        {
-            if (!_prototypes.HasIndex(rankId))
-                continue;
-
-            var passed = true;
-            if (requirements != null)
-            {
-                foreach (var requirement in requirements)
-                {
-                    if (!requirement.Check(EntityManager, _prototypes, profile, playTimes, out _))
-                    {
-                        passed = false;
-                        break;
-                    }
-                }
-            }
-
-            if (passed)
-            {
-                SetRank(mob, rankId);
-                return;
-            }
-        }
+        if (job.ResolveRank(EntityManager, _prototypes, profile, playTimes) is { } rank)
+            SetRank(mob, rank);
     }
 
     protected override void RankChanged(EntityUid uid)

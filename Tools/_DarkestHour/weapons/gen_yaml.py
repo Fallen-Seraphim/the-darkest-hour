@@ -599,7 +599,10 @@ def write_weapons():
         else:
             chamber_start = CAL[w['cal']][6]
             first = next(iter(chamber_start))
-            c += ['  - type: ChamberMagazineAmmoProvider', '    soundRack:', f'      path: {rack}',
+            c += ['  - type: ChamberMagazineAmmoProvider']
+            if w['id'] == 'DHWeaponSniperRMARASM1518':
+                c += ['    boltClosed: true']
+            c += ['    soundRack:', f'      path: {rack}',
                   '  - type: ItemSlots', '    slots:', '      gun_magazine:', '        name: Magazine',
                   f'        startingItem: {w["start"]}', f'        insertSound: {magin}', f'        ejectSound: {magout}',
                   '        priority: 2', '        whitelist:', '          tags:', *[f'          - {m}' for m in w['mags']],

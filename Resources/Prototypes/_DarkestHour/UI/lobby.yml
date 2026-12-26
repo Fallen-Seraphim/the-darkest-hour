@@ -5,3 +5,8 @@
   id: DHCrtLobby
   kind: source
   path: /Textures/_DarkestHour/Shaders/crt_lobby.swsl
+
+- type: shader
+  id: DHAtlasGlobe
+  kind: source
+  path: /Textures/_DarkestHour/Shaders/atlas_globe.swsl

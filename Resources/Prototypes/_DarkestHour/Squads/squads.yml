@@ -283,7 +283,7 @@
   id: Republic
   faction: Republic
   leaders: [ DHGarrisonOfficer ]
-  spread: [ DHGarrisonMedic, DHGarrisonMachinegunner, DHGarrisonSniper, DHGarrisonFlamer, DHGarrisonAAGunner, DHGarrisonSapper ]
+  spread: [ DHGarrisonMedic, DHGarrisonMachinegunner, DHGarrisonSniper, DHGarrisonSapper ]
   members: [ DHGarrisonRifleman ]
 
 - type: dhSquadRoster

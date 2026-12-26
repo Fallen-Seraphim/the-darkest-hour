@@ -1,3 +1,4 @@
+using System.Linq;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -63,9 +64,14 @@ public sealed partial class DHCharacterDetails
     [DataField]
     public string? ExpeditionSquad;
 
+    [DataField]
+    public Dictionary<string, string> PreferredRanks = new();
+
     public DHCharacterDetails Clone()
     {
-        return (DHCharacterDetails) MemberwiseClone();
+        var copy = (DHCharacterDetails) MemberwiseClone();
+        copy.PreferredRanks = new(PreferredRanks);
+        return copy;
     }
 
     public bool MemberwiseEquals(DHCharacterDetails other)
@@ -74,7 +80,9 @@ public sealed partial class DHCharacterDetails
                Build == other.Build && Birthplace == other.Birthplace && GeneralRecord == other.GeneralRecord &&
                MedicalRecord == other.MedicalRecord && CriminalRecord == other.CriminalRecord &&
                RepublicSquad == other.RepublicSquad && EmpireSquad == other.EmpireSquad &&
-               ExpeditionSquad == other.ExpeditionSquad;
+               ExpeditionSquad == other.ExpeditionSquad &&
+               PreferredRanks.Count == other.PreferredRanks.Count &&
+               PreferredRanks.All(pair => other.PreferredRanks.GetValueOrDefault(pair.Key) == pair.Value);
     }
 
     public override int GetHashCode()
@@ -94,6 +102,13 @@ public sealed partial class DHCharacterDetails
         Weight = Weight == 0 ? 0 : Math.Clamp(Weight, MinWeight, MaxWeight);
         if (!Enum.IsDefined(Build))
             Build = DHBuild.Average;
+
+        foreach (var (job, rank) in PreferredRanks.ToArray())
+        {
+            if (string.IsNullOrEmpty(rank) || !proto.TryIndex<Content.Shared.Roles.JobPrototype>(job, out var role) ||
+                role.Ranks?.ContainsKey(rank) != true)
+                PreferredRanks.Remove(job);
+        }
 
         RepublicSquad = ValidSquad(proto, RepublicSquad);
         EmpireSquad = ValidSquad(proto, EmpireSquad);

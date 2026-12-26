@@ -118,9 +118,8 @@
           DHGarrisonFieldArtillerist: [ 2, 2 ]
           DHGarrisonAAGunner: [ 3, 3 ]
           # Пехота — 3 отряда; оборона: MG 2/отряд, инж 3/отряд
-          DHGarrisonMachinegunner: [ 6, 6 ]
-          DHGarrisonSapper: [ 9, 9 ]
+          DHGarrisonMachinegunner: [ 3, 3 ]
+          DHGarrisonSapper: [ 6, 6 ]
           DHGarrisonMedic: [ 6, 6 ]
-          DHGarrisonSniper: [ 2, 2 ]
-          DHGarrisonFlamer: [ 2, 2 ]
+          DHGarrisonSniper: [ 3, 3 ]
           DHGarrisonRifleman: [ -1, -1 ]

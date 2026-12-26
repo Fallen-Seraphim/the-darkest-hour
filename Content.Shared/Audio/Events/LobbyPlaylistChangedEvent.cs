@@ -18,6 +18,7 @@ public sealed class LobbyPlaylistChangedEvent : EntityEventArgs
     /// List of soundtrack filenames for lobby playlist.
     /// </summary>
     public string[] Playlist;
+    public string? RoundTheme;
 }
 
 /// <summary>

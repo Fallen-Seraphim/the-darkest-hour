@@ -1,4 +1,5 @@
 using Content.Client._DarkestHour.UI;
+using Content.Client._DarkestHour.Lobby;
 using System.Numerics;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Client.UserInterface.Controls;
@@ -22,6 +23,10 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
         Orientation = BoxContainer.LayoutOrientation.Vertical,
         SeparationOverride = 4,
     };
+    private readonly Label _route = DHNavalPlot.AmberLabel();
+    private readonly Label _nearest = DHNavalPlot.Readout("");
+    private readonly DHAtlasGlobe _preview = new() { MinHeight = 104, MaxHeight = 130, Visible = false };
+    private DHCelestialBody? _previewBody;
     private readonly Label _jumpClass = new() { FontColorOverride = DHNavalPlot.Steel };
     private readonly Label _carrierSnap = new() { FontColorOverride = DHNavalPlot.Steel };
     private readonly DHSystemMapControl _map = new()
@@ -31,7 +36,7 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
         MinSize = new Vector2(520, 420),
     };
     private readonly Label _status = DHNavalPlot.AmberLabel();
-    private readonly Label _target = new() { FontColorOverride = DHNavalPlot.Steel, HorizontalExpand = true };
+    private readonly RichTextLabel _target = new() { HorizontalExpand = true };
     private readonly Button _jump = new() { HorizontalExpand = true, MinWidth = 160f };
     private readonly Button _fit = new() { MinWidth = 64f };
 
@@ -52,7 +57,10 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
             Margin = new Thickness(6),
         };
 
-        root.AddChild(DHNavalPlot.StatusStrip(_status));
+        var route = new BoxContainer { SeparationOverride = 16 };
+        route.AddChild(_route);
+        route.AddChild(_jumpClass);
+        root.AddChild(DHNavalPlot.Frame(route, true));
 
         var body = new BoxContainer
         {
@@ -67,9 +75,13 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
             SeparationOverride = 6,
         };
         leftInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-rift-nav-systems")));
-        leftInner.AddChild(_systems);
-        leftInner.AddChild(_jumpClass);
+        var systemScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+        systemScroll.AddChild(_systems);
+        leftInner.AddChild(systemScroll);
         leftInner.AddChild(_carrierSnap);
+        _preview.ToolTip = Loc.GetString("dh-atlas-drag");
+        leftInner.AddChild(_preview);
+        leftInner.AddChild(_nearest);
         body.AddChild(DHNavalPlot.SideRail(leftInner, 220f));
         body.AddChild(DHNavalPlot.PlotTable(_map));
         root.AddChild(body);
@@ -79,12 +91,14 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 8,
         };
+        root.AddChild(DHNavalPlot.StatusStrip(_status));
         footer.AddChild(_target);
+        _jump.MinHeight = 44;
         _fit.Text = Loc.GetString("dh-rift-nav-fit");
         _fit.OnPressed += _ => _map.Fit();
         footer.AddChild(_fit);
         footer.AddChild(_jump);
-        root.AddChild(footer);
+        root.AddChild(DHNavalPlot.Frame(footer, true));
 
         Contents.AddChild(root);
 
@@ -102,6 +116,10 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
     {
         _state = state;
 
+        var origin = state.Systems.Find(s => s.Current)?.Name;
+        var destination = state.Systems.Find(s => s.Id == state.ViewedSystem)?.Name;
+        _route.Text = state.Rift ? $"{origin}  →  {destination}" : destination ?? origin;
+        _jumpClass.FontColorOverride = state.Rift ? DHNavalPlot.Amber : DHNavalPlot.Cyan;
         _systems.RemoveAllChildren();
         foreach (var entry in state.Systems)
         {
@@ -148,35 +166,54 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
 
     private void UpdateTarget()
     {
+        _jump.Text = Loc.GetString(_state?.Rift == true ? "dh-rift-nav-jump-rift" : "dh-rift-nav-jump");
         if (_map.Target is not { } target)
         {
-            _target.Text = Loc.GetString("dh-rift-nav-no-target");
-            _jump.Text = Loc.GetString("dh-rift-nav-jump");
+            SetPreview(null);
+            _target.SetMessage(Loc.GetString("dh-rift-nav-no-target"), DHNavalPlot.Steel);
             _jump.Disabled = true;
             return;
         }
 
-        var nearest = string.Empty;
+        string? warning = null;
+        DHCelestialBody? closest = null;
         var nearestDistance = float.MaxValue;
         if (_map.StarSystem != null)
         {
             foreach (var body in _map.StarSystem.Bodies)
             {
-                var surface = Vector2.Distance(target, body.Position) - body.Radius;
+                var distance = Vector2.Distance(target, body.Position);
+                if (warning == null && DHCelestial.ExitWarning(body, distance) is { } key)
+                    warning = Loc.GetString(key, ("body", Loc.GetString(body.Name)));
+                var surface = distance - body.Radius;
                 if (surface < nearestDistance)
                 {
                     nearestDistance = surface;
-                    nearest = Loc.GetString(body.Name);
+                    closest = body;
                 }
             }
         }
 
-        _target.Text = nearest.Length > 0
+        SetPreview(closest);
+        var nearest = closest == null ? string.Empty : Loc.GetString(closest.Name);
+        var coordinates = nearest.Length > 0
             ? Loc.GetString("dh-rift-nav-target", ("x", (target.X / 1000f).ToString("0.0")), ("y", (target.Y / 1000f).ToString("0.0")),
                 ("body", nearest), ("distance", DHCelestial.FormatDistance(nearestDistance)))
             : Loc.GetString("dh-rift-nav-target-empty", ("x", (target.X / 1000f).ToString("0.0")), ("y", (target.Y / 1000f).ToString("0.0")));
 
-        _jump.Text = Loc.GetString(_state?.Rift == true ? "dh-rift-nav-jump-rift" : "dh-rift-nav-jump");
-        _jump.Disabled = _state is not { CanJump: true };
+        _target.SetMessage(warning == null ? coordinates : $"{coordinates}\n{warning}",
+            warning == null ? DHNavalPlot.Steel : DHNavalPlot.Caution);
+        _jump.Disabled = warning != null || _state is not { CanJump: true };
+    }
+
+    private void SetPreview(DHCelestialBody? body)
+    {
+        if (_previewBody == body)
+            return;
+        _previewBody = body;
+        _preview.Visible = body != null;
+        _nearest.Text = body == null ? string.Empty : Loc.GetString(body.Name);
+        if (body != null)
+            _preview.ShowBody(body);
     }
 }

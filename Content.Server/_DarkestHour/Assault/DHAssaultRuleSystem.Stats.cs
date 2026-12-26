@@ -110,7 +110,7 @@ public sealed partial class DHAssaultRuleSystem
         return stats;
     }
 
-    private void AppendStats(DHAssaultRuleComponent rule, ref RoundEndTextAppendEvent args)
+    private void AppendStats(DHAssaultRuleComponent rule, IReadOnlyList<DHAssaultFaction> sides, ref RoundEndTextAppendEvent args)
     {
         // Хронология захвата точек.
         args.AddLine(Loc.GetString("dh-assault-stats-captures-header"));
@@ -132,9 +132,15 @@ public sealed partial class DHAssaultRuleSystem
         args.AddLine("");
 
         // Потери и сбитое.
-        args.AddLine(Loc.GetString("dh-assault-stats-losses",
-            ("republic", rule.Losses.GetValueOrDefault(DHAssaultFaction.Republic)),
-            ("empire", rule.Losses.GetValueOrDefault(DHAssaultFaction.Empire))));
+        args.AddLine(Loc.GetString("dh-report-losses"));
+        foreach (var side in sides)
+        {
+            var reserves = rule.Tickets.TryGetValue(side, out var tickets)
+                ? Loc.GetString("dh-report-reserves", ("count", tickets))
+                : string.Empty;
+            args.AddLine(Loc.GetString("dh-report-side", ("side", SideName(side)), ("color", SideColor(side)),
+                ("lost", rule.Losses.GetValueOrDefault(side)), ("reserves", reserves)));
+        }
 
         var carrierDown = rule.Carrier is { } carrier && TryComp<DHAssaultCarrierComponent>(carrier, out var carrierComp)
             && carrierComp.Downed;
@@ -145,7 +151,7 @@ public sealed partial class DHAssaultRuleSystem
 
         // Лучшие бойцы каждой стороны.
         args.AddLine(Loc.GetString("dh-assault-stats-best-header"));
-        foreach (var faction in new[] { DHAssaultFaction.Empire, DHAssaultFaction.Republic })
+        foreach (var faction in sides)
         {
             var side = rule.FighterStats.Values.Where(s => s.Faction == faction).ToList();
             args.AddLine(Loc.GetString("dh-assault-stats-best-side",
@@ -186,11 +192,17 @@ public sealed partial class DHAssaultRuleSystem
 
     private string SideName(DHAssaultFaction faction)
     {
-        return Loc.GetString(faction == DHAssaultFaction.Republic ? "dh-assault-stats-republic" : "dh-assault-stats-empire");
+        return Loc.GetString(faction switch
+        {
+            DHAssaultFaction.Republic => "dh-assault-stats-republic",
+            DHAssaultFaction.Expedition => "dh-report-onc",
+            DHAssaultFaction.Front => "dh-report-front",
+            _ => "dh-assault-stats-empire",
+        });
     }
 
     private static string SideColor(DHAssaultFaction faction)
     {
-        return (faction == DHAssaultFaction.Republic ? RepublicGreen : ImperialYellow).ToHex();
+        return faction == DHAssaultFaction.Front ? "#E06060" : FactionColor(faction).ToHex();
     }
 }

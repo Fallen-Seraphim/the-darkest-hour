@@ -233,6 +233,7 @@
     channels:
     - DHRepublic
     - DHRepublicCommand
+    - DHRepublicAir
     - DHSquadAlpha
     - DHSquadBravo
     - DHSquadCharlie

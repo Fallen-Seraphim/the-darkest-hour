@@ -27,8 +27,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonCommander
 
 # --- Республика: пехота — казармы бункера
 
@@ -43,12 +43,11 @@
     jobs:
     - DHGarrisonMachinegunner
     - DHGarrisonSniper
-    - DHGarrisonFlamer
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicRifleman
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonRifleman
 
 # --- Республика: медики — медблок бункера
 
@@ -63,8 +62,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicMedic
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonMedic
 
 # --- Республика: зенитчики — позиции ПВО
 
@@ -79,8 +78,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicAAGunner
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonAAGunner
 
 # --- Республика: сапёры и расчёты — арсенал
 
@@ -100,8 +99,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicSapper
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonSapper
 
 # --- Республика: экипажи — ангары
 
@@ -120,8 +119,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: RepublicTankCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonTankCommander
 
 # --- Империя: каюты командования
 
@@ -136,8 +135,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialOperationCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierOperationCommander
 
 - type: entity
   parent: SpawnPointJobBase
@@ -150,8 +149,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialCaptain
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierCaptain
 
 - type: entity
   parent: SpawnPointJobBase
@@ -164,8 +163,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHMarineCommander
 
 - type: entity
   parent: SpawnPointJobBase
@@ -181,8 +180,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialSupportOfficer
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierSupportOfficer
 
 # --- Империя: экипаж авианосца — на своих постах
 
@@ -197,8 +196,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialPilot
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierPilot
 
 - type: entity
   parent: SpawnPointJobBase
@@ -211,8 +210,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialPilot
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierAttackPilot
 
 - type: entity
   parent: SpawnPointJobBase
@@ -225,8 +224,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialArtillerist
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierArtillerist
 
 - type: entity
   parent: SpawnPointJobBase
@@ -241,8 +240,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialTechnician
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHCarrierTechnician
 
 # --- Империя: десант
 
@@ -262,8 +261,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialRifleman
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHMarineRifleman
 
 - type: entity
   parent: SpawnPointJobBase
@@ -276,8 +275,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialMedic
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHMarineFieldMedic
 
 - type: entity
   parent: SpawnPointJobBase
@@ -293,8 +292,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialMortarCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHMarineMortarCommander
 
 - type: entity
   parent: SpawnPointJobBase
@@ -311,8 +310,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: ImperialTankCommander
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHMarineTankCommander
 
 # --- Республика: въезды подкреплений (план осады п. 2, решения автора 2026-11-19)
 # Кто появляется после начала раунда (зашедшие позже и волна подкреплений) — в кузове грузовика у въезда на краю

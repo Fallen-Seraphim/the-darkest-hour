@@ -1,5 +1,7 @@
 <BoxContainer
     xmlns="https://spacestation14.io"
+    xmlns:dh="clr-namespace:Content.Client._DarkestHour.UI"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     VerticalExpand="True"
     Orientation="Vertical">
@@ -8,10 +10,15 @@
         Text="{Loc health-analyzer-window-no-patient-data-text}" />
 
     <BoxContainer
-        Name="PatientDataContainer"
+        Name="PatientDataContainer" Visible="False"
         Margin="0 0 0 5"
         Orientation="Vertical">
-        <BoxContainer Orientation="Horizontal" Margin="0 0 0 5">
+        <!-- DarkestHour: patient header shared by the handheld scanner and cryopod. -->
+        <PanelContainer>
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#101A23" BorderColor="#364E60" BorderThickness="1" />
+            </PanelContainer.PanelOverride>
+        <BoxContainer Orientation="Horizontal" Margin="6" SeparationOverride="6">
             <SpriteView OverrideDirection="South" Scale="2 2" Name="SpriteView" Access="Public" SetSize="64 64" />
             <TextureRect Name="NoDataTex" Access="Public" SetSize="64 64" Visible="false" Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/Misc/health_analyzer_out_of_range.png"/>
             <BoxContainer Margin="5 0 0 0" Orientation="Vertical" VerticalAlignment="Top">
@@ -23,18 +30,19 @@
                    Text="{Loc 'health-analyzer-window-entity-unknown-text'}" />
         </BoxContainer>
 
-        <controls:Separator StyleClasses="LowDivider"/>
+        </PanelContainer>
 
-        <GridContainer Margin="0 5 0 0" Columns="2">
+        <GridContainer Margin="6 6 6 2" Columns="2" HSeparationOverride="10" VSeparationOverride="4">
             <Label Text="{Loc 'health-analyzer-window-entity-status-text'}" />
             <Label Name="StatusLabel" />
             <Label Text="{Loc 'health-analyzer-window-entity-temperature-text'}" />
             <Label Name="TemperatureLabel"
                    Text= "{Loc 'health-analyzer-window-entity-unknown-temperature-text'}"/>
             <Label Text="{Loc 'health-analyzer-window-entity-blood-level-text'}" />
-            <Label Name="BloodLabel" />
-            <Label Text="{Loc 'health-analyzer-window-entity-damage-total-text'}" />
-            <Label Name="DamageLabel" />
+            <BoxContainer Orientation="Vertical" SeparationOverride="2">
+                <Label Name="BloodLabel" />
+                <dh:DHReadoutBar Name="BloodMeter" Visible="False" />
+            </BoxContainer>
         </GridContainer>
     </BoxContainer>
 
@@ -53,16 +61,7 @@
             <Label Name="SelectedPartTitle" StyleClasses="LabelHeading" />
             <Label Name="SelectedPartSeverity" Margin="0 2 0 4" />
             <BoxContainer Name="SelectedPartFindings" Orientation="Vertical" />
-            <Label Name="SelectedPartEmpty" Text="{Loc 'health-analyzer-window-part-healthy'}" Visible="False" FontColorOverride="#2f8f4a" />
+            <Label Name="SelectedPartEmpty" Text="{Loc 'health-analyzer-window-part-healthy'}" Visible="False" FontColorOverride="#7FD890" />
         </BoxContainer>
     </BoxContainer>
-
-    <controls:Separator Name="GroupsDivider" StyleClasses="LowDivider"/>
-
-    <BoxContainer
-        Name="GroupsContainer"
-        Margin="0 5 0 5"
-        Orientation="Vertical">
-    </BoxContainer>
-
 </BoxContainer>

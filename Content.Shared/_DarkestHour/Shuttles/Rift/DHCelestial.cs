@@ -147,6 +147,17 @@ public sealed partial class DHCelestialBody
 
 public static class DHCelestial
 {
+    /// <summary>Static exit restrictions shared by the console preview and authoritative jump checks.</summary>
+    public static string? ExitWarning(DHCelestialBody body, float distance)
+    {
+        const float surfaceMargin = 300f;
+        const float maxExitRadiation = 2f;
+        if (distance < SolidRadius(body) + surfaceMargin)
+            return "dh-rift-nav-exit-body";
+
+        return RadiationAt(body, distance) > maxExitRadiation ? "dh-rift-nav-exit-radiation" : null;
+    }
+
     /// <summary>RSI дисков тел в космосе (звезда / гигант / планета / луна / астероид).</summary>
     public static readonly ResPath BodiesRsi = new("/Textures/_DarkestHour/Effects/celestial_bodies.rsi");
 

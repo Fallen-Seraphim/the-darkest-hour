@@ -18,12 +18,20 @@
         DHSkillDemolitions: 1
         DHSkillHeavyWeapons: 1
         DHSkillCommand: 2
-  startingGear: DHGarrisonOfficerGear
-  icon: JobIconDHRepublicOfficer
+  startingGear: DHGarrisonInfantryOfficerServiceGear
+  icon: JobIconDHGarrisonInfantryOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicFirstLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonInfantryOfficer
+      time: 90000 # 25 ч
+    DHRankRepublicSecondLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonInfantryOfficer
@@ -43,12 +51,20 @@
         DHSkillEngineering: 3
         DHSkillDemolitions: 2
         DHSkillCommand: 2
-  startingGear: DHGarrisonSapperGear
-  icon: JobIconDHRepublicSapper
+  startingGear: DHGarrisonEngineeringOfficerServiceGear
+  icon: JobIconDHGarrisonEngineeringOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicFirstLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonEngineeringOfficer
+      time: 90000 # 25 ч
+    DHRankRepublicSecondLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonEngineeringOfficer
@@ -69,12 +85,20 @@
         DHSkillCommand: 2
         DHSkillIntel: 2
     - type: DHViewIntel
-  startingGear: DHGarrisonScoutOfficerGear
-  icon: JobIconDHGarrisonSniper
+  startingGear: DHGarrisonScoutOfficerServiceGear
+  icon: JobIconDHGarrisonScoutOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicFirstLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonScoutOfficer
+      time: 90000 # 25 ч
+    DHRankRepublicSecondLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonScoutOfficer
@@ -93,12 +117,20 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
-  startingGear: DHGarrisonRadioTechnicianGear
-  icon: JobIconDHRepublicRadioTechnician
+  startingGear: DHGarrisonEWOfficerServiceGear
+  icon: JobIconDHGarrisonEWOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicFirstLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonEWOfficer
+      time: 90000 # 25 ч
+    DHRankRepublicSecondLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonEWOfficer
@@ -118,12 +150,20 @@
         DHSkillEngineering: 1
         DHSkillArtillery: 2
         DHSkillCommand: 2
-  startingGear: DHGarrisonArtilleryOfficerGear
-  icon: JobIconDHGarrisonArtilleryOfficer
+  startingGear: DHGarrisonSupportOfficerServiceGear
+  icon: JobIconDHGarrisonSupportOfficer
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicFirstLieutenant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonSupportOfficer
+      time: 90000 # 25 ч
+    DHRankRepublicSecondLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonSupportOfficer
@@ -146,8 +186,8 @@
         DHSkillCommand: 2
         DHSkillIntel: 2
     - type: DHViewIntel
-  startingGear: DHCarrierScoutOfficerGear
-  icon: JobIconDHCarrierEWOfficer
+  startingGear: DHCarrierScoutOfficerServiceGear
+  icon: JobIconDHCarrierScoutOfficer
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
@@ -155,6 +195,14 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialCommand
+  # ranks: build_ranks.py
+  ranks:
+    DHRankImperialCaptain3:
+    - !type:RoleTimeRequirement
+      role: JobDHCarrierScoutOfficer
+      time: 90000 # 25 ч
+    DHRankImperialFlagLieutenant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHCarrierScoutOfficer
@@ -174,14 +222,26 @@
         DHSkillEngineering: 2
         DHSkillDemolitions: 3
         DHSkillHeavyWeapons: 1
-  startingGear: DHMarineRiflemanGear
-  icon: JobIconDHMarineRifleman
+  startingGear: DHMarineCombatEngineerServiceGear
+  icon: JobIconDHMarineCombatEngineer
   supervisors: dh-job-empire-supervisors
   accessGroups:
   - AllAccess
   access:
   - NuclearOperative
   - SyndicateAgent
+  # ranks: build_ranks.py
+  ranks:
+    DHRankImperialJuniorInfantryOfficer:
+    - !type:RoleTimeRequirement
+      role: JobDHMarineCombatEngineer
+      time: 180000 # 50 ч
+    DHRankImperialLanceCorporal:
+    - !type:RoleTimeRequirement
+      role: JobDHMarineCombatEngineer
+      time: 36000 # 10 ч
+    DHRankImperialMarine: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHMarineCombatEngineer

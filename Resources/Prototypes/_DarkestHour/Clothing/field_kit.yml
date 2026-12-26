@@ -1,0 +1,866 @@
+- type: entity
+  abstract: true
+  id: DHFieldFilterMagazine
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - DHMagazine104x16
+      - DHMagazine1066
+      - DHMagazine10x24
+      - DHMagazine10x24Short
+      - DHMagazine10x51
+      - DHMagazine127x105
+      - DHMagazine145x114
+      - DHMagazine189x110
+      - DHMagazine556x45
+      - DHMagazine762x39
+      - DHMagazine762x51
+      - DHMagazine842x54
+      - DHMagazine9x19
+      - DHMagazine9x51
+      - DHMagazineABZ9
+      - DHMagazineBelt762x51
+      - DHMagazineBelt842x54
+      - DHMagazineBox556x45
+      - DHMagazineBox762x51
+      - DHMagazineDS3
+      - DHMagazineDS3R
+      - DHMagazineDrum14g
+      - DHMagazineDrum842x54
+      - DHMagazineFS2
+      - DHMagazineFS2E
+      - DHMagazineFS2R
+      - DHMagazineFS2T
+      - DHMagazineLAVR55
+      - DHMagazineLAVR61
+      - DHMagazineLAVR90
+      - DHMagazineLAVSMG23
+      - MagazinePistol
+      - MagazineMagnum
+      - DHMagazineIR17R
+      - DHMagazineRARM11R
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterMedical
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - Bottle
+      - Spray
+      - Brutepack
+      - Bloodpack
+      - Gauze
+      - Ointment
+      - Tourniquet
+      - PillCanister
+      - DiscreteHealthAnalyzer
+      - SurgeryTool
+      - Dropper
+      - Hypospray
+      - Medkit
+      components: [DHSplint, Injector, Pill, Healing]
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterTool
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - Powerdrill
+      - Wirecutter
+      - Crowbar
+      - Screwdriver
+      - Flashlight
+      - Wrench
+      - CableCoil
+      - Multitool
+      - JawsOfLife
+      - UtilityKnife
+      - CrowbarRed
+      - PowerCellSmall
+      - WireBrush
+      - WeldingMask
+      components: [Welder]
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterGrenade
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - HandGrenade
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterHandgun
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - Sidearm
+      - DHMagazine145x114
+      - DHMagazine10x24Short
+      - DHMagazineABZ9
+      - DHMagazine9x19
+      - MagazinePistol
+      - MagazineMagnum
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterSword
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - Knife
+      - CombatKnife
+      - DHSword
+      - CaptainSabre
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterWebbing
+  components:
+  - type: Storage
+    whitelist:
+      tags:
+      - DHMagazine104x16
+      - DHMagazine1066
+      - DHMagazine10x24
+      - DHMagazine10x24Short
+      - DHMagazine10x51
+      - DHMagazine127x105
+      - DHMagazine145x114
+      - DHMagazine189x110
+      - DHMagazine556x45
+      - DHMagazine762x39
+      - DHMagazine762x51
+      - DHMagazine842x54
+      - DHMagazine9x19
+      - DHMagazine9x51
+      - DHMagazineABZ9
+      - DHMagazineBelt762x51
+      - DHMagazineBelt842x54
+      - DHMagazineBox556x45
+      - DHMagazineBox762x51
+      - DHMagazineDS3
+      - DHMagazineDS3R
+      - DHMagazineDrum14g
+      - DHMagazineDrum842x54
+      - DHMagazineFS2
+      - DHMagazineFS2E
+      - DHMagazineFS2R
+      - DHMagazineFS2T
+      - DHMagazineLAVR55
+      - DHMagazineLAVR61
+      - DHMagazineLAVR90
+      - DHMagazineLAVSMG23
+      - MagazinePistol
+      - MagazineMagnum
+      - DHMagazineIR17R
+      - DHMagazineRARM11R
+      - Powerdrill
+      - Wirecutter
+      - Crowbar
+      - Screwdriver
+      - Flashlight
+      - Wrench
+      - CableCoil
+      - Multitool
+      - JawsOfLife
+      - UtilityKnife
+      - CrowbarRed
+      - PowerCellSmall
+      - WireBrush
+      - WeldingMask
+      - Bottle
+      - Spray
+      - Brutepack
+      - Bloodpack
+      - Gauze
+      - Ointment
+      - Tourniquet
+      - PillCanister
+      - DiscreteHealthAnalyzer
+      - SurgeryTool
+      - Dropper
+      - Hypospray
+      - Medkit
+      - HandGrenade
+      - Sidearm
+      - CombatKnife
+      - Radio
+      components: [DHSplint, Injector, Pill, Healing, Welder]
+
+- type: entity
+  abstract: true
+  id: DHFieldFilterGeneral
+  components:
+  - type: Storage
+    blacklist:
+      components: [Storage]
+    whitelist:
+      sizes: [Tiny, Small]
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterMagazine ]
+  id: DHFieldBeltMagazine
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ BaseStorageItem, DHFieldFilterMagazine ]
+  id: DHFieldPouchMagazine
+  components:
+  - type: Item
+    size: Small
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterMedical ]
+  id: DHFieldBeltMedical
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ BaseStorageItem, DHFieldFilterMedical ]
+  id: DHFieldPouchMedical
+  components:
+  - type: Item
+    size: Small
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterTool ]
+  id: DHFieldBeltTool
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ BaseStorageItem, DHFieldFilterTool ]
+  id: DHFieldPouchTool
+  components:
+  - type: Item
+    size: Small
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterGrenade ]
+  id: DHFieldBeltGrenade
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ BaseStorageItem, DHFieldFilterGrenade ]
+  id: DHFieldPouchGrenade
+  components:
+  - type: Item
+    size: Small
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterHandgun ]
+  id: DHFieldBeltHandgun
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterSword ]
+  id: DHFieldBeltSword
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterWebbing ]
+  id: DHFieldBeltWebbing
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbing, DHFieldFilterGeneral ]
+  id: DHFieldBeltGeneral
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ BaseStorageItem, DHFieldFilterGeneral ]
+  id: DHFieldPouchGeneral
+  components:
+  - type: Item
+    size: Small
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: DHFieldBeltWebbing
+  id: DHFieldBeltAssault
+  components:
+  - type: Storage
+    grid:
+    - 0,0,5,1
+
+- type: entity
+  abstract: true
+  parent: [ ClothingBeltMilitaryWebbingMedFilled, DHFieldFilterMedical ]
+  id: DHFieldMedicFilled
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterWebbing ]
+  id: DHFieldOuterVestWebbing
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterMagazine ]
+  id: DHFieldOuterVestMagazine
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterMedical ]
+  id: DHFieldOuterVestMedical
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterGeneral ]
+  id: DHFieldOuterVestGeneral
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterHandgun ]
+  id: DHFieldOuterVestHandgun
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterTool ]
+  id: DHFieldOuterVestTool
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterGeneral ]
+  id: DHFieldOuterPouchGeneral
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterMagazine ]
+  id: DHFieldOuterPouchMagazine
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+
+- type: entity
+  abstract: true
+  parent: [ ClothingOuterStorageBase, DHFieldFilterHandgun ]
+  id: DHFieldOuterPouchHandgun
+  components:
+  - type: DHFixedItemSizeStorage
+    size: 1,1
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Normal
+
+- type: entity
+  parent: DHFieldBeltMagazine
+  id: DHImperialClothingBeltMagazineBelt
+  name: Imperial magazine belt
+  description: Imperial magazine belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmagazine.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmagazine.rsi
+
+- type: entity
+  parent: DHFieldBeltGrenade
+  id: DHImperialClothingBeltGrenadeBelt
+  name: Imperial grenade belt
+  description: Imperial grenade belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgrenade.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgrenade.rsi
+
+- type: entity
+  parent: DHFieldBeltMedical
+  id: DHImperialClothingBeltMedicalBelt
+  name: Imperial medical belt
+  description: Imperial medical belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
+
+- type: entity
+  parent: DHFieldBeltTool
+  id: DHImperialClothingBeltToolBelt
+  name: Imperial tool belt
+  description: Imperial tool belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belttool.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belttool.rsi
+
+- type: entity
+  parent: DHFieldBeltGeneral
+  id: DHImperialClothingBeltGeneralBelt
+  name: Imperial utility belt
+  description: Imperial utility belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgeneral.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgeneral.rsi
+
+- type: entity
+  parent: DHFieldBeltHandgun
+  id: DHImperialClothingBeltHandgunBelt
+  name: Imperial sidearm belt
+  description: Imperial sidearm belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belthandgun.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belthandgun.rsi
+
+- type: entity
+  parent: DHFieldBeltAssault
+  id: DHImperialClothingBeltWebbingAssault
+  name: Imperial assault webbing
+  description: Imperial assault webbing with 12 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltassault.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltassault.rsi
+
+- type: entity
+  parent: DHFieldPouchMagazine
+  id: DHImperialPouchMagazine
+  name: Imperial magazine pouch
+  description: Imperial magazine pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/pouchmagazine.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGrenade
+  id: DHImperialPouchGrenade
+  name: Imperial grenade pouch
+  description: Imperial grenade pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/pouchgrenade.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchMedical
+  id: DHImperialPouchMedical
+  name: Imperial medical pouch
+  description: Imperial medical pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/pouchmedical.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchTool
+  id: DHImperialPouchTool
+  name: Imperial tool pouch
+  description: Imperial tool pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/pouchtool.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGeneral
+  id: DHImperialPouchGeneral
+  name: Imperial utility pouch
+  description: Imperial utility pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/pouchgeneral.rsi
+    state: icon
+
+- type: entity
+  parent: ClothingBeltUtilityEngineering
+  id: DHImperialClothingBeltToolFilled
+  name: Imperial engineering belt
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belttool.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/imp/belttool.rsi
+
+- type: entity
+  parent: DHFieldBeltMagazine
+  id: DHRepublicClothingBeltMagazineBelt
+  name: Republican magazine belt
+  description: Republican magazine belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmagazine.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmagazine.rsi
+
+- type: entity
+  parent: DHFieldBeltGrenade
+  id: DHRepublicClothingBeltGrenadeBelt
+  name: Republican grenade belt
+  description: Republican grenade belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltgrenade.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltgrenade.rsi
+
+- type: entity
+  parent: DHFieldBeltMedical
+  id: DHRepublicClothingBeltMedicalBelt
+  name: Republican medical belt
+  description: Republican medical belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmedical.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmedical.rsi
+
+- type: entity
+  parent: DHFieldBeltTool
+  id: DHRepublicClothingBeltToolBelt
+  name: Republican tool belt
+  description: Republican tool belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belttool.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belttool.rsi
+
+- type: entity
+  parent: DHFieldBeltGeneral
+  id: DHRepublicClothingBeltGeneralBelt
+  name: Republican utility belt
+  description: Republican utility belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltgeneral.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltgeneral.rsi
+
+- type: entity
+  parent: DHFieldBeltHandgun
+  id: DHRepublicClothingBeltHandgunBelt
+  name: Republican sidearm belt
+  description: Republican sidearm belt with 8 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belthandgun.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belthandgun.rsi
+
+- type: entity
+  parent: DHFieldBeltAssault
+  id: DHRepublicClothingBeltWebbingAssault
+  name: Republican assault webbing
+  description: Republican assault webbing with 12 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltassault.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltassault.rsi
+
+- type: entity
+  parent: DHFieldPouchMagazine
+  id: DHRepublicPouchMagazine
+  name: Republican magazine pouch
+  description: Republican magazine pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/pouchmagazine.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGrenade
+  id: DHRepublicPouchGrenade
+  name: Republican grenade pouch
+  description: Republican grenade pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/pouchgrenade.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchMedical
+  id: DHRepublicPouchMedical
+  name: Republican medical pouch
+  description: Republican medical pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/pouchmedical.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchTool
+  id: DHRepublicPouchTool
+  name: Republican tool pouch
+  description: Republican tool pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/pouchtool.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGeneral
+  id: DHRepublicPouchGeneral
+  name: Republican utility pouch
+  description: Republican utility pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/pouchgeneral.rsi
+    state: icon
+
+- type: entity
+  parent: ClothingBeltUtilityEngineering
+  id: DHRepublicClothingBeltToolFilled
+  name: Republican engineering belt
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belttool.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/rep/belttool.rsi
+
+- type: entity
+  parent: DHFieldBeltAssault
+  id: DHOncClothingBeltWebbingAssault
+  name: ONC assault webbing
+  description: ONC assault webbing with 12 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltassault.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltassault.rsi
+
+- type: entity
+  parent: DHFieldPouchMagazine
+  id: DHOncPouchMagazine
+  name: ONC magazine pouch
+  description: ONC magazine pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/pouchmagazine.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGrenade
+  id: DHOncPouchGrenade
+  name: ONC grenade pouch
+  description: ONC grenade pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/pouchgrenade.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchMedical
+  id: DHOncPouchMedical
+  name: ONC medical pouch
+  description: ONC medical pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/pouchmedical.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchTool
+  id: DHOncPouchTool
+  name: ONC tool pouch
+  description: ONC tool pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/pouchtool.rsi
+    state: icon
+
+- type: entity
+  parent: DHFieldPouchGeneral
+  id: DHOncPouchGeneral
+  name: ONC utility pouch
+  description: ONC utility pouch with 4 slots.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/pouchgeneral.rsi
+    state: icon
+
+- type: entity
+  parent: ClothingBeltUtilityEngineering
+  id: DHOncClothingBeltToolFilled
+  name: ONC engineering belt
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belttool.rsi
+    state: icon
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/FieldKit/onk/belttool.rsi

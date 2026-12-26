@@ -18,7 +18,14 @@ namespace Content.Client.Lobby.UI
             IoCManager.InjectDependencies(this);
             SetAnchorPreset(MainContainer, LayoutPreset.Wide);
             SetAnchorPreset(Background, LayoutPreset.Wide);
+            CrtOverlay.Strength = 0.24f; // DarkestHour: preserve atlas contrast
             SetAnchorPreset(CrtOverlay, LayoutPreset.Wide); // DarkestHour: старый монитор поверх лобби
+
+            // DarkestHour: expanding the atlas is local to the lobby.
+            Atlas.ExpandedChanged += expanded =>
+            {
+                RightSide.Visible = TopLeft.Visible = Footer.Visible = !expanded;
+            };
 
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 
@@ -26,8 +33,23 @@ namespace Content.Client.Lobby.UI
             OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
         }
 
+        private float _panelWidth = 650;
+
+        public void SetPanelWidth(float width)
+        {
+            _panelWidth = width;
+            InvalidateMeasure();
+        }
+
+        protected override System.Numerics.Vector2 MeasureOverride(System.Numerics.Vector2 availableSize)
+        {
+            RightSide.SetWidth = MathF.Min(_panelWidth, MathF.Max(340, availableSize.X * 0.36f));
+            return base.MeasureOverride(availableSize);
+        }
+
         public void SwitchState(LobbyGuiState state)
         {
+            Atlas.Collapse();
             DefaultState.Visible = false;
             CharacterSetupState.Visible = false;
 

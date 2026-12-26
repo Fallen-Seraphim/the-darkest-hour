@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._DarkestHour.UI; // DarkestHour: ammo colours
 using Content.Client.IoC;
 using Content.Client.Items;
 using Content.Client.Resources;
@@ -151,7 +152,8 @@ public sealed partial class GunSystem
         {
             _ammoCount.Visible = true;
 
-            _ammoCount.Text = $"x{count:00}";
+            _ammoCount.Text = $"×{count:00}";
+            _ammoCount.FontColorOverride = DHNavalPlot.ReserveColor(count, max);
 
             _bullets.Capacity = max;
             _bullets.Count = count;
@@ -214,7 +216,8 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                Text = "No Magazine!",
+                                Text = Robust.Shared.Localization.Loc.GetString("dh-hud-no-mag"), // DarkestHour
+                                FontColorOverride = DHNavalPlot.Caution,
                                 StyleClasses = {StyleClass.ItemStatus}
                             })
                         }
@@ -245,7 +248,7 @@ public sealed partial class GunSystem
         public void Update(bool chambered, bool magazine, int count, int capacity)
         {
             _chamberedBullet.ModulateSelfOverride =
-                chambered ? Color.FromHex("#d7df60") : Color.Black;
+                chambered ? DHNavalPlot.Ready : DHNavalPlot.Hairline;
 
             if (!magazine)
             {
@@ -269,7 +272,9 @@ public sealed partial class GunSystem
                 _ => BulletRender.BulletType.Large
             };
 
-            _ammoCount.Text = $"x{count:00}";
+            // DarkestHour: keep the chamber indicator separate from the magazine counter.
+            _ammoCount.Text = $"×{count:00}";
+            _ammoCount.FontColorOverride = DHNavalPlot.ReserveColor(count, capacity);
         }
 
         public void PlayAlarmAnimation(Animation animation)

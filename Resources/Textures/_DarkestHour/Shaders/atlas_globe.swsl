@@ -1,0 +1,140 @@
+// Orthographic ray / sphere intersection. Sample the rotating surface in 3D
+// so the poles and the longitudinal seam remain continuous.
+light_mode unshaded;
+uniform highp vec2 rotation;
+uniform highp vec3 tint;
+uniform highp float seed;
+uniform highp float atlasScale;
+uniform highp float earth;
+uniform highp float urban;
+uniform highp float broken;
+uniform highp float rings;
+uniform highp float tilt;
+uniform highp float giant;
+uniform highp float stellar;
+uniform highp float air;
+uniform highp float mapped;
+uniform highp float lava;
+uniform highp float layerMode;
+
+highp float atlasHash(highp vec3 p) {
+    p = fract(p * 0.1031);
+    p = p + dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+highp float atlasNoise(highp vec3 p) {
+    highp vec3 i = floor(p);
+    highp vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    highp vec3 x = vec3(1.0, 0.0, 0.0);
+    highp vec3 y = vec3(0.0, 1.0, 0.0);
+    highp vec3 z = vec3(0.0, 0.0, 1.0);
+    return mix(mix(mix(atlasHash(i), atlasHash(i+x), f.x),
+                   mix(atlasHash(i+y), atlasHash(i+y+x), f.x), f.y),
+               mix(mix(atlasHash(i+z), atlasHash(i+z+x), f.x),
+                   mix(atlasHash(i+z+y), atlasHash(i+z+y+x), f.x), f.y), f.z);
+}
+
+void fragment() {
+    highp vec2 planeUV = (UV - 0.5) * (2.0*atlasScale);
+    // Robust uploads plates bottom-up. Work in screen coordinates (north at top).
+    planeUV.y = -planeUV.y;
+    highp vec2 uv = planeUV;
+    highp float intact = 1.0;
+    highp float debris = 0.0;
+    if (broken > 0.5) {
+        highp float chip = atlasNoise(vec3(uv*27.0,1.3));
+        highp vec2 split = vec2(uv.x+0.28*uv.y,uv.y-0.18*uv.x);
+        split += 0.051*sin(split.yx*18.0)+0.08*(chip-0.5);
+        highp float edge = min(abs(split.x),abs(split.y+0.19));
+        edge = min(edge,abs(split.x+0.62*split.y-0.58)*1.6);
+        intact = smoothstep(0.06,0.077,edge);
+        uv -= sign(vec2(split.x,split.y+0.19))*0.105;
+        uv.x -= sign(split.x+0.62*split.y-0.58)*0.052;
+        debris = step(0.88,atlasHash(vec3(floor(planeUV*32.0),2.1)))*
+            smoothstep(0.38,0.62,chip)*(1.0-smoothstep(1.13,1.43,length(planeUV)));
+    }
+    highp float r = length(uv);
+    highp vec3 n = vec3(uv, sqrt(max(0.0, 1.0 - r*r)));
+    highp vec2 s = sin(rotation);
+    highp vec2 c = cos(rotation);
+    highp float depth = n.y*s.y + n.z*c.y;
+    highp vec3 point = vec3(n.x*c.x + depth*s.x, n.y*c.y - n.z*s.y, depth*c.x - n.x*s.x);
+    // Equirectangular plates have duplicate seam columns. Sample texel centres
+    // so the data half never bleeds into the albedo at either pole.
+    highp vec2 geo = vec2(0.5 + atan(point.x,point.z)*0.15915494,
+                          0.5 + asin(clamp(point.y,-1.0,1.0))*0.31830989);
+    highp vec2 coord = geo*(vec2(1.0,0.5)-TEXTURE_PIXEL_SIZE)+0.5*TEXTURE_PIXEL_SIZE;
+    coord.y = 1.0-coord.y;
+    highp vec3 land = texture2D(TEXTURE,coord).rgb;
+    highp vec3 fields = texture2D(TEXTURE,coord-vec2(0.0,0.5)).rgb;
+    highp float relief = fields.r;
+    highp float clouds = fields.g;
+    highp float ocean = fields.b;
+    highp float grit = 0.0;
+    if (mapped < 0.5) {
+        // Stars and minor debris have no survey plate.
+        highp vec3 p = point*3.2+seed;
+        grit = atlasNoise(p*14.2);
+        relief = 0.62*atlasNoise(p)+0.26*atlasNoise(p*2.35)+0.12*grit;
+        land = tint*(0.24+relief+0.25*grit);
+        clouds = 0.0;
+        ocean = 0.0;
+    }
+    highp float cityLights = urban*smoothstep(0.55,0.89,land.r)*smoothstep(0.16,0.35,land.g-land.b);
+    highp float glow = smoothstep(0.38,0.94,land.r)*(1.0-land.g)*lava;
+    land = mix(land,mix(vec3(0.96,0.975,1.0),vec3(0.052,0.059,0.071)+0.09*clouds,earth),air*clouds*0.68*(1.0-giant));
+    highp vec3 sun = normalize(vec3(-0.74,-0.5,0.52));
+    highp float light = dot(n,sun);
+    highp float rim = pow(1.0-n.z,3.0);
+    highp float gleam = pow(max(dot(n,normalize(sun+vec3(0.0,0.0,1.0))),0.0),42.0);
+    highp vec3 surface = land*(0.075+1.13*smoothstep(-0.12,1.0,light))+
+        air*vec3(0.32,0.66,1.0)*rim*smoothstep(-0.48,0.71,light);
+    surface += vec3(1.0,0.58,0.11)*cityLights*(0.78-0.44*light);
+    surface += gleam*ocean*0.46;
+    surface += glow*vec3(1.0,0.24,0.028);
+    surface = mix(surface,tint*(0.43+relief+grit*0.56-rim*0.3),stellar);
+    if (layerMode > 0.5 && layerMode < 1.5) {
+        highp vec3 heightColor = mix(vec3(0.03,0.12,0.31),vec3(0.10,0.71,0.69),smoothstep(0.18,0.51,relief));
+        heightColor = mix(heightColor,vec3(0.96,0.68,0.29),smoothstep(0.50,0.66,relief));
+        heightColor = mix(heightColor,vec3(1.0),smoothstep(0.64,0.79,relief));
+        surface = heightColor*(0.71+0.29*n.z)*(0.72+0.28*smoothstep(0.0,0.12,fract(relief*16.0)));
+    }
+    if (layerMode > 1.5 && layerMode < 2.5) {
+        surface = mix(vec3(0.03,0.08,0.16),vec3(0.84,0.96,1.0),air*clouds);
+    }
+    if (layerMode > 2.5) {
+        highp float meridian = abs(sin(12.0*atan(point.x,point.z)));
+        highp float parallel = abs(sin(12.0*asin(clamp(point.y,-1.0,1.0))));
+        surface = mix(surface,vec3(0.50,0.94,1.0),0.60*(1.0-smoothstep(0.01,0.06,min(meridian,parallel))));
+    }
+    highp float halo = (0.32*air + 0.72*stellar)*exp(-max(0.0, r-1.0)*32.0);
+    highp float disk = 1.0 - smoothstep(0.993, 1.003, r);
+    disk *= intact;
+    highp vec3 result = mix(mix(tint,vec3(0.16,0.32,0.51),earth), surface, disk);
+    highp float opacity = mix(halo, 1.0, disk);
+    if (broken > 0.5) {
+        result = mix(vec3(0.54,0.51,0.48),result,disk);
+        opacity = max(disk,debris);
+    }
+    if (rings > 0.5) {
+        highp vec2 ringUV = vec2(planeUV.x*cos(tilt)+planeUV.y*sin(tilt),
+                                 planeUV.y*cos(tilt)-planeUV.x*sin(tilt));
+        highp float orbit = length(vec2(ringUV.x,ringUV.y*3.47));
+        highp float band = smoothstep(1.13,1.23,orbit)*(1.0-smoothstep(1.82,1.88,orbit));
+        highp float dust = atlasHash(vec3(floor(orbit*183.0),seed,0.7));
+        highp vec3 ice = mix(tint,vec3(0.98,0.91,0.78),0.52)*(0.56+0.4*dust);
+        band *= (0.53+0.46*dust)*smoothstep(0.011,0.027,abs(orbit-1.59));
+        if (earth > 0.5) {
+            highp float rock = atlasHash(vec3(floor(planeUV*116.0),3.7));
+            band = smoothstep(1.04,1.18,orbit)*(1.0-smoothstep(1.29,1.56,orbit));
+            band *= 0.08*dust+smoothstep(0.76,0.97,rock);
+            ice = vec3(0.68,0.61,0.54)*(0.48+0.52*dust);
+        }
+        band *= 1.0-disk*step(ringUV.y,0.0);
+        result = mix(result,ice,band/max(0.001,band+opacity*(1.0-band)));
+        opacity += band*(1.0-opacity);
+    }
+    COLOR = vec4(result,opacity);
+}

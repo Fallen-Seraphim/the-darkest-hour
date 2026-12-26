@@ -26,7 +26,8 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
 
     public event Action<List<DHRequisitionLine>, string, string>? OnPrint;
 
-    private readonly Label _points = new();
+    private readonly Label _points = DHNavalPlot.AmberLabel();
+    private readonly DHReadoutBar _budget = new();
     private readonly LineEdit _search = new() { HorizontalExpand = true };
     private readonly OptionButton _category = new() { MinWidth = 220 };
     private readonly Button _modeCrates = new() { ToggleMode = true };
@@ -65,7 +66,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         modes.AddChild(_modeCrates);
         modes.AddChild(new Control { HorizontalExpand = true });
         modes.AddChild(_points);
-        left.AddChild(modes);
+        left.AddChild(DHNavalPlot.Frame(modes, true));
 
         var filters = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
         _search.PlaceHolder = Loc.GetString("dh-requisition-ui-search");
@@ -81,7 +82,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
 
         var catalogScroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
         catalogScroll.AddChild(_catalog);
-        left.AddChild(catalogScroll);
+        left.AddChild(DHNavalPlot.Frame(catalogScroll));
         root.AddChild(left);
 
         // Корзина
@@ -89,12 +90,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         {
             MinWidth = 360,
             MaxWidth = 360,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#14181a"),
-                BorderColor = Color.FromHex("#3a4a40"),
-                BorderThickness = new Thickness(1),
-            },
+            PanelOverride = DHNavalPlot.PanelStyle(),
         };
         var cartBox = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6, Margin = new Thickness(8) };
         cartBox.AddChild(new Label { Text = Loc.GetString("dh-requisition-ui-cart"), StyleClasses = { "LabelBig" } });
@@ -103,6 +99,7 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         cartScroll.AddChild(_cart);
         cartBox.AddChild(cartScroll);
         cartBox.AddChild(_summary);
+        cartBox.AddChild(_budget);
         cartBox.AddChild(new Label { Text = Loc.GetString("dh-requisition-ui-deliver"), FontColorOverride = Dim });
         _deliverTo.PlaceHolder = Loc.GetString("dh-requisition-ui-deliver-hint");
         cartBox.AddChild(_deliverTo);
@@ -112,11 +109,9 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         _print.Text = Loc.GetString("dh-requisition-ui-print");
         _print.OnPressed += _ => Print();
         cartBox.AddChild(_print);
-        cartBox.AddChild(new Label
-        {
-            Text = Loc.GetString("dh-requisition-ui-print-hint"),
-            FontColorOverride = Dim,
-        });
+        var hint = new RichTextLabel { HorizontalExpand = true };
+        hint.SetMessage(Loc.GetString("dh-requisition-ui-print-hint"), Dim);
+        cartBox.AddChild(hint);
         right.AddChild(cartBox);
         root.AddChild(right);
 
@@ -136,8 +131,9 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
     {
         _state = state;
         _points.Text = Loc.GetString("dh-requisition-ui-points", ("points", state.Points));
-        if (state.Requester.Length > 0)
-            _requester.Text = Loc.GetString("dh-requisition-ui-requester", ("name", state.Requester));
+        _requester.Text = state.Requester.Length > 0
+            ? Loc.GetString("dh-requisition-ui-requester", ("name", state.Requester))
+            : string.Empty;
 
         // Строки корзины, которых больше нет в каталоге, убираются.
         foreach (var id in _lines.Keys.ToList())
@@ -203,6 +199,8 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
                 continue;
 
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+            if (_proto.TryIndex<EntityPrototype>(row.Proto, out var icon))
+                line.AddChild(DHCatalogIcon.Create(icon, 40));
             var info = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
             info.AddChild(new Label { Text = name, ClipText = true });
 
@@ -229,18 +227,22 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
             line.AddChild(info);
 
             var id = row.Id;
+            var selected = _lines.GetValueOrDefault(id);
+            if (selected > 0)
+                line.AddChild(DHNavalPlot.AmberLabel($"×{selected}"));
+            var remaining = (row.Item ? row.MaxPerOrder : row.Stock) - selected;
             var add = new Button
             {
                 Text = "+1",
                 MinWidth = 44,
-                Disabled = row.LockedBy != null || !row.Item && row.Stock <= _lines.GetValueOrDefault(id),
+                Disabled = row.LockedBy != null || remaining <= 0,
             };
             add.OnPressed += _ => Change(id, 1);
             line.AddChild(add);
 
             if (row.Item)
             {
-                var five = new Button { Text = "+5", MinWidth = 44, Disabled = row.LockedBy != null };
+                var five = new Button { Text = "+5", MinWidth = 44, Disabled = row.LockedBy != null || remaining < 5 };
                 five.OnPressed += _ => Change(id, 5);
                 line.AddChild(five);
             }
@@ -287,7 +289,11 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
             line.AddChild(new Label { Text = $"×{count}", FontColorOverride = Warn });
             var minus = new Button { Text = "−", MinWidth = 28 };
             minus.OnPressed += _ => Change(id, -1);
-            var plus = new Button { Text = "+", MinWidth = 28 };
+            var plus = new Button
+            {
+                Text = "+", MinWidth = 28,
+                Disabled = row.LockedBy != null || count >= (row.Item ? row.MaxPerOrder : row.Stock),
+            };
             plus.OnPressed += _ => Change(id, 1);
             line.AddChild(minus);
             line.AddChild(plus);
@@ -327,6 +333,8 @@ public sealed partial class DHRequisitionWindow : DefaultWindow
         _summary.Text = Loc.GetString("dh-requisition-ui-summary", ("cost", cost), ("weight", weights.Sum()),
             ("crates", crates + packed.Count));
         _summary.FontColorOverride = cost > state.Points ? Bad : Color.White;
+        _budget.Fraction = state.Points > 0 ? (float) cost / state.Points : cost > 0 ? 1f : 0f;
+        _budget.Fill = cost > state.Points ? DHNavalPlot.Caution : DHNavalPlot.Cyan;
         _print.Disabled = _lines.Count == 0;
     }
 

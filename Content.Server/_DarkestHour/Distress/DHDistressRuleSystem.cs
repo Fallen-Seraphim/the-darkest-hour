@@ -254,11 +254,7 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
 
     private static readonly SoundSpecifier AlarmSound = new SoundPathSpecifier("/Audio/Announcements/war.ogg");
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
-    private static readonly HashSet<string> ExpeditionJobs =
-    [
-        "DHEKPlatoonCommander", "DHEKSergeant", "DHEKRifleman", "DHEKMachinegunner", "DHEKMedic", "DHEKFlamer",
-        "DHEKEngineer", "DHEKQuartermaster", "DHEKPilot",
-    ];
+    [Dependency] private Content.Server._DarkestHour.Chat.DHSpeechColorSystem _speechColor = default!;
 
     private const string SurvivorJob = "DHDistressSurvivor";
     private const string StrickenJob = "DHDistressStricken";
@@ -386,9 +382,10 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         var rules = QueryActiveRules();
         while (rules.MoveNext(out _, out var comp, out _, out _))
         {
-            if (ev.JobId != null && ExpeditionJobs.Contains(ev.JobId))
+            if (ev.JobId != null && ev.JobId.StartsWith("DHEK", StringComparison.Ordinal))
             {
                 EnsureComp<DHExpeditionMemberComponent>(ev.Mob);
+                _speechColor.SetColor(ev.Mob, Content.Shared._DarkestHour.Chat.DHSpeechColors.Expedition);
                 EnsureComp<DHAssaultFighterComponent>(ev.Mob).Faction = DHAssaultFaction.Expedition;
                 if (ev.LateJoin)
                     EntityManager.System<Content.Server._DarkestHour.Squads.DHSquadSystem>()

@@ -34,12 +34,6 @@ public sealed partial class DHRiftNavSystem : EntitySystem
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan ShellUpdateInterval = TimeSpan.FromSeconds(0.5);
 
-    /// <summary>Запас над твёрдой поверхностью тела, ближе которого выйти из прыжка нельзя.</summary>
-    private const float SurfaceMargin = 300f;
-
-    /// <summary>Радиация в точке выхода, выше которой прыжок запрещён.</summary>
-    private const float MaxExitRadiation = 2f;
-
     private const int MaxGrids = 64;
 
     private TimeSpan _nextUpdate;
@@ -257,15 +251,9 @@ public sealed partial class DHRiftNavSystem : EntitySystem
         foreach (var body in system.Bodies)
         {
             var distance = Vector2.Distance(args.Position, body.Position);
-            if (distance < DHCelestial.SolidRadius(body) + SurfaceMargin)
+            if (DHCelestial.ExitWarning(body, distance) is { } warning)
             {
-                _popup.PopupEntity(Loc.GetString("dh-rift-nav-exit-body", ("body", Loc.GetString(body.Name))), ent, PopupType.MediumCaution);
-                return;
-            }
-
-            if (DHCelestial.RadiationAt(body, distance) > MaxExitRadiation)
-            {
-                _popup.PopupEntity(Loc.GetString("dh-rift-nav-exit-radiation", ("body", Loc.GetString(body.Name))), ent, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString(warning, ("body", Loc.GetString(body.Name))), ent, PopupType.MediumCaution);
                 return;
             }
         }

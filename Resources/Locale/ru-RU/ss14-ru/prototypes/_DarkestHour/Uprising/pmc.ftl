@@ -1,5 +1,5 @@
 ent-DHLAVPmcClothingUniform = форма ЧВК LA-V
-    .desc = Серая полевая форма бойцов частной военной компании Lost Angels—Vanguard.
+    .desc = Чёрно-фиолетовая полевая форма бойцов частной военной компании Lost Angels—Vanguard.
 ent-DHLAVPmcClothingUniformCommander = форма командира ЧВК LA-V
     .desc = Полевая форма командира отряда ЧВК LA-V.
 ent-DHLAVPmcClothingUniformSpecialist = форма специалиста ЧВК LA-V
@@ -27,7 +27,7 @@ ent-DHLAVPmcClothingEyesVisorMedic = медицинский визор ЧВК LA
 ent-DHLAVPmcClothingEyesScoutSight = прицельный визор ЧВК LA-V
     .desc = Монокулярный визор специалиста ЧВК с индикатором угроз и защитой от вспышек.
 ent-DHLAVPmcClothingBackpack = рюкзак ЧВК LA-V
-    .desc = Серый штурмовой рюкзак бойцов ЧВК LA-V.
+    .desc = Чёрный штурмовой рюкзак с фиолетовыми вставками бойцов ЧВК LA-V.
 ent-DHLAVPmcClothingBackpackCommando = тяжёлый рюкзак ЧВК LA-V
     .desc = Тёмный вместительный рюкзак бойцов ЧВК LA-V.
 ent-DHLAVPmcClothingBackpackMedic = медицинская сумка ЧВК LA-V

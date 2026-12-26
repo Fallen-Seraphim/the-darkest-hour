@@ -65,6 +65,7 @@
   parent: DHRepublicGearBase
   id: DHGarrisonAAGunnerGear
   equipment:
+    ears: DHRepublicAirHeadset
     id: DHDogtagsGarrisonAAGunner
     outerClothing: DHClothingOuterModularRepLightAutoMed
     head: DHClothingHeadHelmetMB4Rep
@@ -87,7 +88,7 @@
     jumpsuit: DHRepublicClothingUniformEngineer
     id: DHDogtagsGarrisonRadioTechnician
     ears: DHClothingHeadsetAltRepublicCommand
-    belt: ClothingBeltUtilityEngineering
+    belt: DHRepublicClothingBeltToolFilled
   storage:
     back:
     - DHPainkillerAutoinjector
@@ -102,7 +103,7 @@
   equipment:
     jumpsuit: DHRepublicClothingUniformEngineer
     id: DHDogtagsGarrisonSapper
-    belt: ClothingBeltUtilityEngineering
+    belt: DHRepublicClothingBeltToolFilled
   storage:
     back:
     - DHPainkillerAutoinjector
@@ -647,7 +648,7 @@
   equipment:
     outerClothing: DHImperialClothingOuterVestDeckYellow
     ears: DHClothingHeadsetAltImperialSupply
-    belt: ClothingBeltUtilityEngineering
+    belt: DHImperialClothingBeltToolFilled
   storage:
     back:
     - DHPainkillerAutoinjector
@@ -1441,8 +1442,7 @@
           DHGarrisonOfficer: [ 3, 3 ]
           DHGarrisonRifleman: [ -1, -1 ]
           DHGarrisonMachinegunner: [ 3, 3 ]
-          DHGarrisonSniper: [ 2, 2 ]
-          DHGarrisonFlamer: [ 2, 2 ]
+          DHGarrisonSniper: [ 3, 3 ]
           DHGarrisonAAGunner: [ 3, 3 ]
           DHGarrisonMedic: [ 6, 6 ]
           DHGarrisonSapper: [ 6, 6 ]

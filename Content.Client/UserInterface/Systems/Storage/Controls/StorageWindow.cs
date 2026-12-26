@@ -136,7 +136,8 @@ public sealed partial class StorageWindow : BaseWindow
         var panel = new PanelContainer();
         panel.PanelOverride = new StyleBoxFlat()
         {
-            BorderColor = Color.Black,
+            // DarkestHour: match the instrument panel without outlining individual slots.
+            BorderColor = Color.FromHex("#364E60"),
             BorderThickness = new Thickness(1),
         };
 
@@ -158,7 +159,8 @@ public sealed partial class StorageWindow : BaseWindow
                             {
                                 _backgroundGrid,
                                 _pieceGrid,
-                                panel
+                                panel,
+                                _capacityBar // DarkestHour: non-interactive storage gauge
                             }
                         }
                     }
@@ -430,6 +432,7 @@ public sealed partial class StorageWindow : BaseWindow
         var size = _emptyTexture!.Size * 2;
         _contained.Clear();
         _contained.AddRange(storageComp.Container.ContainedEntities.Reverse());
+        UpdateCapacity(StorageEntity.Value, storageComp); // DarkestHour: refresh only on inventory changes.
 
         var width = boundingGrid.Width + 1;
         var height = boundingGrid.Height + 1;

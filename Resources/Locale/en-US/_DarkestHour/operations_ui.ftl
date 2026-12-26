@@ -1,0 +1,23 @@
+dh-briefing-title = OPERATION   /   { $body }
+dh-watch-critical = Critical only
+dh-watch-search = Name, role or location
+dh-watch-recipient = Order → { $name }
+dh-watch-no-match = No personnel match the filters
+dh-watch-wait = Wait { $seconds } s
+dh-tree-search = Upgrade or branch name
+dh-tree-affordable = Affordable now
+dh-tree-shortfall = Short by { $points } pts
+dh-tree-eta = About { $minutes } min at current income.
+dh-report-operation = [bold]WALDEN   /   { $body }[/bold]
+dh-report-roster = Participants   { $players }     /     Observers   { $observers }
+dh-report-losses = [bold]Losses and reserves[/bold]
+dh-report-side = [color={ $color }]{ $side }[/color]   ·   Losses { $lost } { $reserves }
+dh-report-reserves = ·   Reinforcements left { $count }
+dh-report-onc = ONC
+dh-report-front = Free Colonies Liberation Front
+dh-report-empire-major = Major Imperial victory.
+dh-report-empire-minor = Minor Imperial victory.
+dh-report-republic-major = Major Republic victory.
+dh-report-republic-minor = Minor Republic victory.
+dh-report-no-outcome = The battle was inconclusive.
+dh-report-sample-kept = The experimental sample stayed at the base.

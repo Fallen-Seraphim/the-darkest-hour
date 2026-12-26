@@ -23,7 +23,11 @@
         <BoxContainer Name="StatusContents" Orientation="Vertical" VerticalExpand="True" VerticalAlignment="Bottom" />
         <Control>
             <Label Name="NoItemLabel" ClipText="True" StyleClasses="ItemStatusNotHeld" Align="Left" Text="{Loc 'item-status-not-held'}" />
-            <Label Name="ItemNameLabel" ClipText="True" StyleClasses="ItemStatus" Align="Left" Visible="False" />
+            <!-- DarkestHour: the selector stays readable even when the item name is clipped. -->
+            <BoxContainer SeparationOverride="4">
+                <Label Name="ItemNameLabel" HorizontalExpand="True" ClipText="True" StyleClasses="ItemStatus" Align="Left" Visible="False" />
+                <Label Name="FireMode" StyleClasses="ItemStatus" FontColorOverride="#E3A440" Visible="False" />
+            </BoxContainer>
         </Control>
     </BoxContainer>
 </controls:ItemStatusPanel>

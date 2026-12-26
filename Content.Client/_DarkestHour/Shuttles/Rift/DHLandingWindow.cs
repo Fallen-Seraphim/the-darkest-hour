@@ -17,10 +17,10 @@ public sealed class DHLandingWindow : DefaultWindow
     public event Action? OnAscend;
     public event Action? OnLand;
 
-    private readonly Label _header = new();
+    private readonly RichTextLabel _header = new() { HorizontalExpand = true };
     private readonly BoxContainer _bodies = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
     private readonly DHSystemMapControl _zone = new() { HorizontalExpand = true, VerticalExpand = true, MinSize = new Vector2(400, 360) };
-    private readonly Label _target = new();
+    private readonly RichTextLabel _target = new() { HorizontalExpand = true };
     private readonly Label _status = new();
     private readonly Button _action = new() { HorizontalExpand = true };
     private readonly Button _climb = new() { HorizontalExpand = true, Visible = false };
@@ -32,7 +32,7 @@ public sealed class DHLandingWindow : DefaultWindow
     {
         DHFonts.RegisterTerminal(this); // DarkestHour: терминальный шрифт
         Title = Loc.GetString("dh-landing-title");
-        MinSize = new Vector2(640, 500);
+        MinSize = new Vector2(740, 540);
 
         var root = new BoxContainer
         {
@@ -45,11 +45,17 @@ public sealed class DHLandingWindow : DefaultWindow
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 6,
-            MinWidth = 190,
+            MinWidth = 220,
+            MaxWidth = 260,
         };
         left.AddChild(_header);
-        left.AddChild(_bodies);
-        root.AddChild(left);
+        var list = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+        list.AddChild(_bodies);
+        left.AddChild(list);
+        var fit = new Button { Text = Loc.GetString("dh-rift-nav-fit") };
+        fit.OnPressed += _ => _zone.Fit();
+        left.AddChild(fit);
+        root.AddChild(DHNavalPlot.SideRail(left, 240));
 
         var right = new BoxContainer
         {
@@ -57,11 +63,13 @@ public sealed class DHLandingWindow : DefaultWindow
             SeparationOverride = 6,
             HorizontalExpand = true,
         };
-        right.AddChild(_zone);
-        right.AddChild(_target);
-        right.AddChild(_status);
-        right.AddChild(_action);
-        right.AddChild(_climb);
+        right.AddChild(DHNavalPlot.StatusStrip(_status));
+        right.AddChild(DHNavalPlot.PlotTable(_zone));
+        right.AddChild(DHNavalPlot.Frame(_target, true));
+        var actions = new BoxContainer { SeparationOverride = 8, MinHeight = 44 };
+        actions.AddChild(_action);
+        actions.AddChild(_climb);
+        right.AddChild(actions);
         root.AddChild(right);
 
         Contents.AddChild(root);
@@ -101,15 +109,15 @@ public sealed class DHLandingWindow : DefaultWindow
         _bodies.RemoveAllChildren();
         if (state.SurfaceBody != null)
         {
-            _header.Text = Loc.GetString("dh-landing-on-surface", ("body", state.SurfaceBody));
+            _header.SetMessage(Loc.GetString("dh-landing-on-surface", ("body", state.SurfaceBody)), DHNavalPlot.Cyan);
         }
         else if (state.AtmosphereBody != null)
         {
-            _header.Text = Loc.GetString("dh-landing-in-atmosphere", ("body", state.AtmosphereBody));
+            _header.SetMessage(Loc.GetString("dh-landing-in-atmosphere", ("body", state.AtmosphereBody)), DHNavalPlot.Cyan);
         }
         else
         {
-            _header.Text = Loc.GetString("dh-landing-bodies", ("range", DHCelestial.FormatDistance(state.LandingRange)));
+            _header.SetMessage(Loc.GetString("dh-landing-bodies", ("range", DHCelestial.FormatDistance(state.LandingRange))), DHNavalPlot.Cyan);
             foreach (var body in state.Bodies)
             {
                 var button = new Button
@@ -127,7 +135,7 @@ public sealed class DHLandingWindow : DefaultWindow
         }
 
         _status.Text = state.Status;
-        _status.FontColorOverride = state.CanAct ? Color.LightGreen : Color.OrangeRed;
+        _status.FontColorOverride = state.CanAct ? DHNavalPlot.Ready : DHNavalPlot.Caution;
         UpdateControls();
     }
 
@@ -139,7 +147,7 @@ public sealed class DHLandingWindow : DefaultWindow
         _climb.Visible = _state.AtmosphereBody != null;
         if (_state.SurfaceBody != null)
         {
-            _target.Text = Loc.GetString("dh-landing-surface-hint");
+            _target.SetMessage(Loc.GetString("dh-landing-surface-hint"), DHNavalPlot.Cyan);
             _action.Text = Loc.GetString("dh-landing-take-off");
             _action.Disabled = !_state.CanAct;
             return;
@@ -147,7 +155,7 @@ public sealed class DHLandingWindow : DefaultWindow
 
         if (_state.AtmosphereBody != null)
         {
-            _target.Text = Loc.GetString("dh-landing-atmosphere-hint");
+            _target.SetMessage(Loc.GetString("dh-landing-atmosphere-hint"), DHNavalPlot.Cyan);
             _action.Text = Loc.GetString("dh-landing-land");
             _action.Disabled = !_state.CanAct;
             _climb.Text = Loc.GetString("dh-landing-ascend");
@@ -155,9 +163,9 @@ public sealed class DHLandingWindow : DefaultWindow
             return;
         }
 
-        _target.Text = _zone.Target is { } target
+        _target.SetMessage(_zone.Target is { } target
             ? Loc.GetString("dh-landing-target", ("x", MathF.Round(target.X)), ("y", MathF.Round(target.Y)))
-            : Loc.GetString("dh-landing-no-target");
+            : Loc.GetString("dh-landing-no-target"), DHNavalPlot.Cyan);
         _action.Text = Loc.GetString("dh-landing-descend");
         _action.Disabled = !_state.CanAct || _zone.Target == null || _state.SelectedBody == null;
     }

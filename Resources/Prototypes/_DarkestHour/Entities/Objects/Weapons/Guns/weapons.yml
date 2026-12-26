@@ -1345,6 +1345,7 @@
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_vulture_fire.ogg
   - type: ChamberMagazineAmmoProvider
+    boltClosed: true
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
   - type: ItemSlots

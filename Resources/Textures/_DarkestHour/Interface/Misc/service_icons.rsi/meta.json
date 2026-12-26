@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "The Darkest Hour, Tools/_DarkestHour/jobicons/service_preview.py",
+  "size": {
+    "x": 8,
+    "y": 8
+  },
+  "states": [
+    {
+      "name": "DHGarrisonCommander"
+    },
+    {
+      "name": "DHGarrisonOfficer"
+    },
+    {
+      "name": "DHGarrisonRifleman"
+    },
+    {
+      "name": "DHGarrisonMachinegunner"
+    },
+    {
+      "name": "DHGarrisonSniper"
+    },
+    {
+      "name": "DHGarrisonFlamer"
+    },
+    {
+      "name": "DHGarrisonAAGunner"
+    },
+    {
+      "name": "DHGarrisonMedic"
+    },
+    {
+      "name": "DHGarrisonSapper"
+    },
+    {
+      "name": "DHCarrierCaptain"
+    },
+    {
+      "name": "DHCarrierPilot"
+    },
+    {
+      "name": "DHCarrierAttackPilot"
+    },
+    {
+      "name": "DHCarrierArtillerist"
+    },
+    {
+      "name": "DHCarrierTechnician"
+    },
+    {
+      "name": "DHMarineCommander"
+    },
+    {
+      "name": "DHMarineWeaponsSpecialist"
+    },
+    {
+      "name": "DHMarineFieldMedic"
+    },
+    {
+      "name": "DHMarineMachinegunner"
+    },
+    {
+      "name": "DHMarineRifleman"
+    },
+    {
+      "name": "DHMarineSquadLeader"
+    },
+    {
+      "name": "DHGarrisonArtilleryOfficer"
+    },
+    {
+      "name": "DHGarrisonMortarCommander"
+    },
+    {
+      "name": "DHGarrisonMortarOperator"
+    },
+    {
+      "name": "DHGarrisonFieldArtillerist"
+    },
+    {
+      "name": "DHGarrisonTankCommander"
+    },
+    {
+      "name": "DHGarrisonTankCrew"
+    },
+    {
+      "name": "DHGarrisonAPCCommander"
+    },
+    {
+      "name": "DHGarrisonAPCCrew"
+    },
+    {
+      "name": "DHCarrierOperationCommander"
+    },
+    {
+      "name": "DHCarrierSupportOfficer"
+    },
+    {
+      "name": "DHCarrierEWOfficer"
+    },
+    {
+      "name": "DHGarrisonRadioTechnician"
+    },
+    {
+      "name": "DHMarineMortarCommander"
+    },
+    {
+      "name": "DHMarineMortarOperator"
+    },
+    {
+      "name": "DHMarineFieldArtillerist"
+    },
+    {
+      "name": "DHMarineTankCommander"
+    },
+    {
+      "name": "DHMarineTankCrew"
+    },
+    {
+      "name": "DHMarineAPCCommander"
+    },
+    {
+      "name": "DHMarineAPCCrew"
+    },
+    {
+      "name": "DHGarrisonInfantryOfficer"
+    },
+    {
+      "name": "DHGarrisonEngineeringOfficer"
+    },
+    {
+      "name": "DHGarrisonScoutOfficer"
+    },
+    {
+      "name": "DHGarrisonEWOfficer"
+    },
+    {
+      "name": "DHGarrisonSupportOfficer"
+    },
+    {
+      "name": "DHCarrierScoutOfficer"
+    },
+    {
+      "name": "DHMarineCombatEngineer"
+    },
+    {
+      "name": "DHImperialQuartermaster"
+    },
+    {
+      "name": "DHGarrisonQuartermaster"
+    },
+    {
+      "name": "DHDistressSurvivor"
+    },
+    {
+      "name": "DHDistressRastarMind"
+    },
+    {
+      "name": "DHDistressStricken"
+    },
+    {
+      "name": "DHEKPlatoonCommander"
+    },
+    {
+      "name": "DHEKSergeant"
+    },
+    {
+      "name": "DHEKRifleman"
+    },
+    {
+      "name": "DHEKMachinegunner"
+    },
+    {
+      "name": "DHEKMedic"
+    },
+    {
+      "name": "DHEKFlamer"
+    },
+    {
+      "name": "DHEKEngineer"
+    },
+    {
+      "name": "DHEKQuartermaster"
+    },
+    {
+      "name": "DHEKPilot"
+    },
+    {
+      "name": "DHEKInfantryOfficer"
+    },
+    {
+      "name": "DHEKTransportCaptain"
+    },
+    {
+      "name": "DHEKEngineeringOfficer"
+    },
+    {
+      "name": "DHEKScoutOfficer"
+    },
+    {
+      "name": "DHEKEWOfficer"
+    },
+    {
+      "name": "DHEKArtillerist"
+    },
+    {
+      "name": "DHEKAttackPilot"
+    },
+    {
+      "name": "DHEKTechnician"
+    },
+    {
+      "name": "DHEKSupportOfficer"
+    },
+    {
+      "name": "DHEKTankCommander"
+    },
+    {
+      "name": "DHEKTankCrew"
+    },
+    {
+      "name": "DHEKAPCCommander"
+    },
+    {
+      "name": "DHEKAPCCrew"
+    },
+    {
+      "name": "DHEKMortarOperator"
+    },
+    {
+      "name": "DHEKFieldArtillerist"
+    },
+    {
+      "name": "DHEKWeaponsSpecialist"
+    },
+    {
+      "name": "DHMetallArmedCommander"
+    },
+    {
+      "name": "DHMetallArmedWeapons"
+    },
+    {
+      "name": "DHMetallArmedMedic"
+    },
+    {
+      "name": "DHMetallArmedRifleman"
+    },
+    {
+      "name": "DHLAVPmcDeputy"
+    },
+    {
+      "name": "DHLAVPmcTechnician"
+    },
+    {
+      "name": "DHLADistrictHead"
+    },
+    {
+      "name": "DHLADistrictStaff"
+    },
+    {
+      "name": "DHLAOfficeWorker"
+    },
+    {
+      "name": "DHLAEntrepreneur"
+    },
+    {
+      "name": "DHLAFactoryWorker"
+    },
+    {
+      "name": "DHLAUtilityWorker"
+    },
+    {
+      "name": "DHLAMetroWorker"
+    },
+    {
+      "name": "DHLAResident"
+    },
+    {
+      "name": "DHLAClinicHead"
+    },
+    {
+      "name": "DHLAClinicDoctor"
+    },
+    {
+      "name": "DHLAClinicNurse"
+    },
+    {
+      "name": "DHLAClinicPharmacist"
+    },
+    {
+      "name": "DHLAVRepresentative"
+    },
+    {
+      "name": "DHLAVAssistant"
+    },
+    {
+      "name": "DHLAVSecurity"
+    },
+    {
+      "name": "DHLAVEmployee"
+    },
+    {
+      "name": "DHLAMPChief"
+    },
+    {
+      "name": "DHLAMPDeputyChief"
+    },
+    {
+      "name": "DHLAMPInvestigator"
+    },
+    {
+      "name": "DHLAMPWarden"
+    },
+    {
+      "name": "DHLAMPOfficer"
+    },
+    {
+      "name": "DHLAMPCadet"
+    },
+    {
+      "name": "DHLAFrontLeader"
+    },
+    {
+      "name": "DHLAFrontSaboteur"
+    },
+    {
+      "name": "DHLAFrontSpecialist"
+    },
+    {
+      "name": "DHLAFrontMachinegunner"
+    },
+    {
+      "name": "DHLAFrontRebel"
+    },
+    {
+      "name": "DHLAVPmcCommander"
+    },
+    {
+      "name": "DHLAVPmcMedic"
+    },
+    {
+      "name": "DHLAVPmcSpecialist"
+    },
+    {
+      "name": "DHLAVPmcRifleman"
+    }
+  ]
+}

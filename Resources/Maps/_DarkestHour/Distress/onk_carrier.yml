@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 4040
+  entityCount: 4041
 maps: []
 grids:
 - 1
@@ -18801,6 +18801,13 @@ entities:
     components:
     - type: Transform
       pos: 6.5,-38.5
+      parent: 1
+- proto: DHComputerRequisitionsExpedition
+  entities:
+  - uid: 4042
+    components:
+    - type: Transform
+      pos: 12.5,-35.5
       parent: 1
 - proto: DHEKComputerCargoOrders
   entities:

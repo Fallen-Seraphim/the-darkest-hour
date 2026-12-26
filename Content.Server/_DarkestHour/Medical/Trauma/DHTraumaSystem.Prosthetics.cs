@@ -34,7 +34,7 @@ public sealed partial class DHTraumaSystem
     private const float SapperRange = 3f;
 
     /// <summary>Сапёры: их присутствие рядом снижает риск при извлечении.</summary>
-    private static readonly HashSet<ProtoId<JobPrototype>> Sappers = new() { "DHGarrisonSapper", "DHMarineWeaponsSpecialist" };
+    private static readonly HashSet<ProtoId<JobPrototype>> Sappers = new() { "DHGarrisonSapper", "DHMarineCombatEngineer", "DHEKEngineer" };
 
     private void InitializeProsthetics()
     {

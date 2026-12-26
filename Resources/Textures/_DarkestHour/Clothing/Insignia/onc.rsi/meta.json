@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original TDH Expeditionary Corps insignia.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "equipped-ranks_ec1",
+      "directions": 4
+    },
+    {
+      "name": "ec1"
+    },
+    {
+      "name": "equipped-ranks_ec2",
+      "directions": 4
+    },
+    {
+      "name": "ec2"
+    },
+    {
+      "name": "equipped-ranks_ec3",
+      "directions": 4
+    },
+    {
+      "name": "ec3"
+    },
+    {
+      "name": "equipped-ranks_ec4",
+      "directions": 4
+    },
+    {
+      "name": "ec4"
+    },
+    {
+      "name": "equipped-ranks_ec5",
+      "directions": 4
+    },
+    {
+      "name": "ec5"
+    },
+    {
+      "name": "equipped-ranks_ec6",
+      "directions": 4
+    },
+    {
+      "name": "ec6"
+    },
+    {
+      "name": "equipped-ranks_eco1",
+      "directions": 4
+    },
+    {
+      "name": "eco1"
+    },
+    {
+      "name": "equipped-ranks_eco2",
+      "directions": 4
+    },
+    {
+      "name": "eco2"
+    },
+    {
+      "name": "equipped-ranks_eco3",
+      "directions": 4
+    },
+    {
+      "name": "eco3"
+    },
+    {
+      "name": "equipped-ranks_eco4",
+      "directions": 4
+    },
+    {
+      "name": "eco4"
+    },
+    {
+      "name": "equipped-ranks_eco5",
+      "directions": 4
+    },
+    {
+      "name": "eco5"
+    }
+  ]
+}

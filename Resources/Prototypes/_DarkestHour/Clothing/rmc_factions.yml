@@ -11,9 +11,10 @@
   description: "Jungle-pattern combat fatigues of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/standard/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformfatigues.rsi
+    state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/standard/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformfatigues.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -22,9 +23,10 @@
   description: "Jungle-pattern fatigues with the corpsman's armband."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/medic/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformmedic.rsi
+    state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/medic/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformmedic.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -33,9 +35,10 @@
   description: "Jungle-pattern fatigues of the Republican combat engineers."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/engineer/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformengineer.rsi
+    state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/engineer/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformengineer.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -44,9 +47,10 @@
   description: "Coveralls of the Republican armoured vehicle crews."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/tanker/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformtanker.rsi
+    state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Marine/tanker/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformtanker.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -55,9 +59,10 @@
   description: "A jungle-pattern field cap. No protection."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/Hats/cap/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headpatrolcap.rsi
+    state: icon
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/Hats/cap/jungle.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/headpatrolcap.rsi
 
 - type: entity
   parent: ClothingHandsGlovesCombat
@@ -137,40 +142,28 @@
     storageClosed: closedLayer
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltWebbing
   id: DHRepublicClothingBeltWebbing
   name: "Republican load-bearing belt"
   description: "Webbing with ammunition pouches of the Republican Army Corps."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/rep_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltwebbing.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/rep_webbing.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1 # 4×2 = 8 slots
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltwebbing.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbingMedFilled
+  parent: DHFieldMedicFilled
   id: DHRepublicClothingBeltMedicFilled
   name: "Republican medical belt"
   description: "A corpsman's belt with medical pouches."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/rep_medic_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmedical.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/rep_medic_belt.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/rep/beltmedical.rsi
 
 # --- Империя ---
 
@@ -182,32 +175,35 @@
   description: "Older-issue combat fatigues of the Imperial Marines. Issued from cargo, not as standard kit."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/standard.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformfatigues.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/standard.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformfatigues.rsi
 
 # Штатная полевая форма ИМП (Ve-Yu / ИТМ OD): remapped RMC Marine jungle (CC-BY-SA-3.0).
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformField
   name: "Imperial marine field fatigues"
-  description: "Standard field fatigues of the Imperial Marine Corps in olive drab."
+  description: "Standard field fatigues of the Imperial Marine Corps in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformfield.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformfield.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformOfficer
   name: "Imperial officer fatigues"
-  description: "Officer fatigues of the Imperial Marine Corps in olive drab."
+  description: "Officer fatigues of the Imperial Marine Corps in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/officer.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformofficer.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/officer.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformofficer.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -216,9 +212,10 @@
   description: "An Imperial Marine Corps officer field cap. No protection."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Head/Imperial/manager_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/headmanagercap.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Head/Imperial/manager_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/headmanagercap.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -227,9 +224,10 @@
   description: "Fatigues of an Imperial Marines team leader."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/team_lead.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformlead.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/team_lead.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformlead.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -238,9 +236,10 @@
   description: "A field cap of the Imperial Marines. No protection."
   components:
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Head/Royal/cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/headcap.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/Head/Royal/cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/headcap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -330,40 +329,28 @@
     storageClosed: closedLayer
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltWebbing
   id: DHImperialClothingBeltWebbing
   name: "Imperial load-bearing belt"
   description: "Webbing of the Imperial Marines."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltwebbing.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_webbing.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1 # 4×2 = 8 slots
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltwebbing.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbingMedFilled
+  parent: DHFieldMedicFilled
   id: DHImperialClothingBeltMedicFilled
   name: "Imperial medical belt"
   description: "A medic's belt of the Imperial Marines."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_medic_belt.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
 
 # --- ONC (Prodigy CMU belts/packs/webbing ports) ---
 
@@ -371,7 +358,7 @@
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpack
   name: "ONC field pack"
-  description: "A Prodigy-issue grey field pack of the Oceanic National Corporation."
+  description: "A Prodigy-issue grey field pack of the United Independent Colonies."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Back/Backpacks/Factions/onk_field_pack.rsi
@@ -426,40 +413,28 @@
     storageClosed: closedLayer
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltWebbing
   id: DHOncClothingBeltWebbing
   name: "ONC load-bearing belt"
-  description: "Grey webbing of the Oceanic National Corporation."
+  description: "Grey webbing of the United Independent Colonies."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/onk_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltwebbing.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/onk_webbing.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1 # 4×2 = 8 slots
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltwebbing.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbingMedFilled
+  parent: DHFieldMedicFilled
   id: DHOncClothingBeltMedicFilled
   name: "ONC medical belt"
   description: "An ONC medic's belt with medical pouches."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmedical.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/onk_medic_belt.rsi
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,3,1
-  - type: DHFixedItemSizeStorage
-    size: 1,1
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltmedical.rsi
 
 # --- ONC Prodigy ports (CMU PRODIGY_REDUX) ---
 
@@ -467,12 +442,13 @@
   parent: ClothingUniformBase
   id: DHOncClothingUniformFatigues
   name: "ONC Prodigy fatigues"
-  description: "Urban-pattern Prodigy fatigues of the Oceanic National Corporation."
+  description: "Urban-pattern Prodigy fatigues of the United Independent Colonies."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/urban_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformfatigues.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/urban_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformfatigues.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -481,9 +457,10 @@
   description: "A grey Prodigy shipboard jumpsuit."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/grey_jumpsuit.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformgrey.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/grey_jumpsuit.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformgrey.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -508,38 +485,40 @@
     sprite: _CMU14/Clothing/PRODIGY_REDUX/gasmask.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltWebbing
   id: DHOncClothingBeltStandard
   name: "ONC Prodigy combat belt"
   description: "A Prodigy standard ammunition belt."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/standard_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltwebbing.rsi
     state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/standard_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/beltwebbing.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestWebbing
   id: DHOncClothingOuterWebbing
   name: "ONC Prodigy external webbing"
   description: "Prodigy chest webbing worn over armour or fatigues."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerwebbing.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerwebbing.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformOfficer
   name: "ONC Prodigy officer uniform"
-  description: "A Prodigy formal officer uniform of the Oceanic National Corporation."
+  description: "A Prodigy formal officer uniform of the United Independent Colonies."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_formal.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformofficer.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_formal.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformofficer.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -548,9 +527,10 @@
   description: "Prodigy command dress of an ONC senior officer."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_clothes.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformofficerdress.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_clothes.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformofficerdress.rsi
 
 - type: entity
   parent: ClothingOuterBase
@@ -559,9 +539,10 @@
   description: "A Prodigy command coat. No armour."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_coat.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerofficercoat.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_coat.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/outerofficercoat.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -570,9 +551,10 @@
   description: "A Prodigy officer beret. No protection."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_beret.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headofficerberet.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/officer_beret.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headofficerberet.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -581,9 +563,10 @@
   description: "A Prodigy infantry field cap. No protection."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headcap.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/green_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headcap.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -592,9 +575,10 @@
   description: "A Prodigy black field cap. No protection."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headcapblack.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/black_cap.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/headcapblack.rsi
 
 # --- Republic US CBRN / USMC webbing (CMU USCMC + RMC marine) ---
 
@@ -610,52 +594,54 @@
     sprite: _CMU14/Clothing/USCMC/cbrn_mask.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMagazine
   id: DHRepublicClothingOuterMagazineWebbing
   name: "Republican magazine webbing"
   description: "Republican chest webbing for rifle magazines."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/magazinewebbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/outermagazinewebbing.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/magazinewebbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/outermagazinewebbing.rsi
 
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: DHFieldOuterVestMedical
   id: DHRepublicClothingOuterCorpsmanWebbing
   name: "Republican corpsman webbing"
   description: "Republican corpsman chest webbing with medical pouches."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/corpsmanwebbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/outercorpsmanwebbing.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/corpsmanwebbing.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/outercorpsmanwebbing.rsi
 
 # --- Empire Ve-Yu / ИТМ extra Royal belts ---
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbing
+  parent: DHFieldBeltGeneral
   id: DHImperialClothingBeltRcm
   name: "Imperial general-purpose belt"
   description: "A general-purpose belt of the Imperial Marine Corps."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgeneral.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltgeneral.rsi
 
 - type: entity
-  parent: ClothingBeltMilitaryWebbingMedFilled
+  parent: DHFieldMedicFilled
   id: DHImperialClothingBeltRcmMedic
   name: "Imperial medical belt"
   description: "A medical belt of the Imperial Marine Corps."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_medic_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
     state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Belt/Factions/imp_rcm_medic_belt.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/beltmedical.rsi
 
 # --- Emp uniform variants / soft helmets / boots (Ve-Yu OD) ---
 
@@ -663,45 +649,49 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformPmc
   name: "Imperial PMC fatigues"
-  description: "Imperial contractor fatigues in olive drab."
+  description: "Imperial contractor fatigues in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_standard.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformpmc.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_standard.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformpmc.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformCorporate
   name: "Imperial corporate fatigues"
-  description: "Imperial corporate-cut fatigues in olive drab."
+  description: "Imperial corporate-cut fatigues in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_corporate.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformcorporate.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_corporate.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformcorporate.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformMedic
   name: "Imperial medic fatigues"
-  description: "Imperial Marine Corps corpsman fatigues in olive drab."
+  description: "Imperial Marine Corps corpsman fatigues in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/medic.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformmedic.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/medic.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformmedic.rsi
 
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformEngineer
   name: "Imperial engineer fatigues"
-  description: "Imperial Marine Corps combat engineer fatigues in olive drab."
+  description: "Imperial Marine Corps combat engineer fatigues in black, ivory and gold."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/engineer.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformengineer.rsi
+    state: icon
   - type: Clothing
-    sprite: _DarkestHour/Clothing/Uniforms/Imperial/engineer.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/imp/uniformengineer.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -745,9 +735,10 @@
   description: "Dress blues of a Republican enlisted trooper."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformdressblues.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformdressblues.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -756,9 +747,10 @@
   description: "Dress blues of a Republican senior NCO or officer."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformdressbluessenior.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/rep/uniformdressbluessenior.rsi
 
 - type: entity
   parent: ClothingHeadBase
@@ -835,9 +827,10 @@
   description: "Desert-pattern Prodigy fatigues."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/desert_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformdesert.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/desert_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformdesert.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -846,9 +839,10 @@
   description: "Jungle-pattern Prodigy fatigues."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/jungle_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformjungle.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/jungle_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformjungle.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -857,9 +851,10 @@
   description: "Snow-pattern Prodigy fatigues."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/snow_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformsnow.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/snow_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformsnow.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -868,9 +863,10 @@
   description: "Khaki Prodigy support fatigues."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/khaki_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformkhaki.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/khaki_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformkhaki.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -879,9 +875,10 @@
   description: "Prodigy military police uniform."
   components:
   - type: Sprite
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/mp_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformmp.rsi
+    state: icon
   - type: Clothing
-    sprite: _CMU14/Clothing/PRODIGY_REDUX/mp_uniform.rsi
+    sprite: _DarkestHour/Clothing/FieldKit/onk/uniformmp.rsi
 
 - type: entity
   parent: ClothingHeadBase

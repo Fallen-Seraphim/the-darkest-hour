@@ -17,7 +17,9 @@ public static class DHCharacterDetailsDb
         string MedicalRecord,
         string CriminalRecord,
         string? RepublicSquad = null,
-        string? EmpireSquad = null);
+        string? EmpireSquad = null,
+        string? ExpeditionSquad = null,
+        Dictionary<string, string>? PreferredRanks = null);
 
     public static string Serialize(DHCharacterDetails details)
     {
@@ -31,7 +33,9 @@ public static class DHCharacterDetailsDb
             details.MedicalRecord,
             details.CriminalRecord,
             details.RepublicSquad,
-            details.EmpireSquad));
+            details.EmpireSquad,
+            details.ExpeditionSquad,
+            details.PreferredRanks));
     }
 
     public static DHCharacterDetails Deserialize(string? json)
@@ -53,7 +57,9 @@ public static class DHCharacterDetailsDb
             details.GeneralRecord = dto.GeneralRecord ?? string.Empty;
             details.MedicalRecord = dto.MedicalRecord ?? string.Empty;
             details.CriminalRecord = dto.CriminalRecord ?? string.Empty;
+            details.PreferredRanks = dto.PreferredRanks ?? new();
             details.RepublicSquad = string.IsNullOrEmpty(dto.RepublicSquad) ? null : dto.RepublicSquad;
+            details.ExpeditionSquad = string.IsNullOrEmpty(dto.ExpeditionSquad) ? null : dto.ExpeditionSquad;
             details.EmpireSquad = string.IsNullOrEmpty(dto.EmpireSquad) ? null : dto.EmpireSquad;
         }
         catch (JsonException)

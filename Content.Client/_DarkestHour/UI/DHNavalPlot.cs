@@ -11,12 +11,15 @@ namespace Content.Client._DarkestHour.UI;
 /// </summary>
 public static class DHNavalPlot
 {
+    public static Color ReserveColor(float value, float capacity) =>
+        value <= 0 ? Caution : value <= capacity * 0.2f ? Amber : Cyan;
+
     public static readonly Color Chassis = Color.FromHex("#0A0C10");
     public static readonly Color Bezel = Chassis;
-    public static readonly Color PanelWell = Color.FromHex("#12161C");
+    public static readonly Color PanelWell = Color.FromHex("#151C24");
     public static readonly Color VoidBlack = Color.FromHex("#05080D");
-    public static readonly Color Amber = Color.FromHex("#E3A440");
-    public static readonly Color Cyan = Color.FromHex("#8FA6C8");
+    public static readonly Color Amber = Color.FromHex("#D99A45");
+    public static readonly Color Cyan = Color.FromHex("#72B5CB");
     public static readonly Color Steel = Cyan;
     public static readonly Color Caution = Color.FromHex("#F07860");
     public static readonly Color Ready = Color.FromHex("#7CF0A0");

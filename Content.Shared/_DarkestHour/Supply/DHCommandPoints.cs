@@ -20,6 +20,9 @@ namespace Content.Shared._DarkestHour.Supply;
 [Prototype("dhSupplyNode")]
 public sealed partial class DHSupplyNodePrototype : IPrototype
 {
+    [DataField] public int ReserveTickets;
+    [DataField] public bool SpecialDeployment;
+
     [IdDataField]
     public string ID { get; private set; } = default!;
 
@@ -189,6 +192,8 @@ public sealed class DHCommandTreeState(int points, int income, List<DHCommandTre
     public readonly int Income = income;
 
     public readonly List<DHCommandTreeNodeRow> Nodes = nodes;
+    public int Tickets;
+    public bool Recruiting;
 }
 
 [Serializable, NetSerializable]

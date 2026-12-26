@@ -180,9 +180,11 @@
     orbitParent: Star
     landable: true
     biome: Grasslands
+    # 102 kPa at 295 K. Unmodelled trace gases included in the inert fraction.
     surfaceGases:
-      Oxygen: 21.8
-      Nitrogen: 82.1
+      Nitrogen: 82.14215
+      Oxygen: 21.78051
+      CarbonDioxide: 0.04159
     surfaceTemperature: 295
     surfaceLight: "#C8E6A0"
     sprite:
@@ -227,11 +229,9 @@
     radiation: 0.08
     radiationFalloff: 7000
     enterableDepth: 2800
+    # Gas enum has no H2, He or CH4. N2 models the non-breathable bulk pressure.
     layerGases:
-      Nitrogen: 0.5
-      Oxygen: 0.2
-      CarbonDioxide: 0.2
-      Ammonia: 0.1
+      Nitrogen: 1
     layerTemperature: 160
     layerTemperatureBottom: 400
     layerPressureTop: 100
@@ -405,10 +405,11 @@
     orbitParent: Star
     landable: true
     biome: Snow
+    # 80 kPa at 245 K. Unmodelled trace gases included in the inert fraction.
     surfaceGases:
-      Nitrogen: 78
-      Oxygen: 18
-      CarbonDioxide: 4
+      Nitrogen: 76.91540
+      Oxygen: 21.20721
+      CarbonDioxide: 0.05891
     surfaceTemperature: 245
     surfaceLight: "#9DB4CC"
     sprite:
@@ -469,14 +470,12 @@
     beltRadiation: 0.4
     beltAltitude: 10000
     beltWidth: 4000
+    # Gas enum has no H2, He or CH4. N2 models the non-breathable bulk pressure.
     layerGases:
-      Nitrogen: 0.55
-      Ammonia: 0.25
-      WaterVapor: 0.1
-      CarbonDioxide: 0.1
+      Nitrogen: 1
     layerTemperature: 90
     layerTemperatureBottom: 320
-    layerPressureTop: 80
+    layerPressureTop: 100
     layerPressureBottom: 2000
     sprite:
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
@@ -673,11 +672,9 @@
     beltRadiation: 1.2
     beltAltitude: 14000
     beltWidth: 6000
+    # Gas enum has no H2, He or CH4. N2 models the non-breathable bulk pressure.
     layerGases:
-      Nitrogen: 0.45
-      Ammonia: 0.2
-      CarbonDioxide: 0.2
-      Tritium: 0.15
+      Nitrogen: 1
     layerTemperature: 140
     layerTemperatureBottom: 460
     layerPressureTop: 100
@@ -765,11 +762,10 @@
     radiationFalloff: 8000
     landable: true
     biome: LowDesert
+    # 2.4 kPa at 130 K. Unmodelled trace gases included in the inert fraction.
     surfaceGases:
-      Nitrogen: 55
-      CarbonDioxide: 18
-      Oxygen: 6
-    surfaceTemperature: 270
+      Nitrogen: 5.55103
+    surfaceTemperature: 130
     surfaceLight: "#A8C878"
     sprite:
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
@@ -803,13 +799,12 @@
     beltRadiation: 0.5
     beltAltitude: 9000
     beltWidth: 3500
+    # Gas enum has no H2, He or CH4. N2 models the non-breathable bulk pressure.
     layerGases:
-      Nitrogen: 0.5
-      Ammonia: 0.3
-      WaterVapor: 0.2
-    layerTemperature: 100
+      Nitrogen: 1
+    layerTemperature: 82
     layerTemperatureBottom: 360
-    layerPressureTop: 90
+    layerPressureTop: 100
     layerPressureBottom: 2100
     sprite:
       sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi

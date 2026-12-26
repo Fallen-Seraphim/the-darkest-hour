@@ -399,7 +399,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
         }
     }
 
-    private DHDropshipComponent SetupDropship(Entity<MapGridComponent> grid, EntityUid carrier, EntityUid? station, string name)
+    private DHDropshipComponent SetupDropship(Entity<MapGridComponent> grid, EntityUid? carrier, EntityUid? station, string name)
     {
         _meta.SetEntityName(grid, name);
         var atmos = EnsureComp<GridAtmosphereComponent>(grid);

@@ -50,7 +50,8 @@ public sealed partial class HumanoidProfileEditor
             {
                 // Flat faction tab: departments scroll directly under the faction (no ИМП/КРА/ЭК nest).
                 var list = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
-                var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+                var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = true };
+                AddSquadSelector(list, modeKey);
                 scroll.AddChild(list);
                 _dhModeTabs!.AddChild(scroll);
                 _dhModeTabs.SetTabTitle(_dhModeTabs.ChildCount - 1, Loc.GetString(modeKey));
@@ -74,7 +75,7 @@ public sealed partial class HumanoidProfileEditor
         if (!mode.Sides.TryGetValue(sideKey, out var sideList))
         {
             sideList = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
-            var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+            var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = true };
             scroll.AddChild(sideList);
             var tabs = (TabContainer) mode.Host;
             tabs.AddChild(scroll);
@@ -119,6 +120,7 @@ public sealed partial class HumanoidProfileEditor
     /// </summary>
     private void UpdateJobPriorities()
     {
+        RefreshRanks();
         foreach (var (jobId, prioritySelector) in _jobPriorities)
         {
             var priority = Profile?.JobPriorities.GetValueOrDefault(jobId, JobPriority.Never) ?? JobPriority.Never;
@@ -201,10 +203,10 @@ public sealed partial class HumanoidProfileEditor
         DHRememberJobTabs();
         JobList.RemoveAllChildren();
         _jobCategories.Clear();
+        _rankRows.Clear();
         _jobPriorities.Clear();
         _dhModes.Clear();
-        _dhModeTabs = new TabContainer { VerticalExpand = true, HorizontalExpand = true };
-        JobList.AddChild(_dhModeTabs);
+        _dhModeTabs = new TabContainer { TabsVisible = false, VerticalExpand = true, HorizontalExpand = true };
 
         // Get all displayed departments
         var departments = new List<DepartmentPrototype>();
@@ -391,11 +393,16 @@ public sealed partial class HumanoidProfileEditor
 
                 _jobPriorities.Add((job.ID, selector));
                 jobContainer.AddChild(selector);
+                var ranks = AddRankSelector(jobContainer, job);
                 jobContainer.AddChild(loadoutWindowBtn);
                 category.AddChild(jobContainer);
+                if (ranks != null)
+                    category.AddChild(ranks);
             }
         }
 
+        BuildServiceCards();
+        JobList.AddChild(_dhModeTabs);
         DHRestoreJobTabs();
         UpdateJobPriorities();
     }

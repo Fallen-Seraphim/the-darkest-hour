@@ -127,7 +127,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestOnc
   name: ONC soft vest
-  description: A soft armour vest of the Oceanic National Corporation. Class 1 only with a matching ultra-light plate inserted.
+  description: A soft armour vest of the United Independent Colonies. Class 1 only with a matching ultra-light plate inserted.
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/soft_vest.rsi

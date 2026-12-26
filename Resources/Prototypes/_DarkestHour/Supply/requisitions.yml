@@ -55,3 +55,13 @@
   components:
   - type: DHParadroppable
     requiredParachutes: 1
+
+- type: entity
+  parent: DHComputerRequisitions
+  id: DHComputerRequisitionsExpedition
+  name: corps requisition terminal
+  components:
+  - type: DHRequisitionTerminal
+    catalog: DHSupplyExpedition
+  - type: ApcPowerReceiver
+    needsPower: false

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.ControlPoints;
 using Content.Shared._DarkestHour.Supply;
@@ -381,10 +382,27 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
             return;
         }
 
+        if ((node.SpecialDeployment || node.ReserveTickets > 0) &&
+            !EntityManager.System<DHAssaultRuleSystem>().TryOrderReserve(node))
+        {
+            Add(node.Faction, node.Cost);
+            UpdateAll();
+            _popup.PopupEntity(Loc.GetString("dh-reserve-unavailable"), ent, args.Actor);
+            return;
+        }
+
         _opened.Add(node.ID);
         _supply.NodeOpened(node);
         _popup.PopupEntity(Loc.GetString("dh-command-tree-opened", ("node", Loc.GetString(node.Name))), ent,
             args.Actor);
+        UpdateAll();
+    }
+
+    public void CancelDeployment(DHSupplyNodePrototype node)
+    {
+        if (!_opened.Remove(node.ID))
+            return;
+        Add(node.Faction, node.Cost);
         UpdateAll();
     }
 
@@ -450,7 +468,12 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         }
 
         _ui.SetUiState(ent.Owner, DHCommandTreeUiKey.Key,
-            new DHCommandTreeState(Points(faction), Income(faction), rows));
+            new DHCommandTreeState(Points(faction), Income(faction), rows)
+            {
+                Tickets = EntityManager.System<DHAssaultRuleSystem>().ReserveCount(faction),
+                Recruiting = EntityManager.System<Content.Server._DarkestHour.ThirdParty.DHThirdPartySystem>()
+                    .IsOpen("reserve-" + faction),
+            });
     }
 
     #endregion

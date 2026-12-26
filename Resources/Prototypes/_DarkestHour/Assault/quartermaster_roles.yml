@@ -15,7 +15,7 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 1
-  startingGear: DHImperialQuartermasterGear
+  startingGear: DHImperialQuartermasterServiceGear
   icon: JobIconDHImperialQuartermaster
   supervisors: dh-job-empire-supervisors
   accessGroups:
@@ -24,6 +24,14 @@
   - NuclearOperative
   - SyndicateAgent
   - DHImperialSupply
+  # ranks: build_ranks.py
+  ranks:
+    DHRankImperialMasterSeaman:
+    - !type:RoleTimeRequirement
+      role: JobDHImperialQuartermaster
+      time: 90000 # 25 ч
+    DHRankImperialSeniorSeaman: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHImperialQuartermaster
@@ -32,8 +40,8 @@
   parent: JobIcon
   id: JobIconDHImperialQuartermaster
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: Quartermaster
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHImperialQuartermaster
   jobName: dh-job-imperial-quartermaster-name
 
 - type: job
@@ -50,12 +58,20 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 1
-  startingGear: DHGarrisonQuartermasterGear
+  startingGear: DHGarrisonQuartermasterServiceGear
   icon: JobIconDHGarrisonQuartermaster
   supervisors: dh-job-garrison-supervisors
   access:
   - DHRepublic
   - DHRepublicSupply
+  # ranks: build_ranks.py
+  ranks:
+    DHRankRepublicStaffSergeant:
+    - !type:RoleTimeRequirement
+      role: JobDHGarrisonQuartermaster
+      time: 90000 # 25 ч
+    DHRankRepublicSergeant: []
+  # /ranks
 
 - type: playTimeTracker
   id: JobDHGarrisonQuartermaster
@@ -64,8 +80,8 @@
   parent: JobIcon
   id: JobIconDHGarrisonQuartermaster
   icon:
-    sprite: /Textures/_DarkestHour/Interface/Misc/job_icons.rsi
-    state: Quartermaster
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHGarrisonQuartermaster
   jobName: dh-job-garrison-quartermaster-name
 
 - type: startingGear
@@ -131,8 +147,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: Quartermaster
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHImperialQuartermaster
 
 - type: entity
   parent: SpawnPointJobBase
@@ -145,5 +161,5 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/Misc/job_icons.rsi
-      state: Quartermaster
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHGarrisonQuartermaster

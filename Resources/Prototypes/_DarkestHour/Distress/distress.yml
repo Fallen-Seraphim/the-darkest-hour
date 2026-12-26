@@ -34,8 +34,8 @@
   parent: JobIcon
   id: JobIconDHDistressSurvivor
   icon:
-    sprite: /Textures/_DarkestHour/Interface/ek_job_icons.rsi
-    state: survivor
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHDistressSurvivor
   jobName: dh-job-distress-survivor-name
 
 - type: entity
@@ -48,8 +48,8 @@
   - type: Sprite
     layers:
     - state: green
-    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
-      state: survivor
+    - sprite: _DarkestHour/Interface/Misc/service_icons.rsi
+      state: DHDistressSurvivor
 
 - type: startingGear
   id: DHDistressSurvivorGear
@@ -101,8 +101,8 @@
   parent: JobIcon
   id: JobIconDHDistressRastarMind
   icon:
-    sprite: /Textures/_DarkestHour/Rastar/mind.rsi
-    state: eye
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHDistressRastarMind
   jobName: dh-job-distress-rastar-mind-name
 
 - type: entity
@@ -134,8 +134,8 @@
   parent: JobIcon
   id: JobIconDHDistressStricken
   icon:
-    sprite: /Textures/_DarkestHour/Rastar/bloom.rsi
-    state: icon
+    sprite: /Textures/_DarkestHour/Interface/Misc/service_icons.rsi
+    state: DHDistressStricken
   jobName: dh-job-distress-stricken-name
 
 - type: entity
@@ -209,11 +209,10 @@
       DHEKFieldArtillerist: [ 2, 2 ]
       DHEKQuartermaster: [ 1, 1 ]
       DHEKSergeant: [ 3, 3 ] # Foxtrot / Omicron / Golf
-      DHEKWeaponsSpecialist: [ 4, 4 ]
-      DHEKMachinegunner: [ 4, 4 ]
-      DHEKEngineer: [ 8, 8 ]
-      DHEKMedic: [ 8, 8 ]
-      DHEKFlamer: [ 2, 2 ]
+      DHEKWeaponsSpecialist: [ 3, 3 ]
+      DHEKMachinegunner: [ 3, 3 ]
+      DHEKEngineer: [ 6, 6 ]
+      DHEKMedic: [ 6, 6 ]
       DHEKRifleman: [ -1, -1 ]
   # Каталог корпуса: консоль показывает только рынки, которые есть и у станции, и у консоли (без этого карго пустое).
   - type: StationCargoOrderDatabase

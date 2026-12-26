@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>Соединённая Республика</title>
+  <path fill="#F7F6ED" fill-rule="evenodd" d="M0 0 H1200 V800 H0 Z"/>
+  <path fill="#101922" fill-rule="evenodd" d="M0 45 H1200 V85 H0 Z M0 715 H1200 V755 H0 Z"/>
+  <path fill="#101922" fill-rule="evenodd" d="M350 244 H435 V440 Q435 490 487 490 Q539 490 539 440 V244 H623 V446 Q623 566 487 566 Q350 566 350 446 Z"/>
+  <path fill="#101922" fill-rule="evenodd" d="M642 244 H747 Q860 244 860 348 Q860 417 798 443 L884 556 H782 L685 411 V388 H740 Q778 388 778 350 Q778 313 740 313 H642 Z"/>
+  <path fill="#101922" fill-rule="evenodd" d="M642 412 L727 539 V556 H642 Z"/>
+</svg>

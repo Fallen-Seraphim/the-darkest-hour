@@ -62,25 +62,37 @@ public sealed class DHSightReticleOverlay(DHSightReticleOverlaySystem system) : 
 
         var handle = args.ScreenHandle;
         var center = args.ViewportBounds.Center;
-        const float arm = 22f;
-        const float gap = 6f;
-        const float tick = 5f;
+        var scale = Math.Clamp(args.ViewportBounds.Height / 900f, 1f, 2f);
+        var arm = 26f * scale;
+        var gap = 6f * scale;
 
-        // Перекрестье с зазором у центра (как у прицела ПТУР).
-        handle.DrawLine(center + new Vector2(-arm, 0), center + new Vector2(-gap, 0), Cross);
-        handle.DrawLine(center + new Vector2(gap, 0), center + new Vector2(arm, 0), Cross);
-        handle.DrawLine(center + new Vector2(0, -arm), center + new Vector2(0, -gap), Cross);
-        handle.DrawLine(center + new Vector2(0, gap), center + new Vector2(0, arm), Cross);
-
-        // Короткие риски по осям.
-        foreach (var d in new[] { 12f, 18f })
+        void Stroke(Vector2 from, Vector2 to, Color color)
         {
-            handle.DrawLine(center + new Vector2(-d, -tick), center + new Vector2(-d, tick), Tick);
-            handle.DrawLine(center + new Vector2(d, -tick), center + new Vector2(d, tick), Tick);
-            handle.DrawLine(center + new Vector2(-tick, -d), center + new Vector2(tick, -d), Tick);
-            handle.DrawLine(center + new Vector2(-tick, d), center + new Vector2(tick, d), Tick);
+            var offset = from.X == to.X ? Vector2.UnitX : Vector2.UnitY;
+            var shadow = Color.Black.WithAlpha(0.65f);
+            handle.DrawLine(center + from - offset, center + to - offset, shadow);
+            handle.DrawLine(center + from + offset, center + to + offset, shadow);
+            handle.DrawLine(center + from, center + to, color);
         }
 
-        handle.DrawCircle(center, 1.5f, Cross);
+        // Перекрестье с зазором у центра (как у прицела ПТУР).
+        Stroke(new Vector2(-arm, 0), new Vector2(-gap, 0), Cross);
+        Stroke(new Vector2(gap, 0), new Vector2(arm, 0), Cross);
+        Stroke(new Vector2(0, -arm), new Vector2(0, -gap), Cross);
+        Stroke(new Vector2(0, gap), new Vector2(0, arm), Cross);
+
+        // Короткие риски по осям.
+        for (var i = 1; i <= 2; i++)
+        {
+            var d = (6 + i * 7) * scale;
+            var tick = (i == 1 ? 3f : 5f) * scale;
+            Stroke(new Vector2(-d, -tick), new Vector2(-d, tick), Tick);
+            Stroke(new Vector2(d, -tick), new Vector2(d, tick), Tick);
+            Stroke(new Vector2(-tick, -d), new Vector2(tick, -d), Tick);
+            Stroke(new Vector2(-tick, d), new Vector2(tick, d), Tick);
+        }
+
+        handle.DrawCircle(center, 2.5f * scale, Color.Black.WithAlpha(0.7f));
+        handle.DrawCircle(center, 1.4f * scale, Cross);
     }
 }

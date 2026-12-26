@@ -14,7 +14,7 @@ ent-DHSpawnPointImperialOperationCommander = точка появления: ко
 
 ent-DHSpawnPointImperialCaptain = точка появления: капитан авианосца
 
-ent-DHSpawnPointImperialMarineCommander = точка появления: командир десанта
+ent-DHSpawnPointImperialMarineCommander = точка появления: пехотный офицер
 
 ent-DHSpawnPointImperialSupportOfficer = точка появления: офицер поддержки
 

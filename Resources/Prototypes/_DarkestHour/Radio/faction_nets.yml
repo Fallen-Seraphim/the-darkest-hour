@@ -238,7 +238,7 @@
   description: A rugged Expeditionary Corps headset with command, intel, supply and auxiliary nets.
   components:
   - type: EncryptionKeyHolder
-    keySlots: 6
+    keySlots: 8
   - type: ContainerFill
     containers:
       key_slots:
@@ -247,6 +247,7 @@
       - DHEncryptionKeyExpeditionCorpsIntel
       - DHEncryptionKeyExpeditionCorpsSupply
       - DHEncryptionKeyExpeditionCorpsAux
+      - DHEncryptionKeyExpeditionCorpsAir
 
 - type: entity
   parent: DHEKClothingHeadset
@@ -261,3 +262,71 @@
       key_slots:
       - DHEncryptionKeyExpeditionCorps
       - DHEncryptionKeyExpeditionCorpsSupply
+
+- type: radioChannel
+  id: DHRepublicAir
+  name: dh-radio-republic-air
+  keycode: '4'
+  frequency: 147.4
+  color: "#6DD9C5"
+  longRange: true
+
+- type: entity
+  parent: DHEncryptionKeyRepublicCommand
+  id: DHEncryptionKeyRepublicAir
+  name: Republic air operations encryption key
+  description: Access to flight and air defence coordination.
+  components:
+  - type: EncryptionKey
+    channels: [ DHRepublicAir ]
+    defaultChannel: DHRepublicAir
+
+- type: entity
+  parent: DHClothingHeadsetAltRepublic
+  id: DHRepublicAirHeadset
+  name: Republic air operations headset
+  description: A headset for flight control and air defence.
+  components:
+  - type: EncryptionKeyHolder
+    keySlots: 6
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyRepublic
+      - DHEncryptionKeyRepublicAir
+      - DHEncryptionKeyRepublicSupply
+      - DHEncryptionKeyRepublicAux
+
+- type: radioChannel
+  id: DHExpeditionCorpsAir
+  name: dh-radio-expeditioncorps-air
+  keycode: 'a'
+  frequency: 150.9
+  color: "#BEC7D6"
+  longRange: true
+
+- type: entity
+  parent: DHEncryptionKeyExpeditionCorpsCommand
+  id: DHEncryptionKeyExpeditionCorpsAir
+  name: ExpeditionCorps air operations encryption key
+  description: Access to flight and air defence coordination.
+  components:
+  - type: EncryptionKey
+    channels: [ DHExpeditionCorpsAir ]
+    defaultChannel: DHExpeditionCorpsAir
+
+- type: entity
+  parent: DHEKClothingHeadset
+  id: DHEKAirHeadset
+  name: ExpeditionCorps air operations headset
+  description: A headset for flight control and air defence.
+  components:
+  - type: EncryptionKeyHolder
+    keySlots: 6
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - DHEncryptionKeyExpeditionCorps
+      - DHEncryptionKeyExpeditionCorpsAir
+      - DHEncryptionKeyExpeditionCorpsSupply
+      - DHEncryptionKeyExpeditionCorpsAux

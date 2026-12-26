@@ -229,10 +229,21 @@ VERSIONS = [
 
 def versions():
     out = ['''# DarkestHour: версии оружия сторон (решение автора 2026-12-04, по образцу RuCM/RMC-14): марксманская и карабин.
-# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там. Спрайт — от основной винтовки.
+# Сгенерировано Tools/_DarkestHour/supply/gen_gear.py — правьте там. Спрайты — Tools/_DarkestHour/weapons/armoury.py.
 ''']
     ru = []
     for pid, parent, en, rn, den, drn, comps in VERSIONS:
+        model = ('ir17' if parent == 'DHWeaponRifleIR17' else 'rar_m11_1') + pid[-1].lower()
+        sprite = '_DarkestHour/Objects/Weapons/Guns/' + model
+        if '  - type: Item' not in comps:
+            comps = comps.rstrip() + '\n  - type: Item\n'
+        comps = comps.rstrip() + f'''
+    sprite: {sprite}_inhands.rsi
+  - type: Sprite
+    sprite: {sprite}.rsi
+  - type: Clothing
+    sprite: {sprite}_inhands.rsi
+'''
         out.append(f'''- type: entity
   parent: {parent}
   id: {pid}

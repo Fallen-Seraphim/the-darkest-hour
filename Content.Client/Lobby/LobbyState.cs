@@ -49,6 +49,8 @@ namespace Content.Client.Lobby
             var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
             _gameTicker = _entityManager.System<ClientGameTicker>();
             _contentAudioSystem = _entityManager.System<ContentAudioSystem>();
+            Lobby.MusicPlayer.ToolTip = Loc.GetString("dh-music-title");
+            Lobby.MusicPlayer.OnPressed += _ => OpenPlayer();
             _contentAudioSystem.LobbySoundtrackChanged += UpdateLobbySoundtrackInfo;
 
             // Classic SS14/CMU: lobby chat at the bottom of the right panel.
@@ -65,7 +67,7 @@ namespace Content.Client.Lobby
                 : lobbyNameCvar;
 
             var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
-            Lobby.RightSide.SetWidth = width;
+            Lobby.SetPanelWidth(width); // DarkestHour: account for the atlas.
 
             UpdateLobbyUi();
 
@@ -93,6 +95,7 @@ namespace Content.Client.Lobby
             Lobby!.ReadyButton.OnPressed -= OnReadyPressed;
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
 
+            _playerWindow?.Close();
             Lobby = null;
         }
 
@@ -127,6 +130,7 @@ namespace Content.Client.Lobby
 
         public override void FrameUpdate(FrameEventArgs e)
         {
+            _updatePlayer?.Invoke();
             if (_gameTicker.IsGameStarted)
             {
                 Lobby!.StartTime.Text = string.Empty;

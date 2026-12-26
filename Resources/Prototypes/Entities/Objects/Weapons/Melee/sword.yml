@@ -6,6 +6,9 @@
   id: BaseSword
   abstract: true
   components:
+  - type: Tag
+    tags:
+    - DHSword
   - type: Execution
     doAfterDuration: 4.0
   - type: MeleeWeapon
