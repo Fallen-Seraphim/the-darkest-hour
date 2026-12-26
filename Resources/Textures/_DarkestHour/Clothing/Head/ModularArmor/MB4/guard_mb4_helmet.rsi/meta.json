@@ -3,8 +3,8 @@
   "license": "CC-BY-SA-3.0",
   "copyright": "Original TDH reinforcement insignia and kit",
   "size": {
-    "x": 32,
-    "y": 32
+    "x": 64,
+    "y": 64
   },
   "states": [
     {
@@ -21,5 +21,6 @@
       "name": "equipped-head-unshaded",
       "directions": 4
     }
-  ]
+  ],
+  "pixelsPerMeter": 64
 }

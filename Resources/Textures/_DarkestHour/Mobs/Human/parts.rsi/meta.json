@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Body parts from cmss13 via RussianCM/CMU (https://github.com/cmss13-devs/cmss13/blob/36e026fb4be5f449340e35f79edff5e952092918/icons/mob/humans/species/r_human.dmi), modified by Orion; ported to The Darkest Hour. eyelid* by qrwas (GitHub), retained from prior SS14 human parts.",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "full"
+    },
+    {
+      "name": "head_f",
+      "directions": 4
+    },
+    {
+      "name": "head_m",
+      "directions": 4
+    },
+    {
+      "name": "l_arm",
+      "directions": 4
+    },
+    {
+      "name": "l_foot",
+      "directions": 4
+    },
+    {
+      "name": "l_hand",
+      "directions": 4
+    },
+    {
+      "name": "l_leg",
+      "directions": 4
+    },
+    {
+      "name": "r_arm",
+      "directions": 4
+    },
+    {
+      "name": "r_foot",
+      "directions": 4
+    },
+    {
+      "name": "r_hand",
+      "directions": 4
+    },
+    {
+      "name": "r_leg",
+      "directions": 4
+    },
+    {
+      "name": "torso_f",
+      "directions": 4
+    },
+    {
+      "name": "torso_m",
+      "directions": 4
+    },
+    {
+      "name": "eyelid-left",
+      "directions": 4
+    },
+    {
+      "name": "eyelid-right",
+      "directions": 4
+    }
+  ],
+  "pixelsPerMeter": 64
+}

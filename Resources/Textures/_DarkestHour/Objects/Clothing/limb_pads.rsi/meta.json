@@ -3,8 +3,8 @@
   "license": "CC-BY-SA-3.0",
   "copyright": "Drawn for The Darkest Hour by Tools/_DarkestHour/uprising/pads_sprites.py; worn sprites follow the shape of the space-station-14 human body parts (CC-BY-SA-3.0)",
   "size": {
-    "x": 32,
-    "y": 32
+    "x": 64,
+    "y": 64
   },
   "states": [
     {
@@ -51,5 +51,6 @@
       "name": "knee_front-right",
       "directions": 4
     }
-  ]
+  ],
+  "pixelsPerMeter": 64
 }

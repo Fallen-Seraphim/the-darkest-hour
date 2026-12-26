@@ -3,8 +3,8 @@
   "license": "CC-BY-SA-3.0",
   "copyright": "Original TDH armoury pixel art, using the TDH weapon pose templates and attachment masters.",
   "size": {
-    "x": 32,
-    "y": 32
+    "x": 64,
+    "y": 64
   },
   "states": [
     {
@@ -43,5 +43,6 @@
     {
       "name": "icon"
     }
-  ]
+  ],
+  "pixelsPerMeter": 64
 }

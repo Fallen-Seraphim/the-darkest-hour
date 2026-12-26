@@ -3,8 +3,8 @@
   "license": "CC-BY-SA-3.0",
   "copyright": "Original TDH ordnance pixel masters.",
   "size": {
-    "x": 32,
-    "y": 32
+    "x": 64,
+    "y": 64
   },
   "states": [
     {
@@ -34,5 +34,6 @@
     {
       "name": "tr"
     }
-  ]
+  ],
+  "pixelsPerMeter": 64
 }

@@ -48,6 +48,8 @@ namespace Content.Client.Viewport
 
         public int CurrentRenderScale => _curRenderScale;
 
+        public int MinimumRenderScale { get; init; } = 1;
+
         /// <summary>
         ///     The eye to render.
         /// </summary>
@@ -279,8 +281,9 @@ namespace Content.Client.Viewport
                     break;
             }
 
-            // Always has to be at least one to avoid passing 0,0 to the viewport constructor
-            renderScale = Math.Max(1, renderScale);
+            // TDH world views sample a 32 px source twice on each axis at 64 px/m.
+            // Keeping the original atlas avoids four copies of every legacy texel.
+            renderScale = Math.Max(MinimumRenderScale, renderScale);
 
             _curRenderScale = renderScale;
 

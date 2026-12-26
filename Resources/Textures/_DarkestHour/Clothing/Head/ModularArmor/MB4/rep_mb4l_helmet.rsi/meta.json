@@ -1,25 +1,26 @@
 {
-    "version": 1,
-    "license": "CC-BY-SA-3.0",
-    "copyright": "The Darkest Hour, original pixel art based on the MB-4 sketch by Fallen Seraphim",
-    "size": {
-        "x": 32,
-        "y": 32
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "The Darkest Hour, original pixel art based on the MB-4 sketch by Fallen Seraphim",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "icon"
     },
-    "states": [
-        {
-            "name": "icon"
-        },
-        {
-            "name": "icon-unshaded"
-        },
-        {
-            "name": "equipped-head",
-            "directions": 4
-        },
-        {
-            "name": "equipped-head-unshaded",
-            "directions": 4
-        }
-    ]
+    {
+      "name": "icon-unshaded"
+    },
+    {
+      "name": "equipped-head",
+      "directions": 4
+    },
+    {
+      "name": "equipped-head-unshaded",
+      "directions": 4
+    }
+  ],
+  "pixelsPerMeter": 64
 }

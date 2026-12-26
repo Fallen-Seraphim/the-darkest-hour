@@ -126,10 +126,10 @@
   abstract: true
   components:
   - type: Sprite
-    sprite: Mobs/Species/Human/parts.rsi
+    sprite: _DarkestHour/Mobs/Human/parts.rsi
   - type: VisualOrgan
     data:
-      sprite: Mobs/Species/Human/parts.rsi
+      sprite: _DarkestHour/Mobs/Human/parts.rsi
   - type: VisualOrganMarkings
     markingData:
       group: Human
@@ -192,7 +192,7 @@
     data:
       sprite: Mobs/Customization/eyes.rsi
   - type: EyeBlinking
-    eyelidsSprite: /Textures/Mobs/Species/Human/parts.rsi
+    eyelidsSprite: /Textures/_DarkestHour/Mobs/Human/parts.rsi
   - type: Appearance
 
 - type: entity
