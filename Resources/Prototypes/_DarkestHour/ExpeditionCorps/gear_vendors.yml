@@ -372,6 +372,7 @@
       choices: 3
       entries:
       - proto: DHOncClothingBeltMagazineBelt
+      - proto: DHFlagONK
       - proto: DHOncClothingBeltGrenadeBelt
       - proto: DHOncClothingBeltMedicalBelt
       - proto: DHOncClothingBeltToolBelt

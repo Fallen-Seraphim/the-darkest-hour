@@ -1,0 +1,100 @@
+- type: entity
+  parent: DHControlPointBase
+  id: DHControlPointCustom
+  name: independent control point
+  components:
+  - type: DHControlPoint
+    independent: true
+    pointId: custom
+    pointName: dh-poi-custom
+    pointsPerMinute: 3
+    captureBonus: 40
+    radius: 10
+
+- type: entity
+  parent: DHControlPointCustom
+  id: DHControlPointGenerators
+  name: colony generator zone
+  components:
+  - type: DHControlPoint
+    pointId: npp
+    pointName: dh-poi-generators
+    independent: true
+    generator: true
+    startWithDefender: true
+    pointsPerMinute: 5
+    captureBonus: 40
+    radius: 8
+
+# Independent low-voltage controls must still work when the main feeder is open.
+- type: entity
+  parent: BaseStructure
+  id: DHGeneratorConsole
+  name: colony power dispatch console
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _TDH/ONK/Interior.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: frame
+    - state: keyboard
+    - state: keys
+      shader: unshaded
+    - state: screenPower
+      shader: unshaded
+  - type: Clickable
+  - type: InteractionOutline
+  - type: DHGeneratorConsole
+    point: npp
+
+- type: entity
+  parent: DHReinforcementEntryBase
+  id: DHWaveSpawnEmpire
+  name: Imperial reinforcement spawn
+  components:
+  - type: DHWaveSpawn
+    faction: Empire
+
+- type: entity
+  parent: DHReinforcementEntryBase
+  id: DHWaveSpawnRepublic
+  name: Republic reinforcement spawn
+  components:
+  - type: DHWaveSpawn
+    faction: Republic
+
+- type: entity
+  parent: DHReinforcementEntryBase
+  id: DHWaveSpawnONK
+  name: ONK reinforcement spawn
+  components:
+  - type: DHWaveSpawn
+    faction: Expedition
+
+- type: entity
+  parent: DHFlagBase
+  id: DHFlagONK
+  name: ONK flag
+  components:
+  - type: Sprite
+    sprite: _TDH/ONK/flag.rsi
+  - type: Item
+    sprite: _TDH/ONK/flag.rsi
+  - type: DHPlantableFlag
+    faction: Expedition
+
+- type: entity
+  parent: DHFlagONK
+  id: DHFlagONKPlanted
+  suffix: Planted
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    layers:
+    - state: deploy
+      map: [ "base" ]

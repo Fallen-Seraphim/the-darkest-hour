@@ -5,6 +5,11 @@ using SixLabors.ImageSharp.PixelFormats;
 
 const string root = "Resources/Textures/_DarkestHour";
 if (!Directory.Exists(root)) throw new Exception("Run from project root");
+if (args.Contains("--onk-flag"))
+{
+    OnkFlag.Build();
+    return;
+}
 if (args.Contains("--airframes"))
 {
     Airframes.Build();

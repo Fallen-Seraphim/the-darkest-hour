@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 12:00:00
-  entityCount: 6634
+  entityCount: 6636
 maps:
 - 1
 grids:
@@ -7674,6 +7674,20 @@ entities:
     - type: Transform
       parent: 1
       pos: -34.5,-0.5
+- proto: DHControlPointGenerators
+  entities:
+  - uid: 6635
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-33.5
+- proto: DHGeneratorConsole
+  entities:
+  - uid: 6636
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-33.5
 - proto: DHGridIntake
   entities:
   - uid: 1236

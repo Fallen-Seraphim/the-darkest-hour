@@ -129,7 +129,7 @@ public sealed partial class DHOperationMapSystem : EntitySystem
             masts.Add(new DHPlanetSectorMast
             {
                 Id = point.PointId,
-                Name = Loc.GetString(point.PointName),
+                Name = point.Label,
                 Online = online,
                 Owner = point.Holder,
             });

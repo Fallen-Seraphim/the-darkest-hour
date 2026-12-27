@@ -383,7 +383,7 @@ public sealed partial class DHSectorSystem : EntitySystem
                 entry.Masts.Add(new DHPlanetSectorMast
                 {
                     Id = $"flag-{entry.Id}",
-                    Name = Loc.GetString(point.PointName),
+                    Name = point.Label,
                     Online = point.Holder != null && !point.Paused,
                     Owner = point.Holder,
                 });
@@ -593,6 +593,9 @@ public sealed partial class DHSectorSystem : EntitySystem
         while (poles.MoveNext(out var uid, out var point, out var xform))
         {
             if (xform.MapUid != map)
+                continue;
+
+            if (point.Independent)
                 continue;
 
             var flag = EnsureComp<DHSectorFlagpoleComponent>(uid);

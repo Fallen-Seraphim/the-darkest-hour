@@ -405,6 +405,14 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         return result;
     }
 
+    public (DHAssaultFaction Attacker, DHAssaultFaction Defender)? ActiveSiegeSides()
+    {
+        var rules = QueryActiveRules();
+        if (rules.MoveNext(out _, out var rule, out _, out _))
+            return (rule.Attacker, rule.Defender);
+        return null;
+    }
+
     private EntityUid? FactionStation(DHAssaultFaction faction)
     {
         var query = EntityQueryEnumerator<DHAssaultFactionStationComponent>();
@@ -440,7 +448,17 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             rule.ReadyForWave.Remove(session.UserId);
             var profile = _serverTicker.GetPlayerProfile(session);
             _mind.WipeMind(session);
-            _serverTicker.DoSpawn(session, profile, station, job, true, out var mob, out _, out _);
+            var trucks = EntityManager.System<DHReinforcementTruckSystem>();
+            EntityUid mob;
+            try
+            {
+                trucks.WaveFaction = faction;
+                _serverTicker.DoSpawn(session, profile, station, job, true, out mob, out _, out _);
+            }
+            finally
+            {
+                trucks.WaveFaction = null;
+            }
             EnsureComp<DHAssaultFighterComponent>(mob).Faction = faction;
             _speechColor.SetColor(mob, SpeechColor(faction));
             // Match SpawnPlayer: ranks / abbrev / warcry / truck board message listen here.

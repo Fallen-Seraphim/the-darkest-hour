@@ -384,7 +384,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             if (!LevelOf(levels, xform.MapUid, out var level))
                 continue;
 
-            markers.Add(Marker(DHTacticalMarkerKind.ControlPoint, xform, Loc.GetString(point.PointName), point.Holder,
+            markers.Add(Marker(DHTacticalMarkerKind.ControlPoint, xform, point.Label, point.Holder,
                 point.Radius, level));
         }
 

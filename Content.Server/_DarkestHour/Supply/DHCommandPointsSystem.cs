@@ -99,7 +99,7 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Очков в минуту за удерживаемые точки (при кампании секторов — только секторные флагштоки).</summary>
+    /// <summary>Доход от секторов и независимых POI.</summary>
     public int Income(DHAssaultFaction faction)
     {
         var income = 0;
@@ -107,17 +107,17 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         var query = EntityQueryEnumerator<DHControlPointComponent>();
         while (query.MoveNext(out var uid, out var point))
         {
-            if (sectorScoring && !HasComp<DHSectorFlagpoleComponent>(uid))
+            if (sectorScoring && !point.Independent && !HasComp<DHSectorFlagpoleComponent>(uid))
                 continue;
 
-            if (point.Holder == faction && !point.Paused)
+            if (point.Holder == faction && !point.Paused && point.PointsPerMinute > 0)
                 income += point.PointsPerMinute;
         }
 
         return (int) MathF.Round(income * IncomeFactor(faction));
     }
 
-    /// <summary>Кампания секторов активна: очки только с секторных флагштоков.</summary>
+    /// <summary>Старая разметка Terminus не должна дублировать доход секторов.</summary>
     private bool SectorScoringActive()
     {
         var query = EntityQueryEnumerator<DHPlanetCampaignStateComponent>();
@@ -186,8 +186,7 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         var query = EntityQueryEnumerator<DHControlPointComponent>();
         while (query.MoveNext(out var uid, out var point))
         {
-            // При активной кампании секторов старые КП Terminus очков не дают — только секторные флагштоки.
-            if (sectorScoring && !HasComp<DHSectorFlagpoleComponent>(uid))
+            if (sectorScoring && !point.Independent && !HasComp<DHSectorFlagpoleComponent>(uid))
                 continue;
 
             // Оспоренная (флаги обеих сторон) или заглушенная флагом LA-V точка очков не даёт.

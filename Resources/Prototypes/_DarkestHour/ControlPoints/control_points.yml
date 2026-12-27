@@ -34,6 +34,7 @@
           1: { state: flag_republic }
           2: { state: flag_empire }
           3: { state: flag_lav }
+          4: { state: flag_onk }
   - type: InteractionOutline
   - type: Clickable
   - type: Physics

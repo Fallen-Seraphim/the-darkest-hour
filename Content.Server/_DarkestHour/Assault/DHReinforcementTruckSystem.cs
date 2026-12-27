@@ -17,6 +17,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._DarkestHour.Assault;
 
+[RegisterComponent]
+public sealed partial class DHWaveSpawnComponent : Component
+{
+    [DataField(required: true)] public DHAssaultFaction Faction;
+}
+
 /// <summary>
 /// Въезд подкреплений стороны на краю карты (план осады п. 2): здесь появляется грузовик с подкреплением.
 /// </summary>
@@ -107,6 +113,8 @@ public sealed partial class DHReinforcementTruckSystem : EntitySystem
     private readonly HashSet<Entity<DHVehicleComponent>> _nearby = new();
 
     private int _nextEntry;
+    internal DHAssaultFaction? WaveFaction;
+    private readonly Dictionary<DHAssaultFaction, int> _waveIndex = new();
     private TimeSpan _nextCheck;
 
     public override void Initialize()
@@ -121,6 +129,7 @@ public sealed partial class DHReinforcementTruckSystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _arrived.Clear();
+        _waveIndex.Clear();
         _nextEntry = 0;
     }
 
@@ -131,6 +140,26 @@ public sealed partial class DHReinforcementTruckSystem : EntitySystem
             !TryComp<DHAssaultFactionStationComponent>(station, out var factionStation) || !AssaultActive())
         {
             return;
+        }
+
+        if (WaveFaction is { } side && side == factionStation.Faction)
+        {
+            var candidates = new List<EntityCoordinates>();
+            var stations = EntityManager.System<Content.Server.Station.Systems.ServerStationSystem>();
+            var markers = EntityQueryEnumerator<DHWaveSpawnComponent, TransformComponent>();
+            while (markers.MoveNext(out var uid, out var marker, out var xf))
+            {
+                if (marker.Faction == side && xf.Anchored && stations.GetOwningStation(uid) == station)
+                    candidates.Add(xf.Coordinates);
+            }
+
+            if (candidates.Count > 0)
+            {
+                var index = _waveIndex.GetValueOrDefault(side) % candidates.Count;
+                _waveIndex[side] = index + 1;
+                args.SpawnResult = _spawning.SpawnPlayerMob(candidates[index], args.Job, args.HumanoidCharacterProfile, station);
+                return;
+            }
         }
 
         if (Boarding(factionStation.Faction) is not { } truck ||

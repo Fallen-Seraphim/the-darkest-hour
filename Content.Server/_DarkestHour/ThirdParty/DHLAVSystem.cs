@@ -476,7 +476,7 @@ public sealed partial class DHLAVSystem : EntitySystem
         while (points.MoveNext(out var uid, out var point, out var xform))
         {
             if (xform.MapUid == surface && HoldPoints.Contains(point.PointId))
-                candidates.Add((DHLAVTargetKind.Hold, uid, Loc.GetString(point.PointName), point.Radius));
+                candidates.Add((DHLAVTargetKind.Hold, uid, point.Label, point.Radius));
         }
 
         var zones = EntityQueryEnumerator<DHLandingZoneComponent, TransformComponent>();

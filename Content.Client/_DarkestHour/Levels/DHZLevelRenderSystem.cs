@@ -11,6 +11,7 @@ using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._DarkestHour.Levels;
 
@@ -23,6 +24,7 @@ namespace Content.Client._DarkestHour.Levels;
 public sealed partial class DHZLevelRenderSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DHZLevelSystem _z = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -87,7 +89,7 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        _overlays.AddOverlay(new DHZDepthShadeOverlay());
+        _overlays.AddOverlay(new DHZDepthShadeOverlay(_prototypes.Index<ShaderPrototype>("DHLevelDepth").InstanceUnique()));
         _overlays.AddOverlay(new DHZRoofOverlay(EntityManager));
     }
 
@@ -276,9 +278,10 @@ public sealed class DHZPassEye : Robust.Shared.Graphics.Eye
 /// Затемнение нижних уровней: каждый проход нижнего уровня притеняет всё, что нарисовано до него, — чем глубже
 /// уровень, тем больше проходов поверх него и тем он темнее (на 8 уровней — около 57 %).
 /// </summary>
-public sealed class DHZDepthShadeOverlay : Overlay
+public sealed class DHZDepthShadeOverlay(ShaderInstance shader) : Overlay
 {
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    public override bool RequestScreenTexture { get; set; } = true;
 
     private const float ShadePerPass = 0.1f;
 
@@ -292,6 +295,15 @@ public sealed class DHZDepthShadeOverlay : Overlay
         if (args.Viewport.Eye is not DHZPassEye)
             return;
 
-        args.WorldHandle.DrawRect(args.WorldBounds, Color.Black.WithAlpha(ShadePerPass));
+        if (ScreenTexture == null)
+        {
+            args.WorldHandle.DrawRect(args.WorldBounds, Color.Black.WithAlpha(ShadePerPass));
+            return;
+        }
+
+        shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        args.WorldHandle.UseShader(shader);
+        args.WorldHandle.DrawRect(args.WorldBounds, Color.White);
+        args.WorldHandle.UseShader(null);
     }
 }

@@ -22,6 +22,15 @@ public sealed partial class DHControlPointComponent : Component
     [DataField(required: true)]
     public LocId PointName;
 
+    [DataField] public string? DisplayName;
+    [DataField] public bool Independent;
+    [DataField] public bool Generator;
+    [DataField] public bool OutputEnabled = true;
+    [DataField] public bool StartWithDefender;
+    public bool DefenderAssigned;
+
+    public string Label => string.IsNullOrWhiteSpace(DisplayName) ? Loc.GetString(PointName) : DisplayName;
+
     /// <summary>Что даёт зона (при осмотре).</summary>
     [DataField]
     public LocId? PointDescription;

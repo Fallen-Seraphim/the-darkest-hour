@@ -15,6 +15,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._DarkestHour.ControlPoints;
 
+[RegisterComponent]
+public sealed partial class DHGeneratorConsoleComponent : Component
+{
+    [DataField] public string Point = "npp";
+}
+
 /// <summary>
 /// Зоны захвата: захват флагами (решение автора 2026-11-26), питание света и ПВО от зоны (АЭС). Поставок с точек нет.
 /// </summary>
@@ -50,6 +56,54 @@ public sealed partial class DHControlPointSystem : EntitySystem
         SubscribeLocalEvent<DHPlantableFlagComponent, DHFlagRemoveDelayEvent>(OnFlagRemoveDelay);
         SubscribeLocalEvent<DHControlPointPoweredComponent, MapInitEvent>(OnPoweredMapInit);
         SubscribeLocalEvent<DHControlPointPoweredComponent, ExaminedEvent>(OnPoweredExamined);
+        SubscribeLocalEvent<DHGeneratorConsoleComponent, ActivateInWorldEvent>(OnSwitch);
+        SubscribeLocalEvent<DHGeneratorConsoleComponent, ExaminedEvent>(OnConsoleExamine);
+    }
+
+    private DHControlPointComponent? Generator(string id)
+    {
+        var points = EntityQueryEnumerator<DHControlPointComponent>();
+        while (points.MoveNext(out var point))
+            if (point.Generator && point.PointId == id)
+                return point;
+        return null;
+    }
+
+    private string GridStatus(DHControlPointComponent? point)
+    {
+        if (point == null)
+            return Loc.GetString("dh-grid-missing");
+        var status = EffectiveHolder(point.PointId) == null ? "dh-grid-offline" :
+            point.OutputEnabled ? "dh-grid-on" : "dh-grid-off";
+        return Loc.GetString("dh-grid-status", ("name", point.Label), ("status", Loc.GetString(status)));
+    }
+
+    private void OnConsoleExamine(Entity<DHGeneratorConsoleComponent> ent, ref ExaminedEvent args)
+    {
+        args.PushText(GridStatus(Generator(ent.Comp.Point)));
+    }
+
+    private void OnSwitch(Entity<DHGeneratorConsoleComponent> ent, ref ActivateInWorldEvent args)
+    {
+        if (args.Handled)
+            return;
+        args.Handled = true;
+        var point = Generator(ent.Comp.Point);
+        if (point != null && !point.Paused && TryComp<DHAssaultFighterComponent>(args.User, out var fighter) &&
+            _mobState.IsAlive(args.User) && EffectiveHolder(point.PointId) == fighter.Faction)
+        {
+            point.OutputEnabled = !point.OutputEnabled;
+            RefreshPoint(point.PointId);
+            var message = GridStatus(point);
+            _popup.PopupEntity(message, ent, args.User);
+            if (_assault.ActiveSiegeSides() is { } sides)
+            {
+                foreach (var side in new[] { sides.Attacker, sides.Defender })
+                    _assault.AnnounceToFaction(side, Loc.GetString("dh-control-point-sender"), message);
+            }
+            return;
+        }
+        _popup.PopupEntity(Loc.GetString("dh-grid-denied") + " " + GridStatus(point), ent, args.User);
     }
 
     private void OnPoweredExamined(Entity<DHControlPointPoweredComponent> ent, ref ExaminedEvent args)
@@ -111,11 +165,12 @@ public sealed partial class DHControlPointSystem : EntitySystem
     }
 
     /// <summary>Воткнутые флаги в зоне точки: стороны «Осады» и флаг третьей стороны.</summary>
-    public (bool Republic, bool Empire, bool ThirdParty) FlagsIn(EntityUid point, float radius)
+    public (bool Republic, bool Empire, bool Expedition, bool ThirdParty) FlagsIn(EntityUid point, float radius)
     {
         var republic = false;
         var empire = false;
         var third = false;
+        var expedition = false;
         foreach (var flag in _lookup.GetEntitiesInRange<DHPlantableFlagComponent>(Transform(point).Coordinates, radius))
         {
             if (!Transform(flag).Anchored)
@@ -127,9 +182,11 @@ public sealed partial class DHControlPointSystem : EntitySystem
                 republic = true;
             else if (flag.Comp.Faction == DHAssaultFaction.Empire)
                 empire = true;
+            else if (flag.Comp.Faction == DHAssaultFaction.Expedition)
+                expedition = true;
         }
 
-        return (republic, empire, third);
+        return (republic, empire, expedition, third);
     }
 
     /// <summary>
@@ -138,8 +195,15 @@ public sealed partial class DHControlPointSystem : EntitySystem
     /// </summary>
     private void UpdateCapture(Entity<DHControlPointComponent> ent, TimeSpan now)
     {
-        var (republic, empire, third) = FlagsIn(ent, ent.Comp.Radius);
-        var contested = republic && empire && !third;
+        if (ent.Comp.StartWithDefender && !ent.Comp.DefenderAssigned && _assault.ActiveSiegeSides() is { } siege)
+        {
+            ent.Comp.DefenderAssigned = true;
+            SetOwner(ent, siege.Defender);
+            _commandPoints.HeldFromStart(ent.Comp, siege.Defender);
+        }
+        var (republic, empire, expedition, third) = FlagsIn(ent, ent.Comp.Radius);
+        var count = (republic ? 1 : 0) + (empire ? 1 : 0) + (expedition ? 1 : 0);
+        var contested = count > 1 && !third;
         if (ent.Comp.Jammed != third || ent.Comp.Contested != contested)
         {
             var wasJammed = ent.Comp.Jammed;
@@ -154,8 +218,9 @@ public sealed partial class DHControlPointSystem : EntitySystem
         }
 
         DHAssaultFaction? capturer = null;
-        if (!third && republic != empire)
-            capturer = republic ? DHAssaultFaction.Republic : DHAssaultFaction.Empire;
+        if (!third && count == 1)
+            capturer = expedition ? DHAssaultFaction.Expedition :
+                republic ? DHAssaultFaction.Republic : DHAssaultFaction.Empire;
 
         if (capturer == null || capturer == ent.Comp.Holder)
         {
@@ -172,7 +237,7 @@ public sealed partial class DHControlPointSystem : EntitySystem
             if (ent.Comp.Holder is { } holder)
             {
                 _assault.AnnounceToFaction(holder, Loc.GetString("dh-control-point-sender"),
-                    Loc.GetString("dh-control-point-flag-raised", ("point", Loc.GetString(ent.Comp.PointName)),
+                    Loc.GetString("dh-control-point-flag-raised", ("point", ent.Comp.Label),
                         ("seconds", (int) ent.Comp.CaptureTime.TotalSeconds)), CaptureSound);
             }
 
@@ -188,8 +253,8 @@ public sealed partial class DHControlPointSystem : EntitySystem
 
     private void AnnounceJam(Entity<DHControlPointComponent> ent)
     {
-        var text = Loc.GetString("dh-control-point-jammed", ("point", Loc.GetString(ent.Comp.PointName)));
-        foreach (var faction in new[] { DHAssaultFaction.Republic, DHAssaultFaction.Empire })
+        var text = Loc.GetString("dh-control-point-jammed", ("point", ent.Comp.Label));
+        foreach (var faction in new[] { DHAssaultFaction.Republic, DHAssaultFaction.Empire, DHAssaultFaction.Expedition })
         {
             _assault.AnnounceToFaction(faction, Loc.GetString("dh-control-point-sender"), text, CaptureSound);
         }
@@ -201,14 +266,15 @@ public sealed partial class DHControlPointSystem : EntitySystem
         SetOwner(ent, faction);
         _commandPoints.Captured(ent.Comp, faction);
 
-        var name = Loc.GetString(ent.Comp.PointName);
+        var name = ent.Comp.Label;
         // Итоги раунда (план п. 6): хронология и захват — бойцам стороны в зоне точки.
         _assault.RecordCapture(name, faction, previous, CapturersOf(ent, faction));
         var sender = Loc.GetString("dh-control-point-sender");
         _assault.AnnounceToFaction(faction, sender,
             Loc.GetString("dh-control-point-captured-ours", ("point", name)), CaptureSound);
 
-        var enemy = faction == DHAssaultFaction.Republic ? DHAssaultFaction.Empire : DHAssaultFaction.Republic;
+        var sides = _assault.ActiveSiegeSides() ?? (Attacker: DHAssaultFaction.Empire, Defender: DHAssaultFaction.Republic);
+        var enemy = faction == sides.Defender ? sides.Attacker : sides.Defender;
         _assault.AnnounceToFaction(enemy, sender,
             Loc.GetString(previous == enemy ? "dh-control-point-lost" : "dh-control-point-captured-enemy",
                 ("point", name)), CaptureSound);
@@ -250,6 +316,7 @@ public sealed partial class DHControlPointSystem : EntitySystem
         {
             DHAssaultFaction.Republic => 1,
             DHAssaultFaction.Empire => 2,
+            DHAssaultFaction.Expedition => 4,
             _ => 0,
         };
         _appearance.SetData(ent, DHControlPointVisuals.Owner, value);
@@ -317,7 +384,10 @@ public sealed partial class DHControlPointSystem : EntitySystem
             }
         }
 
-        var enabled = EffectiveHolder(ent.Comp.Point) == ent.Comp.Faction;
+        var owner = EffectiveHolder(ent.Comp.Point);
+        var enabled = Generator(ent.Comp.Point) is { } generator
+            ? owner != null && generator.OutputEnabled
+            : owner == ent.Comp.Faction;
 
         // Сеть пропала — военный объект переходит на резервный дизель (если он есть и ещё не на нём).
         if (!enabled && ent.Comp.Backup > TimeSpan.Zero && !ent.Comp.Disabled)
@@ -351,11 +421,12 @@ public sealed partial class DHControlPointSystem : EntitySystem
 
     private void OnExamined(Entity<DHControlPointComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("dh-control-point-examine-name", ("point", Loc.GetString(ent.Comp.PointName))));
+        args.PushMarkup(Loc.GetString("dh-control-point-examine-name", ("point", ent.Comp.Label)));
         args.PushMarkup(Loc.GetString(ent.Comp.Holder switch
         {
             DHAssaultFaction.Republic => "dh-control-point-examine-republic",
             DHAssaultFaction.Empire => "dh-control-point-examine-empire",
+            DHAssaultFaction.Expedition => "dh-control-point-examine-expedition",
             _ => "dh-control-point-examine-neutral",
         }));
 
@@ -366,12 +437,19 @@ public sealed partial class DHControlPointSystem : EntitySystem
         else if (ent.Comp.Capturing is { } capturing)
         {
             var left = Math.Max(0, (int) Math.Ceiling((ent.Comp.CaptureTime - (_timing.CurTime - ent.Comp.CaptureStart)).TotalSeconds));
-            args.PushMarkup(Loc.GetString(capturing == DHAssaultFaction.Republic
-                ? "dh-control-point-examine-capturing-republic"
-                : "dh-control-point-examine-capturing-empire", ("seconds", left)));
+            args.PushMarkup(Loc.GetString(capturing switch
+            {
+                DHAssaultFaction.Expedition => "dh-control-point-examine-capturing-expedition",
+                DHAssaultFaction.Republic => "dh-control-point-examine-capturing-republic",
+                _ => "dh-control-point-examine-capturing-empire",
+            }, ("seconds", left)));
         }
 
-        args.PushMarkup(Loc.GetString("dh-control-point-examine-how", ("radius", (int) ent.Comp.Radius)));
+        args.PushText(Loc.GetString("dh-poi-values", ("radius", ent.Comp.Radius),
+            ("seconds", (int) ent.Comp.CaptureTime.TotalSeconds), ("bonus", ent.Comp.CaptureBonus),
+            ("income", ent.Comp.PointsPerMinute)));
+        if (ent.Comp.Generator)
+            args.PushText(GridStatus(ent.Comp));
 
         if (ent.Comp.PointDescription is { } desc)
             args.PushMarkup(Loc.GetString(desc));

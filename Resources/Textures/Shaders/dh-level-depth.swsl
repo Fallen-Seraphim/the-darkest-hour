@@ -1,0 +1,14 @@
+light_mode unshaded;
+uniform sampler2D SCREEN_TEXTURE;
+
+// Lower maps accumulate one gentle pass each. The active deck is painted afterwards.
+void fragment() {
+    highp vec2 dx = vec2(SCREEN_PIXEL_SIZE.x, 0.0);
+    highp vec2 dy = vec2(0.0, SCREEN_PIXEL_SIZE.y);
+    highp vec3 center = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV).rgb;
+    highp vec3 adjacent = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV + dx).rgb
+        + zTextureSpec(SCREEN_TEXTURE, SCREEN_UV - dx).rgb
+        + zTextureSpec(SCREEN_TEXTURE, SCREEN_UV + dy).rgb
+        + zTextureSpec(SCREEN_TEXTURE, SCREEN_UV - dy).rgb;
+    COLOR = vec4((0.52 * center + 0.12 * adjacent) * vec3(0.87, 0.90, 0.93), 1.0);
+}

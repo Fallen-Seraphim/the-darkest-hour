@@ -81,13 +81,14 @@ public sealed partial class ScalingViewport
                 _dhZPassEye.Position = new MapCoordinates(eye.Position.Position, map);
                 _dhZPassEye.Offset = eye.Offset;
                 _dhZPassEye.Rotation = eye.Rotation;
-                _dhZPassEye.Zoom = eye.Zoom;
+                var distance = 1f + Math.Min(depth, 5) * 0.012f;
+                _dhZPassEye.Zoom = eye.Zoom * distance;
                 _dhZPassEye.DrawLight = eye.DrawLight;
                 _dhZPassEye.DrawFov = false;
                 _dhZPassEye.Depth = depth;
                 _dhZPassEye.Roofs = roofs;
 
-                zRender.FixSpriteTree(map, eye.Position.Position, radius);
+                zRender.FixSpriteTree(map, eye.Position.Position, radius * distance);
                 viewport.Eye = _dhZPassEye;
                 viewport.ClearColor = first ? clear : null;
                 viewport.Render();

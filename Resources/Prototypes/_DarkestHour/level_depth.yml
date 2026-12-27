@@ -1,0 +1,4 @@
+- type: shader
+  id: DHLevelDepth
+  kind: source
+  path: /Textures/Shaders/dh-level-depth.swsl
