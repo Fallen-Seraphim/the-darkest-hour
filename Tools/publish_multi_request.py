@@ -97,7 +97,11 @@ def get_files_to_publish() -> Iterable[str]:
 
 
 def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
+    # A previous upstream tag cannot identify a client built from the TDH fork.
+    proc = subprocess.run(["git", "describe", "--tags", "--exact-match", "--match", "v[0-9]*", "HEAD"],
+                          stdout=subprocess.PIPE, cwd="RobustToolbox", encoding="UTF-8")
+    if proc.returncode:
+        raise RuntimeError("Publish the pinned TDH engine for the launcher and fetch its exact version tag first.")
     tag = proc.stdout.strip()
     assert tag.startswith("v")
     return tag[1:] # Cut off v prefix.

@@ -233,8 +233,10 @@
     speed: 0.7
     success: 0.85
   - type: Sprite
+    sprite: Objects/Specific/Medical/Surgery/saw.rsi
     state: improv
   - type: Item
+    sprite: Objects/Specific/Medical/Surgery/saw.rsi
     size: Small
     heldPrefix: improv
   - type: MeleeWeapon
@@ -256,8 +258,10 @@
     kind: Saw
     speed: 1.5
   - type: Sprite
+    sprite: Objects/Specific/Medical/Surgery/saw.rsi
     state: electric
   - type: Item
+    sprite: Objects/Specific/Medical/Surgery/saw.rsi
     heldPrefix: electric
   - type: MeleeWeapon
     damage:

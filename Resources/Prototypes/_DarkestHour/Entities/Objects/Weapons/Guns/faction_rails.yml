@@ -207,9 +207,6 @@
   - type: EyeCursorOffset
   - type: StaticPrice
     price: 4500
-  - type: Tag
-    tags:
-    - Rifle
 
 # --- Republic RAR-M-11-R ---
 - type: entity
@@ -418,6 +415,3 @@
   - type: EyeCursorOffset
   - type: StaticPrice
     price: 4200
-  - type: Tag
-    tags:
-    - Rifle

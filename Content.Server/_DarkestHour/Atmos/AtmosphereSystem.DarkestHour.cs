@@ -1,4 +1,5 @@
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 
 namespace Content.Server.Atmos.EntitySystems;
 
@@ -35,7 +36,9 @@ public sealed partial class AtmosphereSystem
             EnsureComp<DHGridMapAtmosphereComponent>(grid).Mixture = mixture;
         }
 
-        RefreshMapAtmosphereTiles(grid);
+        // A newly created grid can receive its mixture before it has any simulated tiles.
+        if (TryComp<GridAtmosphereComponent>(grid, out var atmosphere))
+            RefreshMapAtmosphereTiles((grid, atmosphere));
     }
 }
 

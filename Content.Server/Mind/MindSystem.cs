@@ -18,6 +18,25 @@ namespace Content.Server.Mind;
 
 public sealed partial class MindSystem : SharedMindSystem
 {
+    private bool _flushingEntities;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        EntityManager.BeforeEntityFlush += BeginFlush;
+        EntityManager.AfterEntityFlush += EndFlush;
+    }
+
+    public override void Shutdown()
+    {
+        EntityManager.BeforeEntityFlush -= BeginFlush;
+        EntityManager.AfterEntityFlush -= EndFlush;
+        base.Shutdown();
+    }
+
+    private void BeginFlush() => _flushingEntities = true;
+    private void EndFlush() => _flushingEntities = false;
+
     [Dependency] private ServerGameTicker _gameTicker = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IPlayerManager _players = default!;
@@ -63,7 +82,7 @@ public sealed partial class MindSystem : SharedMindSystem
         TransferTo(mindId, null, createGhost: false, mind: mind);
         DebugTools.AssertNull(mind.OwnedEntity);
 
-        if (!component.GhostOnShutdown || _gameTicker.RunLevel == GameRunLevel.PreRoundLobby)
+        if (_flushingEntities || !component.GhostOnShutdown || _gameTicker.RunLevel == GameRunLevel.PreRoundLobby)
             return;
 
         var ghost = _ghosts.SpawnGhost((mindId, mind), uid);

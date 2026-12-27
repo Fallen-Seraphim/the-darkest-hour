@@ -151,6 +151,18 @@
   id: DHMagazineIR17R
 
 - type: Tag
+  id: DHCartridgeIR17R
+
+- type: Tag
+  id: DHBatteryIR17R
+
+- type: Tag
+  id: DHCartridgeRARM11R
+
+- type: Tag
+  id: DHBatteryRARM11R
+
+- type: Tag
   id: DHMagazineRARM11R
 
 - type: Tag

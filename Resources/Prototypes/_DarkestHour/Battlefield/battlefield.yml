@@ -68,7 +68,8 @@
 - type: entity
   id: DHBridgeTile
   name: bridge span
-  categories: [ HideSpawnMenu, DoNotMap ]
+  # Placed by mappers with a section ID so only the intended span collapses.
+  categories: [ HideSpawnMenu ]
   placement:
     mode: SnapgridCenter
   components:
