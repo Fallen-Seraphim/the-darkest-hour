@@ -24,6 +24,7 @@ namespace Content.Client._DarkestHour.Levels;
 public sealed partial class DHZLevelRenderSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
+    private static readonly ProtoId<ShaderPrototype> DepthShader = "DHLevelDepth";
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DHZLevelSystem _z = default!;
@@ -89,7 +90,7 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        _overlays.AddOverlay(new DHZDepthShadeOverlay(_prototypes.Index<ShaderPrototype>("DHLevelDepth").InstanceUnique()));
+        _overlays.AddOverlay(new DHZDepthShadeOverlay(_prototypes.Index(DepthShader).InstanceUnique()));
         _overlays.AddOverlay(new DHZRoofOverlay(EntityManager));
     }
 
