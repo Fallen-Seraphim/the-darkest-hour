@@ -383,6 +383,34 @@ public sealed partial class DHCommsSystem : EntitySystem
         _ui.SetUiState(ent.Owner, DHFieldPhoneUiKey.Key, new DHFieldPhoneState(PhoneName(ent), status, other, book));
     }
 
+    [Dependency] private DHAssaultRuleSystem _siege = default!;
+    [Dependency] private MetaDataSystem _relayNames = default!;
+    [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _relayPrototypes = default!;
+
+    private void ConfigureSiegeRelays()
+    {
+        if (_siege.ActiveSiegeSides() is not { } sides)
+            return;
+
+        var relays = EntityQueryEnumerator<DHCommsRelayComponent, MetaDataComponent>();
+        while (relays.MoveNext(out var uid, out var relay, out var meta))
+        {
+            var replacement = meta.EntityPrototype?.ID switch
+            {
+                "DHCommsRelayEmpire" when sides.Attacker == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition => "DHCommsRelayCarrierONK",
+                "DHCommsRelayRepublic" when sides.Defender == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition => "DHCommsRelayONK",
+                _ => null
+            };
+            if (replacement == null || relay.Channels.Contains("DHExpeditionCorps"))
+                continue;
+
+            var proto = _relayPrototypes.Index<Robust.Shared.Prototypes.EntityPrototype>(replacement);
+            relay.Channels = new(((DHCommsRelayComponent) proto.Components["DHCommsRelay"].Component).Channels);
+            _relayNames.SetEntityName(uid, proto.Name);
+            _relayNames.SetEntityDescription(uid, proto.Description);
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -392,6 +420,7 @@ public sealed partial class DHCommsSystem : EntitySystem
             return;
 
         _nextUpdate = now + UpdateInterval;
+        ConfigureSiegeRelays();
         var query = EntityQueryEnumerator<DHFieldPhoneComponent>();
         while (query.MoveNext(out var uid, out var phone))
         {

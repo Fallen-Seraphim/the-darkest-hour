@@ -402,7 +402,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
         while (radars.MoveNext(out var uid, out var radar, out var xform))
         {
-            if (!LevelOf(levels, xform.MapUid, out var level) || radar.Faction != faction)
+            if (!LevelOf(levels, xform.MapUid, out var level) || _guns.RadarSide(radar) != faction)
                 continue;
 
             var working = _guns.RadarWorking(uid, radar);
@@ -545,7 +545,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
             if (TryComp<PhysicsComponent>(uid, out var shipPhysics))
                 position += _transform.GetWorldRotation(xform).RotateVec(shipPhysics.LocalCenter);
 
-            if (faction != DHAssaultFaction.Empire && !SeenByEyes(eyes, position, out _) && !AirAlert(faction))
+            if (faction != _guns.AirSide && !SeenByEyes(eyes, position, out _) && !AirAlert(faction))
                 continue;
 
             markers.Add(new DHTacticalMarker
@@ -554,12 +554,12 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 X = position.X,
                 Y = position.Y,
                 Name = Name(uid),
-                Owner = DHAssaultFaction.Empire,
+                Owner = _guns.AirSide,
             });
         }
 
         // Свой штурмовик в воздухе — с курсом (у Империи; у другой стороны — по «Воздушной тревоге» зенитчика).
-        if (faction == DHAssaultFaction.Empire || AirAlert(faction))
+        if (faction == _guns.AirSide || AirAlert(faction))
             AddAircraft(map, levels, markers);
 
         // Маяки сброса (план осады п. 4): Империи — свои включённые, Республике — тот, к которому летит груз.
@@ -874,7 +874,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
     }
 
     /// <summary>Свой штурмовик в небе над этой поверхностью или на бреющем над её уровнями.</summary>
-    private void AddAircraft(EntityUid map, List<(EntityUid Map, int Level)> levels, List<DHTacticalMarker> markers)
+    public void AddAircraft(EntityUid map, List<(EntityUid Map, int Level)> levels, List<DHTacticalMarker> markers)
     {
         EntityUid? sky = null;
         if (TryComp<DHPlanetSurfaceMapComponent>(map, out var surface))
@@ -900,7 +900,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
                 X = position.X,
                 Y = position.Y,
                 Name = Name(uid),
-                Owner = DHAssaultFaction.Empire,
+                Owner = _guns.FlightSide(uid),
                 Rotation = MathF.Atan2(heading.Y, heading.X),
             });
         }

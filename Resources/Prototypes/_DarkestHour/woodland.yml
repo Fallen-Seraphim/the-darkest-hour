@@ -1,0 +1,173 @@
+- type: tile
+  parent: FloorGrass
+  id: DHMeadow
+  name: tiles-dh-meadow
+  variants: 6
+  sprite: /Textures/_TDH/Woodland/meadow.png
+
+- type: tile
+  placementVariants: [1, 1, 1, 1, 1, 1]
+  parent: FloorDirt
+  id: DHForestSoil
+  name: tiles-dh-soil
+  variants: 6
+  sprite: /Textures/_TDH/Woodland/soil.png
+
+- type: tile
+  parent: FloorGrass
+  id: DHForestGrass
+  name: tiles-dh-moss
+  variants: 6
+  sprite: /Textures/_TDH/Woodland/moss.png
+
+- type: entity
+  parent: BaseTree
+  id: DHSakura
+  name: sakura
+  components:
+  - type: Sprite
+    sprite: _TDH/Woodland/trees.rsi
+    offset: 0,1.35
+    layers:
+    - state: sakura
+    - state: sakurafall
+
+- type: entity
+  parent: BaseTree
+  id: DHOak
+  name: oak
+  components:
+  - type: Sprite
+    sprite: _TDH/Woodland/trees.rsi
+    offset: 0,1.35
+    layers:
+    - state: oak
+    - state: oakfall
+
+- type: entity
+  parent: BaseTree
+  id: DHFir
+  name: fir
+  components:
+  - type: Sprite
+    sprite: _TDH/Woodland/trees.rsi
+    offset: 0,1.35
+    layers:
+    - state: fir
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientLeaves
+  name: sound zone (Leaves)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 9
+    volume: -14
+    sound:
+      path: /Audio/Effects/rustle5.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientWind
+  name: sound zone (Wind)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 9
+    volume: -14
+    sound:
+      path: /Audio/Effects/Weather/wind_4_1.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientEngine
+  name: sound zone (Engine)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 9
+    volume: -14
+    sound:
+      path: /Audio/Ambience/Objects/engine_hum.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientGrid
+  name: sound zone (Grid)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 9
+    volume: -14
+    sound:
+      path: /Audio/Ambience/Objects/light_hum.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientSiege1
+  name: sound zone (Siege1)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 16
+    volume: -14
+    sound:
+      path: /Audio/_DarkestHour/Siege/01.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientSiege2
+  name: sound zone (Siege2)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 16
+    volume: -14
+    sound:
+      path: /Audio/_DarkestHour/Siege/02.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientSiege3
+  name: sound zone (Siege3)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 16
+    volume: -14
+    sound:
+      path: /Audio/_DarkestHour/Siege/03.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientSiege4
+  name: sound zone (Siege4)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 16
+    volume: -14
+    sound:
+      path: /Audio/_DarkestHour/Siege/04.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: DHAmbientSiege5
+  name: sound zone (Siege5)
+  components:
+  - type: Sprite
+    state: blue
+  - type: AmbientSound
+    range: 16
+    volume: -14
+    sound:
+      path: /Audio/_DarkestHour/Siege/05.ogg

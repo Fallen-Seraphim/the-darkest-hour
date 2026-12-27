@@ -251,7 +251,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("dh-aircraft-cannot-unbuckle"), user, user);
     }
 
-    private EntityUid? Pilot(DHAircraftComponent comp)
+    public EntityUid? Pilot(DHAircraftComponent comp)
     {
         if (comp.Seat is not { } seat || !TryComp<StrapComponent>(seat, out var strap))
             return null;
@@ -1730,7 +1730,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
     private void SpawnFlareEffects(Entity<DHAircraftComponent> ent)
     {
         var xform = Transform(ent);
-        _flareEffects.AirBurst(_transform.GetMapCoordinates(ent.Owner, xform));
+        _flareEffects.AirBurst(_transform.GetMapCoordinates(ent.Owner, xform), _transform.GetWorldRotation(xform).RotateVec(Vector2.UnitY));
 
         var surface = ent.Comp.PassSurface is { } passSurface && !TerminatingOrDeleted(passSurface) ? passSurface
             : SurfaceUnderCraft(ent);

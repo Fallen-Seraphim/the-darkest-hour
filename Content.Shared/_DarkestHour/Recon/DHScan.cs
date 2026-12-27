@@ -355,6 +355,7 @@ public enum DHEWConsoleUiKey : byte
 [Serializable, NetSerializable]
 public sealed class DHEWConsoleState : BoundUserInterfaceState
 {
+    public DHOverwatchState? AirMap;
     public DHOverwatchState? Map;
     public DHEWAbility Abilities;
     public float Power;

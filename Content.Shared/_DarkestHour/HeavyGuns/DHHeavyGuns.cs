@@ -156,6 +156,12 @@ public enum DHInterceptorKind : byte
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHInterceptorComponent : Component
 {
+    [DataField] public bool Automatic = true;
+    public EntityUid? Designated;
+    public TimeSpan MarkUntil;
+    public TimeSpan FireUntil;
+    public TimeSpan InterceptUntil;
+
     [DataField]
     public DHInterceptorKind Kind = DHInterceptorKind.Missile;
 

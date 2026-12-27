@@ -28,6 +28,7 @@ public sealed partial class DHAircraftSystem
 
         /// <summary>ПЗРК: самолёт, ушедший с бреющего, ракета не догоняет. ПВО бьёт и в атмосфере.</summary>
         public bool RequirePass = true;
+        public EntityUid? SpaceMap;
     }
 
     /// <summary>
@@ -36,15 +37,15 @@ public sealed partial class DHAircraftSystem
     /// </summary>
     public static readonly TimeSpan AirDefenceFlight = TimeSpan.FromSeconds(4);
 
-    /// <summary>Пуск ПВО по самолёту: ракета придёт через <see cref="AirDefenceFlight"/>. В космосе — нет.</summary>
+    /// <summary>Пуск ПВО по самолёту: ракета придёт через <see cref="AirDefenceFlight"/>. В космосе доступен только корабельный перехват.</summary>
     public void LaunchAirDefence(EntityUid aircraft, float hitChance, float damage, bool requirePass,
-        float decoyChance = 0.85f)
+        float decoyChance = 0.85f, bool shipBattery = false)
     {
         if (!TryComp<DHAircraftComponent>(aircraft, out var comp))
             return;
 
-        // Космос: вне досягаемости всей ПВО и ПКО (предпочтение 2026-12-11).
-        if (IsSpaceborne((aircraft, comp)))
+        var space = IsSpaceborne((aircraft, comp));
+        if (space && !shipBattery)
             return;
 
         _manpads.Add(new PendingManpads
@@ -55,6 +56,7 @@ public sealed partial class DHAircraftSystem
             DecoyChance = decoyChance,
             Damage = damage,
             RequirePass = requirePass,
+            SpaceMap = space ? Transform(aircraft).MapUid : null,
         });
         Notify((aircraft, comp), Loc.GetString("dh-aircraft-missile-incoming",
             ("seconds", (int) AirDefenceFlight.TotalSeconds)), true);
@@ -186,7 +188,9 @@ public sealed partial class DHAircraftSystem
             var plane = (missile.Aircraft, comp);
 
             // ПЗРК: ушёл с бреющего — ракета не догнала. Сел или разбился — тоже мимо.
-            if (IsSpaceborne((missile.Aircraft, comp)) ||
+            if (missile.SpaceMap is { } space
+                ? Transform(missile.Aircraft).MapUid != space || !IsSpaceborne((missile.Aircraft, comp))
+                : IsSpaceborne((missile.Aircraft, comp)) ||
                 (missile.RequirePass
                     ? comp.State != DHAircraftState.Pass
                     : comp.State is not (DHAircraftState.Pass or DHAircraftState.Airborne or DHAircraftState.Returning)))

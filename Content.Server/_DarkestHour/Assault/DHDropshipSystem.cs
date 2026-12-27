@@ -818,7 +818,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
     private void SpawnDecoysBelow(Entity<DHDropshipComponent> ship)
     {
         var xform = Transform(ship);
-        _flareEffects.AirBurst(_transform.GetMapCoordinates(ship.Owner, xform));
+        _flareEffects.AirBurst(_transform.GetMapCoordinates(ship.Owner, xform), _transform.GetWorldRotation(xform).RotateVec(Vector2.UnitY));
         EntityUid surface;
         if (ship.Comp.Level > 0 && ship.Comp.Surface is { } below && Exists(below))
         {

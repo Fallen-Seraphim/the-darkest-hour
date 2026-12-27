@@ -534,12 +534,15 @@ public sealed partial class DHAircraftSystem
         while (query.MoveNext(out var uid, out var interceptor, out var xform))
         {
             if (xform.MapID != target.MapId || !xform.Anchored || interceptor.Ammo <= 0 || now < interceptor.NextReady ||
-                TryComp<DHScanTargetComponent>(uid, out var scan) && scan.Faction == DHAssaultFaction.Empire ||
+                !_heavyGuns.CanIntercept(uid, interceptor, now) ||
+                (_heavyGuns.FactionOf(uid) ?? (interceptor.AirRange > 0 ? _heavyGuns.GroundSide : _heavyGuns.AirSide)) ==
+                _heavyGuns.FlightSide(strike.Aircraft) ||
                 Vector2.Distance(_transform.GetWorldPosition(xform), target.Position) > interceptor.Radius)
             {
                 continue;
             }
 
+            interceptor.InterceptUntil = TimeSpan.Zero;
             interceptor.Ammo--;
             interceptor.NextReady = now + interceptor.Cooldown;
             if (!_random.Prob(missile ? interceptor.Chance * 0.5f : interceptor.Chance))

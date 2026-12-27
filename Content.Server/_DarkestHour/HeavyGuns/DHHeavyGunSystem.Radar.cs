@@ -54,21 +54,23 @@ public sealed partial class DHHeavyGunSystem
     public bool RadarWorking(EntityUid uid, DHRadarComponent radar)
     {
         // HardJam слепит РЛС полностью; RadarNoise оставляет её «живой», но портит блитпы на tacmap.
-        return radar.Active && !Unpowered(uid) && !_ewRadar.HardJammed(uid, radar.Faction);
+        return radar.Active && !Unpowered(uid) && !_ewRadar.HardJammed(uid, RadarSide(radar));
     }
 
     /// <summary>Есть ли живая РЛС своей стороны на том же гриде (корабль) или той же карте (поверхность).</summary>
     public bool RadarCovers(EntityUid uid)
     {
         var xform = Transform(uid);
-        var side = FactionOf(uid);
+        var side = TryComp<DHInterceptorComponent>(uid, out var gun) ? BatterySide(uid, gun) : FactionOf(uid);
         var query = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
         while (query.MoveNext(out var radarUid, out var radar, out var radarXform))
         {
-            if (!RadarWorking(radarUid, radar) || !SameSide(side, radar.Faction))
+            if (!RadarWorking(radarUid, radar) || !SameSide(side, RadarSide(radar)))
                 continue;
 
-            if (xform.GridUid != null && radarXform.GridUid == xform.GridUid ||
+            var sameHull = xform.GridUid is { } hull && radarXform.GridUid is { } mast &&
+                           _carrierDecks.HullOf(hull) == _carrierDecks.HullOf(mast);
+            if (sameHull || (gun == null || gun.AirRange > 0) &&
                 StackGround(radarXform.MapUid) == StackGround(xform.MapUid))
             {
                 return true;
@@ -109,7 +111,7 @@ public sealed partial class DHHeavyGunSystem
         var query = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
         while (query.MoveNext(out var radarUid, out var radar, out var xform))
         {
-            if (!RadarWorking(radarUid, radar) || radar.Faction == attacker || StackGround(xform.MapUid) != map ||
+            if (!RadarWorking(radarUid, radar) || RadarSide(radar) == attacker || StackGround(xform.MapUid) != map ||
                 !warned.Add(radar.Faction))
                 continue;
 

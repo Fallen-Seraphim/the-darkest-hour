@@ -18,14 +18,17 @@ public sealed partial class DHFlareEffectsServerSystem : EntitySystem
     private const string AirProto = "DHFlareAir";
     private const string FallingProto = "DHFlareFalling";
 
-    /// <summary>Залп у машины в небе: ловушки разлетаются от корпуса во все стороны.</summary>
-    public void AirBurst(MapCoordinates center, int count = 6)
+    /// <summary>Залп у машины в небе: ловушки разлетаются от корпуса двумя веерами за бортами.</summary>
+    public void AirBurst(MapCoordinates center, Vector2 forward, int count = 8)
     {
         for (var i = 0; i < count; i++)
         {
-            var direction = _random.NextAngle().ToVec();
+            var lateral = new Vector2(-forward.Y, forward.X);
+            var fan = (i / 2 + 1f) / Math.Max(1, count / 2);
+            var direction = Vector2.Normalize(lateral * ((i % 2 == 0 ? 1 : -1) * (0.25f + fan))
+                - forward * _random.NextFloat(0.65f, 1.15f));
             var flare = Spawn(AirProto, new MapCoordinates(center.Position + direction * 0.8f, center.MapId));
-            _physics.SetLinearVelocity(flare, direction * _random.NextFloat(3f, 6f));
+            _physics.SetLinearVelocity(flare, direction * _random.NextFloat(4f, 8f));
         }
     }
 

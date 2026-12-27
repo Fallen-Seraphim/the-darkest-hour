@@ -162,6 +162,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         SubscribeLocalEvent<DHHeavyGunBreechComponent, DHHeavyGunLoadDoAfterEvent>(OnBreechLoaded);
         SubscribeLocalEvent<DHHeavyGunBreechComponent, ExaminedEvent>(OnBreechExamined);
 
+        SubscribeLocalEvent<DHInterceptorComponent, Content.Shared.Verbs.GetVerbsEvent<Content.Shared.Verbs.Verb>>(OnBatteryVerbs);
         SubscribeLocalEvent<DHInterceptorComponent, InteractUsingEvent>(OnInterceptorInteractUsing);
         SubscribeLocalEvent<DHInterceptorComponent, DHInterceptorLoadDoAfterEvent>(OnInterceptorLoaded);
         SubscribeLocalEvent<DHInterceptorComponent, ExaminedEvent>(OnInterceptorExamined);
@@ -330,6 +331,14 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     private void OnInterceptorExamined(Entity<DHInterceptorComponent> ent, ref ExaminedEvent args)
     {
         if (args.IsInDetailsRange)
+        {
+            var mode = ent.Comp.Automatic ? "автомат" : "ручной";
+            var radar = RadarCovers(ent) ? "на связи" : "нет сигнала";
+            args.PushMarkup($"ПВО • {mode} • РЛС {radar}");
+            if (ent.Comp.MarkUntil > _timing.CurTime && ent.Comp.Designated is { } id && !Deleted(id))
+                args.PushMarkup($"Метка • {Name(id)}");
+        }
+        if (args.IsInDetailsRange)
             args.PushMarkup(Loc.GetString("dh-interceptor-examine", ("ammo", ent.Comp.Ammo), ("max", ent.Comp.MaxAmmo)));
     }
 
@@ -373,12 +382,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             if (!xform.Anchored || comp.Ammo <= 0 || Unpowered(uid))
                 continue;
 
-            if (strike.Faction != null && FactionOf(uid) == strike.Faction)
+            if (strike.Faction != null && BatterySide(uid, comp) == strike.Faction)
                 continue;
 
             if (strike.TargetGrid is { } grid)
             {
-                if (xform.GridUid == grid)
+                if (xform.GridUid is { } mounted && _carrierDecks.HullOf(mounted) == _carrierDecks.HullOf(grid))
                     result.Add((uid, comp));
             }
             else if (DefenceGround(uid, xform) is { } ground && ground == strikeGround &&
@@ -397,9 +406,10 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         var now = _timing.CurTime;
         foreach (var defender in Defenders(strike))
         {
-            if (now < defender.Comp.NextReady)
+            if (now < defender.Comp.NextReady || !CanIntercept(defender, defender.Comp, now))
                 continue;
 
+            defender.Comp.InterceptUntil = TimeSpan.Zero;
             defender.Comp.Ammo--;
             defender.Comp.NextReady = now + defender.Comp.Cooldown;
             _audio.PlayPvs(defender.Comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, defender,
@@ -1041,86 +1051,38 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         var interceptors = EntityQueryEnumerator<DHInterceptorComponent, TransformComponent>();
         while (interceptors.MoveNext(out var uid, out var comp, out var xform))
         {
-            // На крыше дома ПВО бьёт как с земли; под крышей и под землёй — нет.
-            // РЭБ противника (пост РЭР, контейнер РЭБ самолёта) глушит наведение ПВО.
-            if (comp.AirRange <= 0f || comp.Ammo <= 0 || now < comp.NextReady || !xform.Anchored || Unpowered(uid) ||
-                _ewRadar.Jammed(uid, FactionOf(uid) ?? DHAssaultFaction.Republic) ||
-                DefenceGround(uid, xform) is not { } defenceGround ||
-                !TryComp<DHPlanetSurfaceMapComponent>(defenceGround, out var surface) ||
-                _landing.GetAtmosphere(surface.System, surface.Body) is not { } sky)
-            {
+            if (comp.Ammo <= 0 || now < comp.NextReady || !xform.Anchored || Unpowered(uid) ||
+                (comp.Automatic ? !RadarCovers(uid) : now >= comp.FireUntil || now >= comp.MarkUntil) ||
+                _ewRadar.Jammed(uid, BatterySide(uid, comp)))
                 continue;
-            }
 
-            var position = _transform.GetWorldPosition(xform);
-
-            // Штурмовик на бреющем над этой ПВО: опасность зависит от высоты захода.
-            if (_aircraft.FindPassTarget(xform.MapUid, position, comp.AirRange) is { } pass)
+            var tracks = Tracks(uid, comp);
+            var index = now < comp.MarkUntil ? tracks.FindIndex(t => t.Id == comp.Designated) : -1;
+            if (index < 0 && comp.Automatic)
+                index = 0;
+            if (index < 0 || index >= tracks.Count)
+                continue;
+            var track = tracks[index];
+            var grid = track.Id;
+            comp.FireUntil = TimeSpan.Zero;
+            if (HasComp<Content.Shared._DarkestHour.Aviation.DHAircraftComponent>(grid))
             {
                 comp.Ammo--;
                 comp.NextReady = now + comp.Cooldown;
-            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
+                _ewRadar.RecordLaunch(uid, BatterySide(uid, comp), false);
                 _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                     AudioParams.Default.WithMaxDistance(40f));
-                // Ракета летит 4 с, пилот слышит писк и может уйти ЛТЦ (решение автора 2026-12-03).
-                _aircraft.LaunchAirDefence(pass.Aircraft, comp.AirChance * RadarFactor(uid) * pass.Factor,
-                    comp.AirDamage * AircraftDamageFactor, false);
+                _aircraft.LaunchAirDefence(grid, comp.AirChance * RadarFactor(uid) * track.Factor,
+                    comp.AirDamage * AircraftDamageFactor, false, shipBattery: comp.AirRange <= 0);
                 continue;
             }
 
-            EntityUid? target = null;
-            var carriers = EntityQueryEnumerator<DHAssaultCarrierComponent, TransformComponent>();
-            while (carriers.MoveNext(out var carrier, out var carrierComp, out var carrierXform))
-            {
-                if (carrierComp.Downed || carrierXform.MapUid != sky ||
-                    Vector2.Distance(_transform.GetWorldPosition(carrierXform), position) > comp.AirRange)
-                {
-                    continue;
-                }
-
-                target = carrier;
-                break;
-            }
-
-            // Челноки десанта на подлёте к ЗП.
-            if (target == null)
-            {
-                var dropships = EntityQueryEnumerator<DHDropshipComponent, TransformComponent>();
-                while (dropships.MoveNext(out var ship, out var shipComp, out var shipXform))
-                {
-                    // ЛТЦ сбивают наведение на этот заход. Челнок бьют и в небе, и над полем боя на уровнях
-                    // воздуха, и на снижении к ЗП.
-                    if (shipComp.State != DHDropshipState.InFlight || now < shipComp.FlaresUntil ||
-                        !InAirOver(shipXform.MapUid, defenceGround, sky) ||
-                        Vector2.Distance(_transform.GetWorldPosition(shipXform), position) > comp.AirRange)
-                    {
-                        continue;
-                    }
-
-                    target = ship;
-                    break;
-                }
-            }
-
-            // Штурмовик в небе над ПВО: без ЛТЦ его захватывают и бьют (решение автора 2026-11-12).
-            if (target == null && _aircraft.FindAirTarget(sky, position, comp.AirRange) is { } plane)
-            {
-                comp.Ammo--;
-                comp.NextReady = now + comp.Cooldown;
-            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
-                _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
-                    AudioParams.Default.WithMaxDistance(40f));
-                _aircraft.LaunchAirDefence(plane, comp.AirChance * RadarFactor(uid), comp.AirDamage * AircraftDamageFactor,
-                    false);
-                continue;
-            }
-
-            if (target is not { } grid || !TryComp<MapGridComponent>(grid, out var gridComp))
+            if (!TryComp<MapGridComponent>(grid, out var gridComp))
                 continue;
 
             comp.Ammo--;
             comp.NextReady = now + comp.Cooldown;
-            _ewRadar.RecordLaunch(uid, FactionOf(uid) ?? DHAssaultFaction.Republic, false); // скан атмосферы РЭР
+            _ewRadar.RecordLaunch(uid, BatterySide(uid, comp), false); // скан атмосферы РЭР
             _audio.PlayPvs(comp.Kind == DHInterceptorKind.Missile ? MissileSound : AutocannonSound, uid,
                 AudioParams.Default.WithMaxDistance(40f));
 

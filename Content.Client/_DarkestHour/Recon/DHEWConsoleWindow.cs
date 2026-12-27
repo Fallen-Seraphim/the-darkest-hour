@@ -33,6 +33,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     private readonly Label _powerText = new();
     private readonly Label _target = new() { HorizontalExpand = true };
     private readonly Label _footerHint = new();
+    private readonly Button _air = new() { Text = "Атмосфера", ToggleMode = true, HorizontalExpand = true };
     private readonly Button _wide = new() { HorizontalExpand = true };
     private readonly Button _sector = new() { HorizontalExpand = true };
     private readonly Button _point = new() { HorizontalExpand = true };
@@ -96,6 +97,15 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
         railInner.AddChild(_powerText);
 
         railInner.AddChild(_activeHeader);
+        railInner.AddChild(_air);
+        _air.OnToggled += _ =>
+        {
+            _selected = null;
+            _map.Target = null;
+            _map.SelectedLevel = 0;
+            if (_state != null)
+                UpdateState(_state);
+        };
         railInner.AddChild(_wide);
         railInner.AddChild(_sector);
         var point = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
@@ -193,6 +203,7 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
 
         _map.OnWorldClick += world =>
         {
+            if (_air.Pressed) return;
             _selected = world;
             _map.Target = world;
             Refresh();
@@ -226,8 +237,18 @@ public sealed partial class DHEWConsoleWindow : DefaultWindow
     public void UpdateState(DHEWConsoleState state)
     {
         _state = state;
-        if (state.Map != null)
+        _air.Disabled = state.AirMap == null;
+        _map.Visible = state.Working && state.Map != null && (!_air.Pressed || state.AirMap != null);
+        if (_air.Pressed && state.AirMap != null)
         {
+            _map.SetState(state.AirMap);
+            _levels.Visible = false;
+            _levelsKey = "#air";
+            _air.Text = $"Атмосфера  •  {state.AirMap.Markers.Count}";
+        }
+        else if (state.Map != null)
+        {
+            _air.Text = "Атмосфера";
             _map.SetState(state.Map);
             RebuildLevels(state);
         }

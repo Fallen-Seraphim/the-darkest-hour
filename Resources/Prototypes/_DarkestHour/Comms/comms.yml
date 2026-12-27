@@ -513,3 +513,37 @@
   id: DHFieldRadioJammer
   name: field radio jammer
   description: A field radio jammer. Smothers every radio around it, your own included; field telephones keep working.
+
+- type: entity
+  parent: DHCommsRelayRepublic
+  id: DHCommsRelayONK
+  name: ONK garrison relay
+  components:
+  - type: DHCommsRelay
+    channels: [DHExpeditionCorps, DHExpeditionCorpsCommand, DHExpeditionCorpsSupply, DHExpeditionCorpsIntel, DHExpeditionCorpsAux, DHExpeditionCorpsAir, DHSquadFoxtrot, DHSquadOmicron, DHSquadGolf]
+
+- type: entity
+  parent: DHCommsRelayEmpire
+  id: DHCommsRelayCarrierONK
+  name: ONK carrier relay
+  components:
+  - type: DHCommsRelay
+    channels: [DHExpeditionCorps, DHExpeditionCorpsCommand, DHExpeditionCorpsSupply, DHExpeditionCorpsIntel, DHExpeditionCorpsAux, DHExpeditionCorpsAir, DHSquadFoxtrot, DHSquadOmicron, DHSquadGolf]
+
+- type: entity
+  parent: DHCommsRelayPortableEmpireFolded
+  id: DHCommsRelayPortableONKFolded
+  name: packed ONK relay
+  components:
+  - type: DHPortableRelayFolded
+    deployed: DHCommsRelayPortableONK
+
+- type: entity
+  parent: DHCommsRelayPortableEmpire
+  id: DHCommsRelayPortableONK
+  name: ONK field relay
+  components:
+  - type: DHCommsRelay
+    channels: [DHExpeditionCorps, DHExpeditionCorpsCommand, DHExpeditionCorpsSupply, DHExpeditionCorpsIntel, DHExpeditionCorpsAux, DHExpeditionCorpsAir, DHSquadFoxtrot, DHSquadOmicron, DHSquadGolf]
+  - type: DHPortableRelay
+    folded: DHCommsRelayPortableONKFolded

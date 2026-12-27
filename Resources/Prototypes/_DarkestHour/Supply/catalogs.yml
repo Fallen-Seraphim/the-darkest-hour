@@ -21,6 +21,7 @@
   - { category: dh-supply-category-vehicles, price: 150 }
   # Поштучно по бланку (решение автора 2026-12-04): цена в очках командования, вес — для раскладки по ящикам.
   items:
+  - { id: portable-relay, proto: DHCommsRelayPortableEmpireFolded, category: dh-supply-category-engineering, cost: 8, weight: 3, maxPerOrder: 3 }
   - { id: box-842s, proto: DHAmmoBox842x54ImpS, category: dh-supply-category-ammo, cost: 3, weight: 2, maxPerOrder: 10 }
   - { id: box-842r, proto: DHAmmoBox842x54ImpR, category: dh-supply-category-ammo, cost: 4, weight: 2, maxPerOrder: 10 }
   - { id: box-842z, proto: DHAmmoBox842x54ImpZ, category: dh-supply-category-ammo, cost: 5, weight: 2, maxPerOrder: 6 }
@@ -335,6 +336,7 @@
   - { category: dh-supply-category-gear, price: 50 }
   - { category: dh-supply-category-armor, price: 80 }
   items:
+  - { id: portable-relay, proto: DHCommsRelayPortableONKFolded, category: dh-supply-category-engineering, cost: 8, weight: 3, maxPerOrder: 3 }
   - { id: grenade-frag, proto: ExGrenade, category: dh-supply-category-grenades, cost: 4, weight: 1, maxPerOrder: 12 }
   - { id: grenade-smoke, proto: SmokeGrenade, category: dh-supply-category-grenades, cost: 2, weight: 1, maxPerOrder: 12 }
   - { id: grenade-incendiary, proto: GrenadeIncendiary, category: dh-supply-category-grenades, cost: 6, weight: 1, maxPerOrder: 12 }

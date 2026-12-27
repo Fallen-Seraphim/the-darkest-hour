@@ -214,7 +214,12 @@ public sealed partial class DHScanSystem : EntitySystem
 
     private Situation Situate(Entity<DHEWConsoleComponent> ent)
     {
-        var side = ent.Comp.Faction ?? _guns.FactionOf(ent);
+        var side = ent.Comp.Faction switch
+        {
+            DHAssaultFaction.Empire => _guns.AirSide,
+            DHAssaultFaction.Republic => _guns.GroundSide,
+            _ => ent.Comp.Faction ?? _guns.FactionOf(ent)
+        };
         var damaged = Transform(ent).GridUid is { } grid && HasComp<DHCarrierCompartmentsComponent>(grid) &&
                       _carrierDamage.Damaged(grid, DHCarrierCompartmentKind.Bridge);
 
@@ -228,7 +233,7 @@ public sealed partial class DHScanSystem : EntitySystem
             var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
             while (radars.MoveNext(out var radarUid, out var radar, out var radarXform))
             {
-                if (side == null || radar.Faction != side || _ew.Ground(radarXform.MapUid) != ground ||
+                if (side == null || _guns.RadarSide(radar) != side || _ew.Ground(radarXform.MapUid) != ground ||
                     !_guns.RadarWorking(radarUid, radar))
                     continue;
 
@@ -622,7 +627,7 @@ public sealed partial class DHScanSystem : EntitySystem
             if (!inSky && !overField)
                 continue;
 
-            var owner = HasComp<DHDropshipComponent>(uid) ? DHAssaultFaction.Empire : _guns.FactionOf(uid);
+            var owner = HasComp<DHDropshipComponent>(uid) ? _guns.AirSide : _guns.FactionOf(uid);
             if (owner == null || owner == side)
                 continue;
 
@@ -1126,7 +1131,7 @@ public sealed partial class DHScanSystem : EntitySystem
         var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
         while (radars.MoveNext(out var uid, out var radar, out var xform))
         {
-            if (radar.Faction == side || LevelOn(ground, xform.MapUid) is not { } level || level < 0 ||
+            if (_guns.RadarSide(radar) == side || LevelOn(ground, xform.MapUid) is not { } level || level < 0 ||
                 !_guns.RadarWorking(uid, radar))
             {
                 continue;
@@ -1223,7 +1228,7 @@ public sealed partial class DHScanSystem : EntitySystem
         var radars = EntityQueryEnumerator<DHRadarComponent, TransformComponent>();
         while (radars.MoveNext(out var uid, out var radar, out var xform))
         {
-            if (radar.Faction != side && LevelOn(ground, xform.MapUid) is >= 0 && _guns.RadarWorking(uid, radar))
+            if (_guns.RadarSide(radar) != side && LevelOn(ground, xform.MapUid) is >= 0 && _guns.RadarWorking(uid, radar))
                 Consider(uid, _transform.GetWorldPosition(xform));
         }
 
@@ -1359,8 +1364,30 @@ public sealed partial class DHScanSystem : EntitySystem
             }
         }
 
+        DHOverwatchState? airMap = null;
+        if (where.Working && where.Surface is { } airSurface && map != null)
+        {
+            var contacts = map.Markers.FindAll(m => m.Kind == DHTacticalMarkerKind.Dropship);
+            if (map.Faction == _guns.AirSide || comp.NeedsRadar && map.Faction == _guns.GroundSide)
+            {
+                _tacmap.AddAircraft(airSurface, _tacmap.Levels(airSurface), contacts);
+                if (map.Faction == _guns.AirSide)
+                    contacts.RemoveAll(c => c.Owner != map.Faction);
+                else
+                {
+                    foreach (var contact in contacts.Where(c => c.Kind == DHTacticalMarkerKind.Aircraft && c.Owner != map.Faction))
+                    {
+                        contact.Kind = DHTacticalMarkerKind.AirSignature;
+                        contact.Name = "Воздушный контакт";
+                    }
+                }
+            }
+            airMap = new DHOverwatchState(map.Faction, new(), new(), map.TacticalMap, map.TerrainVersion, contacts);
+        }
+
         var state = new DHEWConsoleState
         {
+            AirMap = airMap,
             Map = map,
             Abilities = comp.Abilities,
             Power = comp.Power,
