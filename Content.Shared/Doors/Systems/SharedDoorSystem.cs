@@ -370,6 +370,8 @@ public abstract partial class SharedDoorSystem : EntitySystem
         if (!SetState(uid, DoorState.Opening, door))
             return;
 
+        SyncCarrierLeaf(uid, user, predicted, true);
+
         // Only play the sound if the door actually started opening.
         if (door.State == DoorState.Opening)
         {
@@ -471,6 +473,8 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
         if (!SetState(uid, DoorState.Closing, door))
             return;
+
+        SyncCarrierLeaf(uid, user, predicted, false);
 
         var audioParams = door.CloseSound?.Params ?? AudioParams.Default;
         audioParams = audioParams.AddVolume(-5);

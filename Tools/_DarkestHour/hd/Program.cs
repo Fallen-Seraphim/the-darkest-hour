@@ -5,6 +5,16 @@ using SixLabors.ImageSharp.PixelFormats;
 
 const string root = "Resources/Textures/_DarkestHour";
 if (!Directory.Exists(root)) throw new Exception("Run from project root");
+if (args.Contains("--fleet-doors"))
+{
+    Carrier.FleetDoors();
+    return;
+}
+if (args.Contains("--carrier"))
+{
+    Carrier.Build();
+    return;
+}
 if (args.Contains("--combat"))
 {
     Combat.Build();
