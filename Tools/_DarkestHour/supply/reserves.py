@@ -45,8 +45,8 @@ for model,kind in [('MB4','Standard'),('MB4L','Composite'),('MB4T','Heavy')]:
     sprite: {head}""")
 
 for id,parent,label,rate in [
- ('SR1','RifleFS2A','SR-1',7),('SR2','RifleFS2S','SR-2',8.2),
- ('SR3S','RifleFS2R','SR-3S',0.25),('SR4','LMGFS2T','SR-4',8.4),
+ ('SR1','SR1Base','SR-1',7),('SR2','SR2Base','SR-2',8.2),
+ ('SR3S','SR3SBase','SR-3',1.2),('SR4','SR4Base','SR-4',8.4),
  ('Guard17','RifleIR17','IR-17 Praetoria',5.7),('Guard17K','RifleIR17K','IR-17K Praetoria',7.2),
  ('Guard17R','RifleIR17R','IR-17R Praetoria',0.26),('Guard17T','LMGIMG17T','IMG-17T Praetoria',7.8)]:
     path='_DarkestHour/Objects/Weapons/Guns/'+id.lower()
@@ -70,7 +70,7 @@ for heavy in [False,True]:
     sprite: {path}""")
     entity('DHRaidHelmet'+size,'DHLFClothingHeadHelmet'+('' if heavy else 'Light'),'LFFC '+size+' field helmet',f"""  - type: DHPartArmor
     parts: [ Head ]
-    armorClass: {6 if heavy else 5}""")
+    armorClass: {2 if heavy else 1}""")
 
 roles={'Commander':('командир','commander',[12,45,63,30,30,18]),
        'Medic':('медик','medic',[12,12,63,63,12,12]),
@@ -185,7 +185,7 @@ for unit,side,code,allied,access,colour,freq,ru,en in [
                 gloves='DHImperialClothingHandsGlovesCombat' if guard else 'ClothingHandsGlovesFingerless',
                 belt=faction+'ClothingBelt'+('MedicFilled' if medic else 'ToolFilled' if role=='Technician' else 'WebbingAssault'),
                 back=faction+'ClothingBackpack'+('Medic' if medic else ''),
-                pocket1='FlashlightSeclite',pocket2='DHWeaponPistolIMP17' if guard else 'DHWeaponPistolABZ9')
+                pocket1='FlashlightSeclite',pocket2='DHWeaponPistolIMP17' if guard else 'DHWeaponPistolRaid')
             if guard:
                 model={'Gunner':'MB4T','Specialist':'MB4L'}.get(role,'MB4')
                 equipment.update(jumpsuit='DHImperialClothingUniformCommando',head='DHGuardHelmet'+model,outerClothing='DHGuard'+model)
@@ -196,15 +196,17 @@ for unit,side,code,allied,access,colour,freq,ru,en in [
                 uniform={'Commander':'Leader','Medic':'Specialist','Rifleman':'Fighter'}.get(role,'Commando')
                 equipment.update(jumpsuit='DHLFClothingUniform'+uniform,head='DHRaidHelmet'+variant,outerClothing='DHRaidVest'+variant,
                     mask='ClothingMaskBandRed',armLeft='DHLAFrontShoulderPads',armRight='DHLAFrontShoulderPads',legLeft='DHLAFrontKneePads',legRight='DHLAFrontKneePads')
-                weapon,mag={'Gunner':('SR4','FS2TRAS'),'Specialist':('SR3S','FS2RR'),'Medic':('SR2','FS2MediumCLN'),
-                            'Technician':('SR2','FS2MediumCLN')}.get(role,('SR1','FS2RAS'))
+                weapon,mag={'Gunner':('SR4','SR4'),'Specialist':('SR3S','SR3S'),'Medic':('SR2','SR2'),
+                            'Technician':('SR2','SR2')}.get(role,('SR1','SR1'))
             equipment['suitstorage']='DHWeapon'+weapon
             contents=['DHIFAKFilled']+['DHMagazine'+mag]*(3 if role=='Gunner' or medic else 4)
+            if not guard:
+                contents=['DHIFAKFilled']+['DHMagazine'+mag+k for k in ['FMJ','AP','I','HP'][:len(contents)-1]]
             contents+={
               'Commander':['Binoculars','DHAttachmentKitRifle'],
               'Medic':['HandheldHealthAnalyzer','DHFieldSurgeryKitFilled','DHBloodPackFull','DHPainkillerAutoinjector'],
               'Technician':['WelderIndustrial','Shovel','DHSandbagsEmpty25','DHBarbedWire10'],
-              'Specialist':['Binoculars','DHBatteryIR17R' if guard else 'DHBatteryFS2R','DHAttachmentKitMarksman'],
+              'Specialist':['Binoculars',*(['DHBatteryIR17R'] if guard else []),'DHAttachmentKitMarksman'],
               'Gunner':['DHAttachmentKitSupport'],'Rifleman':['DHAttachmentKitRifle','Handcuffs']}[role]
         body=''.join(f'    {k}: {v}\n' for k,v in equipment.items())
         if contents:body+='  storage:\n    back:\n'+''.join('    - '+item+'\n' for item in contents)

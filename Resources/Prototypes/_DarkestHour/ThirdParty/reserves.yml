@@ -224,7 +224,7 @@
     sprite: _DarkestHour/Clothing/Head/ModularArmor/MB4/guard_mb4t_helmet.rsi
 
 - type: entity
-  parent: DHWeaponRifleFS2A
+  parent: DHWeaponSR1Base
   id: DHWeaponSR1
   name: SR-1
   components:
@@ -238,7 +238,7 @@
     fireRate: 7
 
 - type: entity
-  parent: DHWeaponRifleFS2S
+  parent: DHWeaponSR2Base
   id: DHWeaponSR2
   name: SR-2
   components:
@@ -252,9 +252,9 @@
     fireRate: 8.2
 
 - type: entity
-  parent: DHWeaponRifleFS2R
+  parent: DHWeaponSR3SBase
   id: DHWeaponSR3S
-  name: SR-3S
+  name: SR-3
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/sr3s.rsi
@@ -263,10 +263,10 @@
   - type: Item
     sprite: _DarkestHour/Objects/Weapons/Guns/sr3s_inhands.rsi
   - type: Gun
-    fireRate: 0.25
+    fireRate: 1.2
 
 - type: entity
-  parent: DHWeaponLMGFS2T
+  parent: DHWeaponSR4Base
   id: DHWeaponSR4
   name: SR-4
   components:
@@ -352,7 +352,7 @@
   components:
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 5
+    armorClass: 1
 
 - type: entity
   parent: DHLAVPmcClothingOuterArmorHeavy
@@ -371,7 +371,7 @@
   components:
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 6
+    armorClass: 2
 
 - type: radioChannel
   id: DHReserveGuard
@@ -1064,7 +1064,7 @@
     belt: DHOncClothingBeltWebbingAssault
     back: DHOncClothingBackpack
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformLeader
     head: DHRaidHelmetHeavy
     outerClothing: DHRaidVestHeavy
@@ -1077,10 +1077,10 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
+    - DHMagazineSR1FMJ
+    - DHMagazineSR1AP
+    - DHMagazineSR1I
+    - DHMagazineSR1HP
     - Binoculars
     - DHAttachmentKitRifle
 
@@ -1125,7 +1125,7 @@
     belt: DHOncClothingBeltMedicFilled
     back: DHOncClothingBackpackMedic
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformSpecialist
     head: DHRaidHelmetLight
     outerClothing: DHRaidVestLight
@@ -1138,9 +1138,9 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2MediumCLN
-    - DHMagazineFS2MediumCLN
-    - DHMagazineFS2MediumCLN
+    - DHMagazineSR2FMJ
+    - DHMagazineSR2AP
+    - DHMagazineSR2I
     - HandheldHealthAnalyzer
     - DHFieldSurgeryKitFilled
     - DHBloodPackFull
@@ -1187,7 +1187,7 @@
     belt: DHOncClothingBeltToolFilled
     back: DHOncClothingBackpack
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformCommando
     head: DHRaidHelmetHeavy
     outerClothing: DHRaidVestHeavy
@@ -1200,10 +1200,10 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2MediumCLN
-    - DHMagazineFS2MediumCLN
-    - DHMagazineFS2MediumCLN
-    - DHMagazineFS2MediumCLN
+    - DHMagazineSR2FMJ
+    - DHMagazineSR2AP
+    - DHMagazineSR2I
+    - DHMagazineSR2HP
     - WelderIndustrial
     - Shovel
     - DHSandbagsEmpty25
@@ -1250,7 +1250,7 @@
     belt: DHOncClothingBeltWebbingAssault
     back: DHOncClothingBackpack
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformCommando
     head: DHRaidHelmetHeavy
     outerClothing: DHRaidVestHeavy
@@ -1263,12 +1263,11 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2RR
-    - DHMagazineFS2RR
-    - DHMagazineFS2RR
-    - DHMagazineFS2RR
+    - DHMagazineSR3SFMJ
+    - DHMagazineSR3SAP
+    - DHMagazineSR3SI
+    - DHMagazineSR3SHP
     - Binoculars
-    - DHBatteryFS2R
     - DHAttachmentKitMarksman
 
 - type: jobIcon
@@ -1312,7 +1311,7 @@
     belt: DHOncClothingBeltWebbingAssault
     back: DHOncClothingBackpack
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformCommando
     head: DHRaidHelmetHeavy
     outerClothing: DHRaidVestHeavy
@@ -1325,9 +1324,9 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2TRAS
-    - DHMagazineFS2TRAS
-    - DHMagazineFS2TRAS
+    - DHMagazineSR4FMJ
+    - DHMagazineSR4AP
+    - DHMagazineSR4I
     - DHAttachmentKitSupport
 
 - type: jobIcon
@@ -1371,7 +1370,7 @@
     belt: DHOncClothingBeltWebbingAssault
     back: DHOncClothingBackpack
     pocket1: FlashlightSeclite
-    pocket2: DHWeaponPistolABZ9
+    pocket2: DHWeaponPistolRaid
     jumpsuit: DHLFClothingUniformFighter
     head: DHRaidHelmetHeavy
     outerClothing: DHRaidVestHeavy
@@ -1384,9 +1383,9 @@
   storage:
     back:
     - DHIFAKFilled
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
-    - DHMagazineFS2RAS
+    - DHMagazineSR1FMJ
+    - DHMagazineSR1AP
+    - DHMagazineSR1I
+    - DHMagazineSR1HP
     - DHAttachmentKitRifle
     - Handcuffs
