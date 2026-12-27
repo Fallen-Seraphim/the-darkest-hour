@@ -3,7 +3,7 @@ using System.Text.Json;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 
-static class Carrier
+static partial class Carrier
 {
     const string Dir = "Resources/Textures/_TDH/Imperial/";
     const int Ink=0x101722, Rim=0x465365, Steel=0x84919b, White=0xdce1df, Gold=0xffbc22;

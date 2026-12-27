@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Original TDH Imperial carrier art, Tools/_DarkestHour/hd/Carrier.cs",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "pixelsPerMeter": 64,
+  "states": [
+    {
+      "name": "full",
+      "directions": 1
+    },
+    {
+      "name": "state_0",
+      "directions": 4
+    },
+    {
+      "name": "state_1",
+      "directions": 4
+    },
+    {
+      "name": "state_2",
+      "directions": 4
+    },
+    {
+      "name": "state_3",
+      "directions": 4
+    },
+    {
+      "name": "state_4",
+      "directions": 4
+    },
+    {
+      "name": "state_5",
+      "directions": 4
+    },
+    {
+      "name": "state_6",
+      "directions": 4
+    },
+    {
+      "name": "state_7",
+      "directions": 4
+    },
+    {
+      "name": "seat",
+      "directions": 4
+    },
+    {
+      "name": "captain",
+      "directions": 4
+    },
+    {
+      "name": "bunk",
+      "directions": 4
+    },
+    {
+      "name": "frame",
+      "directions": 4
+    },
+    {
+      "name": "keyboard",
+      "directions": 4
+    },
+    {
+      "name": "keys",
+      "directions": 4
+    },
+    {
+      "name": "panel",
+      "directions": 4
+    },
+    {
+      "name": "screenHelm",
+      "directions": 4
+    },
+    {
+      "name": "screenOrbit",
+      "directions": 4
+    },
+    {
+      "name": "screenHull",
+      "directions": 4
+    },
+    {
+      "name": "screenMedical",
+      "directions": 4
+    },
+    {
+      "name": "screenPower",
+      "directions": 4
+    },
+    {
+      "name": "screenAtmos",
+      "directions": 4
+    },
+    {
+      "name": "base",
+      "directions": 4
+    },
+    {
+      "name": "glow",
+      "directions": 4
+    },
+    {
+      "name": "burned",
+      "directions": 4
+    },
+    {
+      "name": "broken",
+      "directions": 4
+    },
+    {
+      "name": "empty",
+      "directions": 4
+    }
+  ]
+}

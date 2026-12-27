@@ -68,7 +68,7 @@ static class Legacy
         return count;
     }
 
-    static void Expand(string source,string target)
+    public static void Expand(string source,string target)
     {
         using var src = Image.Load<Rgba32>(source);
         using var dst = new Image<Rgba32>(2*src.Width,2*src.Height);
