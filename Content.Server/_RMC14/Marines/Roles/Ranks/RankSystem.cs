@@ -86,6 +86,7 @@ public sealed partial class RankSystem : SharedRankSystem
 
     protected override void RankChanged(EntityUid uid)
     {
+        RaiseLocalEvent(uid, new Content.Server._DarkestHour.Squads.DHDrillRankChanged());
         var slots = _inventory.GetSlotEnumerator(uid, InsigniaSlots);
         while (slots.MoveNext(out var slot))
         {

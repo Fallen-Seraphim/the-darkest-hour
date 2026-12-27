@@ -67,3 +67,17 @@
   - type: InstantAction
     event: !type:DHOrderActionEvent
       order: Move
+
+- type: entity
+  parent: DHActionOrderBase
+  id: DHActionDrill
+  name: Non-combat order
+  components:
+  - type: Sprite
+    layers:
+    - texture: Interface/Emotes/salute.png
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: Action
+    useDelay: 0
+  - type: InstantAction
+    event: !type:DHDrillActionEvent
