@@ -75,9 +75,9 @@ public static class ClientPackaging
         };
         dropSvgPass.AddDependency(graph.Input).AddBefore(graph.PresetPasses);
 
-        AssetGraph.CalculateGraph([pass, dropSvgPass, ..graph.AllPasses], logger);
-
-        var inputPass = graph.Input;
+        var inputPass = new LauncherAssetPass(contentDir) { Name = "LauncherAssets" };
+        graph.Input.AddDependency(inputPass);
+        AssetGraph.CalculateGraph([pass, inputPass, dropSvgPass, ..graph.AllPasses], logger);
 
         await RobustSharedPackaging.WriteContentAssemblies(
             inputPass,

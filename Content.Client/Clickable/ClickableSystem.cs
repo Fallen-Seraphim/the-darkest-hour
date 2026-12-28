@@ -1,4 +1,8 @@
 using System.Numerics;
+using System.Text.RegularExpressions;
+using Robust.Shared.Configuration;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Utility;
 using Content.Client.Sprite;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -15,6 +19,27 @@ public sealed partial class ClickableSystem : EntitySystem
     [Dependency] private IClickMapManager _clickMapManager = default!;
     [Dependency] private SharedTransformSystem _transforms = default!;
     [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IResourceManager _resources = default!;
+    private readonly Dictionary<ResPath, int> _density = new();
+    private static readonly Regex DensityPattern = new(@"""pixelsPerMeter""\s*:\s*(\d+)");
+
+    // Keep the content assembly loadable on engines without RSI.PixelsPerMeter.
+    private int Density(ResPath path)
+    {
+        if (_density.TryGetValue(path, out var value))
+            return value;
+
+        value = EyeManager.PixelsPerMeter;
+        var meta = path / "meta.json";
+        if (_config.IsCVarRegistered("light.hd_tiles") && path.IsRooted && _resources.ContentFileExists(meta))
+        {
+            var match = DensityPattern.Match(_resources.ContentFileReadAllText(meta));
+            if (int.TryParse(match.Groups[1].Value, out var density) && density > 0)
+                value = density;
+        }
+        return _density[path] = value;
+    }
 
     [Dependency] private EntityQuery<ClickableComponent> _clickableQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
@@ -117,7 +142,7 @@ public sealed partial class ClickableSystem : EntitySystem
             var layerLocal = Vector2.Transform(localPos, inverseMatrix);
 
             // Convert to image coordinates
-            var layerImagePos = (Vector2i)(layerLocal * rsi.PixelsPerMeter * new Vector2(1, -1) + rsiState.Size / 2f);
+            var layerImagePos = (Vector2i)(layerLocal * Density(rsi.Path) * new Vector2(1, -1) + rsiState.Size / 2f);
 
             // Next, to get the right click map we need the "direction" of this layer that is actually being used to draw the sprite on the screen.
             // This **can** differ from the dir defined before, but can also just be the same.
