@@ -10,6 +10,17 @@ namespace Content.Shared._DarkestHour.Stains;
 public sealed partial class DHItemStainSystem : EntitySystem
 {
     public const string HeadSlot = "head";
+
+    public bool HasBloodyHelmet(EntityUid wearer)
+    {
+        if (!_inventory.TryGetSlotEntity(wearer, HeadSlot, out var item) ||
+            !TryComp(item, out DHItemStainComponent? stain) ||
+            stain.Color == null || stain.Kind != DHItemStainKind.Blood)
+            return false;
+
+        // TDH and legacy helmets share the head slot with caps and berets.
+        return MetaData(item.Value).EntityPrototype?.ID.Contains("Helmet", StringComparison.OrdinalIgnoreCase) == true;
+    }
     public const string JumpsuitSlot = "jumpsuit";
     public const string GlovesSlot = "gloves";
     public const string MaskSlot = "mask";

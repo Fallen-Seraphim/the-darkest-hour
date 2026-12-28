@@ -5,3 +5,12 @@
   path: "/Textures/_DarkestHour/Shaders/item_stain.swsl"
   params:
     stainColor: 0.5, 0.0, 0.0, 1.0
+
+- type: shader
+  id: DHHelmetBlood
+  kind: source
+  path: "/Textures/_DarkestHour/Shaders/visor_blood.swsl"
+  params:
+    strength: 0.0
+    age: 0.0
+    aspect: 1.0
