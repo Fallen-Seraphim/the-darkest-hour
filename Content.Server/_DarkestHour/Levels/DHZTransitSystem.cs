@@ -781,6 +781,12 @@ public sealed partial class DHZTransitSystem : EntitySystem
         if (!TryResolveOutsideAtmosphere(source, out var space, out var mixture))
             return;
 
+        // Carrier deck sync runs every tick. Replacing identical gas invalidates every
+        // exposed cell and can interrupt revalidation on large flight decks.
+        if (TryComp<MapAtmosphereComponent>(target, out var current) &&
+            current.Space == space && Equals(current.Mixture, mixture))
+            return;
+
         _atmos.SetMapAtmosphere(target, space, new GasMixture(mixture));
     }
 
@@ -830,12 +836,18 @@ public sealed partial class DHZTransitSystem : EntitySystem
         if (!_z.TryGetLevel(ent.Owner, out var level) || level.Level != 0)
             return;
 
-        if (!TryResolveOutsideAtmosphere(ent.Owner, out var space, out _) || space)
+        if (!TryResolveOutsideAtmosphere(ent.Owner, out var space, out var mixture) || space)
             return;
 
-        foreach (var (levelMap, _) in _z.Levels(level.Stack))
+        foreach (var (levelMap, height) in _z.Levels(level.Stack))
         {
-            if (levelMap != ent.Owner)
+            if (levelMap == ent.Owner)
+                continue;
+            // A new surface recipe must replace stale outside gas on existing upper floors too.
+            // Never overwrite the mutable air of sealed rooms.
+            if (height > 0)
+                _atmos.SetMapAtmosphere(levelMap, false, new GasMixture(mixture));
+            else
                 InheritBreathableAtmosphere(ent.Owner, levelMap);
         }
     }

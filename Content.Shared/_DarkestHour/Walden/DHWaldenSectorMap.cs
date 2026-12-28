@@ -229,6 +229,12 @@ public sealed class DHWaldenSectorMapState : BoundUserInterfaceState
 }
 
 [Serializable, NetSerializable]
+public sealed class DHWaldenPrivateMapMessage(DHWaldenSectorMapState state) : BoundUserInterfaceMessage
+{
+    public readonly DHWaldenSectorMapState State = state;
+}
+
+[Serializable, NetSerializable]
 public sealed class DHWaldenSectorMapPublishMessage : BoundUserInterfaceMessage
 {
     public List<DHWaldenMapLine> Lines;

@@ -35,6 +35,17 @@ dh-control-point-military-base-desc = Republic home sector flagpole. Gives 5 com
 
 dh-overwatch-ui-tacmap = Tactical map
 dh-tacmap-title = Tactical map
+dh-ink-pan = Pan
+dh-ink-hint = RMB to pan • Scroll to zoom • Hover for legend
+dh-ink-pen = Pen
+dh-ink-line = Line
+dh-ink-text = Text
+dh-ink-caption = Enter a label and click the map (up to 32 characters)
+dh-ink-undo = Undo
+dh-ink-publish = Share with allies
+dh-ink-clear = Clear floor
+dh-ink-confirm = Confirm
+dh-ink-count = Draft { $draft }/256 • Allies { $total }/512
 dh-tacmap-tab-tactical = Terrain
 dh-tacmap-tab-operation = Operation map
 dh-tacmap-loading = Loading terrain...

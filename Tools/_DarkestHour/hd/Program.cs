@@ -25,6 +25,11 @@ if (args.Contains("--fleet-doors"))
     Carrier.FleetDoors();
     return;
 }
+if (args.Contains("--walls"))
+{
+    Carrier.Walls();
+    return;
+}
 if (args.Contains("--carrier"))
 {
     Carrier.Build();

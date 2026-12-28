@@ -35,20 +35,41 @@ public sealed partial class AddMapAtmosCommand : LocalizedEntityCommands
             return;
         }
 
+        var atmos = _entities.EntitySysManager.GetEntitySystem<AtmosphereSystem>();
+        if (args[1].Equals("air", StringComparison.OrdinalIgnoreCase))
+        {
+            var celsius = 21f;
+            if (args.Length > 3 || args.Length == 3 && !float.TryParse(args[2], out celsius) ||
+                !float.IsFinite(celsius) || celsius is < -100 or > 100)
+            {
+                shell.WriteError(Help);
+                return;
+            }
+
+            var temperature = Atmospherics.T0C + celsius;
+            var total = Atmospherics.OneAtmosphere * Atmospherics.CellVolume / (Atmospherics.R * temperature);
+            var air = new GasMixture(Atmospherics.CellVolume) { Temperature = temperature };
+            air.SetMoles((int) Gas.Oxygen, total * 0.21f);
+            air.SetMoles((int) Gas.Nitrogen, total * 0.79f);
+            atmos.SetMapAtmosphere(map, false, air);
+            shell.WriteLine(Loc.GetString("cmd-set-map-atmos-updated", ("map", id)));
+            return;
+        }
+
         if (!bool.TryParse(args[1], out var space))
         {
             shell.WriteError(Loc.GetString("cmd-parse-failure-bool", ("arg", args[1])));
             return;
         }
 
-        if (space || args.Length < 4)
+        if (space)
         {
             _entities.RemoveComponent<MapAtmosphereComponent>(map);
             shell.WriteLine(Loc.GetString($"{_cmd}-removed", ("map", id)));
             return;
         }
 
-        if (!float.TryParse(args[2], out var temp))
+        if (args.Length < 4 || !float.TryParse(args[2], out var temp) || !float.IsFinite(temp))
         {
             shell.WriteError(Loc.GetString("cmd-parse-failure-float", ("arg", args[2])));
             return;
@@ -69,7 +90,6 @@ public sealed partial class AddMapAtmosCommand : LocalizedEntityCommands
             mix.AdjustMoles(i, moles);
         }
 
-        var atmos = _entities.EntitySysManager.GetEntitySystem<AtmosphereSystem>();
         atmos.SetMapAtmosphere(map, space, mix);
         shell.WriteLine(Loc.GetString($"{_cmd}-updated", ("map", id)));
     }
@@ -80,7 +100,10 @@ public sealed partial class AddMapAtmosCommand : LocalizedEntityCommands
             return CompletionResult.FromHintOptions(CompletionHelper.MapIds(_entities), Loc.GetString($"{_cmd}-hint-map"));
 
         if (args.Length == 2)
-            return CompletionResult.FromHintOptions(new[] { "false", "true" }, Loc.GetString($"{_cmd}-hint-space"));
+            return CompletionResult.FromHintOptions(new[] { "air", "false", "true" }, Loc.GetString($"{_cmd}-hint-space"));
+
+        if (args[1].Equals("air", StringComparison.OrdinalIgnoreCase))
+            return CompletionResult.FromHint("<°C>");
 
         if (!bool.TryParse(args[1], out var space) || space)
             return CompletionResult.Empty;

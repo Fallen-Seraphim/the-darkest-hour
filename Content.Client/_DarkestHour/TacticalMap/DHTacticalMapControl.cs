@@ -16,7 +16,7 @@ namespace Content.Client._DarkestHour.TacticalMap;
 /// Тактическая карта: местность поверхности, свои бойцы, зоны захвата, ЗП, РЛС, метки ЛЦУ и замеченный противник.
 /// Колесо — масштаб, перетаскивание — сдвиг.
 /// </summary>
-public sealed class DHTacticalMapControl : Control
+public sealed partial class DHTacticalMapControl : Control
 {
     private static readonly Color RepublicColor = Color.FromHex("#7fcf4f");
     private static readonly Color EmpireColor = Color.FromHex("#e8604a");
@@ -502,6 +502,7 @@ public sealed class DHTacticalMapControl : Control
                 handle.DrawString(_font, p + new Vector2(6, -6), fighter.Name, color);
         }
 
+        DrawInk(handle);
         Overlay?.Invoke(handle);
     }
 
@@ -524,6 +525,12 @@ public sealed class DHTacticalMapControl : Control
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
+        if (_zoom > 0 && Tool != InkTool.Pan && args.Function == EngineKeyFunctions.UIClick)
+        {
+            BeginInk(args.RelativePixelPosition);
+            args.Handle();
+            return;
+        }
         if (args.Function == EngineKeyFunctions.UIRightClick && _zoom > 0f && OnWorldClick != null)
         {
             OnWorldClick.Invoke(FromPixel(args.RelativePixelPosition));
@@ -531,7 +538,8 @@ public sealed class DHTacticalMapControl : Control
             return;
         }
 
-        if (args.Function == EngineKeyFunctions.UIClick || args.Function == EngineKeyFunctions.Use)
+        if (args.Function == EngineKeyFunctions.UIRightClick && OnWorldClick == null ||
+            Tool == InkTool.Pan && (args.Function == EngineKeyFunctions.UIClick || args.Function == EngineKeyFunctions.Use))
         {
             _dragging = true;
             args.Handle();
@@ -541,13 +549,21 @@ public sealed class DHTacticalMapControl : Control
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
-        if (args.Function == EngineKeyFunctions.UIClick || args.Function == EngineKeyFunctions.Use)
+        if (args.Function == EngineKeyFunctions.UIClick && _stroke != null)
+            EndInk(args.RelativePixelPosition);
+        if (args.Function == EngineKeyFunctions.UIClick || args.Function == EngineKeyFunctions.Use ||
+            args.Function == EngineKeyFunctions.UIRightClick)
             _dragging = false;
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
+        if (_stroke != null)
+        {
+            MoveInk(args.RelativePixelPosition);
+            return;
+        }
         if (!_dragging || _zoom <= 0f)
             return;
 

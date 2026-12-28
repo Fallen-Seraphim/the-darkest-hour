@@ -66,6 +66,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         InitializeMap();
 
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _deckOpenings.Clear());
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         CacheDecals();
@@ -83,6 +84,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
     {
         foreach (var change in ev.Changes)
         {
+            TrackDeckOpening(ev.Entity.Owner, change);
             InvalidateTile(ev.Entity.Owner, change.GridIndices);
         }
     }
@@ -100,6 +102,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         base.Update(frameTime);
 
         UpdateProcessing(frameTime);
+        ExchangeDeckAir();
         UpdateHighPressure(frameTime);
 
         var delay = TimeSpan.FromSeconds(ExposedUpdateDelay);

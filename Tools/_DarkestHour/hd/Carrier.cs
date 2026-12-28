@@ -108,28 +108,40 @@ static partial class Carrier
             Box(20,1,24,4,Ink);Box(22,2,20,2,0xb6edff);
             for(int i=25;i<39;i+=3)Box(i,21,2,2,Steel);
         }
-        Box(x+2,26,w-4,9,c);
-        if(left)Box(0,26,10,9,c);
-        if(right)Box(54,26,10,9,c);
-        if(n==1)for(int i=12;i<60;i+=16)Box(i,26,5,9,White);
         if(top||bottom)
         {
-            if(!left&&!right) Box(27,top?0:29,10,top&&bottom?64:35,c);
-            else {if(top)Box(27,0,10,32,c);if(bottom)Box(27,32,10,32,c);}
+            // Continuous face and edge rails where a vertical neighbour meets this corner.
+            Plate(x,-8,w,80,White);
+            foreach(int i in new[]{x+4,x+w-8})
+            {
+                Box(i,0,4,64,0xb4bdc6);
+                Box(i,0,1,64,Steel);
+                Box(i+3,0,1,64,0xf7fbf9);
+            }
+            foreach(int i in new[]{19,43}) { Box(i,15,2,34,0xc6ced1); Box(i,17,1,30,0xf7fbf9); }
         }
         foreach(int i in new[]{x+4,x+w-8})
         {
             Stud(i,8);Stud(i,44);
             if(heavy||n==7)
             {
-                Plate(i-3,0,10,61,n==7?Rim:0x626e78,Steel);
+                Plate(i-3,top?-4:0,10,top?72:61,n==7?Rim:0x626e78,Steel);
                 for(int y=8;y<57;y+=12)Box(i-1,y,6,3,Ink);
-                Box(i-2,26,8,9,c);
             }
         }
         if(!bottom) {Box(12,53,40,4,Rim);for(int i=14;i<51;i+=4)Box(i,53,2,4,Ink);}
-        if(n==7)Caution(20,40,24);
-        if(n==6){Box(22,16,20,2,c);Box(27,19,10,2,c);}
+        if(n==7 && !bottom)Caution(20,40,24);
+        if(n==6 && !top){Box(22,16,20,2,c);Box(27,19,10,2,c);}
+        // All four quarters meet in the same 10x10 hub. Extend only to joined edges.
+        Box(left?0:27,27,(left?27:0)+10+(right?27:0),10,c);
+        if(top)Box(27,0,10,27,c);
+        if(bottom)Box(27,37,10,27,c);
+        if(n==1)
+            foreach(int i in new[]{6,21,38,53})
+            {
+                if(i<32?left:right)Box(i,27,5,10,White);
+                if(i<32?top:bottom)Box(27,i,10,5,White);
+            }
     }
     // Side -1 is the left leaf of a paired portal, +1 the right leaf.
     static void AlliancePanel(bool onk,int x,int w,int k,int n,int stripe)
@@ -274,6 +286,58 @@ static partial class Carrier
         var prefix=faction switch {"Republic"=>"РЕП","ONK"=>"ОНК",_=>"ИМП"};
         Ftl.Append($"ent-{id} = {prefix} • {label} — {name}\n");
     }
+    public static void Walls()
+    {
+        using var sample=new Image<Rgba32>(8*64,8*64);
+        for(int n=0;n<Sections.Length;n++)
+        foreach(var heavy in new[]{false,true})
+        {
+            ExportWall(n,heavy);
+            var path=Dir+"DHImperialWall"+Sections[n].Key+(heavy?"Armored":"")+".rsi/";
+            for(int mask=0;mask<8;mask++)
+            {
+                using var sheet=Image.Load<Rgba32>(path+"wall"+mask+".png");
+                for(int d=0;d<4;d++)
+                {
+                    bool east=d is 0 or 2,south=d is 0 or 3;
+                    for(int y=0;y<64;y++)for(int x=0;x<64;x++)
+                    {
+                        var pixel=sheet[d%2*64+x,d/2*64+y];
+                        if((pixel.A!=0)!=((x>=32)==east&&(y>=32)==south))throw new Exception(path);
+                    }
+                }
+            }
+        }
+        // Compose actual RSI quadrants in the engine's S, SE, E, NE, N, NW, W, SW bit order.
+        string[] layout=["########","#  #   #","#  # # #","#  ### #","#  #   #","#  # # #","#  # # #","########"];
+        for(int y=0;y<8;y++)for(int x=0;x<8;x++)
+        {
+            Floor(8);
+            if(layout[y][x]=='#')
+            {
+                int bits=0,i=0;
+                foreach(var (dx,dy) in new[]{(0,1),(1,1),(1,0),(1,-1),(0,-1),(-1,-1),(-1,0),(-1,1)})
+                {
+                    if(x+dx is >=0 and <8 && y+dy is >=0 and <8 && layout[y+dy][x+dx]=='#')bits|=1<<i;
+                    i++;
+                }
+                foreach(var (offset,d) in new[]{(0,0),(2,2),(4,1),(6,3)})
+                {
+                    int mask=((bits|bits<<8)>>offset)&7;
+                    var path=Dir+"DHImperialWall"+(x==0?"Security":x==3?"MedicalArmored":"Line")+".rsi/";
+                    using var sheet=Image.Load<Rgba32>(path+"wall"+mask+".png");
+                    for(int j=0;j<64;j++)for(int k=0;k<64;k++)
+                    {
+                        var pixel=sheet[d%2*64+k,d/2*64+j];
+                        if(pixel.A>0)a[k,j]=pixel;
+                    }
+                }
+            }
+            Paste(sample,x*64,y*64);
+        }
+        sample.SaveAsPng("bin/TDH-Walls.png");
+    }
+
     static void ExportWall(int n,bool heavy)
     {
         var (key,name,_)=Sections[n];

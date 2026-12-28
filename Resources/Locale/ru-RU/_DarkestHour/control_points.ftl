@@ -35,6 +35,17 @@ dh-control-point-military-base-desc = Флагшток домашнего сек
 
 dh-overwatch-ui-tacmap = Тактическая карта
 dh-tacmap-title = Тактическая карта
+dh-ink-pan = Сдвиг
+dh-ink-hint = ПКМ — сдвиг • Колесо — масштаб • Наведите для легенды
+dh-ink-pen = Карандаш
+dh-ink-line = Линия
+dh-ink-text = Текст
+dh-ink-caption = Введите подпись и нажмите на карту (до 32 символов)
+dh-ink-undo = Отменить
+dh-ink-publish = Передать своим
+dh-ink-clear = Очистить этаж
+dh-ink-confirm = Подтвердить
+dh-ink-count = Черновик { $draft }/256 • Свои { $total }/512
 dh-tacmap-tab-tactical = Местность
 dh-tacmap-tab-operation = Карта операции
 dh-tacmap-loading = Загрузка местности...

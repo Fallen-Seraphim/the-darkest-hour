@@ -162,6 +162,14 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
     }
 
     /// <summary>Версия местности карты (строит при необходимости).</summary>
+    public bool ContainsPoint(EntityUid map, Vector2 point)
+    {
+        if (GetTerrain(map)?.Event is not { } terrain)
+            return false;
+        return point.X >= terrain.Left && point.X <= terrain.Left + terrain.Width &&
+               point.Y >= terrain.Bottom && point.Y <= terrain.Bottom + terrain.Height;
+    }
+
     public int TerrainVersion(EntityUid map)
     {
         return GetTerrain(map)?.Version ?? 0;

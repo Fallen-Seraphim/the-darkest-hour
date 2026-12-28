@@ -11,7 +11,7 @@ namespace Content.Client._DarkestHour.TacticalMap;
 /// Окно тактической карты (консоль / планшет наблюдения).
 /// Вкладки: местность и «Карта операции» (сектора, мачты, покрытие авианосца).
 /// </summary>
-public sealed class DHTacticalMapWindow : DefaultWindow
+public sealed partial class DHTacticalMapWindow : DefaultWindow
 {
     private readonly DHTacticalMapControl _map = new() { HorizontalExpand = true, VerticalExpand = true };
     private readonly DHOperationMapControl _operation = new() { HorizontalExpand = true, VerticalExpand = true };
@@ -50,12 +50,18 @@ public sealed class DHTacticalMapWindow : DefaultWindow
             VerticalExpand = true,
         };
         var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-        header.AddChild(new Label { Text = Loc.GetString("dh-tacmap-legend"), HorizontalExpand = true });
+        header.AddChild(new Label
+        {
+            Text = Loc.GetString("dh-ink-hint"),
+            ToolTip = Loc.GetString("dh-tacmap-legend"),
+            HorizontalExpand = true,
+        });
         var reset = new Button { Text = Loc.GetString("dh-tacmap-reset") };
         reset.OnPressed += _ => _map.ResetView();
         header.AddChild(reset);
         tacticalTab.AddChild(header);
         tacticalTab.AddChild(_levels);
+        BuildInkTools(tacticalTab);
         tacticalTab.AddChild(_map);
 
         var operationTab = new BoxContainer
@@ -81,6 +87,7 @@ public sealed class DHTacticalMapWindow : DefaultWindow
         _map.SetState(state);
         _operation.SetState(state.OperationMap);
         RebuildLevels(state);
+        SelectBoard();
     }
 
     private void RebuildLevels(DHOverwatchState state)
@@ -123,6 +130,7 @@ public sealed class DHTacticalMapWindow : DefaultWindow
             button.OnPressed += _ =>
             {
                 _map.SelectedLevel = number;
+                SelectBoard();
                 OnLevelSelected?.Invoke(map);
             };
             _levels.AddChild(button);

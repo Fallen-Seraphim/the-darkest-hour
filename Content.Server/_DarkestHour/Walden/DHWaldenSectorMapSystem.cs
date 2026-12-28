@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Popups;
+using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Supply;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Walden;
@@ -53,6 +54,14 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
+        {
+            _lines.Clear();
+            _labels.Clear();
+            _revealed.Clear();
+            _markers.Clear();
+            _rewardedReveals.Clear();
+        });
 
         Subs.BuiEvents<DHWaldenSectorMapComponent>(DHWaldenSectorMapUiKey.Key, subs =>
         {
@@ -100,6 +109,9 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
             RefreshFaction(faction);
     }
 
+    private bool Friendly(Entity<DHWaldenSectorMapComponent> ent, EntityUid actor) =>
+        TryComp<DHAssaultFighterComponent>(actor, out var fighter) && fighter.Faction == ent.Comp.Faction;
+
     private void OnOpened(Entity<DHWaldenSectorMapComponent> ent, ref BoundUIOpenedEvent args)
     {
         EnsureActiveConflictRevealed(ent.Comp.Faction);
@@ -108,7 +120,7 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
 
     private void OnPublish(Entity<DHWaldenSectorMapComponent> ent, ref DHWaldenSectorMapPublishMessage args)
     {
-        if (!ent.Comp.CanDraw)
+        if (!ent.Comp.CanDraw || !Friendly(ent, args.Actor))
             return;
 
         var time = _timing.CurTime;
@@ -159,7 +171,7 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
 
     private void OnClear(Entity<DHWaldenSectorMapComponent> ent, ref DHWaldenSectorMapClearMessage args)
     {
-        if (!ent.Comp.CanDraw)
+        if (!ent.Comp.CanDraw || !Friendly(ent, args.Actor))
             return;
 
         var faction = ent.Comp.Faction;
@@ -274,7 +286,7 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
 
     private bool TryAuthorizeIntel(Entity<DHWaldenSectorMapComponent> ent, EntityUid actor)
     {
-        if (!ent.Comp.CanIntel)
+        if (!ent.Comp.CanIntel || !Friendly(ent, actor))
         {
             _popup.PopupEntity(Loc.GetString("dh-walden-map-intel-denied"), actor, actor, PopupType.SmallCaution);
             return false;
@@ -362,7 +374,11 @@ public sealed partial class DHWaldenSectorMapSystem : EntitySystem
             revealed,
             markers);
 
-        _ui.SetUiState(ent.Owner, DHWaldenSectorMapUiKey.Key, state);
+        foreach (var actor in _ui.GetActors(ent.Owner, DHWaldenSectorMapUiKey.Key))
+        {
+            if (Friendly(ent, actor))
+                _ui.ServerSendUiMessage(ent.Owner, DHWaldenSectorMapUiKey.Key, new DHWaldenPrivateMapMessage(state), actor);
+        }
     }
 
     private List<DHWaldenIntelMarker> PackMarkers(DHAssaultFaction faction, TimeSpan staleAfter)

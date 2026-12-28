@@ -1,4 +1,5 @@
 using Content.Server._DarkestHour.Levels;
+using Content.Server._DarkestHour.Carrier;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -8,6 +9,7 @@ using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
@@ -20,6 +22,104 @@ namespace Content.IntegrationTests.Tests._DarkestHour.Levels;
 [TestFixture]
 public sealed class DHZCreateAtmosTest : GameTest
 {
+    [Test]
+    public async Task AirCommandReplacesColdOutsideAirOnBothRoofs()
+    {
+        var server = Pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            var transit = server.System<DHZTransitSystem>();
+            var ground = maps.CreateMap(out var id);
+            var console = server.ResolveDependency<IConsoleHost>();
+            console.ExecuteCommand($"setmapatmos {id} false 21 21 79");
+            var first = transit.CreateEmptyLevel(ground, 1, out _)!.Value;
+            var second = transit.CreateEmptyLevel(ground, 2, out _)!.Value;
+            console.ExecuteCommand($"setmapatmos {id} air 21");
+            foreach (var uid in new[] { ground, first, second })
+            {
+                var outside = server.EntMan.GetComponent<MapAtmosphereComponent>(uid);
+                Assert.That(outside.Space, Is.False);
+                Assert.That(outside.Mixture.Temperature, Is.EqualTo(294.15f).Within(0.01f));
+                Assert.That(outside.Mixture.Pressure, Is.EqualTo(101.325f).Within(0.01f));
+                var sample = server.System<AtmosphereSystem>().GetTileMixture(null, uid, Vector2i.Zero);
+                Assert.That(sample.GetMoles(Gas.Oxygen) / sample.TotalMoles,
+                    Is.EqualTo(0.21f).Within(0.0001f));
+            }
+        });
+    }
+
+    [Test]
+    public async Task VerticalMixConservesBothGases()
+    {
+        await Pair.Server.WaitAssertion(() =>
+        {
+            var atmos = Pair.Server.System<AtmosphereSystem>();
+            var upper = new GasMixture(2500) { Temperature = 294.15f };
+            var lower = new GasMixture(2500) { Temperature = 294.15f };
+            upper.SetMoles((int)Gas.Oxygen, 21);
+            lower.SetMoles((int)Gas.Nitrogen, 79);
+            for (var i = 0; i < 20; i++)
+                atmos.MixDeckAir(upper, lower);
+            foreach (var mix in new[] { upper, lower })
+            {
+                Assert.That(mix.GetMoles(Gas.Oxygen), Is.EqualTo(10.5f).Within(0.01f));
+                Assert.That(mix.GetMoles(Gas.Nitrogen), Is.EqualTo(39.5f).Within(0.01f));
+            }
+            Assert.That(atmos.MixDeckAir(upper, GasMixture.SpaceGas), Is.False);
+        });
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public async Task OnlyThroughBreachOpensToSpace(bool lattice, bool carrier)
+    {
+        var server = Pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var atmos = server.System<AtmosphereSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var center = new Vector2i(0, 0);
+        Entity<MapGridComponent> top = default, bottom = default;
+        await server.WaitAssertion(() =>
+        {
+            var ground = maps.CreateMap(out var groundId);
+            var roof = server.System<DHZTransitSystem>().CreateEmptyLevel(ground, 1, out _)!.Value;
+            var lower = maps.CreateGridEntity(groundId);
+            var upper = maps.CreateGridEntity(server.EntMan.GetComponent<TransformComponent>(roof).MapID);
+            top = upper;
+            bottom = lower;
+            if (carrier)
+            {
+                var decks = server.EntMan.EnsureComponent<DHCarrierDecksComponent>(bottom.Owner);
+                var deck = server.EntMan.EnsureComponent<DHCarrierDeckComponent>(top.Owner);
+                deck.Hull = bottom.Owner;
+                deck.Level = 1;
+                decks.Decks.Add((top.Owner, 1));
+            }
+            var floor = new Tile(tiles["Plating"].TileId);
+            for (var x = -1; x <= 1; x++)
+            for (var y = -1; y <= 1; y++)
+            {
+                maps.SetTile(lower, new Vector2i(x,y), floor);
+                maps.SetTile(upper, new Vector2i(x,y), floor);
+            }
+        });
+        await Pair.RunTicksSync(60);
+        await server.WaitAssertion(() =>
+            maps.SetTile(top, center, lattice ? new Tile(tiles["Lattice"].TileId) : Tile.Empty));
+        await Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(atmos.GetTileMixture(top.Owner, null, center)?.Immutable, Is.False);
+            maps.SetTile(bottom, center, Tile.Empty);
+        });
+        await Pair.RunTicksSync(120);
+        await server.WaitAssertion(() =>
+            Assert.That(atmos.GetTileMixture(top.Owner, null, center)?.Immutable, Is.True));
+    }
+
     [Test]
     public async Task MappingPlusOneCopiesBreathableSurfaceAtmosphere()
     {

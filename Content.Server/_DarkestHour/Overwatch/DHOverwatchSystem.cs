@@ -61,8 +61,15 @@ public sealed partial class DHOverwatchSystem : EntitySystem
             subs.Event<DHOverwatchOrderMessage>(OnOrder);
             subs.Event<DHOverwatchOpenAnnouncerMessage>(OnOpenAnnouncer);
             subs.Event<DHTacticalMapRequestMessage>(OnTacticalMapRequest);
+            subs.Event<DHTacticalInkRequest>(OnInk);
         });
 
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
+        {
+            _boards.Clear();
+            _inkReaders.Clear();
+            _nextInk.Clear();
+        });
         SubscribeLocalEvent<DHOverwatchConsoleComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DHOverwatchConsoleComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
     }
@@ -90,11 +97,15 @@ public sealed partial class DHOverwatchSystem : EntitySystem
 
     private void OnClosed(Entity<DHOverwatchConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
+        _inkReaders.Remove((ent.Owner, args.Actor));
         StopWatching(ent, args.Actor);
     }
 
     private void OnShutdown(Entity<DHOverwatchConsoleComponent> ent, ref ComponentShutdown args)
     {
+        foreach (var key in new List<(EntityUid Console, EntityUid Actor)>(_inkReaders.Keys))
+            if (key.Console == ent.Owner)
+                _inkReaders.Remove(key);
         foreach (var viewer in new List<EntityUid>(ent.Comp.Watching.Keys))
         {
             StopWatching(ent, viewer);
@@ -359,12 +370,14 @@ public sealed partial class DHOverwatchSystem : EntitySystem
         }
 
         _ui.SetUiState(ent.Owner, DHOverwatchUiKey.Key, state);
+        foreach (var actor in _ui.GetActors(ent.Owner, DHOverwatchUiKey.Key))
+            RefreshInk(ent, actor);
     }
 
     private EntityUid? Surface(Entity<DHOverwatchConsoleComponent> ent)
     {
         return ent.Comp.Faction == DHAssaultFaction.Expedition
-            ? EntityManager.System<Content.Server._DarkestHour.Distress.DHDistressRuleSystem>().ColonySurface()
+            ? EntityManager.System<Content.Server._DarkestHour.Distress.DHDistressRuleSystem>().ColonySurface() ?? _tacmap.GetSurfaceMap()
             : _tacmap.GetSurfaceMap();
     }
 

@@ -1,5 +1,5 @@
 cmd-set-map-atmos-desc = Sets a map's atmosphere
-cmd-set-map-atmos-help = setmapatmos <mapid> <space> [<temperature> [moles...]]
+cmd-set-map-atmos-help = setmapatmos <mapid> air [°C] | false <temperature in K> <moles...> | true
 cmd-set-map-atmos-removed = Atmosphere removed from map {$map}
 cmd-set-map-atmos-updated = Atmosphere set for map {$map}
 cmd-set-map-atmos-hint-map = <mapid>

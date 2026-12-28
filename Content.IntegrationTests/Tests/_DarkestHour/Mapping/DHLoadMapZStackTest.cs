@@ -3,12 +3,15 @@ using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Mapping;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._DarkestHour.Mapping;
@@ -16,6 +19,72 @@ namespace Content.IntegrationTests.Tests._DarkestHour.Mapping;
 [TestFixture]
 public sealed class DHLoadMapZStackTest : GameTest
 {
+    // Optional external mapping fixture. Do not ship a mapper's work in progress with the tests.
+    [Test]
+    public async Task LocalColonyHasAirAfterMapInit()
+    {
+        var source = System.Environment.GetEnvironmentVariable("TDH_TEST_COLONY_STEM");
+        if (string.IsNullOrWhiteSpace(source))
+            Assert.Ignore("Set TDH_TEST_COLONY_STEM to a local three-floor map stem.");
+        var server = Pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var resources = server.ResolveDependency<IResourceManager>();
+        var primary = new ResPath("/Maps/Test/LocalColony.yml");
+        var id = new MapId(103);
+        await server.WaitAssertion(() =>
+        {
+            resources.UserData.CreateDir(primary.Directory);
+            foreach (var suffix in new[] { "", "_p1", "_p2" })
+                resources.UserData.WriteAllBytes(new ResPath($"/Maps/Test/LocalColony{suffix}.yml"),
+                    System.IO.File.ReadAllBytes($"{source}{suffix}.yml"));
+            Assert.That(server.System<MapLoaderSystem>().TryLoadMapWithId(id, primary, out _, out _,
+                new DeserializationOptions { StoreYamlUids = true }), Is.True);
+            Assert.That(server.System<DHMapSaveSystem>().TryRestoreLinkedMaps(id, primary), Is.True);
+            if (!maps.IsInitialized(id))
+                server.ResolveDependency<IConsoleHost>().ExecuteCommand($"mapinit {id}");
+        });
+        await Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            Assert.That(z.TryGetLevel(id, out var ground), Is.True);
+            var levels = z.Levels(ground.Stack);
+            Assert.That(levels.Select(entry => entry.Level), Is.EqualTo(new[] { 0, 1, 2 }));
+            foreach (var (map, level) in levels)
+            {
+                var outside = server.EntMan.GetComponent<MapAtmosphereComponent>(map);
+                Assert.That(outside.Space, Is.False);
+                Assert.That(outside.Mixture.Pressure, Is.EqualTo(Atmospherics.OneAtmosphere).Within(1f), $"Z {level}");
+                var sample = server.System<Content.Server.Atmos.EntitySystems.AtmosphereSystem>()
+                    .GetTileMixture(null, map, Robust.Shared.Maths.Vector2i.Zero);
+                Assert.That(sample.GetMoles(Gas.Oxygen), Is.GreaterThan(20f), $"Z {level}");
+                if (level <= 0)
+                    continue;
+                var checkedTiles = 0;
+                var grids = server.EntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+                while (grids.MoveNext(out var uid, out var grid, out var xform))
+                {
+                    if (xform.MapUid != map) continue;
+                    foreach (var tile in maps.GetAllTiles(uid, grid))
+                    {
+                        if (tile.Tile.IsEmpty) continue;
+                        var center = maps.GridTileToWorldPos(uid, grid, tile.GridIndices);
+                        if (z.IsCovered(new MapCoordinates(center, xform.MapID))) continue;
+                        var gas = server.System<Content.Server.Atmos.EntitySystems.AtmosphereSystem>()
+                            .GetTileMixture(uid, map, tile.GridIndices);
+                        if (gas == null || gas.Immutable) continue;
+                        var position = $"Roof Z {level}, tile {tile.GridIndices}";
+                        Assert.That(gas.Pressure, Is.InRange(90f, 110f), position);
+                        Assert.That(gas.GetMoles(Gas.Oxygen), Is.GreaterThan(18f), position);
+                        checkedTiles++;
+                    }
+                }
+                Assert.That(checkedTiles, Is.Positive, $"No outdoor floor sampled on +{level}");
+                TestContext.Out.WriteLine($"Z +{level}: {checkedTiles} outdoor tiles");
+            }
+        });
+    }
+
     [Test]
     public async Task LoadmapRestoresOnlyTheSavedStackAndIgnoresLeftoverMaps()
     {

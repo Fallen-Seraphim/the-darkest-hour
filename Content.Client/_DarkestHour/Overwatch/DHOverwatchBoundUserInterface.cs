@@ -62,6 +62,7 @@ public sealed partial class DHOverwatchBoundUserInterface : BoundUserInterface
         }
 
         _tacmap = new DHTacticalMapWindow();
+        _tacmap.OnInk += request => SendMessage(request);
         _tacmap.OnLevelSelected += _ =>
         {
             if (_state != null)
@@ -104,6 +105,13 @@ public sealed partial class DHOverwatchBoundUserInterface : BoundUserInterface
         {
             SendMessage(new DHTacticalMapRequestMessage { Map = map });
         }
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is DHTacticalInkReply ink && _tacmap is { IsOpen: true })
+            _tacmap.ApplyInk(ink);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

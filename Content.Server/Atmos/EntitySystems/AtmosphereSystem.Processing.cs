@@ -181,9 +181,24 @@ namespace Content.Server.Atmos.EntitySystems
             {
                 var contentDef = (ContentTileDefinition) _tileDefinitionManager[gTile.TypeId];
                 mapAtmosphere = contentDef.MapAtmosphere;
+                if (mapAtmosphere && _deckLevels.TryGetLevel(ent.Comp4.MapUid, out _))
+                {
+                    // Lattice is permeable too, including lattices restored from a map file.
+                    var backed = FindLowerFloor(ent.Owner, idx, out _, out _);
+                    _deckOpenings[(ent.Owner, idx)] = backed;
+                    mapAtmosphere = !backed;
+                }
                 tile.ThermalConductivity = contentDef.ThermalConductivity;
                 tile.HeatCapacity = contentDef.HeatCapacity;
                 tile.NoGridTile = false;
+            }
+            else if (_deckOpenings.GetValueOrDefault((ent.Owner, idx)))
+            {
+                // A missing floor above another compartment is a finite volume, not exterior gas.
+                mapAtmosphere = false;
+                tile.NoGridTile = false;
+                tile.ThermalConductivity = 0.5f;
+                tile.HeatCapacity = float.PositiveInfinity;
             }
             else
             {
@@ -274,7 +289,8 @@ namespace Content.Server.Atmos.EntitySystems
             if (tile.Air != null)
                 return;
 
-            tile.Air = new GasMixture(volume){Temperature = Atmospherics.T20C};
+            tile.Air = InitialRoofAir(ent.Owner, ent.Comp3, ent.Comp4, tile.GridIndices)
+                ?? new GasMixture(volume){Temperature = Atmospherics.T20C};
 
             if (data.FixVacuum)
                 GridFixTileVacuum(tile);

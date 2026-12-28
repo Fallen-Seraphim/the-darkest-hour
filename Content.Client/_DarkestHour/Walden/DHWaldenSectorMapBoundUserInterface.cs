@@ -26,11 +26,11 @@ public sealed class DHWaldenSectorMapBoundUserInterface : BoundUserInterface
         _window.OnClearMarkers += () => SendMessage(new DHWaldenSectorMapClearMarkersMessage());
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
+        base.ReceiveMessage(message);
 
-        if (state is DHWaldenSectorMapState map)
-            _window?.UpdateState(map);
+        if (message is DHWaldenPrivateMapMessage map)
+            _window?.UpdateState(map.State);
     }
 }

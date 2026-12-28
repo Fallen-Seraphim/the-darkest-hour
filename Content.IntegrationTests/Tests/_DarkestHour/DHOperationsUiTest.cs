@@ -10,6 +10,8 @@ using Content.Client.UserInterface.Systems.Inventory.Windows;
 using Content.Shared._DarkestHour.Vendors;
 using Content.Shared.Radio.Components;
 using Content.Client._DarkestHour.Overwatch;
+using Content.Client._DarkestHour.TacticalMap;
+using Robust.Shared.GameObjects;
 using Content.Client._DarkestHour.Supply;
 using Content.Client._DarkestHour.UI;
 using Content.Client.HealthAnalyzer.UI;
@@ -28,6 +30,41 @@ namespace Content.IntegrationTests.Tests._DarkestHour;
 public sealed class DHOperationsUiTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { InLobby = true };
+
+    [Test]
+    public async Task TacticalMarksFollowFloorAndKeepLocalDraft()
+    {
+        await Pair.Client.WaitAssertion(() =>
+        {
+            var window = new DHTacticalMapWindow();
+            var control = Descendants(window).OfType<DHTacticalMapControl>().Single();
+            var ground = new NetEntity(101);
+            var roof = new NetEntity(102);
+            var state = new DHOverwatchState(DHAssaultFaction.Expedition, new(), new(), ground, 1, new())
+            {
+                Levels = [new() { Map = ground, Level = 0 }, new() { Map = roof, Level = 1 }],
+            };
+            var requests = new List<DHTacticalInkRequest>();
+            window.OnInk += requests.Add;
+            window.UpdateState(state);
+            Assert.That(requests.Single().Map, Is.EqualTo(ground));
+            var mark = new DHTacticalMark(default, default, 0, "A");
+            control.Draft.Add(mark);
+            window.ApplyInk(new(ground, 1, [mark], true, false));
+            Assert.That(control.Draft, Has.Count.EqualTo(1));
+            Assert.That(control.Published, Has.Count.EqualTo(1));
+            control.SelectedLevel = 1;
+            window.UpdateState(state);
+            Assert.That(requests.Last().Map, Is.EqualTo(roof));
+            window.ApplyInk(new(ground, 2, [mark], true, false));
+            Assert.That(control.Published, Is.Empty);
+            Assert.That(control.Draft, Is.Empty);
+            control.SelectedLevel = 0;
+            window.UpdateState(state);
+            Assert.That(control.Draft.Single(), Is.EqualTo(mark));
+            window.Dispose();
+        });
+    }
 
     [Test]
     public async Task WatchFiltersDoNotChangeOrderRecipients()
