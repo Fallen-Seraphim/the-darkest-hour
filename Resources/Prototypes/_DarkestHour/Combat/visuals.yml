@@ -11,11 +11,11 @@
     - state: flash
       shader: unshaded
   - type: TimedDespawn
-    lifetime: 0.095
+    lifetime: 0.14
   - type: PointLight
-    radius: 3.2
-    energy: 4.8
-    color: "#ffbc6b"
+    radius: 4.5
+    energy: 5.6
+    color: "#ffe9b9"
     castShadows: true
 
 - type: entity
@@ -26,11 +26,11 @@
   - type: Sprite
     drawdepth: Effects
     castGroundShadow: false
-    sprite: _TDH/Combat/ballistics.rsi
+    sprite: _TDH/Combat/plume.rsi
     layers:
-    - state: smoke
+    - state: powder
   - type: TimedDespawn
-    lifetime: 0.78
+    lifetime: 0.88
 
 - type: entity
   id: DHFXMetal

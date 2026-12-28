@@ -13,7 +13,7 @@ public sealed partial class DHCombatEffectsSystem : EntitySystem
 
     private readonly Queue<EntityUid> _bursts = new();
     private readonly Queue<EntityUid> _marks = new();
-    private readonly List<(EntityUid Uid, float Age)> _flashes = new();
+    private readonly List<(EntityUid Uid, float Age, float Strength)> _flashes = new();
 
     public override void Initialize()
     {
@@ -27,7 +27,7 @@ public sealed partial class DHCombatEffectsSystem : EntitySystem
             return false;
 
         var type = id.AsSpan(8);
-        return type.StartsWith("Rifle") || type.StartsWith("SMG") || type.StartsWith("Pistol") ||
+        return type.StartsWith("SR") || type.StartsWith("Guard") || type.StartsWith("Rifle") || type.StartsWith("SMG") || type.StartsWith("Pistol") ||
                type.StartsWith("LMG") || type.StartsWith("Sniper") || type.StartsWith("Shotgun");
     }
 
@@ -38,15 +38,22 @@ public sealed partial class DHCombatEffectsSystem : EntitySystem
             return;
         var pos = _transform.GetWorldPosition(transform) + angle.ToVec() * (compact ? 0.27f : 0.36f);
         var coords = _transform.ToCoordinates(transform.GridUid ?? map, new MapCoordinates(pos, transform.MapID));
-        Flash(coords, angle);
+        var id = MetaData(gun).EntityPrototype?.ID ?? string.Empty;
+        var heavy = id.StartsWith("DHWeaponSniper", StringComparison.Ordinal) ||
+                    id.StartsWith("DHWeaponLMG", StringComparison.Ordinal) ||
+                    id is "DHWeaponSR3S" or "DHWeaponSR4" or "DHWeaponGuard17T";
+        Flash(coords, angle, compact ? 0.68f : heavy ? 1.24f : 1f);
     }
 
-    public void Flash(EntityCoordinates coords, Angle angle)
+    public void Flash(EntityCoordinates coords, Angle angle, float strength = 1f)
     {
         if (_flashes.Count < 12)
         {
             var id = Burst("DHFXFlash", coords, angle);
-            _flashes.Add((id, 0));
+            var light = Comp<PointLightComponent>(id);
+            _lights.SetRadius(id, 4.5f * strength, light);
+            _lights.SetEnergy(id, 5.6f * strength, light);
+            _flashes.Add((id, 0, strength));
         }
         Burst("DHFXSmoke", coords, angle);
     }
@@ -97,18 +104,26 @@ public sealed partial class DHCombatEffectsSystem : EntitySystem
         base.FrameUpdate(frameTime);
         for (var i = _flashes.Count - 1; i >= 0; i--)
         {
-            var (id, age) = _flashes[i];
+            var (id, age, strength) = _flashes[i];
             if (!TryComp<PointLightComponent>(id, out var light))
             {
                 _flashes.RemoveAt(i);
                 continue;
             }
 
+            // Hold the first rendered frame even at low FPS, then cool to amber.
+            if (age == 0)
+            {
+                _flashes[i] = (id, Math.Max(frameTime, 0.001f), strength);
+                continue;
+            }
+            var power = Math.Clamp(1f - age / 0.14f, 0f, 1f);
+            if (age >= 0.035f && age - frameTime < 0.035f)
+                _lights.SetColor(id, Color.FromHex("#ff9943"), light);
+            _lights.SetEnergy(id, 5.6f * strength * power * power, light);
             age += frameTime;
-            var power = Math.Clamp(1f - age / 0.10f, 0f, 1f);
-            _lights.SetEnergy(id, 4.8f * power * power, light);
             if (power > 0)
-                _flashes[i] = (id, age);
+                _flashes[i] = (id, age, strength);
             else
                 _flashes.RemoveAt(i);
         }
