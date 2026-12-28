@@ -27,6 +27,24 @@ public partial class MainWindow : Window
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args is ["--update-only"])
+        {
+            try
+            {
+                var result = Distribution.Install(true, new Progress<(string,double)>(), CancellationToken.None, true)
+                    .GetAwaiter().GetResult();
+                if (result != "")
+                    File.WriteAllText(Path.Combine(Distribution.Home,"last-update.txt"),
+                        $"{DateTime.UtcNow:O} {Distribution.Version} {Path.GetFileName(result)}");
+            }
+            catch (Exception ex)
+            {
+                Environment.ExitCode = 1;
+                Directory.CreateDirectory(Distribution.Home);
+                File.WriteAllText(Path.Combine(Distribution.Home,"update-error.txt"), ex.GetType().Name+" "+ex.Message);
+            }
+            return;
+        }
         var app = new Application();
         var window = new MainWindow();
         if (args is ["--preview"])
@@ -41,6 +59,8 @@ public partial class MainWindow : Window
                 png.Save(output);
                 window.Close();
             };
+        else
+            window.Loaded += window.CheckUpdates;
         app.Run(window);
     }
 
@@ -65,8 +85,8 @@ public partial class MainWindow : Window
     void Refresh()
     {
         var active = Distribution.Active;
-        VersionText.Text = active == null ? "Клиент ещё не установлен" :
-            "Сборка  " + File.ReadAllText(Path.Combine(active,"version.txt"));
+        VersionText.Text = $"Лаунчер {Distribution.Version.ToString(3)}   •   " + (active == null ? "Клиент ещё не установлен" :
+            "Сборка  " + File.ReadAllText(Path.Combine(active,"version.txt")));
         Play.Content = active == null ? "УСТАНОВИТЬ И ИГРАТЬ" : "ИГРАТЬ";
     }
 
@@ -201,7 +221,9 @@ public partial class MainWindow : Window
     async void CheckUpdates(object sender, RoutedEventArgs e) => await Run(async () =>
     {
         var old = Distribution.Active;
-        Status.Text = await Install(true) == old ? "Установлена последняя версия." : "HD-клиент обновлён.";
+        var current = await Install(true);
+        if (current == "") { Close(); return; }
+        Status.Text = current == old ? "Установлена последняя версия." : "HD-клиент готов к игре.";
         Progress.Value = 100;
     });
 }
